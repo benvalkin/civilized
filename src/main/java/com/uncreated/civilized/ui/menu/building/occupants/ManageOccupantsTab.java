@@ -2,6 +2,7 @@ package com.uncreated.civilized.ui.menu.building.occupants;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
@@ -51,7 +52,6 @@ public abstract class ManageOccupantsTab extends ABuildingScreenTab {
       return building.getBuildingType().occupation().relevantSkill();
    }
 
-
    @Override
    public void refresh() {
       occupants = provideOccupantsModelData();
@@ -90,13 +90,7 @@ public abstract class ManageOccupantsTab extends ABuildingScreenTab {
    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
       super.renderWidget(graphics, mouseX, mouseY, partialTicks);
 
-      graphics.drawString(
-            font,
-            getSubHeading(occupants),
-            getX(),
-            getY() + SUB_HEADING_Y,
-            Colors.MENU_TEXT_DARK,
-            false);
+      graphics.drawString(font, getSubHeading(occupants), getX(), getY() + SUB_HEADING_Y, Colors.MENU_TEXT_DARK, false);
 
       if (occupants.isEmpty())
          graphics.drawWordWrap(
@@ -119,5 +113,15 @@ public abstract class ManageOccupantsTab extends ABuildingScreenTab {
          children.addAll(occupantList.children());
       }
       return children;
+   }
+
+   protected Function<VillagerInfo, Integer> compareRelevantSkill() {
+      return v -> {
+         if (relevantSkill() == null)
+            return 0;
+
+         Integer totalXp = v.getSkills().getSkill(relevantSkill()).totalXp().orElse(-1);
+         return -totalXp;
+      };
    }
 }

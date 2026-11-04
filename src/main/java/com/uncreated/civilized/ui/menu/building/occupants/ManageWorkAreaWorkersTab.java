@@ -40,6 +40,7 @@ public class ManageWorkAreaWorkersTab extends ManageOccupantsTab {
             .sorted(
                   Comparator.comparing((VillagerInfo v) -> !worksHere(v))
                         .thenComparing(v -> WorkAreaUtil.findWorkArea(v, ClientBuildingStore.INSTANCE).isPresent())
+                        .thenComparing(compareRelevantSkill())
                         .thenComparing(VillagerInfo::getFullName))
             .toList();
    }
@@ -71,14 +72,13 @@ public class ManageWorkAreaWorkersTab extends ManageOccupantsTab {
    @Override
    protected Component getSubHeading(List<VillagerInfo> villagers) {
       long workers = villagers.stream().filter(this::worksHere).count();
-      return Component
-            .translatable("menu.building.occupants.workers.heading", workers, building.getMaxWorkers());
+      return Component.translatable("menu.building.occupants.workers.heading", workers, building.getMaxWorkers());
    }
 
    @Override
    protected Component getEmptyOccupantsMessage() {
       return Component.translatable(
             "menu.building.occupants.work_area.empty",
-              building.getBuildingType().occupation().translation());
+            building.getBuildingType().occupation().translation());
    }
 }
