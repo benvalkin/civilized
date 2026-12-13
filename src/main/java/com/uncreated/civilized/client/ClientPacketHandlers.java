@@ -7,6 +7,7 @@ import com.uncreated.civilized.client.toast.SettlementNotificationToast;
 import com.uncreated.civilized.networking.packets.BuildingDetected;
 import com.uncreated.civilized.networking.packets.BuildingPlacementRejected;
 import com.uncreated.civilized.networking.packets.ListSettlementLoadouts;
+import com.uncreated.civilized.networking.packets.VisitorHospitalityResponse;
 import com.uncreated.civilized.networking.packets.ListSoldierEquipment;
 import com.uncreated.civilized.networking.packets.LoadoutSavedResult;
 import com.uncreated.civilized.networking.packets.NotificationToast;
@@ -20,6 +21,7 @@ import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
 import com.uncreated.civilized.ui.menu.building.ABuildingMenuScreen;
 import com.uncreated.civilized.ui.menu.building.EstablishBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.IRequirementsCheckListener;
+import com.uncreated.civilized.ui.menu.building.inn.IVisitorHospitalityListener;
 import com.uncreated.civilized.ui.menu.building.military.ILoadoutListener;
 import com.uncreated.civilized.ui.menu.building.military.tabs.ManageSoldierTab;
 import com.uncreated.civilized.ui.menu.building.residence.artisan.EditProductionBillTab;
@@ -133,6 +135,12 @@ public final class ClientPacketHandlers {
       if (context.player().containerMenu instanceof VillagerMenu menu
             && menu.getVillager().getId() == packet.villagerEntityId() && menu.getContext().hospitality() != null)
          menu.getContext().hospitality().copyFrom(packet.hospitality());
+   }
+
+   public static void receiveListVisitorHospitality(VisitorHospitalityResponse packet, IPayloadContext context) {
+      if (Minecraft.getInstance().screen instanceof ITabHost tabHost
+            && tabHost.getCurrentTab() instanceof IVisitorHospitalityListener listener)
+         listener.receiveVisitorHospitality(packet.requestId(), packet.results());
    }
 
    public static void receiveLoadoutSavedResult(LoadoutSavedResult packet, IPayloadContext context) {

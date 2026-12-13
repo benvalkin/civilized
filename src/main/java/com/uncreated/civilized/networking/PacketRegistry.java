@@ -24,8 +24,10 @@ import com.uncreated.civilized.networking.packets.BuildingDetected;
 import com.uncreated.civilized.networking.packets.ListSoldierEquipment;
 import com.uncreated.civilized.networking.packets.RequestSoldierEquipment;
 import com.uncreated.civilized.networking.packets.ListSettlementLoadouts;
+import com.uncreated.civilized.networking.packets.VisitorHospitalityResponse;
 import com.uncreated.civilized.networking.packets.LoadoutSavedResult;
 import com.uncreated.civilized.networking.packets.RequestSettlementLoadouts;
+import com.uncreated.civilized.networking.packets.RequestVisitorHospitality;
 import com.uncreated.civilized.networking.packets.SaveLoadoutRequest;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
 import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
@@ -204,6 +206,16 @@ public class PacketRegistry {
             VisitorHospitalityUpdated.TYPE,
             VisitorHospitalityUpdated.STREAM_CODEC,
             ClientPacketHandlers::receiveVisitorHospitalityUpdated);
+
+      registrar.playToServer(
+            RequestVisitorHospitality.TYPE,
+            RequestVisitorHospitality.STREAM_CODEC,
+            RequestVisitorHospitality::serverReceiveRequest);
+
+      registrar.playToClient(
+            VisitorHospitalityResponse.TYPE,
+            VisitorHospitalityResponse.STREAM_CODEC,
+            ClientPacketHandlers::receiveListVisitorHospitality);
 
       registrar.playToClient(
               TradeSlotUpdated.TYPE,
