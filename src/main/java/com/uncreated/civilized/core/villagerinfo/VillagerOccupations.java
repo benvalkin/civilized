@@ -135,6 +135,7 @@ public class VillagerOccupations {
                .homeType(BuildingTypes.STONECUTTER_HOUSE)
                .worksiteTypes(List.of(BuildingTypes.STONECUTTER_HOUSE))
                .workAreaTypes(List.of(BuildingTypes.QUARRY))
+               .workBehaviourPackage(WorkActivities::getStonecutterWorkPackage)
                .clothingSets(labourerClothing())
                .build();
    public static final VillagerOccupation MINER =

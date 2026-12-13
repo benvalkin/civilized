@@ -28,6 +28,7 @@ import com.uncreated.civilized.entity.behaviour.worker.rancher.ShearSheep;
 import com.uncreated.civilized.entity.behaviour.worker.rancher.SlaughterAnimals;
 import com.uncreated.civilized.entity.behaviour.worker.soldier.SoldierWorkBehaviourControl;
 import com.uncreated.civilized.entity.behaviour.worker.soldier.SuitUp;
+import com.uncreated.civilized.entity.behaviour.worker.stonecutter.MineStoneBlocks;
 import com.uncreated.civilized.entity.behaviour.worker.woodcutter.CutDownTrees;
 import com.uncreated.civilized.entity.behaviour.worker.woodcutter.ReplantSaplings;
 
@@ -101,6 +102,23 @@ public class WorkActivities {
                               new MonitorWorksite(5, 3, 0.25f),
                               new IdleStrollAroundSettlement(5, 3, 0.25f)),
                         ImmutableList.of(WorkStates.MINING_ORES, WorkStates.CHECK_LOGISTICS_OPPORTUNITIES),
+                        ImmutableList.of(WorkStates.MONITOR_WORKSITE, BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT))));
+   }
+
+   public static ImmutableList<Pair<Integer, ? extends BehaviorControl<CivilizedVillager>>> getStonecutterWorkPackage() {
+      return ImmutableList.of(
+            getMinimalLookBehavior(),
+            Pair.of(
+                  1,
+                  new WorkBehaviourControl(
+                        ImmutableList.of(
+                              new MineStoneBlocks(),
+                              new CheckLogisticsOpportunities(),
+                              new TakeItemsToInventory(),
+                              new DropOffItemsAtBuilding(),
+                              new MonitorWorksite(5, 3, 0.25f),
+                              new IdleStrollAroundSettlement(5, 3, 0.25f)),
+                        ImmutableList.of(WorkStates.MINING_STONE, WorkStates.CHECK_LOGISTICS_OPPORTUNITIES),
                         ImmutableList.of(WorkStates.MONITOR_WORKSITE, BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT))));
    }
 

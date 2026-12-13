@@ -1,4 +1,4 @@
-package com.uncreated.civilized.entity.behaviour.worker.mason;
+package com.uncreated.civilized.entity.behaviour.worker.stonecutter;
 
 import static net.neoforged.neoforge.common.Tags.Blocks.*;
 

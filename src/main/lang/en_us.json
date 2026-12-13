@@ -564,6 +564,7 @@
   "villager.behaviour.idle.description": "Strolling around",
   "villager.behaviour.melee_attack_target.description": "Engaging enemies",
   "villager.behaviour.mining_ores.description": "Mining",
+  "villager.behaviour.mining_stone.description": "Mining Stone",
   "villager.behaviour.hosting_guests.description": "Hosting guests",
   "villager.behaviour.entertaining_guests.description": "Entertaining guests",
   "villager.behaviour.monitor_worksite.description": "Keeping an eye on things",

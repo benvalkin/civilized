@@ -229,6 +229,13 @@ public class BuildingRequirements {
                      .add(new SurfaceAreaRequirement(9))
                      .add(new SignsPresentRequirement(1, false))
                      .create());
+
+         registerRequirements(
+               registry,
+               BuildingRequirementList.forBuilding(BuildingTypes.QUARRY, 1)
+                     .add(new SurfaceAreaRequirement(9))
+                     .add(new SignsPresentRequirement(1, false))
+                     .create());
       });
    }
 
