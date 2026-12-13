@@ -51,6 +51,7 @@ import com.uncreated.civilized.entity.behaviour.worker.soldier.ArrowLineOfFire;
 import com.uncreated.civilized.entity.control.CivilizedVillagerLookControl;
 import com.uncreated.civilized.entity.data.VillagerHunger;
 import com.uncreated.civilized.entity.data.VillagerXpCollector;
+import com.uncreated.civilized.entity.data.mood.VillagerMood;
 import com.uncreated.civilized.entity.equipment.VillagerEquipment;
 import com.uncreated.civilized.entity.equipment.VillagerInventoryType;
 import com.uncreated.civilized.entity.pathfinding.VillagerGroundPathNavigation;
@@ -133,6 +134,9 @@ public class CivilizedVillager extends AgeableMob
    private VillagerHunger hunger;
 
    @Getter
+   private final VillagerMood mood;
+
+   @Getter
    private final VillagerXpCollector skillTraining;
 
    @Getter
@@ -196,6 +200,7 @@ public class CivilizedVillager extends AgeableMob
       this.arbitraryRandom = RandomSource.create();
       this.setPersistenceRequired(); // prevent auto-despawning
       this.hunger = new VillagerHunger(this);
+      this.mood = new VillagerMood(this);
       this.skillTraining = new VillagerXpCollector(this);
       this.workShift = WorkShift.UNEMPLOYED;
       // above 1 always drops equipment intact, not only when killed by a player
@@ -298,6 +303,7 @@ public class CivilizedVillager extends AgeableMob
       roleBehaviour.addAdditionalSaveData(roleBehaviourTag);
       compound.put(VillagerRoleBehaviour.FIELD_ROLE_BEHAVIOUR_STATE, roleBehaviourTag);
       hunger.save(compound);
+      mood.save(compound);
       this.writeInventoryToTag(compound, this.registryAccess());
       equipment.save(compound, this.registryAccess());
    }
@@ -325,6 +331,7 @@ public class CivilizedVillager extends AgeableMob
       if (compound.contains(VillagerRoleBehaviour.FIELD_ROLE_BEHAVIOUR_STATE))
          pendingRoleBehaviourSaveTag = compound.getCompound(VillagerRoleBehaviour.FIELD_ROLE_BEHAVIOUR_STATE);
       hunger.load(compound);
+      mood.load(compound);
 
       this.readInventoryFromTag(compound, this.registryAccess());
 
@@ -681,6 +688,7 @@ public class CivilizedVillager extends AgeableMob
       updateActivity(serverLevel.getDayTime(), serverLevel.getGameTime());
       regenerateHealth(serverLevel.getGameTime());
       hunger.serverTickHunger(serverLevel.getGameTime());
+      mood.serverTickMood(serverLevel.getGameTime(), serverLevel.getDayTime());
       skillTraining.serverTick(serverLevel, serverLevel.getGameTime());
 
       reportNearbyHostiles();
@@ -875,6 +883,8 @@ public class CivilizedVillager extends AgeableMob
       builder.define(SATURATION, 0);
       builder.define(HUNGER, 20);
       builder.define(HUNGRY_START_TIME, -1L);
+      builder.define(CURRENT_MOOD, VillagerMood.BASE_MOOD);
+      builder.define(TARGET_MOOD, VillagerMood.BASE_MOOD);
       builder.define(ACTIVITY_DESCRIPTION, Component.empty());
       builder.define(FLOOR_SLEEPING_DIRECTION, NOT_SLEEPING_ON_FLOOR);
    }

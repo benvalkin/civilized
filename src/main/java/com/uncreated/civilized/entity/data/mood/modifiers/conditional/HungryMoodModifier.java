@@ -15,12 +15,12 @@ public class HungryMoodModifier extends ConditionalMoodModifier {
    @Override
    public Optional<ActiveMoodModifier> checkActive(CivilizedVillager villager, long dayTime) {
 
-      if (villager.getHunger().isHungry())
-         return ActiveMoodModifier.of(key, -6, Component.translatable("villager.mood.modifier.hungry.hungry"));
-      if (villager.getHunger().isVeryHungry())
-         return ActiveMoodModifier.of(key, -12, Component.translatable("villager.mood.modifier.hungry.very_hungry"));
       if (villager.getHunger().isStarving())
          return ActiveMoodModifier.of(key, -20, Component.translatable("villager.mood.modifier.hungry.starving"));
+      if (villager.getHunger().isVeryHungry())
+         return ActiveMoodModifier.of(key, -12, Component.translatable("villager.mood.modifier.hungry.very_hungry"));
+      if (villager.getHunger().isHungry())
+         return ActiveMoodModifier.of(key, -6, Component.translatable("villager.mood.modifier.hungry.hungry"));
 
       return ActiveMoodModifier.none();
    }

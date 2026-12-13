@@ -9,32 +9,58 @@ import java.util.Set;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import lombok.experimental.Accessors;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 
 @Accessors(fluent = true)
 public class VillagerMood {
+
+   public static final int BASE_MOOD = 50;
+   public static final int MAX_MOOD = 100;
 
    private static final int TARGET_MOOD_UPDATE_INTERVAL_TICKS = 3 * 20;
    private static final int CURRENT_MOOD_UPDATE_INTERVAL_TICKS = 3 * 20;
 
    private final CivilizedVillager villager;
-   private int targetMood;
-   private int currentMood;
 
    private final Map<String, ActiveMoodModifier> activeConditionalModifiers;
    private final Map<String, ActiveMemoryMoodModifier> activeMemoryModifiers;
 
    private static final String FIELD_CURRENT_MOOD = "current_mood";
+   private static final String FIELD_MOOD_MEMORIES = "mood_memories";
+   private static final String FIELD_MEMORY_KEY = "key";
+   private static final String FIELD_MEMORY_START_DAY_TIME = "start_day_time";
 
    public VillagerMood(CivilizedVillager villager) {
       this.villager = villager;
-      targetMood = 50;
-      currentMood = 50;
       activeConditionalModifiers = new HashMap<>();
       activeMemoryModifiers = new HashMap<>();
    }
 
+   public int currentMood() {
+      return villager.getEntityData().get(CivilizedVillager.CURRENT_MOOD);
+   }
+
+   public int targetMood() {
+      return villager.getEntityData().get(CivilizedVillager.TARGET_MOOD);
+   }
+
+   /** Adding a memory the villager already has refreshes it rather than stacking. */
+   public void addMemory(MemoryMoodModifierFactory memory) {
+      activeMemoryModifiers.put(memory.key(), memory.create(villager.level().getDayTime()));
+   }
+
    public void save(CompoundTag tag) {
-      tag.putInt(FIELD_CURRENT_MOOD, currentMood);
+      tag.putInt(FIELD_CURRENT_MOOD, currentMood());
+
+      ListTag memoriesTag = new ListTag();
+      for (ActiveMemoryMoodModifier activeMemory : activeMemoryModifiers.values()) {
+         CompoundTag memoryTag = new CompoundTag();
+         memoryTag.putString(FIELD_MEMORY_KEY, activeMemory.key());
+         memoryTag.putLong(FIELD_MEMORY_START_DAY_TIME, activeMemory.startDayTime());
+         memoriesTag.add(memoryTag);
+      }
+      tag.put(FIELD_MOOD_MEMORIES, memoriesTag);
    }
 
    public void load(CompoundTag tag) {
@@ -42,12 +68,25 @@ public class VillagerMood {
          return;
 
       villager.getEntityData().set(CivilizedVillager.CURRENT_MOOD, tag.getInt(FIELD_CURRENT_MOOD));
+
+      activeMemoryModifiers.clear();
+      for (Tag element : tag.getList(FIELD_MOOD_MEMORIES, Tag.TAG_COMPOUND)) {
+         CompoundTag memoryTag = (CompoundTag) element;
+         String key = memoryTag.getString(FIELD_MEMORY_KEY);
+
+         MemoryMoodModifierFactory memory =
+               MoodModifiers.Memory.REGISTRY.getValue(MoodModifiers.createResourceKey(key));
+         if (memory == null)
+            continue; // this type of memory no longer exists
+
+         activeMemoryModifiers.put(key, memory.create(memoryTag.getLong(FIELD_MEMORY_START_DAY_TIME)));
+      }
    }
 
    public void serverTickMood(long gameTime, long dateTime) {
 
-      int currentMood = villager.getEntityData().get(CivilizedVillager.CURRENT_MOOD);
-      int targetMood = villager.getEntityData().get(CivilizedVillager.TARGET_MOOD);
+      int currentMood = currentMood();
+      int targetMood = targetMood();
 
       int oldCurrentMood = currentMood;
       int oldTargetMood = targetMood;
@@ -68,7 +107,7 @@ public class VillagerMood {
             currentMood++;
          else if (targetMood < currentMood)
             currentMood--;
-         currentMood = Math.clamp(currentMood, 0, 100);
+         currentMood = Math.clamp(currentMood, 0, MAX_MOOD);
 
          if (currentMood != oldCurrentMood)
             villager.getEntityData().set(CivilizedVillager.CURRENT_MOOD, currentMood);
@@ -82,7 +121,7 @@ public class VillagerMood {
       int aggregateMoodFromConditions = tickActiveConditions(currentDayTime);
       int aggregateMoodFromMemories = tickActiveMemories(currentDayTime);
 
-      return aggregateMoodFromConditions + aggregateMoodFromMemories;
+      return Math.clamp(BASE_MOOD + aggregateMoodFromConditions + aggregateMoodFromMemories, 0, MAX_MOOD);
    }
 
    private int tickActiveConditions(long currentDayTime) {
