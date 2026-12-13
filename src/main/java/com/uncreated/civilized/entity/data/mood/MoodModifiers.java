@@ -1,0 +1,71 @@
+package com.uncreated.civilized.entity.data.mood;
+
+import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.uncreated.civilized.CivilizedMod;
+import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMoodModifier;
+
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
+
+@EventBusSubscriber(modid = CivilizedMod.CIVILIZED_MOD_ID)
+public class MoodModifiers {
+
+   public static ResourceLocation createResourceKey(String modifierKey) {
+      return ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, modifierKey);
+   }
+
+   @SubscribeEvent
+   private static void registerRegistries(NewRegistryEvent event) {
+      event.register(Conditional.REGISTRY);
+      event.register(Memory.REGISTRY);
+   }
+
+   @SubscribeEvent
+   private static void registerModifiers(RegisterEvent event) {
+      event.register(
+            Conditional.REGISTRY_KEY,
+            registry -> Conditional.ALL
+                  .forEach(modifier -> registry.register(createResourceKey(modifier.key()), modifier)));
+      event.register(
+            Memory.REGISTRY_KEY,
+            registry -> Memory.ALL.forEach(memory -> registry.register(createResourceKey(memory.key()), memory)));
+   }
+
+   public static class Conditional {
+      public static final ResourceKey<Registry<ConditionalMoodModifier>> REGISTRY_KEY =
+            ResourceKey.createRegistryKey(createResourceKey("conditional_mood_modifiers"));
+      public static final Registry<ConditionalMoodModifier> REGISTRY = new RegistryBuilder<>(REGISTRY_KEY).create();
+
+      private static final List<ConditionalMoodModifier> ALL = new ArrayList<>();
+
+      private static ConditionalMoodModifier register(ConditionalMoodModifier modifier) {
+         ALL.add(modifier);
+         return modifier;
+      }
+
+      public static final ConditionalMoodModifier HUNGRY = register(new HungryMoodModifier());
+   }
+
+   public static class Memory {
+      public static final ResourceKey<Registry<MemoryMoodModifierFactory>> REGISTRY_KEY =
+            ResourceKey.createRegistryKey(createResourceKey("memory_mood_modifiers"));
+      public static final Registry<MemoryMoodModifierFactory> REGISTRY = new RegistryBuilder<>(REGISTRY_KEY).create();
+
+      private static final List<MemoryMoodModifierFactory> ALL = new ArrayList<>();
+
+      private static MemoryMoodModifierFactory register(MemoryMoodModifierFactory memory) {
+         ALL.add(memory);
+         return memory;
+      }
+   }
+}

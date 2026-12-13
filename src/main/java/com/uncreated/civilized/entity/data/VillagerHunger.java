@@ -17,6 +17,7 @@ public class VillagerHunger {
    public static final float WALK_DISTANCE_PER_EXHAUSTION_STEP = 2F;
    public static final float EXHAUSTION_PER_WALKING_STEP = 0.1f;
    public static final int HUNGRY_THRESHOLD = 15;
+   public static final int VERY_HUNGRY_THRESHOLD = 10;
    /** At or below this, a settlement member goes on strike until it's eaten. */
    public static final int STRIKE_THRESHOLD = 8;
    public static final int MAX_HUNGER = 20;
@@ -47,6 +48,9 @@ public class VillagerHunger {
 
    public boolean isHungry() {
       return hunger() <= HUNGRY_THRESHOLD;
+   }
+   public boolean isVeryHungry() {
+      return hunger() <= VERY_HUNGRY_THRESHOLD;
    }
 
    public boolean isHungryEnoughToStrike() {
