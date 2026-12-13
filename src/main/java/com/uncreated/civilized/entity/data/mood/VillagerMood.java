@@ -45,7 +45,10 @@ public class VillagerMood {
       return villager.getEntityData().get(CivilizedVillager.TARGET_MOOD);
    }
 
-   /** Adding a memory the villager already has refreshes it rather than stacking. */
+   /**
+    * Adds a new memory for this villager. If the villager already has an active memory with the same key, the old one
+    * will be overwritten with a new instance and fresh timer.
+    */
    public void addMemory(MemoryMoodModifierFactory memory) {
       activeMemoryModifiers.put(memory.key(), memory.create(villager.level().getDayTime()));
    }
@@ -116,8 +119,6 @@ public class VillagerMood {
 
    private int recalculateTargetMood(long currentDayTime) {
 
-      tickActiveMemories(currentDayTime);
-
       int aggregateMoodFromConditions = tickActiveConditions(currentDayTime);
       int aggregateMoodFromMemories = tickActiveMemories(currentDayTime);
 
@@ -143,7 +144,10 @@ public class VillagerMood {
       for (ActiveMemoryMoodModifier activeMemory : activeMemoryModifiers.values()) {
 
          long ticksToExpire = (long) (activeMemory.daysToExpire() * 24000L);
-         if (currentDayTime > activeMemory.startDayTime() + ticksToExpire)
+         // if start is in the future, it means the clock was set back, which we need to account for as usual
+         boolean startsInFuture = activeMemory.startDayTime() > currentDayTime;
+
+         if (startsInFuture || currentDayTime > activeMemory.startDayTime() + ticksToExpire)
             expiredMemories.add(activeMemory.key());
       }
 

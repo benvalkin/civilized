@@ -1,5 +1,7 @@
 package com.uncreated.civilized.networking;
 
+import java.util.function.Supplier;
+
 import com.uncreated.civilized.client.ClientPacketHandlers;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ClientBuildingStore;
@@ -17,43 +19,44 @@ import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.networking.packets.AssignLoadoutRequest;
-import com.uncreated.civilized.networking.packets.AssignWorkShiftRequest;
 import com.uncreated.civilized.networking.packets.AssignWorkAreaRequest;
+import com.uncreated.civilized.networking.packets.AssignWorkShiftRequest;
 import com.uncreated.civilized.networking.packets.AssignWorkerRequest;
 import com.uncreated.civilized.networking.packets.BuildingDetected;
-import com.uncreated.civilized.networking.packets.ListSoldierEquipment;
-import com.uncreated.civilized.networking.packets.RequestSoldierEquipment;
-import com.uncreated.civilized.networking.packets.ListSettlementLoadouts;
-import com.uncreated.civilized.networking.packets.VisitorHospitalityResponse;
-import com.uncreated.civilized.networking.packets.LoadoutSavedResult;
-import com.uncreated.civilized.networking.packets.RequestSettlementLoadouts;
-import com.uncreated.civilized.networking.packets.RequestVisitorHospitality;
-import com.uncreated.civilized.networking.packets.SaveLoadoutRequest;
-import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
-import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
 import com.uncreated.civilized.networking.packets.BuildingPlacementRejected;
 import com.uncreated.civilized.networking.packets.BuyItem;
 import com.uncreated.civilized.networking.packets.CheckUpgradeRequirements;
 import com.uncreated.civilized.networking.packets.CreateNewBuilding;
+import com.uncreated.civilized.networking.packets.ListSettlementLoadouts;
+import com.uncreated.civilized.networking.packets.ListSoldierEquipment;
+import com.uncreated.civilized.networking.packets.LoadoutSavedResult;
+import com.uncreated.civilized.networking.packets.NotificationToast;
 import com.uncreated.civilized.networking.packets.OpenEstablishBuildingScreen;
 import com.uncreated.civilized.networking.packets.PreviewProductionBill;
-import com.uncreated.civilized.networking.packets.RequestEstablishBuilding;
-import com.uncreated.civilized.networking.packets.UpgradeBuilding;
-import com.uncreated.civilized.networking.packets.StartFestival;
-import com.uncreated.civilized.networking.packets.RequirementsChecked;
 import com.uncreated.civilized.networking.packets.ProductionBillPreview;
-import com.uncreated.civilized.networking.packets.SaveProductionBill;
+import com.uncreated.civilized.networking.packets.RequestEstablishBuilding;
+import com.uncreated.civilized.networking.packets.RequestSettlementLoadouts;
+import com.uncreated.civilized.networking.packets.RequestSoldierEquipment;
+import com.uncreated.civilized.networking.packets.RequestVisitorHospitality;
+import com.uncreated.civilized.networking.packets.RequirementsChecked;
 import com.uncreated.civilized.networking.packets.RunDialogueAction;
+import com.uncreated.civilized.networking.packets.SaveLoadoutRequest;
+import com.uncreated.civilized.networking.packets.SaveProductionBill;
 import com.uncreated.civilized.networking.packets.SellItem;
 import com.uncreated.civilized.networking.packets.SetEyeDropperSlotItem;
-import com.uncreated.civilized.networking.packets.NotificationToast;
 import com.uncreated.civilized.networking.packets.SetSettlementAccessLevel;
 import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
+import com.uncreated.civilized.networking.packets.StartFestival;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
-
+import com.uncreated.civilized.networking.packets.UpgradeBuilding;
+import com.uncreated.civilized.networking.packets.VisitorHospitalityResponse;
+import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
+import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
+import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class PacketRegistry {
@@ -110,32 +113,29 @@ public class PacketRegistry {
       registrar.playToClient(
             BuildingPlacementRejected.TYPE,
             BuildingPlacementRejected.STREAM_CODEC,
-            ClientPacketHandlers::receiveBuildingPlacementRejected);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveBuildingPlacementRejected));
 
       registrar.playToClient(
             BuildingDetected.TYPE,
             BuildingDetected.STREAM_CODEC,
-            ClientPacketHandlers::receiveBuildingDetected);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveBuildingDetected));
 
       registrar.playToClient(
             VisualizeBoundsInstruction.TYPE,
             VisualizeBoundsInstruction.STREAM_CODEC,
-            ClientPacketHandlers::receiveShowBoundsDetection);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveShowBoundsDetection));
 
       registrar.playToClient(
             OpenEstablishBuildingScreen.TYPE,
             OpenEstablishBuildingScreen.STREAM_CODEC,
-            ClientPacketHandlers::openEstablishBuildingScreen);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::openEstablishBuildingScreen));
 
       registrar.playToServer(
             UpgradeBuilding.TYPE,
             UpgradeBuilding.STREAM_CODEC,
             UpgradeBuilding::serverReceiveUpgradeBuilding);
 
-      registrar.playToServer(
-            StartFestival.TYPE,
-            StartFestival.STREAM_CODEC,
-            StartFestival::serverReceiveStartFestival);
+      registrar.playToServer(StartFestival.TYPE, StartFestival.STREAM_CODEC, StartFestival::serverReceiveStartFestival);
 
       registrar.playToServer(
             CheckUpgradeRequirements.TYPE,
@@ -145,7 +145,7 @@ public class PacketRegistry {
       registrar.playToClient(
             RequirementsChecked.TYPE,
             RequirementsChecked.STREAM_CODEC,
-            ClientPacketHandlers::receiveRequirementsChecked);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveRequirementsChecked));
 
       registrar.playToServer(
             SetEyeDropperSlotItem.TYPE,
@@ -165,7 +165,7 @@ public class PacketRegistry {
       registrar.playToClient(
             ProductionBillPreview.TYPE,
             ProductionBillPreview.STREAM_CODEC,
-            ClientPacketHandlers::receiveProductionBillPreview);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveProductionBillPreview));
 
       registrar.playToServer(
             SaveProductionBill.TYPE,
@@ -180,22 +180,16 @@ public class PacketRegistry {
       registrar.playToClient(
             NotificationToast.TYPE,
             NotificationToast.STREAM_CODEC,
-            ClientPacketHandlers::receiveNotificationToast);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveNotificationToast));
 
       registrar.playToClient(
             SettlementAccessLevelDenied.TYPE,
             SettlementAccessLevelDenied.STREAM_CODEC,
-            ClientPacketHandlers::receiveSettlementAccessLevelDenied);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveSettlementAccessLevelDenied));
 
-      registrar.playToServer(
-            BuyItem.TYPE,
-            BuyItem.STREAM_CODEC,
-            BuyItem::serverReceiveBuyItem);
+      registrar.playToServer(BuyItem.TYPE, BuyItem.STREAM_CODEC, BuyItem::serverReceiveBuyItem);
 
-      registrar.playToServer(
-              SellItem.TYPE,
-              SellItem.STREAM_CODEC,
-              SellItem::serverReceiveSellItem);
+      registrar.playToServer(SellItem.TYPE, SellItem.STREAM_CODEC, SellItem::serverReceiveSellItem);
 
       registrar.playToServer(
             RunDialogueAction.TYPE,
@@ -205,7 +199,7 @@ public class PacketRegistry {
       registrar.playToClient(
             VisitorHospitalityUpdated.TYPE,
             VisitorHospitalityUpdated.STREAM_CODEC,
-            ClientPacketHandlers::receiveVisitorHospitalityUpdated);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveVisitorHospitalityUpdated));
 
       registrar.playToServer(
             RequestVisitorHospitality.TYPE,
@@ -215,61 +209,74 @@ public class PacketRegistry {
       registrar.playToClient(
             VisitorHospitalityResponse.TYPE,
             VisitorHospitalityResponse.STREAM_CODEC,
-            ClientPacketHandlers::receiveListVisitorHospitality);
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveListVisitorHospitality));
 
       registrar.playToClient(
-              TradeSlotUpdated.TYPE,
-              TradeSlotUpdated.STREAM_CODEC,
-              ClientPacketHandlers::receiveTradeSlotUpdated);
+            TradeSlotUpdated.TYPE,
+            TradeSlotUpdated.STREAM_CODEC,
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveTradeSlotUpdated));
 
       registrar.playToServer(
-              RequestSettlementLoadouts.TYPE,
-              RequestSettlementLoadouts.STREAM_CODEC,
-              RequestSettlementLoadouts::serverReceiveRequest);
+            RequestSettlementLoadouts.TYPE,
+            RequestSettlementLoadouts.STREAM_CODEC,
+            RequestSettlementLoadouts::serverReceiveRequest);
 
       registrar.playToClient(
-              ListSettlementLoadouts.TYPE,
-              ListSettlementLoadouts.STREAM_CODEC,
-              ClientPacketHandlers::receiveListSettlementLoadouts);
+            ListSettlementLoadouts.TYPE,
+            ListSettlementLoadouts.STREAM_CODEC,
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveListSettlementLoadouts));
 
       registrar.playToServer(
-              SaveLoadoutRequest.TYPE,
-              SaveLoadoutRequest.STREAM_CODEC,
-              SaveLoadoutRequest::serverSaveLoadoutRequest);
+            SaveLoadoutRequest.TYPE,
+            SaveLoadoutRequest.STREAM_CODEC,
+            SaveLoadoutRequest::serverSaveLoadoutRequest);
 
       registrar.playToClient(
-              LoadoutSavedResult.TYPE,
-              LoadoutSavedResult.STREAM_CODEC,
-              ClientPacketHandlers::receiveLoadoutSavedResult);
+            LoadoutSavedResult.TYPE,
+            LoadoutSavedResult.STREAM_CODEC,
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveLoadoutSavedResult));
 
       registrar.playToServer(
-              AssignWorkAreaRequest.TYPE,
-              AssignWorkAreaRequest.STREAM_CODEC,
-              AssignWorkAreaRequest::serverReceiveRequest);
+            AssignWorkAreaRequest.TYPE,
+            AssignWorkAreaRequest.STREAM_CODEC,
+            AssignWorkAreaRequest::serverReceiveRequest);
 
       registrar.playToServer(
-              AssignWorkerRequest.TYPE,
-              AssignWorkerRequest.STREAM_CODEC,
-              AssignWorkerRequest::serverReceiveRequest);
+            AssignWorkerRequest.TYPE,
+            AssignWorkerRequest.STREAM_CODEC,
+            AssignWorkerRequest::serverReceiveRequest);
 
       registrar.playToServer(
-              AssignLoadoutRequest.TYPE,
-              AssignLoadoutRequest.STREAM_CODEC,
-              AssignLoadoutRequest::serverReceiveRequest);
+            AssignLoadoutRequest.TYPE,
+            AssignLoadoutRequest.STREAM_CODEC,
+            AssignLoadoutRequest::serverReceiveRequest);
 
       registrar.playToServer(
-              AssignWorkShiftRequest.TYPE,
-              AssignWorkShiftRequest.STREAM_CODEC,
-              AssignWorkShiftRequest::serverReceiveRequest);
+            AssignWorkShiftRequest.TYPE,
+            AssignWorkShiftRequest.STREAM_CODEC,
+            AssignWorkShiftRequest::serverReceiveRequest);
 
       registrar.playToServer(
-              RequestSoldierEquipment.TYPE,
-              RequestSoldierEquipment.STREAM_CODEC,
-              RequestSoldierEquipment::serverReceiveRequest);
+            RequestSoldierEquipment.TYPE,
+            RequestSoldierEquipment.STREAM_CODEC,
+            RequestSoldierEquipment::serverReceiveRequest);
 
       registrar.playToClient(
-              ListSoldierEquipment.TYPE,
-              ListSoldierEquipment.STREAM_CODEC,
-              ClientPacketHandlers::receiveListSoldierEquipment);
+            ListSoldierEquipment.TYPE,
+            ListSoldierEquipment.STREAM_CODEC,
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveListSoldierEquipment));
+   }
+
+   /**
+    * This invoker method is necessary because directly calling {@code ClientPacketHandlers::someMethod} causes a crash
+    * on a dedicated server because the compiled code ends up referencing {@link ClientPacketHandlers} directly in this
+    * class. Using an explicit lambda gets around the crash because the compiled code does not do this. We could also
+    * directly call the inner lambda each time, but this ends up being an extremely brittle artifact since Intellij
+    * suggests to always replace them with a method reference, which would add back the dedicated server crash.
+    * Therefore, this invoker method is preferred for intentionality.
+    */
+   private static <T extends CustomPacketPayload> IPayloadHandler<T> invokeClientPacketHandler(
+         Supplier<IPayloadHandler<T>> handler) {
+      return (packet, context) -> handler.get().handle(packet, context);
    }
 }

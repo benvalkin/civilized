@@ -12,7 +12,7 @@ public class MemoryMoodModifierFactory {
    private final Component translation;
    private final float daysToExpire;
 
-   public MemoryMoodModifierFactory(String key, int value, Component translation, int daysToExpire) {
+   public MemoryMoodModifierFactory(String key, int value, Component translation, float daysToExpire) {
       this.key = key;
       this.value = value;
       this.translation = translation;
