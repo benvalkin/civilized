@@ -94,7 +94,7 @@ public class MineStoneBlocks extends WorkTaskBehaviour {
    protected void start(ServerLevel level, CivilizedVillager villager, long gameTime) {
       super.start(level, villager, gameTime);
       int miningLevel = villager.getInfo().getSkills().getLevel(VillagerSkill.MINING);
-      int blocksPerDay = SkillEffects.getAttemptedBlocksMinedPerDay(miningLevel, handHeld);
+      int blocksPerDay = SkillEffects.getAttemptedBlocksQuarriedPerDay(miningLevel, handHeld);
       hitIntervalTicks = SkillEffects.convertToTicks(blocksPerDay) / HITS_PER_BLOCK;
       mineBlocks = false;
       travelHelper = new MediumDistanceTravelTask(villager, getWorksite().getBuilding().getBlockPos(), 2);
