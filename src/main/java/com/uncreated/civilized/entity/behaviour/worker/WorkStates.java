@@ -16,6 +16,7 @@ public class WorkStates {
    public static final BehaviourState HARVESTING_HONEY = new BehaviourState("harvesting_honey");
    public static final BehaviourState CUTTING_DOWN_TREES = new BehaviourState("cutting_down_trees");
    public static final BehaviourState MINING_ORES = new BehaviourState("mining_ores");
+   public static final BehaviourState MINING_STONE = new BehaviourState("mining_stone");
    public static final BehaviourState HARVESTING_CROPS = new BehaviourState("harvesting_crops");
    public static final BehaviourState PLANTING_CROPS = new BehaviourState("planting_crops");
    public static final BehaviourState MONITOR_WORKSITE = new BehaviourState("monitor_worksite");

@@ -51,7 +51,7 @@ public class MineOres extends WorkTaskBehaviour {
 
    private int minerMaxYield = 2; // max ore item yield per ore block mined
 
-   private boolean foundOres = false;
+   private boolean minedBlocks = false;
    private final Map<BlockPos, Long> recentlyMinedBlocks = new HashMap<>();
    private final Deque<BlockPos> vein = new ArrayDeque<>();
    private ItemStack handHeld;
@@ -113,7 +113,7 @@ public class MineOres extends WorkTaskBehaviour {
       int miningLevel = villager.getInfo().getSkills().getLevel(VillagerSkill.MINING);
       int blocksPerDay = SkillEffects.getAttemptedBlocksMinedPerDay(miningLevel, handHeld);
       hitIntervalTicks = SkillEffects.convertToTicks(blocksPerDay) / HITS_PER_BLOCK;
-      foundOres = false;
+      minedBlocks = false;
       travelHelper = new MediumDistanceTravelTask(villager, getWorksite().getBuilding().getBlockPos(), 2);
       villager.getEquipment().showInMainHand(handHeld);
    }
@@ -124,7 +124,7 @@ public class MineOres extends WorkTaskBehaviour {
 
       villager.getEquipment().stopShowingInMainHand();
 
-      if (foundOres)
+      if (minedBlocks)
          goDropOffWorkOutputAtWorkBuilding(villager);
    }
 
@@ -225,7 +225,7 @@ public class MineOres extends WorkTaskBehaviour {
       for (ItemStack drop : Block.getDrops(blockState, level, toMine, null)) {
          drop.setCount(Math.min(drop.getCount(), minerMaxYield));
          villager.getInventory().addItem(drop);
-         foundOres = true;
+         minedBlocks = true;
       }
       gainAccumulatedWorkXp(villager);
    }
