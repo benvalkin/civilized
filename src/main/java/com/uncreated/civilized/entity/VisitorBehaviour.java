@@ -13,14 +13,11 @@ import com.uncreated.civilized.core.villagerinfo.inactive.visitor.ServerRecurrin
 import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
-import com.uncreated.civilized.ui.menu.villager.VillagerMenu;
 
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class VisitorBehaviour extends VillagerRoleBehaviour {
 
@@ -209,13 +206,6 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
    }
 
    private void hospitalityChanged() {
-      if (!(villager.level() instanceof ServerLevel level))
-         return;
-
-      VisitorHospitalityUpdated packet = new VisitorHospitalityUpdated(villager.getId(), hospitality);
-      for (ServerPlayer player : level.players()) {
-         if (player.containerMenu instanceof VillagerMenu menu && menu.getVillager() == villager)
-            PacketDistributor.sendToPlayer(player, packet);
-      }
+      villager.sendPacketToInteractingPlayers(new VisitorHospitalityUpdated(villager.getId(), hospitality));
    }
 }

@@ -60,6 +60,7 @@ import com.uncreated.civilized.entity.stats.EyeTextureRegistry;
 import com.uncreated.civilized.entity.stats.HairTextureRegistry;
 import com.uncreated.civilized.entity.stats.SkinTextureRegistry;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
+import com.uncreated.civilized.ui.menu.villager.VillagerMenu;
 import com.uncreated.civilized.ui.menu.villager.VillagerScreenOpener;
 
 import lombok.Getter;
@@ -71,6 +72,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -113,6 +115,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @Log4j2
 public class CivilizedVillager extends AgeableMob
@@ -852,6 +855,17 @@ public class CivilizedVillager extends AgeableMob
 
    public boolean isSpeakingToPlayer() {
       return getBrain().isActive(AIRegistry.A_SPEAK_TO_PLAYER.get());
+   }
+
+   /** Sends a packet to every player who has this villager's screen open. */
+   public void sendPacketToInteractingPlayers(CustomPacketPayload packet) {
+      if (!(level() instanceof ServerLevel serverLevel))
+         return;
+
+      for (ServerPlayer player : serverLevel.players()) {
+         if (player.containerMenu instanceof VillagerMenu menu && menu.getVillager() == this)
+            PacketDistributor.sendToPlayer(player, packet);
+      }
    }
 
    public void goSpeakToPlayer(Player player) {

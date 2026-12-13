@@ -10,6 +10,7 @@ import com.uncreated.civilized.core.villagerinfo.skills.SkillValue;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.VillagerHunger;
+import com.uncreated.civilized.ui.components.widget.MoodBarWidget;
 import com.uncreated.civilized.ui.components.widget.SkillWidget;
 import com.uncreated.civilized.ui.style.Colors;
 
@@ -31,6 +32,7 @@ public class VillagerInfoCardWidget extends AbstractWidget {
    private static final int ICON_SIZE = 9;
    private static final int ICON_SPACING = 8;
    private static final int ICON_ROW_GAP = 2;
+   private static final int MOOD_GAP = 4;
    private static final int SKILLS_SHOWN = 4;
    private static final int SKILL_INDENT = 4;
 
@@ -43,6 +45,7 @@ public class VillagerInfoCardWidget extends AbstractWidget {
 
    private final Font font;
    private final CivilizedVillager villager;
+   private final MoodBarWidget moodBar;
    private final List<SkillWidget> skillRows = new ArrayList<>();
 
    /**
@@ -54,19 +57,29 @@ public class VillagerInfoCardWidget extends AbstractWidget {
       this.font = font;
       this.villager = villager;
       setY(bottom - height);
+      moodBar = createMoodBar();
       createSkillRows();
    }
 
    /**
-    * Combined pixel height of the following child widgets stacked below each other: Name and title, then health and
-    * hunger, then the skills heading and the list of skills.
+    * Combined pixel height of the following child widgets stacked below each other: Name and title, then health, hunger
+    * and mood, then the skills heading and the list of skills.
     */
    private static int heightFor(Font font) {
       return skillListY(font) + SkillWidget.heightFor(font) * SKILLS_SHOWN + PADDING;
    }
 
    private static int skillListY(Font font) {
-      return PADDING + font.lineHeight * 2 + SECTION_GAP + ICON_SIZE * 2 + ICON_ROW_GAP + SECTION_GAP + font.lineHeight;
+      return iconRowsBottom(font) + MOOD_GAP + MoodBarWidget.heightFor(font) + SECTION_GAP + font.lineHeight;
+   }
+
+   private static int iconRowsBottom(Font font) {
+      return PADDING + font.lineHeight * 2 + SECTION_GAP + ICON_SIZE * 2 + ICON_ROW_GAP;
+   }
+
+   private MoodBarWidget createMoodBar() {
+      int y = getY() + iconRowsBottom(font) + MOOD_GAP;
+      return new MoodBarWidget(font, getX() + PADDING, y, width - PADDING * 2, villager);
    }
 
    private void createSkillRows() {
@@ -74,13 +87,7 @@ public class VillagerInfoCardWidget extends AbstractWidget {
       int y = getY() + skillListY(font);
       int rowWidth = getRight() - PADDING - x;
       for (CapableSkillValue skill : findBestSkills(villager.getInfo().getSkills())) {
-         skillRows.add(
-               new SkillWidget(
-                     font,
-                     x,
-                     y,
-                     rowWidth,
-                     new SkillValue(skill.skill(), skill.totalXp())));
+         skillRows.add(new SkillWidget(font, x, y, rowWidth, new SkillValue(skill.skill(), skill.totalXp())));
          y += SkillWidget.heightFor(font);
       }
 
@@ -107,7 +114,7 @@ public class VillagerInfoCardWidget extends AbstractWidget {
       int y = getY() + PADDING;
       int centreX = getX() + width / 2;
 
-      graphics.drawCenteredString(font, info.getFirstName(), centreX, y, Colors.MENU_TEXT_VILLAGER_DIALOGUE);
+      graphics.drawCenteredString(font, info.getFirstName(), centreX, y, Colors.TEXT_LIGHT);
       y += font.lineHeight;
       graphics.drawCenteredString(
             font,
@@ -120,11 +127,14 @@ public class VillagerInfoCardWidget extends AbstractWidget {
       renderHealth(graphics, x, y);
       y += ICON_SIZE + ICON_ROW_GAP;
       renderHunger(graphics, x, y);
-      y += ICON_SIZE + SECTION_GAP;
+      y += ICON_SIZE + MOOD_GAP + MoodBarWidget.heightFor(font) + SECTION_GAP;
+
+      moodBar.render(graphics, mouseX, mouseY, partialTick);
 
       graphics
-            .drawString(font, Component.translatable("menu.villager.skills"), x, y, Colors.MENU_TEXT_VILLAGER_DIALOGUE);
+            .drawString(font, Component.translatable("menu.villager.skills"), x, y, Colors.TEXT_LIGHT);
       skillRows.forEach(row -> row.render(graphics, mouseX, mouseY, partialTick));
+
    }
 
    private void renderHealth(GuiGraphics graphics, int x, int y) {

@@ -111,7 +111,7 @@ public class FamilyTab extends AVillagerPanelTab {
             Component.translatable("menu.villager.tab.family"),
             getX() + PADDING,
             getY() + PADDING,
-            Colors.MENU_TEXT_VILLAGER_DIALOGUE);
+            Colors.TEXT_LIGHT);
 
       if (family.isEmpty())
          graphics.drawString(

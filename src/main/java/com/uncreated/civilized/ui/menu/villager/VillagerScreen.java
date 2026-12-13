@@ -15,6 +15,7 @@ import com.uncreated.civilized.ui.components.SlotFrameRenderer;
 import com.uncreated.civilized.ui.menu.building.military.LoadoutSlotLayout;
 import com.uncreated.civilized.ui.menu.villager.tabs.DialogueTab;
 import com.uncreated.civilized.ui.menu.villager.tabs.FamilyTab;
+import com.uncreated.civilized.ui.menu.villager.tabs.MoodTab;
 import com.uncreated.civilized.ui.menu.villager.tabs.SkillsTab;
 import com.uncreated.civilized.ui.menu.villager.tabs.SoldierEquipmentTab;
 import com.uncreated.civilized.ui.style.Colors;
@@ -114,6 +115,14 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
             "skills",
             SkillsTab.class,
             () -> new SkillsTab(tabCoords, font, villager));
+      x += VillagerTabButton.SIZE + TAB_GAP;
+      addTabButton(
+            x,
+            y,
+            new ItemStack(Items.POPPY),
+            "mood",
+            MoodTab.class,
+            () -> new MoodTab(tabCoords, font, villager, menu.getContext()));
       x += VillagerTabButton.SIZE + TAB_GAP;
       if (VillagerMenu.shouldShowSoldierEquipmentTab(
             ClientSettlementPermissionStore.INSTANCE,
@@ -218,7 +227,7 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
                playerInventoryTitle,
                inventoryLabelX,
                inventoryLabelY,
-               Colors.MENU_TEXT_VILLAGER_DIALOGUE,
+               Colors.TEXT_LIGHT,
                false);
    }
 

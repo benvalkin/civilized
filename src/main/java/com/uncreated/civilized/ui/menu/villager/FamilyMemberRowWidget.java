@@ -43,7 +43,7 @@ public class FamilyMemberRowWidget extends AbstractWidget {
       // long names are cut short
       int nameX = getX() + NAME_X;
       String name = font.plainSubstrByWidth(member.info().getFullName(), titleX - TITLE_GAP - nameX);
-      graphics.drawString(font, name, nameX, textY, Colors.MENU_TEXT_VILLAGER_DIALOGUE);
+      graphics.drawString(font, name, nameX, textY, Colors.TEXT_LIGHT);
    }
 
    @Override

@@ -58,7 +58,7 @@ public class SkillsTab extends AVillagerPanelTab {
             Component.translatable("menu.villager.tab.skills"),
             getX() + PADDING,
             getY() + PADDING,
-            Colors.MENU_TEXT_VILLAGER_DIALOGUE);
+            Colors.TEXT_LIGHT);
 
       for (SkillWidget row : skillRows)
          row.render(graphics, mouseX, mouseY, partialTick);

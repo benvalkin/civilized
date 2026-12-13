@@ -16,7 +16,7 @@ public class SkillWidget extends AbstractWidget {
 
    private static final int ROW_GAP = 1;
    private static final int LEVEL_BAR_COLOR = 0x88444444;
-   private static final int LEVEL_BAR_TRACK_COLOUR = 0x77222222;
+   private static final int LEVEL_BAR_TRACK_COLOUR = 0x77000000;
    private static final int NEXT_LEVEL_BAR_HEIGHT = 1;
    private static final int NEXT_LEVEL_BAR_COLOUR = 0x44FFFFFF;
    /** Space between the skill's name and the bars. */

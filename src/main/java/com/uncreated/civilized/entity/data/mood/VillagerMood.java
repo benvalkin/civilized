@@ -1,12 +1,15 @@
 package com.uncreated.civilized.entity.data.mood;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 import com.uncreated.civilized.entity.CivilizedVillager;
+import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import lombok.experimental.Accessors;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -19,12 +22,13 @@ public class VillagerMood {
    public static final int MAX_MOOD = 100;
 
    private static final int TARGET_MOOD_UPDATE_INTERVAL_TICKS = 3 * 20;
-   private static final int CURRENT_MOOD_UPDATE_INTERVAL_TICKS = 3 * 20;
+   private static final int CURRENT_MOOD_UPDATE_INTERVAL_TICKS = 5 * 20;
 
    private final CivilizedVillager villager;
 
    private final Map<String, ActiveMoodModifier> activeConditionalModifiers;
    private final Map<String, ActiveMemoryMoodModifier> activeMemoryModifiers;
+   private List<ActiveMoodModifier> lastSentModifiers = List.of();
 
    private static final String FIELD_CURRENT_MOOD = "current_mood";
    private static final String FIELD_MOOD_MEMORIES = "mood_memories";
@@ -43,6 +47,12 @@ public class VillagerMood {
 
    public int targetMood() {
       return villager.getEntityData().get(CivilizedVillager.TARGET_MOOD);
+   }
+
+   public List<ActiveMoodModifier> allActiveModifiers() {
+      List<ActiveMoodModifier> modifiers = new ArrayList<>(activeConditionalModifiers.values());
+      modifiers.addAll(activeMemoryModifiers.values());
+      return modifiers;
    }
 
    /**
@@ -100,6 +110,7 @@ public class VillagerMood {
       if (staggeredTime % TARGET_MOOD_UPDATE_INTERVAL_TICKS == 0) {
 
          targetMood = recalculateTargetMood(dateTime);
+         replicateModifierChanges();
 
          if (targetMood != oldTargetMood)
             villager.getEntityData().set(CivilizedVillager.TARGET_MOOD, targetMood);
@@ -115,6 +126,15 @@ public class VillagerMood {
          if (currentMood != oldCurrentMood)
             villager.getEntityData().set(CivilizedVillager.CURRENT_MOOD, currentMood);
       }
+   }
+
+   private void replicateModifierChanges() {
+      List<ActiveMoodModifier> modifiers = allActiveModifiers();
+      if (modifiers.equals(lastSentModifiers))
+         return;
+
+      lastSentModifiers = modifiers;
+      villager.sendPacketToInteractingPlayers(new VillagerMoodModifiersUpdated(villager.getId(), modifiers));
    }
 
    private int recalculateTargetMood(long currentDayTime) {

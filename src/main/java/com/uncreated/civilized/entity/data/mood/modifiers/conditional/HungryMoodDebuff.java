@@ -7,8 +7,8 @@ import com.uncreated.civilized.entity.data.mood.ActiveMoodModifier;
 import com.uncreated.civilized.entity.data.mood.ConditionalMoodModifier;
 import net.minecraft.network.chat.Component;
 
-public class HungryMoodModifier extends ConditionalMoodModifier {
-   public HungryMoodModifier() {
+public class HungryMoodDebuff extends ConditionalMoodModifier {
+   public HungryMoodDebuff() {
       super("hungry");
    }
 

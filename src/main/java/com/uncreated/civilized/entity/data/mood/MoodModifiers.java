@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.uncreated.civilized.CivilizedMod;
-import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMoodModifier;
-
+import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMoodDebuff;
+import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -53,7 +53,8 @@ public class MoodModifiers {
          return modifier;
       }
 
-      public static final ConditionalMoodModifier HUNGRY = register(new HungryMoodModifier());
+      public static final ConditionalMoodModifier HUNGRY = register(new HungryMoodDebuff());
+      public static final ConditionalMoodModifier UNEMPLOYED = register(new UnemployedMoodDebuff());
    }
 
    public static class Memory {

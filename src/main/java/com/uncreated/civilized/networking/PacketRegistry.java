@@ -50,6 +50,7 @@ import com.uncreated.civilized.networking.packets.StartFestival;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
 import com.uncreated.civilized.networking.packets.UpgradeBuilding;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityResponse;
+import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
 import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -200,6 +201,11 @@ public class PacketRegistry {
             VisitorHospitalityUpdated.TYPE,
             VisitorHospitalityUpdated.STREAM_CODEC,
             invokeClientPacketHandler(() -> ClientPacketHandlers::receiveVisitorHospitalityUpdated));
+
+      registrar.playToClient(
+            VillagerMoodModifiersUpdated.TYPE,
+            VillagerMoodModifiersUpdated.STREAM_CODEC,
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveVillagerMoodModifiersUpdated));
 
       registrar.playToServer(
             RequestVisitorHospitality.TYPE,

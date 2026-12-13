@@ -157,7 +157,7 @@ public class DialogueBoxWidget extends AbstractContainerWidget {
                         + (staggerDone ? "\"" : ""));
       int y = getY() + PADDING;
       for (FormattedCharSequence line : font.split(speech, width - PADDING * 2)) {
-         graphics.drawString(font, line, getX() + PADDING, y, Colors.MENU_TEXT_VILLAGER_DIALOGUE, true);
+         graphics.drawString(font, line, getX() + PADDING, y, Colors.TEXT_LIGHT, true);
          y += font.lineHeight;
       }
 

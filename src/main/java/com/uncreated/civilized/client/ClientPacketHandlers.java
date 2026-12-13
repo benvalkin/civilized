@@ -7,7 +7,6 @@ import com.uncreated.civilized.client.toast.SettlementNotificationToast;
 import com.uncreated.civilized.networking.packets.BuildingDetected;
 import com.uncreated.civilized.networking.packets.BuildingPlacementRejected;
 import com.uncreated.civilized.networking.packets.ListSettlementLoadouts;
-import com.uncreated.civilized.networking.packets.VisitorHospitalityResponse;
 import com.uncreated.civilized.networking.packets.ListSoldierEquipment;
 import com.uncreated.civilized.networking.packets.LoadoutSavedResult;
 import com.uncreated.civilized.networking.packets.NotificationToast;
@@ -16,6 +15,8 @@ import com.uncreated.civilized.networking.packets.ProductionBillPreview;
 import com.uncreated.civilized.networking.packets.RequirementsChecked;
 import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
+import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
+import com.uncreated.civilized.networking.packets.VisitorHospitalityResponse;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
 import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
 import com.uncreated.civilized.ui.menu.building.ABuildingMenuScreen;
@@ -28,8 +29,9 @@ import com.uncreated.civilized.ui.menu.building.residence.artisan.EditProduction
 import com.uncreated.civilized.ui.menu.building.townhall.tabs.ManagePermissionsTab;
 import com.uncreated.civilized.ui.menu.trading.TradingMenuScreen;
 import com.uncreated.civilized.ui.menu.villager.VillagerMenu;
+import com.uncreated.civilized.ui.menu.villager.VillagerScreen;
+import com.uncreated.civilized.ui.menu.villager.tabs.MoodTab;
 import com.uncreated.civilized.ui.tabs.ITabHost;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
@@ -135,6 +137,20 @@ public final class ClientPacketHandlers {
       if (context.player().containerMenu instanceof VillagerMenu menu
             && menu.getVillager().getId() == packet.villagerEntityId() && menu.getContext().hospitality() != null)
          menu.getContext().hospitality().copyFrom(packet.hospitality());
+   }
+
+   public static void receiveVillagerMoodModifiersUpdated(
+         VillagerMoodModifiersUpdated packet,
+         IPayloadContext context) {
+      if (!(context.player().containerMenu instanceof VillagerMenu menu)
+            || menu.getVillager().getId() != packet.villagerEntityId())
+         return;
+
+      menu.getContext().moodModifiers(packet.modifiers());
+
+      if (Minecraft.getInstance().screen instanceof VillagerScreen screen
+            && screen.getCurrentTab() instanceof MoodTab moodTab)
+         moodTab.refresh();
    }
 
    public static void receiveListVisitorHospitality(VisitorHospitalityResponse packet, IPayloadContext context) {

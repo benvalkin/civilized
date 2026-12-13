@@ -3,7 +3,7 @@ package com.uncreated.civilized.ui.style;
 public class Colors {
 
    public final static int MENU_TEXT_DARK = 0x404040;
-   public final static int MENU_TEXT_VILLAGER_DIALOGUE = 0xffffff;
+   public final static int TEXT_LIGHT = 0xffffff;
    public final static int MENU_TEXT_VILLAGER_DIALOGUE_ACTION = 0xdbd1b8;
 
    public static final int TEXT_LIGHT_MUTED = 0xababab;
@@ -13,8 +13,8 @@ public class Colors {
    public static final int TIME = 0xc2f9ff;
 
    public static final int SKILL_INCAPABLE = TEXT_DARK_MUTED;
-   public static final int SKILL_UNSKILLED = 0x999999;
-   public static final int SKILL_COMPETENT = MENU_TEXT_VILLAGER_DIALOGUE;
+   public static final int SKILL_UNSKILLED = 0xBBBBBB;
+   public static final int SKILL_COMPETENT = TEXT_LIGHT;
    public static final int SKILL_HIGHLY_SKILLED = 0xfff3c2;
    public static final int SKILL_MASTER = 0xffe78a;
    public static final int SKILL_LEVEL_UP = SKILL_HIGHLY_SKILLED;
@@ -26,6 +26,10 @@ public class Colors {
    public static final int QUALITY_EXCELLENT = 0x809dff;
    public static final int QUALITY_MASTERWORK = 0x9580ff;
    public static final int QUALITY_LEGENDARY = 0xffd473;
+
+   public static final int MOOD_HAPPY = 0x72a5c4;
+   public static final int MOOD_NEUTRAL = 0x789695;
+   public static final int MOOD_UNHAPPY = 0x947e76;
 
    public final static int VALIDATION_ERROR = 0xebb2b2;
    public final static int VALIDATION_SUCCESS = 0xc5edcc;

@@ -86,7 +86,7 @@ public class SoldierEquipmentTab extends AVillagerPanelTab implements ILoadoutLi
             Component.translatable("menu.villager.tab.equipment"),
             columnX,
             getY() + PADDING,
-            Colors.MENU_TEXT_VILLAGER_DIALOGUE);
+            Colors.TEXT_LIGHT);
 
       int labelY = getY() + LOADOUT_Y + (LoadoutSelectorWidget.SELECTOR_HEIGHT - font.lineHeight) / 2 + 1;
       graphics.drawString(font, loadoutLabel(), columnX, labelY, Colors.TEXT_LIGHT_MUTED);
