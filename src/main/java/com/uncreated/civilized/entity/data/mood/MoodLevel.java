@@ -11,9 +11,9 @@ public enum MoodLevel {
          return HAPPY;
       else if (moodValue >= 60)
          return CONTENT;
-      else if (moodValue >= 45)
+      else if (moodValue >= 40)
          return NEUTRAL;
-      else if (moodValue >= 30)
+      else if (moodValue >= 20)
          return AGITATED;
       else
          return UNHAPPY;

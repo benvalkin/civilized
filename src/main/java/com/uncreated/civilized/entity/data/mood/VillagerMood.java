@@ -18,7 +18,7 @@ import net.minecraft.nbt.Tag;
 @Accessors(fluent = true)
 public class VillagerMood {
 
-   public static final int BASE_MOOD = 50;
+   public static final int BASE_MOOD = 40;
    public static final int MAX_MOOD = 100;
 
    private static final int TARGET_MOOD_UPDATE_INTERVAL_TICKS = 3 * 20;
