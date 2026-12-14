@@ -25,12 +25,16 @@ public class VillagerHunger {
    private static final String FIELD_SATURATION = "saturation";
    private static final String FIELD_EXHAUSTION = "exhaustion";
    private static final String FIELD_HUNGRY_START_TIME = "hungry_start_time";
+   private static final String FIELD_TICKS_SPENT_STARVING = "ticks_spent_starving";
    private final CivilizedVillager villager;
    @Nullable
    private Vec3 lastPos;
    @Getter
    @Setter
    private float exhaustion;
+   /** Only counts while the villager is loaded. Server-side only. */
+   @Getter
+   private int ticksSpentStarving;
 
    public VillagerHunger(CivilizedVillager villager) {
       this.villager = villager;
@@ -47,6 +51,7 @@ public class VillagerHunger {
    public boolean isHungry() {
       return hunger() <= HUNGRY_THRESHOLD;
    }
+
    public boolean isVeryHungry() {
       return hunger() <= VERY_HUNGRY_THRESHOLD;
    }
@@ -71,6 +76,7 @@ public class VillagerHunger {
       tag.putInt(FIELD_SATURATION, saturation());
       tag.putFloat(FIELD_EXHAUSTION, exhaustion);
       tag.putLong(FIELD_HUNGRY_START_TIME, villager.getEntityData().get(CivilizedVillager.HUNGRY_START_TIME));
+      tag.putInt(FIELD_TICKS_SPENT_STARVING, ticksSpentStarving);
    }
 
    public void load(CompoundTag tag) {
@@ -81,6 +87,7 @@ public class VillagerHunger {
       villager.getEntityData().set(CivilizedVillager.SATURATION, tag.getInt(FIELD_SATURATION));
       exhaustion = tag.getFloat(FIELD_EXHAUSTION);
       villager.getEntityData().set(CivilizedVillager.HUNGRY_START_TIME, tag.getLong(FIELD_HUNGRY_START_TIME));
+      ticksSpentStarving = tag.getInt(FIELD_TICKS_SPENT_STARVING);
    }
 
    public void eat(FoodProperties food) {
@@ -131,6 +138,8 @@ public class VillagerHunger {
       } else if (hungryStartTime != -1) {
          villager.getEntityData().set(CivilizedVillager.HUNGRY_START_TIME, -1L);
       }
+
+      ticksSpentStarving = hunger <= 0 ? ticksSpentStarving + 1 : 0;
 
       if (saturation != oldsaturation)
          villager.getEntityData().set(CivilizedVillager.SATURATION, saturation);
