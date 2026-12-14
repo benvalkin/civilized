@@ -9,17 +9,24 @@ public class MemoryMoodModifierFactory {
    @Getter
    private final String key;
    private final int value;
-   private final Component translation;
+   private final Component headline;
+   private final Component description;
    private final float daysToExpire;
 
-   public MemoryMoodModifierFactory(String key, int value, Component translation, float daysToExpire) {
+   public MemoryMoodModifierFactory(
+         String key,
+         int value,
+         Component headline,
+         Component description,
+         float daysToExpire) {
       this.key = key;
       this.value = value;
-      this.translation = translation;
+      this.headline = headline;
+      this.description = description;
       this.daysToExpire = daysToExpire;
    }
 
    public ActiveMemoryMoodModifier create(long currentDayTime) {
-      return new ActiveMemoryMoodModifier(key, value, translation, currentDayTime, daysToExpire);
+      return new ActiveMemoryMoodModifier(key, value, headline, description, currentDayTime, daysToExpire);
    }
 }

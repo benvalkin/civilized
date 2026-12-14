@@ -78,6 +78,7 @@ public class MoodModifiers {
                         "fine_meal",
                         5,
                         Component.translatable("villager.mood.modifier.fine_meal"),
+                        Component.translatable("villager.mood.modifier.fine_meal.description"),
                         1));
       public static final MemoryMoodModifierFactory LAVISH_MEAL =
             register(
@@ -85,6 +86,7 @@ public class MoodModifiers {
                         "lavish_meal",
                         10,
                         Component.translatable("villager.mood.modifier.lavish_meal"),
+                        Component.translatable("villager.mood.modifier.lavish_meal.description"),
                         1));
    }
 }

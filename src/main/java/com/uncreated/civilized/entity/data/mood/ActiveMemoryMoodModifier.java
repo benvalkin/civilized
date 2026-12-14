@@ -11,8 +11,14 @@ public class ActiveMemoryMoodModifier extends ActiveMoodModifier {
    private final long startDayTime;
    private final float daysToExpire;
 
-   public ActiveMemoryMoodModifier(String key, int value, Component translation, long startDayTime, float daysToExpire) {
-      super(key, value, translation);
+   public ActiveMemoryMoodModifier(
+         String key,
+         int value,
+         Component headline,
+         Component description,
+         long startDayTime,
+         float daysToExpire) {
+      super(key, value, headline, description);
       this.startDayTime = startDayTime;
       this.daysToExpire = daysToExpire;
    }

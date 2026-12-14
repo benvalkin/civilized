@@ -20,7 +20,11 @@ public class UnemployedMoodDebuff extends ConditionalMoodModifier {
       if (villager.getInfo().getOccupation().is(VillagerOccupations.UNEMPLOYED)
             && villager.getInfo().getNpcRole().is(VillagerNpcRoles.CITIZEN) && !villager.getInfo().isChild()
             && !villager.getInfo().isHomemaker())
-         return ActiveMoodModifier.of(key, -6, Component.translatable("villager.mood.modifier.unemployed"));
+         return ActiveMoodModifier.of(
+               key,
+               -6,
+               Component.translatable("villager.mood.modifier.unemployed"),
+               Component.translatable("villager.mood.modifier.unemployed.description"));
 
       return ActiveMoodModifier.none();
    }

@@ -5,6 +5,7 @@ import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 
 public class MoodModifierRowWidget extends AbstractWidget {
@@ -19,6 +20,7 @@ public class MoodModifierRowWidget extends AbstractWidget {
       super(x, y, width, HEIGHT, modifier.headline());
       this.font = font;
       this.modifier = modifier;
+      setTooltip(Tooltip.create(modifier.description()));
    }
 
    @Override
