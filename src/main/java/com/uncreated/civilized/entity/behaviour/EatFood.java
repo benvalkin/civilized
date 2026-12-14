@@ -17,6 +17,8 @@ import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeT
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
+import com.uncreated.civilized.entity.data.mood.MoodModifiers;
+import com.uncreated.civilized.entity.data.mood.VillagerMood;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 
 import lombok.extern.log4j.Log4j2;
@@ -41,6 +43,8 @@ public class EatFood extends StatefulBehaviour {
 
    private static final String FOOD_RESERVATION_NAME = "food";
    private static final int PARTICLES_PER_BITE = 5;
+   private static final int FINE_MEAL_NUTRITION = 7;
+   private static final int LAVISH_MEAL_NUTRITION = 10;
 
    /** Fetching one item at a time keeps villagers from hoarding food that others in the settlement could eat. */
    private static final InventoryStockRequirement FOOD_REQUIREMENT =
@@ -236,8 +240,21 @@ public class EatFood extends StatefulBehaviour {
       eatingFood = ItemStack.EMPTY;
       putAway(level, villager, leftover);
 
-      if (foodProperties != null)
+      if (foodProperties != null) {
          villager.getHunger().eat(foodProperties);
+         rememberMeal(villager.getMood(), foodProperties);
+      }
+   }
+
+   private void rememberMeal(VillagerMood mood, FoodProperties food) {
+      if (food.nutrition() >= LAVISH_MEAL_NUTRITION) {
+         mood.removeMemory(MoodModifiers.Memory.FINE_MEAL);
+         mood.addMemory(MoodModifiers.Memory.LAVISH_MEAL);
+         return;
+      }
+
+      if (food.nutrition() >= FINE_MEAL_NUTRITION && !mood.hasMemory(MoodModifiers.Memory.LAVISH_MEAL))
+         mood.addMemory(MoodModifiers.Memory.FINE_MEAL);
    }
 
    private void putAway(ServerLevel level, CivilizedVillager villager, ItemStack item) {

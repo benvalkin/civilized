@@ -63,6 +63,14 @@ public class VillagerMood {
       activeMemoryModifiers.put(memory.key(), memory.create(villager.level().getDayTime()));
    }
 
+   public void removeMemory(MemoryMoodModifierFactory memory) {
+      activeMemoryModifiers.remove(memory.key());
+   }
+
+   public boolean hasMemory(MemoryMoodModifierFactory memory) {
+      return activeMemoryModifiers.containsKey(memory.key());
+   }
+
    public void save(CompoundTag tag) {
       tag.putInt(FIELD_CURRENT_MOOD, currentMood());
 

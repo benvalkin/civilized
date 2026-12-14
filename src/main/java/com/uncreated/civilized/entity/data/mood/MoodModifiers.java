@@ -7,8 +7,10 @@ import java.util.List;
 
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMoodDebuff;
+import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
 import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -55,6 +57,7 @@ public class MoodModifiers {
 
       public static final ConditionalMoodModifier HUNGRY = register(new HungryMoodDebuff());
       public static final ConditionalMoodModifier UNEMPLOYED = register(new UnemployedMoodDebuff());
+      public static final ConditionalMoodModifier PARTNER = register(new PartnerMoodBuff());
    }
 
    public static class Memory {
@@ -68,5 +71,20 @@ public class MoodModifiers {
          ALL.add(memory);
          return memory;
       }
+
+      public static final MemoryMoodModifierFactory FINE_MEAL =
+            register(
+                  new MemoryMoodModifierFactory(
+                        "fine_meal",
+                        5,
+                        Component.translatable("villager.mood.modifier.fine_meal"),
+                        1));
+      public static final MemoryMoodModifierFactory LAVISH_MEAL =
+            register(
+                  new MemoryMoodModifierFactory(
+                        "lavish_meal",
+                        10,
+                        Component.translatable("villager.mood.modifier.lavish_meal"),
+                        1));
    }
 }

@@ -18,27 +18,33 @@ import net.minecraft.network.codec.StreamCodec;
 public class ActiveMoodModifier {
 
    public static final StreamCodec<RegistryFriendlyByteBuf, List<ActiveMoodModifier>> LIST_STREAM_CODEC =
-         StreamCodec.composite(
-               ByteBufCodecs.STRING_UTF8,
-               ActiveMoodModifier::key,
-               ByteBufCodecs.INT,
-               ActiveMoodModifier::value,
-               ComponentSerialization.STREAM_CODEC,
-               ActiveMoodModifier::translation,
-               ActiveMoodModifier::new).apply(ByteBufCodecs.list());
+         StreamCodec
+               .composite(
+                     ByteBufCodecs.STRING_UTF8,
+                     ActiveMoodModifier::key,
+                     ByteBufCodecs.INT,
+                     ActiveMoodModifier::value,
+                     ComponentSerialization.STREAM_CODEC,
+                     ActiveMoodModifier::headline,
+                     ComponentSerialization.STREAM_CODEC,
+                     ActiveMoodModifier::description,
+                     ActiveMoodModifier::new)
+               .apply(ByteBufCodecs.list());
 
    protected final String key;
    protected final int value;
-   protected final Component translation;
+   protected final Component headline;
+   protected final Component description;
 
-   public ActiveMoodModifier(String key, int value, Component translation) {
+   public ActiveMoodModifier(String key, int value, Component headline, Component description) {
       this.key = key;
       this.value = value;
-      this.translation = translation;
+      this.headline = headline;
+      this.description = description;
    }
 
-   public static Optional<ActiveMoodModifier> of(String key, int value, Component translation) {
-      return Optional.of(new ActiveMoodModifier(key, value, translation));
+   public static Optional<ActiveMoodModifier> of(String key, int value, Component headline, Component description) {
+      return Optional.of(new ActiveMoodModifier(key, value, headline, description));
    }
 
    public static Optional<ActiveMoodModifier> none() {

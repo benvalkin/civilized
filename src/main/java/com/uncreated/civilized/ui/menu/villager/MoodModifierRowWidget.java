@@ -16,7 +16,7 @@ public class MoodModifierRowWidget extends AbstractWidget {
    private final ActiveMoodModifier modifier;
 
    public MoodModifierRowWidget(int x, int y, int width, Font font, ActiveMoodModifier modifier) {
-      super(x, y, width, HEIGHT, modifier.translation());
+      super(x, y, width, HEIGHT, modifier.headline());
       this.font = font;
       this.modifier = modifier;
    }
