@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.uncreated.civilized.CivilizedMod;
+import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomeLevelMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomelessMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
@@ -60,6 +61,7 @@ public class MoodModifiers {
       public static final ConditionalMoodModifier UNEMPLOYED = register(new UnemployedMoodDebuff());
       public static final ConditionalMoodModifier PARTNER = register(new PartnerMoodBuff());
       public static final ConditionalMoodModifier HOMELESS = register(new HomelessMoodDebuff());
+      public static final ConditionalMoodModifier HOME_LEVEL = register(new HomeLevelMoodBuff());
    }
 
    public static class Memory {
@@ -96,7 +98,7 @@ public class MoodModifiers {
                         "visited_town",
                         3,
                         Component.translatable("villager.mood.modifier.visited_town"),
-                        Component.translatable("villager.mood.modifier.relaxed_in_town.description"),
+                        Component.translatable("villager.mood.modifier.visited_town.description"),
                         1));
       public static final MemoryMoodModifierFactory ENJOYED_TAVERN =
             register(
@@ -121,7 +123,7 @@ public class MoodModifiers {
                         "attended_festival",
                         12,
                         Component.translatable("villager.mood.modifier.attended_festival"),
-                        Component.translatable("villager.mood.modifier.celebrated_festival.description"),
+                        Component.translatable("villager.mood.modifier.attended_festival.description"),
                         3));
    }
 }
