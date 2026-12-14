@@ -673,8 +673,8 @@
   "notification.visitor.willing_to_join": "Visitor willing to join",
   "notification.visitor.willing_to_join.detail": "%s the %s has been impressed by %s' hospitality and would like to move here.\n\nTalk to them at the %s to welcome them.",
   "notification.tax.taxes_collected.detail": "Citizens of %s have paid %s in taxes",
-  "notification.villager.hunger.strike": "Villagers on Strike",
-  "notification.villager.strike.hunger.detail": "Some villagers are refusing to work due to prolonged hunger.",
+  "notification.villager.strike": "Villagers on Strike",
+  "notification.villager.strike.detail": "Some villagers are refusing to work due to prolonged unhappiness.",
   "villager.behaviour.taking_items_to_inventory.description.with_args": "Taking items to inventory (%s)",
   "notification.worker.no_livestock.description": "%s the %s cannot work because there are no animals in their assigned farm pen.\n\nRanchers will not acquire livestock by themselves. Make sure their animal farm pen has some animals in it.",
   "notification.worker.no_livestock": "No Livestock"

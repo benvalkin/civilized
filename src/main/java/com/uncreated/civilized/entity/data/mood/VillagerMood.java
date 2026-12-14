@@ -50,6 +50,11 @@ public class VillagerMood {
       return villager.getEntityData().get(CivilizedVillager.TARGET_MOOD);
    }
 
+   /** Settlement members this unhappy go on strike until their mood improves. */
+   public boolean isUnhappyEnoughToStrike() {
+      return MoodLevel.fromMoodValue(currentMood()) == MoodLevel.UNHAPPY;
+   }
+
    public List<ActiveMoodModifier> allActiveModifiers() {
       List<ActiveMoodModifier> modifiers = new ArrayList<>(activeConditionalModifiers.values());
       modifiers.addAll(activeMemoryModifiers.values());

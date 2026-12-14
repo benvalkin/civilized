@@ -94,7 +94,7 @@ public final class CitizenDialogue {
 
    private static int hungerWeight(DialogueContext context) {
       VillagerHunger hunger = context.getVillager().getHunger();
-      if (hunger.isHungryEnoughToStrike())
+      if (hunger.isVeryHungry())
          return 8;
       return hunger.isHungry() ? 3 : 0;
    }

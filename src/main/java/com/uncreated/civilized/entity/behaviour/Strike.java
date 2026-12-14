@@ -30,19 +30,19 @@ public class Strike extends StrollWithinBuildingBounds {
 
    private static Notification strikeNotification(UUID settlementId) {
 
-      Component headline = Component.translatable("notification.villager.hunger.strike");
+      Component headline = Component.translatable("notification.villager.strike");
 
-      Component detail = Component.translatable("notification.villager.strike.hunger.detail");
+      Component detail = Component.translatable("notification.villager.strike.detail");
 
       return Notification.builder()
-            .type("strike_hunger")
+            .type("strike")
             .settlementId(settlementId)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.MAJOR)
             .headline(headline)
             .expireAfter(Duration.of(5, ChronoUnit.MINUTES))
             .detail(detail)
-            .icon(new ItemStack(Items.BOWL))
+            .icon(new ItemStack(Items.BELL))
             .build();
    }
 }

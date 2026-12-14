@@ -846,7 +846,7 @@ public class CivilizedVillager extends AgeableMob
    }
 
    public boolean shouldStrike() {
-      return info.getSettlementId() != null && hunger.isHungryEnoughToStrike();
+      return info.getSettlementId() != null && mood.isUnhappyEnoughToStrike();
    }
 
    public boolean isOnStrike() {

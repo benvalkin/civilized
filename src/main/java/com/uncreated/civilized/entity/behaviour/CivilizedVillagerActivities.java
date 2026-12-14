@@ -5,8 +5,8 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.util.Pair;
 import com.uncreated.civilized.core.settlement.festival.Festival;
 import com.uncreated.civilized.entity.CivilizedVillager;
-import com.uncreated.civilized.entity.behaviour.social.Flirt;
 import com.uncreated.civilized.entity.behaviour.social.EntertainGuests;
+import com.uncreated.civilized.entity.behaviour.social.Flirt;
 import com.uncreated.civilized.entity.behaviour.social.HostGuests;
 import com.uncreated.civilized.entity.behaviour.social.Socialize;
 import com.uncreated.civilized.entity.behaviour.social.VisitEntertainmentPlace;
@@ -18,7 +18,6 @@ import com.uncreated.civilized.entity.behaviour.worker.common.logistics.DropOffI
 import com.uncreated.civilized.entity.behaviour.worker.common.logistics.TakeItemsToInventory;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.neoforge.registration.entity.EntityRegistry;
-
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
@@ -149,8 +148,9 @@ public class CivilizedVillagerActivities {
    }
 
    /**
-    * A striking villager tries to eat above all else, since eating ends the strike. Otherwise, it goes to the town
-    * square and mills about there, or strolls around the settlement if there's no town square to go to.
+    * A striking villager tries to eat above all else, since hunger is the only mood debuff that the villager can easily
+    * remediate on their own. Otherwise, it goes to the town square and mills about there, or strolls around the
+    * settlement if there's no town square to go to.
     */
    public static StrikeBehaviourControl createStrikeBehaviourControl(float speedModifier) {
       return new StrikeBehaviourControl(
