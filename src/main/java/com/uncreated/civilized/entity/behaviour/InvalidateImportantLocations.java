@@ -12,6 +12,7 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.building.util.WorkAreaUtil;
@@ -179,9 +180,10 @@ public class InvalidateImportantLocations extends RecurringIntervalBehaviour<Civ
    private static Optional<Building> findHomeWithoutFamily(VillagerInfo villager) {
 
       // they can stay wherever they're staying, provided it doesn't now belong to another household, e.g. one of its
-      // new workers
+      // new workers. The town hall is only a last resort, so they leave it as soon as there's an empty home
       Optional<Building> currentHome = ServerBuildingsStore.INSTANCE.find(villager.getHomeBuildingId());
-      if (currentHome.isPresent() && !isClaimedByAnotherHousehold(currentHome.get(), villager))
+      if (currentHome.isPresent() && !currentHome.get().getBuildingType().is(BuildingTypes.TOWN_HALL)
+            && !isClaimedByAnotherHousehold(currentHome.get(), villager))
          return currentHome;
 
       // if they can't stay there, any empty family home will do (e.g. a town house)

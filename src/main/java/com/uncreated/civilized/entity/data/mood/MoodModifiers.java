@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.uncreated.civilized.CivilizedMod;
+import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomelessMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
@@ -58,6 +59,7 @@ public class MoodModifiers {
       public static final ConditionalMoodModifier HUNGRY = register(new HungryMoodDebuff());
       public static final ConditionalMoodModifier UNEMPLOYED = register(new UnemployedMoodDebuff());
       public static final ConditionalMoodModifier PARTNER = register(new PartnerMoodBuff());
+      public static final ConditionalMoodModifier HOMELESS = register(new HomelessMoodDebuff());
    }
 
    public static class Memory {
@@ -103,6 +105,15 @@ public class MoodModifiers {
                         8,
                         Component.translatable("villager.mood.modifier.enjoyed_tavern"),
                         Component.translatable("villager.mood.modifier.enjoyed_tavern.description"),
+                        1));
+
+      public static final MemoryMoodModifierFactory ENTERTAINED_BY_TAVERN_KEEPER =
+            register(
+                  new MemoryMoodModifierFactory(
+                        "entertained_by_tavern_keeper",
+                        5,
+                        Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper"),
+                        Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper.description"),
                         1));
       public static final MemoryMoodModifierFactory ATTENDED_FESTIVAL =
             register(

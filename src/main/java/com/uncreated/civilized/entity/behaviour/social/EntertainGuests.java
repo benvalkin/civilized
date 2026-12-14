@@ -12,10 +12,13 @@ import org.jetbrains.annotations.NotNull;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
+import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
+import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.VisitorBehaviour;
 import com.uncreated.civilized.entity.behaviour.BehaviourStates;
 import com.uncreated.civilized.entity.behaviour.Cooldowns;
+import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 
 import net.minecraft.server.level.ServerLevel;
 
@@ -78,9 +81,15 @@ public class EntertainGuests extends Socialize {
    }
 
    @Override
-   protected void giveSocializationRewardsToCitizen(CivilizedVillager chatted, CivilizedVillager hospitalityHost) {
-      // todo: give mood buff
-      hospitalityHost.getSkillTraining().gainHostingXp();
+   protected void giveSocializationRewardsToCitizen(CivilizedVillager chatted, CivilizedVillager tavernKeeper) {
+      int socialLevel = tavernKeeper.getInfo().getSkills().getLevel(VillagerSkill.SOCIAL);
+
+      tavernKeeper.getSkillTraining().gainHostingXp();
+
+      chatted.getMood()
+            .addMemory(
+                  MoodModifiers.Memory.ENTERTAINED_BY_TAVERN_KEEPER,
+                  SkillEffects.getHospitalityMultiplier(socialLevel));
    }
 
    @Override

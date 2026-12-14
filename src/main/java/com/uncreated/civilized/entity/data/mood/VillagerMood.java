@@ -34,6 +34,7 @@ public class VillagerMood {
    private static final String FIELD_MOOD_MEMORIES = "mood_memories";
    private static final String FIELD_MEMORY_KEY = "key";
    private static final String FIELD_MEMORY_START_DAY_TIME = "start_day_time";
+   private static final String FIELD_MEMORY_VALUE = "value";
 
    public VillagerMood(CivilizedVillager villager) {
       this.villager = villager;
@@ -60,7 +61,12 @@ public class VillagerMood {
     * will be overwritten with a new instance and fresh timer.
     */
    public void addMemory(MemoryMoodModifierFactory memory) {
-      activeMemoryModifiers.put(memory.key(), memory.create(villager.level().getDayTime()));
+      addMemory(memory, 1);
+   }
+
+   public void addMemory(MemoryMoodModifierFactory memory, float multiplier) {
+      int value = Math.round(memory.value() * multiplier);
+      activeMemoryModifiers.put(memory.key(), memory.create(villager.level().getDayTime(), value));
    }
 
    public void removeMemory(MemoryMoodModifierFactory memory) {
@@ -79,6 +85,7 @@ public class VillagerMood {
          CompoundTag memoryTag = new CompoundTag();
          memoryTag.putString(FIELD_MEMORY_KEY, activeMemory.key());
          memoryTag.putLong(FIELD_MEMORY_START_DAY_TIME, activeMemory.startDayTime());
+         memoryTag.putInt(FIELD_MEMORY_VALUE, activeMemory.value());
          memoriesTag.add(memoryTag);
       }
       tag.put(FIELD_MOOD_MEMORIES, memoriesTag);
@@ -100,7 +107,15 @@ public class VillagerMood {
          if (memory == null)
             continue; // this type of memory no longer exists
 
-         activeMemoryModifiers.put(key, memory.create(memoryTag.getLong(FIELD_MEMORY_START_DAY_TIME)));
+         int value;
+         if (memoryTag.contains(FIELD_MEMORY_VALUE))
+            // value may be a custom one which would have been saved to NBT
+            value = memoryTag.getInt(FIELD_MEMORY_VALUE);
+         else
+            // otherwise, just default factory value
+            value = memory.value();
+
+         activeMemoryModifiers.put(key, memory.create(memoryTag.getLong(FIELD_MEMORY_START_DAY_TIME), value));
       }
    }
 
