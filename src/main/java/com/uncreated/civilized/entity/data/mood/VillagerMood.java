@@ -18,8 +18,9 @@ import net.minecraft.nbt.Tag;
 @Accessors(fluent = true)
 public class VillagerMood {
 
-   public static final int BASE_MOOD = 40;
-   public static final int MAX_MOOD = 100;
+   public static final int BASE_MOOD = 0;
+   public static final int MAX_MOOD = 60;
+   public static final int MIN_MOOD = -40;
 
    private static final int TARGET_MOOD_UPDATE_INTERVAL_TICKS = 3 * 20;
    private static final int CURRENT_MOOD_UPDATE_INTERVAL_TICKS = 5 * 20;
@@ -149,7 +150,7 @@ public class VillagerMood {
             currentMood++;
          else if (targetMood < currentMood)
             currentMood--;
-         currentMood = Math.clamp(currentMood, 0, MAX_MOOD);
+         currentMood = Math.clamp(currentMood, MIN_MOOD, MAX_MOOD);
 
          if (currentMood != oldCurrentMood)
             villager.getEntityData().set(CivilizedVillager.CURRENT_MOOD, currentMood);
@@ -170,7 +171,7 @@ public class VillagerMood {
       int aggregateMoodFromConditions = tickActiveConditions(currentDayTime);
       int aggregateMoodFromMemories = tickActiveMemories(currentDayTime);
 
-      return Math.clamp(BASE_MOOD + aggregateMoodFromConditions + aggregateMoodFromMemories, 0, MAX_MOOD);
+      return Math.clamp(BASE_MOOD + aggregateMoodFromConditions + aggregateMoodFromMemories, MIN_MOOD, MAX_MOOD);
    }
 
    private int tickActiveConditions(long currentDayTime) {

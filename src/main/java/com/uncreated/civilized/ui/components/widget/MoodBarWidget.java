@@ -77,7 +77,10 @@ public class MoodBarWidget extends AbstractWidget {
    }
 
    private int moodX(int moodValue) {
-      return getX() + Math.round(width * (float) moodValue / VillagerMood.MAX_MOOD);
+      // mood can be negative, so the bar's left edge is the lowest possible mood instead of just 0
+      float moodRange = VillagerMood.MAX_MOOD - VillagerMood.MIN_MOOD;
+      int clampedMood = Mth.clamp(moodValue, VillagerMood.MIN_MOOD, VillagerMood.MAX_MOOD);
+      return getX() + Math.round(width * (clampedMood - VillagerMood.MIN_MOOD) / moodRange);
    }
 
    private void renderSmallTargetArrow(GuiGraphics graphics, int targetX, int y) {

@@ -7,13 +7,13 @@ public enum MoodLevel {
    HAPPY, CONTENT, NEUTRAL, AGITATED, UNHAPPY;
 
    public static MoodLevel fromMoodValue(int moodValue) {
-      if (moodValue >= 80)
+      if (moodValue >= 30)
          return HAPPY;
-      else if (moodValue >= 60)
+      else if (moodValue >= 15)
          return CONTENT;
-      else if (moodValue >= 40)
+      else if (moodValue >= 0)
          return NEUTRAL;
-      else if (moodValue >= 20)
+      else if (moodValue >= -10)
          return AGITATED;
       else
          return UNHAPPY;
