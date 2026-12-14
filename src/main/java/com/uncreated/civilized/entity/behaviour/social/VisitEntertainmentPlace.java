@@ -18,6 +18,8 @@ import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.BehaviourStates;
 import com.uncreated.civilized.entity.behaviour.VisitBuilding;
+import com.uncreated.civilized.entity.data.mood.MoodModifiers;
+import com.uncreated.civilized.entity.data.mood.VillagerMood;
 import com.uncreated.civilized.entity.equipment.VillagerEquipment;
 
 import net.minecraft.server.level.ServerLevel;
@@ -96,6 +98,24 @@ public class VisitEntertainmentPlace extends VisitBuilding {
       List<Building> shuffled = new ArrayList<>();
       places.shuffle().forEach(shuffled::add);
       return shuffled;
+   }
+
+   @Override
+   protected void onArrived(ServerLevel level, CivilizedVillager villager, Building building) {
+      rememberVisit(villager.getMood(), building.getBuildingType());
+   }
+
+   private void rememberVisit(VillagerMood mood, BuildingType buildingType) {
+      // checked first, since a tavern is also a food vendor
+      if (buildingType.is(BuildingTypes.TAVERN)) {
+         mood.removeMemory(MoodModifiers.Memory.VISITED_TOWN);
+         mood.addMemory(MoodModifiers.Memory.ENJOYED_TAVERN);
+         return;
+      }
+
+      boolean isRelaxingPlace = buildingType.is(BuildingTypes.TOWN_SQUARE) || buildingType.isFoodVendor();
+      if (isRelaxingPlace && !mood.hasMemory(MoodModifiers.Memory.ENJOYED_TAVERN))
+         mood.addMemory(MoodModifiers.Memory.VISITED_TOWN);
    }
 
    @Override

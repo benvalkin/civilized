@@ -88,5 +88,29 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.lavish_meal"),
                         Component.translatable("villager.mood.modifier.lavish_meal.description"),
                         1));
+      public static final MemoryMoodModifierFactory VISITED_TOWN =
+            register(
+                  new MemoryMoodModifierFactory(
+                        "visited_town",
+                        3,
+                        Component.translatable("villager.mood.modifier.visited_town"),
+                        Component.translatable("villager.mood.modifier.relaxed_in_town.description"),
+                        1));
+      public static final MemoryMoodModifierFactory ENJOYED_TAVERN =
+            register(
+                  new MemoryMoodModifierFactory(
+                        "enjoyed_tavern",
+                        8,
+                        Component.translatable("villager.mood.modifier.enjoyed_tavern"),
+                        Component.translatable("villager.mood.modifier.enjoyed_tavern.description"),
+                        1));
+      public static final MemoryMoodModifierFactory ATTENDED_FESTIVAL =
+            register(
+                  new MemoryMoodModifierFactory(
+                        "attended_festival",
+                        12,
+                        Component.translatable("villager.mood.modifier.attended_festival"),
+                        Component.translatable("villager.mood.modifier.celebrated_festival.description"),
+                        3));
    }
 }

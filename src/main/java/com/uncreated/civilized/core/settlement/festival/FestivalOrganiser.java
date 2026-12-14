@@ -2,10 +2,16 @@ package com.uncreated.civilized.core.settlement.festival;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.StoreOperation;
+import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.notifications.Notification;
 import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.notifications.Receiver;
@@ -17,7 +23,9 @@ import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
+import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.VisitorBehaviour;
+import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +36,8 @@ import net.minecraft.world.item.Items;
  * Runs a settlement's festivals once they've been started: entertains visitors, and wraps the festival up at the end.
  */
 public class FestivalOrganiser {
+
+   private static final int REMEMBER_FESTIVAL_INTERVAL_TICKS = 5 * 20;
 
    private final LoadedSettlement loadedSettlement;
    /** The phase seen last tick, to notice when the celebration begins. Null until the first tick. */
@@ -66,6 +76,26 @@ public class FestivalOrganiser {
                      "festival_started",
                      "notification.festival.started",
                      "notification.festival.started.detail"));
+      }
+
+      if (phase == Festival.Phase.CELEBRATING && gameTime % REMEMBER_FESTIVAL_INTERVAL_TICKS == 0)
+         addFestivalMemories();
+   }
+
+   private void addFestivalMemories() {
+      UUID settlementId = settlement().getSettlementId();
+      Optional<Building> townSquare = ServerBuildingsStore.INSTANCE.findTownSquare(settlementId);
+      if (townSquare.isEmpty())
+         return;
+
+      List<VillagerInfo> residentsAndVisitors = new ArrayList<>(ServerVillagerStore.INSTANCE.getCitizens(settlementId));
+      residentsAndVisitors.addAll(ServerVillagerStore.INSTANCE.getVisitors(settlementId));
+
+      for (VillagerInfo info : residentsAndVisitors) {
+         Optional<CivilizedVillager> villager = LoadedVillagers.find(info.getVillagerId());
+         if (villager.isPresent() && villager.get().isAttendingFestival()
+               && townSquare.get().getBounds().contains(villager.get().blockPosition()))
+            villager.get().getMood().addMemory(MoodModifiers.Memory.ATTENDED_FESTIVAL);
       }
    }
 

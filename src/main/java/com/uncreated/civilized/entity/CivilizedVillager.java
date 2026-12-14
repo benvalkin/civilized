@@ -853,6 +853,10 @@ public class CivilizedVillager extends AgeableMob
       return getBrain().isActive(AIRegistry.A_STRIKE.get());
    }
 
+   public boolean isAttendingFestival() {
+      return getBrain().isActive(AIRegistry.A_ATTENDING_FESTIVAL.get());
+   }
+
    public boolean isSpeakingToPlayer() {
       return getBrain().isActive(AIRegistry.A_SPEAK_TO_PLAYER.get());
    }
