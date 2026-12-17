@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import lombok.experimental.Accessors;
@@ -145,7 +146,7 @@ public class VillagerMood {
       }
    }
 
-   public void serverTickMood(long gameTime, long dateTime) {
+   public void serverTickMood(long gameTime, long dayTime) {
 
       int currentMood = currentMood();
       int targetMood = targetMood();
@@ -158,7 +159,7 @@ public class VillagerMood {
 
       if (staggeredTime % TARGET_MOOD_UPDATE_INTERVAL_TICKS == 0) {
 
-         targetMood = recalculateTargetMood(dateTime);
+         targetMood = recalculateTargetMood(dayTime);
          replicateModifierChanges();
 
          if (targetMood != oldTargetMood)
@@ -166,6 +167,10 @@ public class VillagerMood {
       }
 
       if (staggeredTime % CURRENT_MOOD_UPDATE_INTERVAL_TICKS == 0) {
+
+         if (villager.isSleeping())
+            return; // mood does not change while sleeping
+
          if (targetMood > currentMood)
             currentMood++;
          else if (targetMood < currentMood)

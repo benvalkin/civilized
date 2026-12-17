@@ -81,10 +81,7 @@ public class Flirt extends Socialize {
       }
 
       Festival.Phase festival =
-            Festival.currentPhaseFor(
-                  villager.getInfo(),
-                  ServerSettlementsStore.INSTANCE,
-                  level.getDayTime());
+            Festival.currentPhaseFor(villager.getInfo(), ServerSettlementsStore.INSTANCE, level.getDayTime());
       // if there's currently a festival gathering, rather wait until it actually starts
       if (festival == Festival.Phase.GATHERING)
          return false;
@@ -137,12 +134,22 @@ public class Flirt extends Socialize {
       withdrawWillingToJoinNotification(instigator);
       withdrawWillingToJoinNotification(villager);
 
+      boolean instigatorIsJoining = instigator.getInfo().getSettlementId() == null;
+      boolean villagerIsJoining = villager.getInfo().getSettlementId() == null;
+
       instigator.getInfo().setPartnerId(villager.getInfo().getVillagerId());
       villager.getInfo().setPartnerId(instigator.getInfo().getVillagerId());
       alignSettlementIds(instigator, villager);
       alignSettlementIds(villager, instigator);
       joinCitizensFamily(instigator, villager);
       joinCitizensFamily(villager, instigator);
+
+      if (instigatorIsJoining)
+         inheritPartnersSocialClass(instigator, villager);
+      else if (villagerIsJoining)
+         inheritPartnersSocialClass(villager, instigator);
+      else
+         inheritHighestSocialClass(instigator, villager);
 
       // if either villager is a visitor, they must cancel their departure
       VisitorBehaviour.tryGet(instigator).ifPresent(visitor -> visitor.setDepartAt(VisitorBehaviour.NO_DEPARTURE));
@@ -208,6 +215,31 @@ public class Flirt extends Socialize {
 
       if (partner.getInfo().getGender() == Gender.MALE)
          villager.getInfo().setLastName(partner.getInfo().getLastName());
+   }
+
+   /**
+    * Villagers marrying into the settlement take their partner's (the existing citizen) social class. The main reason
+    * for this is so that the settlement can't unexpectedly gain nobles before there is enough infrastructure to support
+    * their mood requirements.
+    */
+   private static void inheritPartnersSocialClass(CivilizedVillager joining, CivilizedVillager partner) {
+      joining.getInfo().setSocialClass(partner.getInfo().getSocialClass());
+      joining.getMood().setSocialDevelopmentPoints(partner.getMood().socialDevelopmentPoints());
+   }
+
+   private static void inheritHighestSocialClass(CivilizedVillager first, CivilizedVillager second) {
+      int firstClass = first.getInfo().getSocialClass();
+      int secondClass = second.getInfo().getSocialClass();
+      if (firstClass != secondClass) {
+         CivilizedVillager lower = firstClass < secondClass ? first : second;
+         lower.getInfo().setSocialClass(Math.max(firstClass, secondClass));
+         lower.getMood().setSocialDevelopmentPoints(0);
+      }
+
+      float averagePoints =
+            (first.getMood().socialDevelopmentPoints() + second.getMood().socialDevelopmentPoints()) / 2;
+      first.getMood().setSocialDevelopmentPoints(averagePoints);
+      second.getMood().setSocialDevelopmentPoints(averagePoints);
    }
 
    public ConversationTopic getConversationTopic() {

@@ -34,6 +34,7 @@ public record WorkShift(@Nullable String presetId, int workStart, int workEnd, i
    public static final WorkShift AFTERNOON = preset("afternoon", CLOCK_2PM, CLOCK_10PM, CLOCK_10PM, CLOCK_6AM_EOD);
    public static final WorkShift NIGHT = preset("night", CLOCK_10PM, CLOCK_6AM_EOD, CLOCK_7AM, CLOCK_3PM);
    public static final WorkShift UNEMPLOYED = preset("unemployed", -1, -1, CLOCK_10PM, CLOCK_6AM_EOD);
+   public static final WorkShift DEFAULT = MORNING;
 
    public static final StreamCodec<ByteBuf, WorkShift> STREAM_CODEC =
          StreamCodec.of(WorkShift::encode, WorkShift::decode);

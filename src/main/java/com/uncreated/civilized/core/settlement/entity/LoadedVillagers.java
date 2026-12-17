@@ -1,12 +1,14 @@
 package com.uncreated.civilized.core.settlement.entity;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import org.slf4j.Logger;
 
 import com.google.common.collect.ImmutableList;
@@ -36,6 +38,10 @@ public class LoadedVillagers {
 
    public static ImmutableList<CivilizedVillager> all() {
       return ImmutableList.copyOf(loadedVillagers.values());
+   }
+
+   public static ImmutableList<CivilizedVillager> matching(Collection<VillagerInfo> villagers) {
+      return matching(villagers.stream().map(VillagerInfo::getVillagerId).toList());
    }
 
    public static ImmutableList<CivilizedVillager> matching(Iterable<UUID> villagerIds) {

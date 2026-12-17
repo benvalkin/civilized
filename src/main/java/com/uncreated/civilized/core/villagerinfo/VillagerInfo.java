@@ -34,7 +34,7 @@ import net.minecraft.util.RandomSource;
 @Builder
 public class VillagerInfo {
 
-   private static final int MAX_SOCIAL_CLASS_LEVEL = 3;
+   public static final int MAX_SOCIAL_CLASS_LEVEL = 3;
 
    public static StreamCodec<FriendlyByteBuf, VillagerInfo> CODEC =
          StreamCodec.ofMember(VillagerInfo::encode, VillagerInfo::decode);

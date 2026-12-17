@@ -10,7 +10,7 @@ import com.uncreated.civilized.core.building.state.artisan.ArtisanHouseState;
 import lombok.Getter;
 import net.minecraft.server.level.ServerLevel;
 
-public class ArtisanHouseBehaviour extends BuildingBehaviour {
+public class ArtisanHouseBehaviour extends FamilyHomeBehaviour {
 
    @Getter
    private RecipeProductionSystem recipeProductionSystem; // null on client
@@ -56,6 +56,7 @@ public class ArtisanHouseBehaviour extends BuildingBehaviour {
 
    @Override
    public void serverTick(ServerLevel level, long gameTime, long dayTime) {
+      super.serverTick(level, gameTime, dayTime);
       if (gameTime >= refreshedTime) {
          refreshedTime = gameTime + PRODUCTION_BILL_REFRESH_INTERVAL;
          refreshProductionOrders();
