@@ -233,7 +233,6 @@ public class VillagerInfo {
    private @Nullable UUID partnerId;
    @Builder.Default
    private int socialClass = 1;
-   /** Progress towards the next social class, kept on the villager so it isn't lost when they move home. */
    @Builder.Default
    private float socialDevelopmentPoints = 0;
    @Setter

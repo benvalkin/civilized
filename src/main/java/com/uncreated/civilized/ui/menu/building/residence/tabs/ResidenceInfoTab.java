@@ -50,6 +50,8 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
                false);
       }
 
+      renderHouseholdSocialClass(graphics);
+
       graphics.drawString(
             font,
             Component.translatable(
@@ -57,6 +59,32 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
                   Building.upgradeLevelTranslationFull(context.building().getUpgradeLevel())),
             getX(),
             getBottom() - 13,
+            Colors.MENU_TEXT_DARK,
+            false);
+   }
+
+   private void renderHouseholdSocialClass(GuiGraphics graphics) {
+      if (!context.building().getBuildingType().isFamilyResidence())
+         return;
+
+      Component className =
+            VillagerInfo.getSocialClassTranslation(householdSocialClass).copy().withColor(Colors.SOCIAL_CLASS);
+      graphics.drawString(
+            font,
+            Component.translatable("menu.building.residence.social_class", className),
+            getX(),
+            getBottom() - 35,
+            Colors.MENU_TEXT_DARK,
+            false);
+
+      if (householdSocialClass >= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL)
+         return; // there is no higher class to develop towards
+
+      graphics.drawString(
+            font,
+            Component.translatable("menu.building.residence.social_development", householdSocialDevelopmentPoints),
+            getX(),
+            getBottom() - 24,
             Colors.MENU_TEXT_DARK,
             false);
    }
@@ -70,8 +98,24 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
       return BuildingUtil.getOccupants(context.building(), ClientVillagerStore.INSTANCE);
    }
 
+   private int householdSocialClass = 0;
+   private float householdSocialDevelopmentPoints = 0;
+
    @Override
    public void refresh() {
       this.occupants = createOccupantsList();
+
+      int householdSocialClass = 0;
+      float householdSocialDevelopmentPoints = 0;
+      int nHouseholdAdults = 0;
+      for (VillagerInfo occupant : occupants) {
+         if (occupant.isChild())
+            continue;
+         householdSocialClass = Math.max(householdSocialClass, occupant.getSocialClass());
+         householdSocialDevelopmentPoints += occupant.getSocialDevelopmentPoints();
+         nHouseholdAdults++;
+      }
+      this.householdSocialClass = householdSocialClass;
+      this.householdSocialDevelopmentPoints = householdSocialDevelopmentPoints / nHouseholdAdults;
    }
 }

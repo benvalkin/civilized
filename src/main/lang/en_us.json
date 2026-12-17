@@ -250,7 +250,7 @@
   "menu.villager.mood.time_left.hours": "%s hours",
   "menu.villager.social_development.progress": "Progress towards %s.",
   "menu.building.residence.social_class": "Social class: %s",
-  "menu.building.residence.social_development": "Social development: %s%%",
+  "menu.building.residence.social_development": "Progress to next social class: %s%%",
   "menu.villager.social_development.description": "Happy citizens gradually advance towards the next social class.\n\nHigher class citizens pay more taxes, but are more difficult to keep happy.",
   "menu.villager.family.empty": "%s has no family.",
   "menu.villager.family.relation.partner.male": "Husband",
