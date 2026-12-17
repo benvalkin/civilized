@@ -21,6 +21,7 @@ public class VillagerMood {
    public static final int BASE_MOOD = 0;
    public static final int MAX_MOOD = 60;
    public static final int MIN_MOOD = -40;
+   public static final float MAX_SOCIAL_DEVELOPMENT_POINTS = 100f;
 
    private static final int TARGET_MOOD_UPDATE_INTERVAL_TICKS = 3 * 20;
    private static final int CURRENT_MOOD_UPDATE_INTERVAL_TICKS = 5 * 20;
@@ -29,9 +30,11 @@ public class VillagerMood {
 
    private final Map<String, ActiveMoodModifier> activeConditionalModifiers;
    private final Map<String, ActiveMemoryMoodModifier> activeMemoryModifiers;
+
    private List<ActiveMoodModifier> lastSentModifiers = List.of();
 
    private static final String FIELD_CURRENT_MOOD = "current_mood";
+   private static final String FIELD_SOCIAL_DEVELOPMENT_POINTS = "social_development_points";
    private static final String FIELD_MOOD_MEMORIES = "mood_memories";
    private static final String FIELD_MEMORY_KEY = "key";
    private static final String FIELD_MEMORY_START_DAY_TIME = "start_day_time";
@@ -45,6 +48,15 @@ public class VillagerMood {
 
    public int currentMood() {
       return villager.getEntityData().get(CivilizedVillager.CURRENT_MOOD);
+   }
+
+   public float socialDevelopmentPoints() {
+      return villager.getEntityData().get(CivilizedVillager.SOCIAL_DEVELOPMENT_POINTS);
+   }
+
+   public void setSocialDevelopmentPoints(float points) {
+      villager.getEntityData()
+            .set(CivilizedVillager.SOCIAL_DEVELOPMENT_POINTS, Math.clamp(points, 0f, MAX_SOCIAL_DEVELOPMENT_POINTS));
    }
 
    public MoodLevel currentMoodLevel() {
@@ -89,6 +101,7 @@ public class VillagerMood {
 
    public void save(CompoundTag tag) {
       tag.putInt(FIELD_CURRENT_MOOD, currentMood());
+      tag.putFloat(FIELD_SOCIAL_DEVELOPMENT_POINTS, socialDevelopmentPoints());
 
       ListTag memoriesTag = new ListTag();
       for (ActiveMemoryMoodModifier activeMemory : activeMemoryModifiers.values()) {
@@ -102,6 +115,9 @@ public class VillagerMood {
    }
 
    public void load(CompoundTag tag) {
+      if (tag.contains(FIELD_SOCIAL_DEVELOPMENT_POINTS))
+         setSocialDevelopmentPoints(tag.getFloat(FIELD_SOCIAL_DEVELOPMENT_POINTS));
+
       if (!tag.contains(FIELD_CURRENT_MOOD))
          return;
 

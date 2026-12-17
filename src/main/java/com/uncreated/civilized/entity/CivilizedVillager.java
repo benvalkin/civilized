@@ -748,6 +748,8 @@ public class CivilizedVillager extends AgeableMob
            SynchedEntityData.defineId(CivilizedVillager.class, EntityDataSerializers.INT);
    public static final EntityDataAccessor<Integer> TARGET_MOOD =
            SynchedEntityData.defineId(CivilizedVillager.class, EntityDataSerializers.INT);
+   public static final EntityDataAccessor<Float> SOCIAL_DEVELOPMENT_POINTS =
+         SynchedEntityData.defineId(CivilizedVillager.class, EntityDataSerializers.FLOAT);
 
    public void addWorkExhaustion(float times) {
       float toAdd = VillagerHunger.EXHAUSTION_PER_WORK_UNIT * times;
@@ -903,6 +905,7 @@ public class CivilizedVillager extends AgeableMob
       builder.define(HUNGRY_START_TIME, -1L);
       builder.define(CURRENT_MOOD, VillagerMood.BASE_MOOD);
       builder.define(TARGET_MOOD, VillagerMood.BASE_MOOD);
+      builder.define(SOCIAL_DEVELOPMENT_POINTS, 0f);
       builder.define(ACTIVITY_DESCRIPTION, Component.empty());
       builder.define(FLOOR_SLEEPING_DIRECTION, NOT_SLEEPING_ON_FLOOR);
    }
