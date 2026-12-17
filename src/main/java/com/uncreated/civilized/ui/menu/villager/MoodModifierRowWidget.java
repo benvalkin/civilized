@@ -37,10 +37,10 @@ public class MoodModifierRowWidget extends AbstractWidget {
       String value = String.format("%+d", modifier.value());
 
       int valueColour;
-      if (modifier.value() > 0) {
-         valueColour = Colors.VALIDATION_SUCCESS;
-      } else if (modifier.value() == 0) {
+      if (modifier.value() == 0 || modifier.intrinsic()) {
          valueColour = Colors.TEXT_LIGHT_MUTED;
+      } else if (modifier.value() > 0) {
+         valueColour = Colors.VALIDATION_SUCCESS;
       } else {
          valueColour = Colors.VALIDATION_ERROR;
       }
