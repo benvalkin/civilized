@@ -29,13 +29,13 @@ public class HomeLevelMoodBuff extends ConditionalMoodModifier {
       if (home.get().getUpgradeLevel() >= 3)
          return ActiveMoodModifier.of(
                key,
-               12,
+               15,
                Component.translatable("villager.mood.modifier.home_level.wealthy"),
                Component.translatable("villager.mood.modifier.home_level.wealthy.description"));
       if (home.get().getUpgradeLevel() == 2)
          return ActiveMoodModifier.of(
                key,
-               6,
+               8,
                Component.translatable("villager.mood.modifier.home_level.comfortable"),
                Component.translatable("villager.mood.modifier.home_level.comfortable.description"));
 

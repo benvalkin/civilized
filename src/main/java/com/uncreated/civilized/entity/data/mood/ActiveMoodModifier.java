@@ -3,6 +3,7 @@ package com.uncreated.civilized.entity.data.mood;
 import java.util.List;
 import java.util.Optional;
 
+import com.uncreated.civilized.ui.style.Colors;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -24,43 +25,57 @@ public class ActiveMoodModifier {
                      ActiveMoodModifier::key,
                      ByteBufCodecs.INT,
                      ActiveMoodModifier::value,
-                     ByteBufCodecs.BOOL,
-                     ActiveMoodModifier::intrinsic,
                      ComponentSerialization.STREAM_CODEC,
                      ActiveMoodModifier::headline,
                      ComponentSerialization.STREAM_CODEC,
                      ActiveMoodModifier::description,
+                     ByteBufCodecs.INT,
+                     ActiveMoodModifier::valueColor,
                      ActiveMoodModifier::new)
                .apply(ByteBufCodecs.list());
 
    protected final String key;
    protected final int value;
-   protected final boolean intrinsic;
    protected final Component headline;
    protected final Component description;
+   protected final int valueColor;
 
-   public ActiveMoodModifier(String key, int value, boolean intrinsic, Component headline, Component description) {
+   public ActiveMoodModifier(String key, int value, Component headline, Component description, int valueColor) {
       this.key = key;
       this.value = value;
-      this.intrinsic = intrinsic;
       this.headline = headline;
       this.description = description;
+      this.valueColor = valueColor;
    }
 
    public static Optional<ActiveMoodModifier> of(String key, int value, Component headline, Component description) {
-      return Optional.of(new ActiveMoodModifier(key, value, false, headline, description));
+      return Optional.of(new ActiveMoodModifier(key, value, headline, description, -1));
    }
 
    public static Optional<ActiveMoodModifier> of(
          String key,
          int value,
-         boolean intrinsic,
          Component headline,
-         Component description) {
-      return Optional.of(new ActiveMoodModifier(key, value, intrinsic, headline, description));
+         Component description,
+         int valueColor) {
+      return Optional.of(new ActiveMoodModifier(key, value, headline, description, valueColor));
    }
 
    public static Optional<ActiveMoodModifier> none() {
       return Optional.empty();
+   }
+
+   public int getValueColor() {
+
+      if (valueColor != -1)
+         return valueColor;
+
+      if (value > 0) {
+         return Colors.VALIDATION_SUCCESS;
+      } else if (value == 0) {
+         return Colors.TEXT_LIGHT_MUTED;
+      } else {
+         return Colors.VALIDATION_ERROR;
+      }
    }
 }
