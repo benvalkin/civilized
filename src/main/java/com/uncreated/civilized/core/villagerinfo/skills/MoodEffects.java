@@ -15,7 +15,8 @@ public final class MoodEffects {
       case HAPPY -> 1.3f;
       case CONTENT -> 1.1f;
       case NEUTRAL -> 1.0f;
-      case AGITATED, UNHAPPY -> 0.7f;
+      case AGITATED -> 0.7f;
+      case UNHAPPY -> 0.5f;
       };
    }
 
