@@ -4,6 +4,7 @@ import java.util.Objects;
 
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.settlement.defense.TargetRequestResult;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -74,6 +75,8 @@ public class MeleeAttackTarget extends StatefulBehaviour {
    private void applyMeleeSkill(CivilizedVillager villager) {
       int meleeLevel = villager.getInfo().getSkills().getLevel(VillagerSkill.MELEE);
       attackIntervalTicks = SkillEffects.getMeleeAttackIntervalTicks(meleeLevel);
+      attackIntervalTicks =
+            MoodEffects.applyMoodMultiplierToWorkTicks(attackIntervalTicks, villager.getMood().currentMoodLevel());
 
       AttributeInstance attackDamage = villager.getAttribute(Attributes.ATTACK_DAMAGE);
       if (attackDamage != null)

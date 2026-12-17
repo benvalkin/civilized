@@ -15,6 +15,7 @@ import com.uncreated.civilized.core.building.logistics.hauling.requirement.Inven
 import com.uncreated.civilized.core.building.state.animalfarm.AnimalFarmState;
 import com.uncreated.civilized.core.notifications.Notification;
 import com.uncreated.civilized.core.notifications.NotificationService;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
@@ -32,7 +33,9 @@ import net.minecraft.world.phys.AABB;
 
 public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
    public static final Logger LOGGER = LogUtils.getLogger();
+   private static final int WORK_INTERVAL_TICKS = 20;
    private long lastWorkTime;
+   private int workIntervalTicks;
    private MediumDistanceTravelTask travelHelper;
    private ItemStack handHeld;
    private Class<? extends Animal> animalFarmMobType;
@@ -111,6 +114,8 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
    @Override
    protected void start(ServerLevel level, CivilizedVillager villager, long gameTime) {
       super.start(level, villager, gameTime);
+      workIntervalTicks =
+            MoodEffects.applyMoodMultiplierToWorkTicks(WORK_INTERVAL_TICKS, villager.getMood().currentMoodLevel());
       AABB tooCloseBounds = getWorksite().getBuilding().getBounds().getEncapsulatingAABB();
       AABB closeEnoughBounds = tooCloseBounds.inflate(4);
 
@@ -146,7 +151,7 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
          return;
       }
 
-      if (gameTime - lastWorkTime > 20) {
+      if (gameTime - lastWorkTime > workIntervalTicks) {
 
          lastWorkTime = gameTime;
 

@@ -4,11 +4,13 @@ import java.util.Objects;
 
 import com.uncreated.civilized.core.settlement.defense.ICombatCommand;
 import com.uncreated.civilized.core.settlement.defense.TargetRequestResult;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.BehaviourState;
 import com.uncreated.civilized.entity.behaviour.StatefulBehaviour;
+import com.uncreated.civilized.entity.data.mood.MoodLevel;
 import com.uncreated.civilized.entity.equipment.CarriedEquipmentSlot;
 import com.uncreated.civilized.entity.equipment.VillagerEquipment;
 
@@ -41,6 +43,7 @@ public class BowAttackTarget extends StatefulBehaviour {
    private final float minimumDistanceToRetreat;
    private final float distanceToRetreatTo;
    private final int attackCooldown;
+   private int moodAdjustedAttackCooldown;
 
    public BowAttackTarget(
          BehaviourState state,
@@ -95,6 +98,9 @@ public class BowAttackTarget extends StatefulBehaviour {
       villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(target, true));
       nextDraw = 0;
       drawTicksNeeded = SkillEffects.getBowDrawTicks(villager.getInfo().getSkills().getLevel(VillagerSkill.SHOOTING));
+      MoodLevel moodLevel = villager.getMood().currentMoodLevel();
+      drawTicksNeeded = MoodEffects.applyMoodMultiplierToWorkTicks(drawTicksNeeded, moodLevel);
+      moodAdjustedAttackCooldown = MoodEffects.applyMoodMultiplierToWorkTicks(attackCooldown, moodLevel);
       nextRerequestTarget = 0;
       seeTime = 0;
       retreating = false;
@@ -199,7 +205,7 @@ public class BowAttackTarget extends StatefulBehaviour {
             villager.stopUsingItem();
             // skill only changes the draw time, so every shot is at full power
             villager.performRangedAttack(target, BowItem.getPowerForTime(FULL_DRAW_TICKS));
-            nextDraw = currentTicks + attackCooldown;
+            nextDraw = currentTicks + moodAdjustedAttackCooldown;
          }
       } else if (currentTicks >= nextDraw && seeTime >= -LOST_SIGHT_TIMEOUT) {
          villager.startUsingItem(ProjectileUtil.getWeaponHoldingHand(villager, item -> item instanceof BowItem));

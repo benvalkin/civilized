@@ -10,6 +10,7 @@ import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeT
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.ToolRequirement;
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
@@ -48,6 +49,7 @@ public class ShearSheep extends WorkTaskBehaviour {
    private static final double SHEARING_REACH = 3.5;
 
    private long lastWorkTime;
+   private int workIntervalTicks;
    private MediumDistanceTravelTask travelHelper;
    private ItemStack shears;
    private boolean hasShearedSheep;
@@ -96,6 +98,8 @@ public class ShearSheep extends WorkTaskBehaviour {
    @Override
    protected void start(ServerLevel level, CivilizedVillager villager, long gameTime) {
       super.start(level, villager, gameTime);
+      workIntervalTicks =
+            MoodEffects.applyMoodMultiplierToWorkTicks(WORK_INTERVAL_TICKS, villager.getMood().currentMoodLevel());
       AABB tooCloseBounds = getWorksite().getBuilding().getBounds().getEncapsulatingAABB();
       AABB closeEnoughBounds = tooCloseBounds.inflate(4);
 
@@ -135,7 +139,7 @@ public class ShearSheep extends WorkTaskBehaviour {
          return;
       }
 
-      if (gameTime - lastWorkTime <= WORK_INTERVAL_TICKS)
+      if (gameTime - lastWorkTime <= workIntervalTicks)
          return;
 
       lastWorkTime = gameTime;

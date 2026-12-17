@@ -10,6 +10,7 @@ import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeT
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.ToolRequirement;
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
@@ -43,6 +44,7 @@ public class HarvestHoneyAndHoneyComb extends WorkTaskBehaviour {
 
    private MediumDistanceTravelTask travelHelper;
    private long lastWorkTime;
+   private int workIntervalTicks;
    private @Nullable BlockPos nextFullBeehive;
    private boolean hasWorkOutputItems;
 
@@ -104,6 +106,8 @@ public class HarvestHoneyAndHoneyComb extends WorkTaskBehaviour {
    @Override
    protected void start(ServerLevel level, CivilizedVillager villager, long gameTime) {
       super.start(level, villager, gameTime);
+      workIntervalTicks =
+            MoodEffects.applyMoodMultiplierToWorkTicks(WORK_INTERVAL_TICKS, villager.getMood().currentMoodLevel());
       travelHelper = new MediumDistanceTravelTask(villager, getWorksite().getBuilding().getBlockPos(), 5);
       hasWorkOutputItems = false;
    }
@@ -126,7 +130,7 @@ public class HarvestHoneyAndHoneyComb extends WorkTaskBehaviour {
          return;
       }
 
-      if (tickTime - lastWorkTime < WORK_INTERVAL_TICKS)
+      if (tickTime - lastWorkTime < workIntervalTicks)
          return;
 
       lastWorkTime = tickTime;
