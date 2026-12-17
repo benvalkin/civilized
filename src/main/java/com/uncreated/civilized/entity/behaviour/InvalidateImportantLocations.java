@@ -57,7 +57,6 @@ public class InvalidateImportantLocations extends RecurringIntervalBehaviour<Civ
       VillagerOccupation oldOccupation = villagerInfo.getOccupation();
       UUID oldHomeId = villagerInfo.getHomeBuildingId();
       UUID oldWorksiteId = villagerInfo.getWorkBuildingId();
-      int oldSocialClass = villagerInfo.getSocialClass();
 
       Optional<Building> worksite = invalidateWorksite(villagerInfo);
       villagerInfo
@@ -83,8 +82,6 @@ public class InvalidateImportantLocations extends RecurringIntervalBehaviour<Civ
       Optional<Building> home = invalidateHome(villagerInfo);
       if (home.isPresent()) {
          villagerInfo.setHomeBuildingId(home.get().getBuildingId());
-         // social class is not yet an active system
-         // villagerInfo.setSocialClass(home.get().getUpgradeLevel());
          villager.getBrain()
                .setMemory(MemoryModuleType.HOME, new GlobalPos(level.dimension(), home.get().getBlockPos()));
       } else {
@@ -95,7 +92,6 @@ public class InvalidateImportantLocations extends RecurringIntervalBehaviour<Civ
       invalidateWorkshift(villager, villagerInfo, worksite.orElse(null));
 
       boolean jobChanged = !oldOccupation.is(villagerInfo.getOccupation());
-      boolean socialClassChanged = oldSocialClass != villagerInfo.getSocialClass();
       boolean homeChanged = !Objects.equals(oldHomeId, villagerInfo.getHomeBuildingId());
       boolean worksiteChanged = !Objects.equals(oldWorksiteId, villagerInfo.getWorkBuildingId());
       boolean workAreaChanged = !Objects.equals(oldWorkAreaId, villagerInfo.getWorkAreaId());
@@ -112,7 +108,7 @@ public class InvalidateImportantLocations extends RecurringIntervalBehaviour<Civ
                villagerInfo.getHomeBuildingId(),
                villagerInfo.getWorkBuildingId());
       }
-      if (jobChanged || socialClassChanged) {
+      if (jobChanged) {
          villager.refreshBrain(level);
          villager.updateClothing();
       }

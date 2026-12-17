@@ -62,11 +62,18 @@ public class Flirt extends Socialize {
                         && !other.isDrafted()
                         && other.getInfo().getGender() == villager.getInfo().getGender().opposite()
                         && !other.getInfo().isTaken() && other.getInfo().getNpcRole().is(VillagerNpcRoles.CITIZEN)
-                        && !other.getInfo().isChild() && other.getInfo().getSettlementId() != null)
+                        && !other.getInfo().isChild() && other.getInfo().getSettlementId() != null
+                        && rollFlirtStartChance(villager, other))
                   .stream()
                   .sorted(Comparator.comparingDouble(villager::distanceToSqr))
                   .toList();
       return candidates;
+   }
+
+   private static boolean rollFlirtStartChance(CivilizedVillager villager, CivilizedVillager other) {
+      int socialClassDifference = Math.abs(villager.getInfo().getSocialClass() - other.getInfo().getSocialClass());
+      float chanceStart = 1 - socialClassDifference * 0.33f;
+      return villager.getRandom().nextFloat() < chanceStart;
    }
 
    @Override

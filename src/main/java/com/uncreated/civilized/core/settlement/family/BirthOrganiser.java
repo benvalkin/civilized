@@ -3,11 +3,10 @@ package com.uncreated.civilized.core.settlement.family;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
 import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
-
+import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
@@ -28,7 +27,6 @@ import com.uncreated.civilized.entity.behaviour.InvalidateImportantLocations;
 import com.uncreated.civilized.neoforge.registration.entity.EntityRegistry;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.util.random.DailyEventScheduler;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -161,8 +159,7 @@ public class BirthOrganiser {
       if (LoadedBuildings.checkLoaded(couple.home()).isEmpty())
          return;
 
-      Optional<CivilizedVillager> child =
-            spawnChild(level, couple.home(), couple.mother(), couple.father(), day);
+      Optional<CivilizedVillager> child = spawnChild(level, couple.home(), couple.mother(), couple.father(), day);
       child.ifPresent(c -> announceBirth(level, couple, c.getInfo()));
    }
 
@@ -174,7 +171,8 @@ public class BirthOrganiser {
          long birthDay) {
 
       BlockPos birthPos = home.getBounds().findRandomInsideFloorBlock(level);
-      CivilizedVillager child = EntityRegistry.CIVILIZED_VILLAGER.get().spawn(level, birthPos, EntitySpawnReason.BREEDING);
+      CivilizedVillager child =
+            EntityRegistry.CIVILIZED_VILLAGER.get().spawn(level, birthPos, EntitySpawnReason.BREEDING);
       if (child == null) {
          LOGGER.error("Tried to spawn new child at {} but something went wrong.", home.getBuildingId());
          return Optional.empty();
@@ -186,6 +184,8 @@ public class BirthOrganiser {
       if (mother != null && father != null) {
          info.setParents(mother.getVillagerId(), father.getVillagerId());
          info.setLastName(father.getLastName());
+         info.setSocialClass(Math.max(mother.getSocialClass(), father.getSocialClass()));
+         child.getMood().setSocialDevelopmentPoints(maxSocialDevelopmentPoints(mother, father));
       }
       info.setBirthDay(birthDay);
       info.setLifeStage(LifeStage.CHILD);
@@ -199,6 +199,11 @@ public class BirthOrganiser {
       InvalidateImportantLocations.revalidate(level, child);
       child.refreshBrain(level);
       return Optional.of(child);
+   }
+
+   private static float maxSocialDevelopmentPoints(VillagerInfo mother, VillagerInfo father) {
+      ImmutableList<CivilizedVillager> parents = LoadedVillagers.matching(List.of(mother, father));
+      return (float) parents.stream().mapToDouble(v -> v.getMood().socialDevelopmentPoints()).max().orElse(0);
    }
 
    private void announceBirth(ServerLevel level, Couple couple, VillagerInfo child) {
