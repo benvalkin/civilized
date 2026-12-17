@@ -19,7 +19,7 @@ public class PartnerMoodBuff extends ConditionalMoodModifier {
       if (villager.getInfo().isTaken())
          return ActiveMoodModifier.of(
                key,
-               10,
+               15,
                Component.translatable("villager.mood.modifier.partner"),
                Component.translatable("villager.mood.modifier.partner.description"));
 

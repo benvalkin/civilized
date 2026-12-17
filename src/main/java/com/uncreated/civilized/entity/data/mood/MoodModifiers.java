@@ -85,15 +85,15 @@ public class MoodModifiers {
                         5,
                         Component.translatable("villager.mood.modifier.fine_meal"),
                         Component.translatable("villager.mood.modifier.fine_meal.description"),
-                        1));
+                        0.5f));
       public static final MemoryMoodModifierFactory LAVISH_MEAL =
             register(
                   new MemoryMoodModifierFactory(
                         "lavish_meal",
-                        10,
+                        12,
                         Component.translatable("villager.mood.modifier.lavish_meal"),
                         Component.translatable("villager.mood.modifier.lavish_meal.description"),
-                        1));
+                        0.5f));
       public static final MemoryMoodModifierFactory VISITED_TOWN =
             register(
                   new MemoryMoodModifierFactory(
@@ -101,7 +101,7 @@ public class MoodModifiers {
                         3,
                         Component.translatable("villager.mood.modifier.visited_town"),
                         Component.translatable("villager.mood.modifier.visited_town.description"),
-                        1));
+                        0.5f));
       public static final MemoryMoodModifierFactory ENJOYED_TAVERN =
             register(
                   new MemoryMoodModifierFactory(
@@ -109,7 +109,7 @@ public class MoodModifiers {
                         8,
                         Component.translatable("villager.mood.modifier.enjoyed_tavern"),
                         Component.translatable("villager.mood.modifier.enjoyed_tavern.description"),
-                        1));
+                        0.5f));
 
       public static final MemoryMoodModifierFactory ENTERTAINED_BY_TAVERN_KEEPER =
             register(
@@ -118,7 +118,7 @@ public class MoodModifiers {
                         5,
                         Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper"),
                         Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper.description"),
-                        1));
+                        0.5f));
       public static final MemoryMoodModifierFactory ATTENDED_FESTIVAL =
             register(
                   new MemoryMoodModifierFactory(
