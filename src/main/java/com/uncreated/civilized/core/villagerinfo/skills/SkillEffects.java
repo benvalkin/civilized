@@ -13,7 +13,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A collection of helper methods for applying modifications to the villager's work efficiency and speed.
+ * A collection of helper methods for applying modifications to the villager's work efficiency and speed based on their
+ * skill level.
  * <p>
  * Work rates are usually quoted in units per work day, i.e. how many units villager could produce or harvest if they
  * did nothing else all day with no breaks or other activities. Their actual production output will usually be lower

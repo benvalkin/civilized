@@ -11,6 +11,7 @@ import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeT
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.ToolRequirement;
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -105,7 +106,8 @@ public class Fish extends WorkTaskBehaviour {
       int animalsLevel = villager.getInfo().getSkills().getLevel(VillagerSkill.ANIMALS);
       int fishPerDay = SkillEffects.getFishCaughtPerDay(animalsLevel, fishingRod);
       // catches take somewhere between half and one and a half times as long as the average
-      int averageCatchTicks = SkillEffects.convertToTicks(fishPerDay);
+      int baseWorkTicks = SkillEffects.convertToTicks(fishPerDay);
+      int averageCatchTicks = MoodEffects.applyMoodMultiplierToWorkTicks(baseWorkTicks, villager.getMood().currentMoodLevel());
       minCatchTicks = averageCatchTicks / 2;
       maxCatchTicks = averageCatchTicks * 3 / 2;
       travelHelper = new MediumDistanceTravelTask(villager, fishingStand, 1);

@@ -25,6 +25,7 @@ import com.uncreated.civilized.core.building.production.lines.crafting.CraftingO
 import com.uncreated.civilized.core.notifications.Delay;
 import com.uncreated.civilized.core.notifications.Notification;
 import com.uncreated.civilized.core.notifications.NotificationService;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.Cooldowns;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
@@ -190,8 +191,9 @@ public class CraftItems extends WorkTaskBehaviour {
       return villager.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT);
    }
 
-   private int applyWorkSpeedMultiplier(int workIntervalTicks) {
-      return workIntervalTicks / workSpeedMultiplier;
+   private int applyWorkSpeedMultiplier(CivilizedVillager villager, int baseWorkTicks) {
+      int modifiedWorkTicks = baseWorkTicks / workSpeedMultiplier;
+      return MoodEffects.applyMoodMultiplierToWorkTicks(modifiedWorkTicks, villager.getMood().currentMoodLevel());
    }
 
    private boolean itemsCrafted;
@@ -204,7 +206,7 @@ public class CraftItems extends WorkTaskBehaviour {
          return;
       }
 
-      if (gameTime - lastWorkTime > applyWorkSpeedMultiplier(30)) {
+      if (gameTime - lastWorkTime > applyWorkSpeedMultiplier(villager, 30)) {
 
          lastWorkTime = gameTime;
 

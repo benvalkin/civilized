@@ -14,6 +14,7 @@ import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeT
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.core.building.state.GroveState;
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -90,7 +91,10 @@ public class ReplantSaplings extends WorkTaskBehaviour {
    protected void start(ServerLevel level, CivilizedVillager villager, long gameTime) {
       super.start(level, villager, gameTime);
       int farmingLevel = villager.getInfo().getSkills().getLevel(VillagerSkill.FARMING);
-      plantIntervalTicks = SkillEffects.convertToTicks(SkillEffects.getSaplingsPlantedPerDay(farmingLevel));
+      int saplingsPerDay = SkillEffects.getSaplingsPlantedPerDay(farmingLevel);
+      plantIntervalTicks = SkillEffects.convertToTicks(saplingsPerDay);
+      plantIntervalTicks =
+            MoodEffects.applyMoodMultiplierToWorkTicks(plantIntervalTicks, villager.getMood().currentMoodLevel());
       travelHelper = new MediumDistanceTravelTask(villager, getWorksite().getBuilding().getBlockPos(), 8);
    }
 

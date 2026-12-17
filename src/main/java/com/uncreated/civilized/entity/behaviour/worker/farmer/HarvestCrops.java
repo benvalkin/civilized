@@ -14,6 +14,7 @@ import com.uncreated.civilized.core.building.logistics.hauling.requirement.Inven
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.ToolRequirement;
 import com.uncreated.civilized.core.building.util.CropFarmPlotUtil;
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -102,6 +103,8 @@ public class HarvestCrops extends WorkTaskBehaviour {
       int farmingLevel = villager.getInfo().getSkills().getLevel(VillagerSkill.FARMING);
       int cropsPerDay = SkillEffects.getCropsHarvestedPerDay(farmingLevel, handHeld);
       hitIntervalTicks = SkillEffects.convertToTicks(cropsPerDay) / HITS_PER_CROP;
+      hitIntervalTicks =
+            MoodEffects.applyMoodMultiplierToWorkTicks(hitIntervalTicks, villager.getMood().currentMoodLevel());
       maxPlots = SkillEffects.getMaxAllowedCrops(farmingLevel);
       travelHelper = new MediumDistanceTravelTask(villager, getWorksite().getBuilding().getBlockPos(), 5);
       hasWorkOutputItems = false;

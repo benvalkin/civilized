@@ -1,5 +1,10 @@
 package com.uncreated.civilized.ui.components.widget;
 
+import java.util.List;
+
+import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
+import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.MoodLevel;
 import com.uncreated.civilized.entity.data.mood.VillagerMood;
@@ -21,11 +26,13 @@ public class MoodBarWidget extends AbstractWidget {
    private static final int ARROW_COLOUR = 0xffffffff;
 
    private final Font font;
+   private final CivilizedVillager villager;
    private final VillagerMood mood;
 
    public MoodBarWidget(Font font, int x, int y, int width, CivilizedVillager villager) {
       super(x, y, width, heightFor(font), Component.translatable("menu.villager.tab.mood"));
       this.font = font;
+      this.villager = villager;
       this.mood = villager.getMood();
    }
 
@@ -46,7 +53,7 @@ public class MoodBarWidget extends AbstractWidget {
    @Override
    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
       int currentMood = mood.currentMood();
-      MoodLevel currentMoodLevel = MoodLevel.fromMoodValue(currentMood);
+      MoodLevel currentMoodLevel = mood.currentMoodLevel();
 
       int color;
       if (currentMoodLevel == MoodLevel.CONTENT || currentMoodLevel == MoodLevel.HAPPY)
@@ -59,21 +66,40 @@ public class MoodBarWidget extends AbstractWidget {
       int barBottom = getY() + barHeight(font);
       graphics.fill(getX(), getY(), getRight(), barBottom, BAR_TRACK_COLOUR);
       graphics.fill(getX(), getY(), moodX(currentMood), barBottom, ARGB.opaque(color));
-      graphics.drawString(
-            font,
-            MoodLevel.fromMoodValue(currentMood).translation(),
-            getX() + TEXT_INSET,
-            getY() + 2,
-            Colors.TEXT_LIGHT);
+      graphics.drawString(font, currentMoodLevel.translation(), getX() + TEXT_INSET, getY() + 2, Colors.TEXT_LIGHT);
 
       renderSmallTargetArrow(graphics, moodX(mood.targetMood()), barBottom);
 
       if (isHovered())
-         graphics.renderTooltip(
-               font,
-               Component.translatable("menu.villager.mood.value", currentMood, VillagerMood.MAX_MOOD),
-               mouseX,
-               mouseY);
+         graphics.renderComponentTooltip(font, buildTooltip(currentMood, currentMoodLevel), mouseX, mouseY);
+   }
+
+   private List<Component> buildTooltip(int currentMood, MoodLevel moodLevel) {
+      Component moodLine = Component.translatable("menu.villager.mood.value", currentMood);
+
+      VillagerInfo info = villager.getInfo();
+      if (info.getSettlementId() == null || info.getOccupation().is(VillagerOccupations.UNEMPLOYED))
+         return List.of(moodLine);
+
+      int percent = Math.round((MoodEffects.moodMultiplier(moodLevel) - 1) * 100);
+
+      if (mood.isUnhappyEnoughToStrike())
+         return List.of(
+               moodLine,
+               Component.translatable("menu.villager.mood.too_unhappy_to_work").withColor(Colors.VALIDATION_ERROR));
+
+      int percentColour;
+      if (percent > 0)
+         percentColour = Colors.VALIDATION_SUCCESS;
+      else if (percent < 0)
+         percentColour = Colors.VALIDATION_ERROR;
+      else
+         return List.of(moodLine);
+
+      return List.of(
+            moodLine,
+            Component.translatable("menu.villager.mood.work_speed", String.format("%+d%%", percent))
+                  .withColor(percentColour));
    }
 
    private int moodX(int moodValue) {

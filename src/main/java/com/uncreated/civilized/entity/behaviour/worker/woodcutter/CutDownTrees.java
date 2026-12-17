@@ -13,6 +13,7 @@ import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeT
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.ToolRequirement;
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -97,6 +98,8 @@ public class CutDownTrees extends WorkTaskBehaviour {
       int farmingLevel = villager.getInfo().getSkills().getLevel(VillagerSkill.FARMING);
       int logsPerDay = SkillEffects.getLogsHarvestedPerDay(farmingLevel, handHeld);
       hitIntervalTicks = SkillEffects.convertToTicks(logsPerDay) / HITS_PER_LOG;
+      hitIntervalTicks =
+            MoodEffects.applyMoodMultiplierToWorkTicks(hitIntervalTicks, villager.getMood().currentMoodLevel());
       travelHelper = new MediumDistanceTravelTask(villager, getWorksite().getBuilding().getBlockPos(), 8);
       villager.getEquipment().showInMainHand(handHeld);
       hasWood = false;

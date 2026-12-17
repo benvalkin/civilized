@@ -47,13 +47,17 @@ public class VillagerMood {
       return villager.getEntityData().get(CivilizedVillager.CURRENT_MOOD);
    }
 
+   public MoodLevel currentMoodLevel() {
+      return MoodLevel.fromMoodValue(currentMood());
+   }
+
    public int targetMood() {
       return villager.getEntityData().get(CivilizedVillager.TARGET_MOOD);
    }
 
    /** Settlement members this unhappy go on strike until their mood improves. */
    public boolean isUnhappyEnoughToStrike() {
-      return MoodLevel.fromMoodValue(currentMood()) == MoodLevel.UNHAPPY;
+      return currentMoodLevel() == MoodLevel.UNHAPPY;
    }
 
    public List<ActiveMoodModifier> allActiveModifiers() {
