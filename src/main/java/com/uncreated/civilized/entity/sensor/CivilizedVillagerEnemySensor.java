@@ -26,7 +26,11 @@ public class CivilizedVillagerEnemySensor extends NearestVisibleLivingEntitySens
                .build();
 
    protected boolean isMatchingEntity(ServerLevel serverLevel, LivingEntity attacker, LivingEntity target) {
-      return isHostile(target) && this.isClose(attacker, target);
+      return isHostile(target) && this.isClose(attacker, target) && isReachable(target);
+   }
+
+   private boolean isReachable(LivingEntity target) {
+      return !target.isUnderWater();
    }
 
    private boolean isClose(LivingEntity attacker, LivingEntity target) {
