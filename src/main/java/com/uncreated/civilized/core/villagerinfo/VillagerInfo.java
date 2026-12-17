@@ -35,6 +35,7 @@ import net.minecraft.util.RandomSource;
 public class VillagerInfo {
 
    public static final int MAX_SOCIAL_CLASS_LEVEL = 3;
+   public static final float MAX_SOCIAL_DEVELOPMENT_POINTS = 100f;
 
    public static StreamCodec<FriendlyByteBuf, VillagerInfo> CODEC =
          StreamCodec.ofMember(VillagerInfo::encode, VillagerInfo::decode);
@@ -55,6 +56,7 @@ public class VillagerInfo {
                   .gender(buffer.readEnum(Gender.class))
                   .partnerId(buffer.readNullable((b -> b.readUUID())))
                   .socialClass(buffer.readVarInt())
+                  .socialDevelopmentPoints(buffer.readFloat())
                   .loadoutId(buffer.readNullable((b -> b.readUUID())))
                   .workAreaId(buffer.readNullable((b -> b.readUUID())))
                   .motherId(buffer.readNullable((b -> b.readUUID())))
@@ -82,6 +84,7 @@ public class VillagerInfo {
       buffer.writeEnum(gender);
       buffer.writeNullable(partnerId, (b, v) -> b.writeUUID(v));
       buffer.writeVarInt(socialClass);
+      buffer.writeFloat(socialDevelopmentPoints);
       buffer.writeNullable(loadoutId, (b, v) -> b.writeUUID(v));
       buffer.writeNullable(workAreaId, (b, v) -> b.writeUUID(v));
       buffer.writeNullable(motherId, (b, v) -> b.writeUUID(v));
@@ -129,6 +132,8 @@ public class VillagerInfo {
          builder.partnerId(itemTag.getUUID(FIELD_PARTNER_ID));
       if (itemTag.contains(FIELD_SOCIAL_CLASS))
          builder.socialClass(itemTag.getInt(FIELD_SOCIAL_CLASS));
+      if (itemTag.contains(FIELD_SOCIAL_DEVELOPMENT_POINTS))
+         builder.socialDevelopmentPoints(itemTag.getFloat(FIELD_SOCIAL_DEVELOPMENT_POINTS));
       if (itemTag.hasUUID(FIELD_LOADOUT_ID))
          builder.loadoutId(itemTag.getUUID(FIELD_LOADOUT_ID));
       if (itemTag.contains(FIELD_WORKSHIFT))
@@ -160,6 +165,7 @@ public class VillagerInfo {
 
       item.putString(FIELD_VILLAGER_NPC_ROLE, getNpcRole().resourceLocation().toString());
       item.putInt(FIELD_SOCIAL_CLASS, getSocialClass());
+      item.putFloat(FIELD_SOCIAL_DEVELOPMENT_POINTS, getSocialDevelopmentPoints());
       if (getLoadoutId() != null)
          item.putUUID(FIELD_LOADOUT_ID, getLoadoutId());
       item.put(FIELD_SKILLS, getSkills().toNbt());
@@ -188,6 +194,7 @@ public class VillagerInfo {
    public static final String FIELD_VILLAGER_GENDER = "field_villager_gender";
    public static final String FIELD_PARTNER_ID = "field_spouse_id";
    public static final String FIELD_SOCIAL_CLASS = "social_class";
+   public static final String FIELD_SOCIAL_DEVELOPMENT_POINTS = "social_development_points";
    public static final String FIELD_LOADOUT_ID = "loadout_id";
    public static final String FIELD_WORK_AREA_ID = "work_area_id";
    public static final String FIELD_SKILLS = "skills";
@@ -226,6 +233,9 @@ public class VillagerInfo {
    private @Nullable UUID partnerId;
    @Builder.Default
    private int socialClass = 1;
+   /** Progress towards the next social class, kept on the villager so it isn't lost when they move home. */
+   @Builder.Default
+   private float socialDevelopmentPoints = 0;
    @Setter
    private @Nullable UUID loadoutId;
    @Setter
@@ -263,6 +273,10 @@ public class VillagerInfo {
 
    public void setSocialClass(int socialClass) {
       this.socialClass = Math.clamp(socialClass, 1, MAX_SOCIAL_CLASS_LEVEL);
+   }
+
+   public void setSocialDevelopmentPoints(float points) {
+      this.socialDevelopmentPoints = Math.clamp(points, 0f, MAX_SOCIAL_DEVELOPMENT_POINTS);
    }
 
    public boolean isTaken() {
@@ -377,11 +391,11 @@ public class VillagerInfo {
       return Component.translatable("menu.building.occupants.job.homemaker." + gender.toString().toLowerCase());
    }
 
-   public Component getSocialClassTranslation() {
-      return getSocialClassTranslation(socialClass);
+   public static Component getSocialClassTranslation(int socialClass) {
+      return Component.translatable("villager.social_class.default." + socialClass);
    }
 
-   public Component getSocialClassTranslation(int socialClass) {
+   public Component getSocialClassTitleTranslation() {
       return Component
             .translatable("villager.social_class.default." + socialClass + "." + gender.toString().toLowerCase());
    }
@@ -473,6 +487,7 @@ public class VillagerInfo {
       gender = other.gender;
       partnerId = other.partnerId;
       socialClass = other.socialClass;
+      socialDevelopmentPoints = other.socialDevelopmentPoints;
       loadoutId = other.loadoutId;
       workAreaId = other.workAreaId;
       skills = other.skills;

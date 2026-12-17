@@ -49,7 +49,7 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
       if (info.getSocialClass() >= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL)
          return; // there is no higher class to develop towards, so this widget will be invisible
 
-      float points = mood.socialDevelopmentPoints();
+      float points = info.getSocialDevelopmentPoints();
       MoodLevel moodLevel = mood.currentMoodLevel();
 
       String text = (int) points + "%" + directionArrow(moodLevel, points);
@@ -63,7 +63,7 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
 
    private List<FormattedCharSequence> buildTooltip(VillagerInfo info) {
       Component nextClass =
-            info.getSocialClassTranslation(info.getSocialClass() + 1).copy().withColor(Colors.SOCIAL_CLASS);
+            VillagerInfo.getSocialClassTranslation(info.getSocialClass() + 1).copy().withColor(Colors.SOCIAL_CLASS);
       Component progress = Component.translatable("menu.villager.social_development.progress", nextClass);
       Component description =
             Component.translatable("menu.villager.social_development.description").withColor(Colors.TEXT_LIGHT_MUTED);

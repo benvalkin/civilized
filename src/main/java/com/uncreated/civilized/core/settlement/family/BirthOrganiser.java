@@ -6,7 +6,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
-import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
@@ -185,7 +184,8 @@ public class BirthOrganiser {
          info.setParents(mother.getVillagerId(), father.getVillagerId());
          info.setLastName(father.getLastName());
          info.setSocialClass(Math.max(mother.getSocialClass(), father.getSocialClass()));
-         child.getMood().setSocialDevelopmentPoints(maxSocialDevelopmentPoints(mother, father));
+         info.setSocialDevelopmentPoints(
+               Math.max(mother.getSocialDevelopmentPoints(), father.getSocialDevelopmentPoints()));
       }
       info.setBirthDay(birthDay);
       info.setLifeStage(LifeStage.CHILD);
@@ -199,11 +199,6 @@ public class BirthOrganiser {
       InvalidateImportantLocations.revalidate(level, child);
       child.refreshBrain(level);
       return Optional.of(child);
-   }
-
-   private static float maxSocialDevelopmentPoints(VillagerInfo mother, VillagerInfo father) {
-      ImmutableList<CivilizedVillager> parents = LoadedVillagers.matching(List.of(mother, father));
-      return (float) parents.stream().mapToDouble(v -> v.getMood().socialDevelopmentPoints()).max().orElse(0);
    }
 
    private void announceBirth(ServerLevel level, Couple couple, VillagerInfo child) {

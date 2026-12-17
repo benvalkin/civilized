@@ -231,7 +231,7 @@ public class Flirt extends Socialize {
     */
    private static void inheritPartnersSocialClass(CivilizedVillager joining, CivilizedVillager partner) {
       joining.getInfo().setSocialClass(partner.getInfo().getSocialClass());
-      joining.getMood().setSocialDevelopmentPoints(partner.getMood().socialDevelopmentPoints());
+      joining.getInfo().setSocialDevelopmentPoints(partner.getInfo().getSocialDevelopmentPoints());
    }
 
    private static void inheritHighestSocialClass(CivilizedVillager first, CivilizedVillager second) {
@@ -240,13 +240,13 @@ public class Flirt extends Socialize {
       if (firstClass != secondClass) {
          CivilizedVillager lower = firstClass < secondClass ? first : second;
          lower.getInfo().setSocialClass(Math.max(firstClass, secondClass));
-         lower.getMood().setSocialDevelopmentPoints(0);
+         lower.getInfo().setSocialDevelopmentPoints(0);
       }
 
       float averagePoints =
-            (first.getMood().socialDevelopmentPoints() + second.getMood().socialDevelopmentPoints()) / 2;
-      first.getMood().setSocialDevelopmentPoints(averagePoints);
-      second.getMood().setSocialDevelopmentPoints(averagePoints);
+            (first.getInfo().getSocialDevelopmentPoints() + second.getInfo().getSocialDevelopmentPoints()) / 2;
+      first.getInfo().setSocialDevelopmentPoints(averagePoints);
+      second.getInfo().setSocialDevelopmentPoints(averagePoints);
    }
 
    public ConversationTopic getConversationTopic() {
