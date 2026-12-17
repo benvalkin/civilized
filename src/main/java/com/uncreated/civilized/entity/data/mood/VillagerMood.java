@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import lombok.experimental.Accessors;
@@ -19,7 +18,8 @@ import net.minecraft.nbt.Tag;
 @Accessors(fluent = true)
 public class VillagerMood {
 
-   public static final int BASE_MOOD = 0;
+   public static final int BASE_MOOD = -30;
+   public static final int STARTING_MOOD = 0;
    public static final int MAX_MOOD = 60;
    public static final int MIN_MOOD = -40;
    public static final float MAX_SOCIAL_DEVELOPMENT_POINTS = 100f;

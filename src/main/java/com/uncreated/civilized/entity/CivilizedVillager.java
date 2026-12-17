@@ -903,8 +903,8 @@ public class CivilizedVillager extends AgeableMob
       builder.define(SATURATION, 0);
       builder.define(HUNGER, 20);
       builder.define(HUNGRY_START_TIME, -1L);
-      builder.define(CURRENT_MOOD, VillagerMood.BASE_MOOD);
-      builder.define(TARGET_MOOD, VillagerMood.BASE_MOOD);
+      builder.define(CURRENT_MOOD, VillagerMood.STARTING_MOOD);
+      builder.define(TARGET_MOOD, VillagerMood.STARTING_MOOD);
       builder.define(SOCIAL_DEVELOPMENT_POINTS, 0f);
       builder.define(ACTIVITY_DESCRIPTION, Component.empty());
       builder.define(FLOOR_SLEEPING_DIRECTION, NOT_SLEEPING_ON_FLOOR);
