@@ -31,6 +31,8 @@ public class ActiveMoodModifier {
                      ActiveMoodModifier::description,
                      ByteBufCodecs.INT,
                      ActiveMoodModifier::valueColor,
+                     ByteBufCodecs.VAR_LONG,
+                     ActiveMoodModifier::expiresAtDayTime,
                      ActiveMoodModifier::new)
                .apply(ByteBufCodecs.list());
 
@@ -39,17 +41,27 @@ public class ActiveMoodModifier {
    protected final Component headline;
    protected final Component description;
    protected final int valueColor;
+   protected final long expiresAtDayTime;
 
-   public ActiveMoodModifier(String key, int value, Component headline, Component description, int valueColor) {
+   public static final long NO_EXPIRY = -1;
+
+   public ActiveMoodModifier(
+         String key,
+         int value,
+         Component headline,
+         Component description,
+         int valueColor,
+         long expiresAtDayTime) {
       this.key = key;
       this.value = value;
       this.headline = headline;
       this.description = description;
       this.valueColor = valueColor;
+      this.expiresAtDayTime = expiresAtDayTime;
    }
 
    public static Optional<ActiveMoodModifier> of(String key, int value, Component headline, Component description) {
-      return Optional.of(new ActiveMoodModifier(key, value, headline, description, -1));
+      return Optional.of(new ActiveMoodModifier(key, value, headline, description, -1, NO_EXPIRY));
    }
 
    public static Optional<ActiveMoodModifier> of(
@@ -58,7 +70,7 @@ public class ActiveMoodModifier {
          Component headline,
          Component description,
          int valueColor) {
-      return Optional.of(new ActiveMoodModifier(key, value, headline, description, valueColor));
+      return Optional.of(new ActiveMoodModifier(key, value, headline, description, valueColor, NO_EXPIRY));
    }
 
    public static Optional<ActiveMoodModifier> none() {

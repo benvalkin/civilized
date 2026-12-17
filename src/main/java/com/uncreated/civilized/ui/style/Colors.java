@@ -31,6 +31,8 @@ public class Colors {
    public static final int MOOD_NEUTRAL = 0x789695;
    public static final int MOOD_UNHAPPY = 0x947e76;
 
+   public static final int SOCIAL_CLASS = 0x8592d6;
+
    public final static int VALIDATION_ERROR = 0xebb2b2;
    public final static int VALIDATION_SUCCESS = 0xc5edcc;
    public final static int VALIDATION_PARTIAL_SUCCESS = 0xa5d4e8;

@@ -1,5 +1,8 @@
 package com.uncreated.civilized.ui.components.widget;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.MoodLevel;
@@ -10,12 +13,14 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 public class SocialDevelopmentProgressWidget extends AbstractWidget {
 
    private static final String UP_ARROW = "\u2191";
    private static final String DOWN_ARROW = "\u2193";
    private static final String WIDEST_TEXT = "100% " + UP_ARROW;
+   private static final int TOOLTIP_MAX_WIDTH = 200;
 
    private final Font font;
    private final CivilizedVillager villager;
@@ -40,7 +45,8 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
 
    @Override
    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      if (villager.getInfo().getSocialClass() >= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL)
+      VillagerInfo info = villager.getInfo();
+      if (info.getSocialClass() >= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL)
          return; // there is no higher class to develop towards, so this widget will be invisible
 
       float points = mood.socialDevelopmentPoints();
@@ -50,6 +56,22 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
       // right aligned so that the arrow and '%' symbol is always in the same place
       int textX = getRight() - font.width(text);
       graphics.drawString(font, text, textX, getY() + 2, colourFor(moodLevel));
+
+      if (isHovered())
+         graphics.renderTooltip(font, buildTooltip(info), mouseX, mouseY);
+   }
+
+   private List<FormattedCharSequence> buildTooltip(VillagerInfo info) {
+      Component nextClass =
+            info.getSocialClassTranslation(info.getSocialClass() + 1).copy().withColor(Colors.SOCIAL_CLASS);
+      Component progress = Component.translatable("menu.villager.social_development.progress", nextClass);
+      Component description =
+            Component.translatable("menu.villager.social_development.description").withColor(Colors.TEXT_LIGHT_MUTED);
+
+      List<FormattedCharSequence> lines = new ArrayList<>(font.split(progress, TOOLTIP_MAX_WIDTH));
+      lines.add(FormattedCharSequence.EMPTY);
+      lines.addAll(font.split(description, TOOLTIP_MAX_WIDTH));
+      return lines;
    }
 
    private static int colourFor(MoodLevel moodLevel) {

@@ -378,6 +378,10 @@ public class VillagerInfo {
    }
 
    public Component getSocialClassTranslation() {
+      return getSocialClassTranslation(socialClass);
+   }
+
+   public Component getSocialClassTranslation(int socialClass) {
       return Component
             .translatable("villager.social_class.default." + socialClass + "." + gender.toString().toLowerCase());
    }

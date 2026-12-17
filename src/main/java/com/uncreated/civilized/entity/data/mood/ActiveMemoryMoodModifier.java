@@ -18,7 +18,7 @@ public class ActiveMemoryMoodModifier extends ActiveMoodModifier {
          Component description,
          long startDayTime,
          float daysToExpire) {
-      super(key, value, headline, description, -1);
+      super(key, value, headline, description, -1, startDayTime + (long) (daysToExpire * 24000L));
       this.startDayTime = startDayTime;
       this.daysToExpire = daysToExpire;
    }
