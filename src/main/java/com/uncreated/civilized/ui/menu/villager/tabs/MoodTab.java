@@ -11,6 +11,7 @@ import com.uncreated.civilized.entity.data.mood.ActiveMoodModifier;
 import com.uncreated.civilized.ui.components.IListViewBuilder;
 import com.uncreated.civilized.ui.components.ScrollListView;
 import com.uncreated.civilized.ui.components.widget.MoodBarWidget;
+import com.uncreated.civilized.ui.components.widget.SocialDevelopmentProgressWidget;
 import com.uncreated.civilized.ui.menu.villager.MoodModifierRowWidget;
 import com.uncreated.civilized.ui.menu.villager.VillagerScreenContext;
 import com.uncreated.civilized.ui.style.Colors;
@@ -25,10 +26,12 @@ import net.minecraft.network.chat.Component;
 public class MoodTab extends AVillagerPanelTab {
 
    private static final int HEADING_GAP = 6;
+   private static final int PROGRESS_GAP = 4;
 
    private final CivilizedVillager villager;
    private final VillagerScreenContext context;
    private final MoodBarWidget moodBar;
+   private final SocialDevelopmentProgressWidget socialDevelopmentProgress;
 
    private List<ActiveMoodModifier> modifiers = List.of();
    @Nullable
@@ -38,13 +41,12 @@ public class MoodTab extends AVillagerPanelTab {
       super(tabCoords, font);
       this.villager = villager;
       this.context = context;
-      this.moodBar =
-            new MoodBarWidget(
-                  font,
-                  getX() + PADDING,
-                  getY() + PADDING + font.lineHeight + HEADING_GAP,
-                  width - PADDING * 2,
-                  villager);
+      int barY = getY() + PADDING + font.lineHeight + HEADING_GAP;
+      int progressWidth = SocialDevelopmentProgressWidget.widgetMaxWidth(font);
+      int barWidth = width - PADDING * 2 - progressWidth - PROGRESS_GAP;
+      this.moodBar = new MoodBarWidget(font, getX() + PADDING, barY, barWidth, villager);
+      this.socialDevelopmentProgress =
+            new SocialDevelopmentProgressWidget(font, getRight() - PADDING - progressWidth, barY, villager);
    }
 
    @Override
@@ -106,6 +108,7 @@ public class MoodTab extends AVillagerPanelTab {
       else if (modifierList != null)
          modifierList.render(graphics, mouseX, mouseY, partialTick);
 
+      socialDevelopmentProgress.render(graphics, mouseX, mouseY, partialTick);
       // drawn last, so that its tooltip isn't covered by the list
       moodBar.render(graphics, mouseX, mouseY, partialTick);
    }

@@ -55,13 +55,7 @@ public class MoodBarWidget extends AbstractWidget {
       int currentMood = mood.currentMood();
       MoodLevel currentMoodLevel = mood.currentMoodLevel();
 
-      int color;
-      if (currentMoodLevel == MoodLevel.CONTENT || currentMoodLevel == MoodLevel.HAPPY)
-         color = Colors.MOOD_HAPPY;
-      else if (currentMoodLevel == MoodLevel.NEUTRAL)
-         color = Colors.MOOD_NEUTRAL;
-      else
-         color = Colors.MOOD_UNHAPPY;
+      int color = colourFor(currentMoodLevel);
 
       int barBottom = getY() + barHeight(font);
       graphics.fill(getX(), getY(), getRight(), barBottom, BAR_TRACK_COLOUR);
@@ -72,6 +66,14 @@ public class MoodBarWidget extends AbstractWidget {
 
       if (isHovered())
          graphics.renderComponentTooltip(font, buildTooltip(currentMood, currentMoodLevel), mouseX, mouseY);
+   }
+
+   public static int colourFor(MoodLevel moodLevel) {
+      if (moodLevel == MoodLevel.CONTENT || moodLevel == MoodLevel.HAPPY)
+         return Colors.MOOD_HAPPY;
+      if (moodLevel == MoodLevel.NEUTRAL)
+         return Colors.MOOD_NEUTRAL;
+      return Colors.MOOD_UNHAPPY;
    }
 
    private List<Component> buildTooltip(int currentMood, MoodLevel moodLevel) {
