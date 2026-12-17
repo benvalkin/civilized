@@ -9,6 +9,7 @@ import java.util.List;
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.building.bounds.detection.BuildingDetectionType;
 import com.uncreated.civilized.core.building.entity.behaviour.ArtisanHouseBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
 import com.uncreated.civilized.core.building.entity.behaviour.InnBehaviour;
 import com.uncreated.civilized.core.building.production.bills.ProductionTypes;
 import com.uncreated.civilized.core.building.state.CropFarmState;
@@ -116,10 +117,15 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("church"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.PRIEST)
                      .build());
    public static BuildingType TOWN_HOUSE =
-         declare(BuildingType.builder(createResourceKey("town_house")).isFamilyResidence(true).build());
+         declare(
+               BuildingType.builder(createResourceKey("town_house"))
+                     .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
+                     .build());
    public static BuildingType GUARD_POST =
          declare(
                BuildingType.builder(createResourceKey("guard_post"))
@@ -148,6 +154,7 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("military_house"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.SOLDIER)
                      .build());
    public static BuildingType TAVERN =
@@ -155,6 +162,7 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("tavern"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .isFoodVendor(true)
                      .maxRecreationVisitors(12)
                      .occupation(() -> VillagerOccupations.TAVERN_KEEPER)
@@ -165,6 +173,7 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("farmer_house"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.FARMER)
                      .build());
    public static BuildingType WOODCUTTER_HOUSE =
@@ -172,6 +181,7 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("woodcutter_house"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.WOODCUTTER)
                      .build());
    public static BuildingType MINER_HOUSE =
@@ -179,6 +189,7 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("miner_house"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.MINER)
                      .build());
 
@@ -187,6 +198,7 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("stonecutter_house"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.STONECUTTER)
                      .build());
 
@@ -195,6 +207,7 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("rancher_house"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.RANCHER)
                      .build());
 
@@ -203,6 +216,7 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("fisherman_house"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.FISHERMAN)
                      .build());
    public static BuildingType BEEKEEPER_HOUSE =
@@ -210,6 +224,7 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("beekeeper_house"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
+                     .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.BEEKEEPER)
                      .build());
 
