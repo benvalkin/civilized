@@ -19,7 +19,6 @@ import com.uncreated.civilized.core.villagerinfo.VillagerOccupation;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.core.villagerinfo.VillagerStore;
 import com.uncreated.civilized.entity.CivilizedVillager;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -53,8 +52,10 @@ public class BuildingUtil {
             });
    }
 
+   @Deprecated
+   // replace by VillagerStore.INSTANCE.getOccupants()
    public static List<VillagerInfo> getOccupants(Building building, VillagerStore store) {
-      return store.getCitizens(building.getSettlementId()).stream().filter(v -> v.isOccupantOf(building)).toList();
+      return store.getOccupants(building.getBuildingId()).stream().toList();
    }
 
    public static List<VillagerInfo> getVisitors(Building building, VillagerStore store) {
@@ -130,12 +131,12 @@ public class BuildingUtil {
    }
 
    public static Optional<Building> findWorksiteFor(
-           VillagerOccupation occupation,
-           UUID settlementId,
-           BuildingStore buildingStore,
-           VillagerStore villagerStore) {
+         VillagerOccupation occupation,
+         UUID settlementId,
+         BuildingStore buildingStore,
+         VillagerStore villagerStore) {
       Predicate<BuildingType> suitableWorksite =
-              occupation.is(VillagerOccupations.UNEMPLOYED) ? BuildingType::isWorkBuilding : occupation::isValidWorksite;
+            occupation.is(VillagerOccupations.UNEMPLOYED) ? BuildingType::isWorkBuilding : occupation::isValidWorksite;
       return BuildingUtil.findUnoccupiedWorksite(settlementId, suitableWorksite, buildingStore, villagerStore);
    }
 

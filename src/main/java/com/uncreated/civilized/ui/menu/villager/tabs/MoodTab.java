@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
-
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.ActiveMoodModifier;
 import com.uncreated.civilized.ui.components.IListViewBuilder;
@@ -16,7 +15,6 @@ import com.uncreated.civilized.ui.menu.villager.MoodModifierRowWidget;
 import com.uncreated.civilized.ui.menu.villager.VillagerScreenContext;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.TabCoords;
-
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -46,7 +44,7 @@ public class MoodTab extends AVillagerPanelTab {
       int barWidth = width - PADDING * 2 - progressWidth - PROGRESS_GAP;
       this.moodBar = new MoodBarWidget(font, getX() + PADDING, barY, barWidth, villager);
       this.socialDevelopmentProgress =
-            new SocialDevelopmentProgressWidget(font, getRight() - PADDING - progressWidth, barY, villager);
+            new SocialDevelopmentProgressWidget(font, getRight() - PADDING - progressWidth, barY, villager.getInfo());
    }
 
    @Override

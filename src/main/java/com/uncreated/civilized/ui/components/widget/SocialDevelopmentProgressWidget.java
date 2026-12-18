@@ -3,17 +3,23 @@ package com.uncreated.civilized.ui.components.widget;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.MoodLevel;
 import com.uncreated.civilized.ui.style.Colors;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.Entity;
 
 public class SocialDevelopmentProgressWidget extends AbstractWidget {
 
@@ -23,28 +29,22 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
    private static final int TOOLTIP_MAX_WIDTH = 200;
 
    private final Font font;
-   private final VillagerInfo info;
+   private int defaultTextColor;
+   private final VillagerInfo citizen;
    private final List<CivilizedVillager> householdAdults;
    private boolean shadow = true;
 
-   public SocialDevelopmentProgressWidget(Font font, int x, int y, CivilizedVillager villager) {
-      this(font, x, y, villager.getInfo(), List.of(villager));
-   }
-
-   public SocialDevelopmentProgressWidget(
-         Font font,
-         int x,
-         int y,
-         VillagerInfo info,
-         List<CivilizedVillager> householdAdults) {
+   public SocialDevelopmentProgressWidget(Font font, int x, int y, VillagerInfo citizen) {
       super(x, y, widgetMaxWidth(font), MoodBarWidget.heightFor(font), Component.empty());
       this.font = font;
-      this.info = info;
-      this.householdAdults = householdAdults;
+      this.defaultTextColor = Colors.TEXT_LIGHT_MUTED;
+      this.citizen = citizen;
+      this.householdAdults = findClientLoadedHouseholdAdults(citizen);
    }
 
    public SocialDevelopmentProgressWidget lightMode() {
       this.shadow = false;
+      this.defaultTextColor = Colors.TEXT_DARK_MUTED;
       return this;
    }
 
@@ -60,20 +60,20 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
 
    @Override
    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      if (info.getSocialClass() >= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL)
+      if (citizen.getSocialClass() >= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL)
          return; // there is no higher class to develop towards, so this widget will be invisible
 
-      float points = info.getSocialDevelopmentPoints();
+      float points = citizen.getSocialDevelopmentPoints();
       Optional<MoodLevel> moodLevel = calculateHouseholdAverageMood();
 
       String text = (int) points + "%" + moodLevel.map(level -> directionArrow(level, points)).orElse("");
       // right aligned so that the arrow and '%' symbol is always in the same place
       int textX = getRight() - font.width(text);
-      int colour = moodLevel.map(SocialDevelopmentProgressWidget::colourFor).orElse(Colors.TEXT_LIGHT_MUTED);
+      int colour = moodLevel.map(this::colourFor).orElse(defaultTextColor);
       graphics.drawString(font, text, textX, getY() + 2, colour, shadow);
 
       if (isHovered())
-         graphics.renderTooltip(font, buildTooltip(info), mouseX, mouseY);
+         graphics.renderTooltip(font, buildTooltip(citizen), mouseX, mouseY);
    }
 
    private Optional<MoodLevel> calculateHouseholdAverageMood() {
@@ -98,13 +98,13 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
       return lines;
    }
 
-   private static int colourFor(MoodLevel moodLevel) {
+   private int colourFor(MoodLevel moodLevel) {
       if (moodLevel == MoodLevel.HAPPY)
          return Colors.SOCIAL_CLASS;
       if (moodLevel == MoodLevel.AGITATED || moodLevel == MoodLevel.UNHAPPY)
          return Colors.VALIDATION_ERROR;
 
-      return Colors.TEXT_LIGHT_MUTED;
+      return defaultTextColor;
    }
 
    private static String directionArrow(MoodLevel moodLevel, float points) {
@@ -118,5 +118,25 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
    @Override
    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
       defaultButtonNarrationText(narrationElementOutput);
+   }
+
+   private List<CivilizedVillager> findClientLoadedHouseholdAdults(VillagerInfo citizen) {
+
+      Set<VillagerInfo> householdAdults =
+            ClientVillagerStore.INSTANCE.getOccupants(citizen.getHomeBuildingId())
+                  .stream()
+                  .filter(v -> !v.isChild())
+                  .collect(Collectors.toSet());
+
+      List<CivilizedVillager> found = new ArrayList<>();
+      ClientLevel level = Minecraft.getInstance().level;
+      if (level == null || householdAdults.isEmpty())
+         return found;
+
+      for (Entity entity : level.entitiesForRendering()) {
+         if (entity instanceof CivilizedVillager villager && householdAdults.contains(villager.getInfo()))
+            found.add(villager);
+      }
+      return found;
    }
 }

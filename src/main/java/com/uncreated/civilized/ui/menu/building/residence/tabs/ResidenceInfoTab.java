@@ -1,38 +1,31 @@
 package com.uncreated.civilized.ui.menu.building.residence.tabs;
 
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 import com.uncreated.civilized.core.building.Building;
-import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.Gender;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
-import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.ui.components.widget.SocialDevelopmentProgressWidget;
 import com.uncreated.civilized.ui.context.BuildingScreenContext;
 import com.uncreated.civilized.ui.menu.building.ABuildingScreenTab;
 import com.uncreated.civilized.ui.menu.building.IBuildingInfoTab;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
 
 public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInfoTab {
 
    private static final int TOP = 20;
    private static final int LINE_HEIGHT = 12;
 
-   private List<VillagerInfo> occupants = List.of();
+   private Set<VillagerInfo> occupants = Set.of();
    @Nullable
    private VillagerInfo householdRepresentative;
    @Nullable
@@ -101,48 +94,26 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
 
    @Override
    public void refresh() {
-      this.occupants = BuildingUtil.getOccupants(context.building(), ClientVillagerStore.INSTANCE);
+      this.occupants = ClientVillagerStore.INSTANCE.getOccupants(context.building().getBuildingId());
 
-      householdRepresentative = null;
-      Set<UUID> adultIds = new HashSet<>();
-      for (VillagerInfo occupant : occupants) {
-         if (occupant.isChild())
-            continue;
-         adultIds.add(occupant.getVillagerId());
-         if (householdRepresentative == null || householdRepresentative.getGender() == Gender.FEMALE)
-            householdRepresentative = occupant;
-      }
-      socialDevelopmentProgress = createSocialDevelopmentProgressWidget(adultIds);
+      householdRepresentative =
+            occupants.stream()
+                  .filter(v -> !v.isChild())
+                  .min(Comparator.comparingInt((VillagerInfo v) -> v.getGender() == Gender.MALE ? 0 : 1))
+                  .orElse(null);
+
+      boolean isFamilyHome = context.building().getBuildingType().isFamilyResidence();
+      if (isFamilyHome && householdRepresentative != null
+            && householdRepresentative.getSocialClass() < VillagerInfo.MAX_SOCIAL_CLASS_LEVEL) {
+         socialDevelopmentProgress = createSocialDevelopmentProgressWidget();
+      } else
+         socialDevelopmentProgress = null;
    }
 
-   private @Nullable SocialDevelopmentProgressWidget createSocialDevelopmentProgressWidget(Set<UUID> household) {
-      boolean isFamilyHome = context.building().getBuildingType().isFamilyResidence();
-      if (!isFamilyHome || householdRepresentative == null
-            || householdRepresentative.getSocialClass() >= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL)
-         return null;
-
+   private SocialDevelopmentProgressWidget createSocialDevelopmentProgressWidget() {
       // widget is positioned after the label text "Next class progress:"
       int x = getX() + font.width(socialDevelopmentLabel()) + font.width(" ");
       int y = getY() + TOP + LINE_HEIGHT * 3 - 2;
-      // only villagers near the player are loaded on the client, so mood may be known for some parents
-      return new SocialDevelopmentProgressWidget(
-            font,
-            x,
-            y,
-            householdRepresentative,
-            findClientLoadedVillagers(household)).lightMode();
-   }
-
-   private List<CivilizedVillager> findClientLoadedVillagers(Set<UUID> villagerIds) {
-      List<CivilizedVillager> found = new ArrayList<>();
-      ClientLevel level = Minecraft.getInstance().level;
-      if (level == null || villagerIds.isEmpty())
-         return found;
-
-      for (Entity entity : level.entitiesForRendering()) {
-         if (entity instanceof CivilizedVillager villager && villagerIds.contains(villager.getVillagerId()))
-            found.add(villager);
-      }
-      return found;
+      return new SocialDevelopmentProgressWidget(font, x, y, householdRepresentative).lightMode();
    }
 }

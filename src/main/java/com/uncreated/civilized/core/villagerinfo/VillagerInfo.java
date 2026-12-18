@@ -4,6 +4,7 @@ import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.Random;
 import java.util.UUID;
@@ -495,6 +496,19 @@ public class VillagerInfo {
       birthDay = other.birthDay;
       lifeStage = other.lifeStage;
       workshift = other.workshift;
+   }
+
+   @Override
+   public boolean equals(Object object) {
+      if (object == null || getClass() != object.getClass())
+         return false;
+      VillagerInfo villagerInfo = (VillagerInfo) object;
+      return Objects.equals(villagerId, villagerInfo.villagerId);
+   }
+
+   @Override
+   public int hashCode() {
+      return Objects.hashCode(villagerId);
    }
 
    public String toStringLite() {
