@@ -175,7 +175,7 @@ public class HarvestCrops extends WorkTaskBehaviour {
             // every fully grown crop is harvested, but only the plots that the farmer is allowed to tend are planted
             // again
             if (isTendedPlot(level, nextMaturesCropToHarvest.below()))
-               level.setBlockAndUpdate(nextMaturesCropToHarvest, getCropReplantState(cropState, cropBlock));
+               level.setBlockAndUpdate(nextMaturesCropToHarvest, cropBlock.getStateForAge(0));
             else
                level.removeBlock(nextMaturesCropToHarvest, false);
             villager.playSound(SoundEvents.CROP_BREAK, 1.0f, 1.0f);
@@ -189,10 +189,6 @@ public class HarvestCrops extends WorkTaskBehaviour {
 
    private boolean isTendedPlot(ServerLevel level, BlockPos farmland) {
       return CropFarmPlotUtil.findTendedPlots(getWorksite().getBuilding(), level, maxPlots).contains(farmland);
-   }
-
-   private BlockState getCropReplantState(BlockState currentState, CropBlock cropBlock) {
-      return currentState.setValue(CropBlock.AGE, cropBlock.getStateForAge(0).getValue(CropBlock.AGE));
    }
 
    private List<ItemStack> getDrops(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos) {

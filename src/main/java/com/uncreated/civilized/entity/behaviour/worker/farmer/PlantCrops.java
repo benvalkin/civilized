@@ -38,7 +38,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.state.BlockState;
 
 public class PlantCrops extends WorkTaskBehaviour {
    public static final Logger LOGGER = LogUtils.getLogger();
@@ -159,7 +158,7 @@ public class PlantCrops extends WorkTaskBehaviour {
             if (nextSeedToPlant.isEmpty())
                return;
 
-            level.setBlockAndUpdate(cropPos, getCropReplantState(level.getBlockState(cropPos), nextSeedToPlant.get()));
+            level.setBlockAndUpdate(cropPos, nextSeedToPlant.get().getStateForAge(0));
             villager.playSound(SoundEvents.CROP_BREAK, 1.0f, 1.0f);
             gainAccumulatedWorkXp(villager);
          }
@@ -198,10 +197,6 @@ public class PlantCrops extends WorkTaskBehaviour {
       }
 
       return false;
-   }
-
-   private BlockState getCropReplantState(BlockState currentState, CropBlock cropBlock) {
-      return currentState.setValue(CropBlock.AGE, cropBlock.getStateForAge(0).getValue(CropBlock.AGE));
    }
 
    private void findFarmland(ServerLevel level, CivilizedVillager villager) {

@@ -208,7 +208,7 @@ public class Building {
    }
 
    public static Component upgradeLevelTranslationFull(int level) {
-      return Component.translatable("building.upgrade_level", level).withColor(Colors.BUILDING_UPGRADE_LEVEL);
+      return Component.translatable("building.upgrade_level." + level).withColor(Colors.BUILDING_UPGRADE_LEVEL);
    }
 
    public static Component upgradeLevelTranslation(int level) {
