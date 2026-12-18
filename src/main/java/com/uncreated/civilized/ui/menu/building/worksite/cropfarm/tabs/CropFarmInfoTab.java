@@ -73,24 +73,12 @@ public class CropFarmInfoTab extends ABuildingScreenTab implements IBuildingInfo
             Colors.MENU_TEXT_DARK,
             false);
 
-      for (int i = 0; i < workers.size(); i++) {
-
-         VillagerInfo occupant = workers.get(i);
-         graphics.drawString(
-               font,
-               Component.literal(occupant.getFullName()),
-               getX() + 8,
-               getY() + 35 + i * 10,
-               Colors.MENU_TEXT_DARK,
-               false);
-      }
-
       if (!workers.isEmpty())
          graphics.drawString(
                font,
                Component.translatable("menu.building.worksite.crop_farm.tended_plots", tendedPlotCount, plotCount),
                getX(),
-               getY() + 39 + workers.size() * 10,
+               getY() + 32,
                Colors.MENU_TEXT_DARK,
                false);
 

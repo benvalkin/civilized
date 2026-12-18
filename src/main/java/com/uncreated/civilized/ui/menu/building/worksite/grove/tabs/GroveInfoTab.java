@@ -65,18 +65,6 @@ public class GroveInfoTab extends ABuildingScreenTab implements IBuildingInfoTab
             Colors.MENU_TEXT_DARK,
             false);
 
-      for (int i = 0; i < workers.size(); i++) {
-
-         VillagerInfo occupant = workers.get(i);
-         graphics.drawString(
-               font,
-               Component.literal(occupant.getFullName()),
-               getX() + 8,
-               getY() + 35 + i * 10,
-               Colors.MENU_TEXT_DARK,
-               false);
-      }
-
       chooseSaplings.render(graphics, mouseX, mouseY, partialTicks);
 
       graphics.drawString(

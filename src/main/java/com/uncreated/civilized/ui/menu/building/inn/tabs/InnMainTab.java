@@ -44,18 +44,6 @@ public class InnMainTab extends ABuildingScreenTab implements IBuildingInfoTab {
             getY() + 20,
             Colors.MENU_TEXT_DARK,
             false);
-
-      for (int i = 0; i < visitors.size(); i++) {
-
-         VillagerInfo occupant = visitors.get(i);
-         graphics.drawString(
-               font,
-               Component.literal(occupant.getFullName()),
-               getX() + 8,
-               getY() + 35 + i * 10,
-               Colors.MENU_TEXT_DARK,
-               false);
-      }
    }
 
    @Override

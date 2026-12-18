@@ -76,9 +76,9 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
 
    private static int colourFor(MoodLevel moodLevel) {
       if (moodLevel == MoodLevel.HAPPY)
-         return Colors.MOOD_HAPPY;
+         return Colors.SOCIAL_CLASS;
       if (moodLevel == MoodLevel.AGITATED || moodLevel == MoodLevel.UNHAPPY)
-         return Colors.MOOD_UNHAPPY;
+         return Colors.VALIDATION_ERROR;
 
       return Colors.TEXT_LIGHT_MUTED;
    }

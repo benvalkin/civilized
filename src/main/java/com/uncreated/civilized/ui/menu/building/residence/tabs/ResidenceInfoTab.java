@@ -2,6 +2,8 @@ package com.uncreated.civilized.ui.menu.building.residence.tabs;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
@@ -19,38 +21,52 @@ import net.minecraft.network.chat.Component;
 
 public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInfoTab {
 
-   private List<VillagerInfo> occupants;
+   private static final int TOP = 20;
+   private static final int LINE_HEIGHT = 12;
+
+   private List<VillagerInfo> occupants = List.of();
+   /** The adult whose class and progress stand for the household, since a family always shares them. */
+   @Nullable
+   private VillagerInfo householdRepresentative;
 
    public ResidenceInfoTab(ITabHost tabHost, Font font, BuildingScreenContext context) {
       super(tabHost, font, Component.translatable("menu.building.info.tab.heading"), context);
-      this.occupants = createOccupantsList();
+      refresh();
    }
 
    @Override
    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
       super.renderWidget(graphics, mouseX, mouseY, partialTicks);
 
-      graphics.drawString(
-            font,
-            Component.translatable("menu.building.residence.residents.count", occupants.size()),
-            getX(),
-            getY() + 20,
-            Colors.MENU_TEXT_DARK,
-            false);
+      int y = getY() + TOP;
+      boolean isFamilyHome = context.building().getBuildingType().isFamilyResidence();
 
-      for (int i = 0; i < occupants.size(); i++) {
-
-         VillagerInfo occupant = occupants.get(i);
-         graphics.drawString(
-               font,
-               Component.literal(occupant.getFullName()),
-               getX() + 8,
-               getY() + 35 + i * 10,
-               Colors.MENU_TEXT_DARK,
-               false);
+      if (isFamilyHome && householdRepresentative != null) {
+         drawLine(
+               graphics,
+               Component.translatable("menu.building.residence.household", householdRepresentative.getLastName()),
+               y);
+         y += LINE_HEIGHT;
       }
 
-      renderHouseholdSocialClass(graphics);
+      drawLine(graphics, Component.translatable("menu.building.residence.residents.count", occupants.size()), y);
+      y += LINE_HEIGHT;
+
+      if (isFamilyHome && householdRepresentative != null) {
+         Component className =
+               VillagerInfo.getSocialClassTranslation(householdRepresentative.getSocialClass())
+                     .copy()
+                     .withColor(Colors.SOCIAL_CLASS);
+         drawLine(graphics, Component.translatable("menu.building.residence.social_class", className), y);
+         y += LINE_HEIGHT;
+
+         // there is no higher class to develop towards
+         if (householdRepresentative.getSocialClass() < VillagerInfo.MAX_SOCIAL_CLASS_LEVEL) {
+            int points = (int) householdRepresentative.getSocialDevelopmentPoints();
+            Component percentage = Component.literal(points + "%").withColor(Colors.SOCIAL_CLASS);
+            drawLine(graphics, Component.translatable("menu.building.residence.social_development", percentage), y);
+         }
+      }
 
       graphics.drawString(
             font,
@@ -63,30 +79,8 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
             false);
    }
 
-   private void renderHouseholdSocialClass(GuiGraphics graphics) {
-      if (!context.building().getBuildingType().isFamilyResidence())
-         return;
-
-      Component className =
-            VillagerInfo.getSocialClassTranslation(householdSocialClass).copy().withColor(Colors.SOCIAL_CLASS);
-      graphics.drawString(
-            font,
-            Component.translatable("menu.building.residence.social_class", className),
-            getX(),
-            getBottom() - 35,
-            Colors.MENU_TEXT_DARK,
-            false);
-
-      if (householdSocialClass >= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL)
-         return; // there is no higher class to develop towards
-
-      graphics.drawString(
-            font,
-            Component.translatable("menu.building.residence.social_development", householdSocialDevelopmentPoints),
-            getX(),
-            getBottom() - 24,
-            Colors.MENU_TEXT_DARK,
-            false);
+   private void drawLine(GuiGraphics graphics, Component text, int y) {
+      graphics.drawString(font, text, getX(), y, Colors.MENU_TEXT_DARK, false);
    }
 
    @Override
@@ -94,28 +88,16 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
       return List.of();
    }
 
-   private List<VillagerInfo> createOccupantsList() {
-      return BuildingUtil.getOccupants(context.building(), ClientVillagerStore.INSTANCE);
-   }
-
-   private int householdSocialClass = 0;
-   private float householdSocialDevelopmentPoints = 0;
-
    @Override
    public void refresh() {
-      this.occupants = createOccupantsList();
+      this.occupants = BuildingUtil.getOccupants(context.building(), ClientVillagerStore.INSTANCE);
 
-      int householdSocialClass = 0;
-      float householdSocialDevelopmentPoints = 0;
-      int nHouseholdAdults = 0;
+      householdRepresentative = null;
       for (VillagerInfo occupant : occupants) {
          if (occupant.isChild())
             continue;
-         householdSocialClass = Math.max(householdSocialClass, occupant.getSocialClass());
-         householdSocialDevelopmentPoints += occupant.getSocialDevelopmentPoints();
-         nHouseholdAdults++;
+         if (householdRepresentative == null || occupant.getSocialClass() > householdRepresentative.getSocialClass())
+            householdRepresentative = occupant;
       }
-      this.householdSocialClass = householdSocialClass;
-      this.householdSocialDevelopmentPoints = householdSocialDevelopmentPoints / nHouseholdAdults;
    }
 }
