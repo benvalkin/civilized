@@ -2,16 +2,15 @@ package com.uncreated.civilized.core.settlement.tax;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
-import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.notifications.Notification;
 import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.notifications.Receiver;
@@ -20,13 +19,15 @@ import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.settlement.SettlementState;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
+import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
+import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
+import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.item.CurrencyItem;
 import com.uncreated.civilized.neoforge.registration.ItemRegistry;
 import com.uncreated.civilized.ui.style.Colors;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -113,6 +114,7 @@ public class TaxCollector {
             return;
 
          CurrencyItem.credit(loadedTownHall.get().chests(), taxCollected);
+         addPaidTaxesMemories(dayTime);
 
          state.setTotalAccruedTax(0);
          ServerSettlementsStore.INSTANCE.setDirty();
@@ -120,6 +122,60 @@ public class TaxCollector {
 
          NotificationService.INSTANCE.sendNotification(taxCollected(loadedSettlement.getSettlement(), taxCollected));
       }
+   }
+
+   private void addPaidTaxesMemories(long dayTime) {
+      UUID settlementId = loadedSettlement.getSettlement().getSettlementId();
+      for (Building building : ServerBuildingsStore.INSTANCE.findForSettlement(settlementId)) {
+         Set<VillagerInfo> residents = ServerVillagerStore.INSTANCE.getOccupants(building.getBuildingId());
+
+         // there is no way to change the tax rate yet
+         TaxRate taxRate = TaxRate.MODERATE;
+
+         boolean homeMakerPresent = residents.stream().anyMatch(VillagerInfo::isHomemaker);
+
+         Optional<ActiveMemoryMoodModifier> paidTaxMemory = getPaidTaxMemory(taxRate, homeMakerPresent, dayTime);
+         if (paidTaxMemory.isEmpty())
+            continue;
+
+         for (VillagerInfo resident : residents) {
+            if (resident.isChild())
+               continue; // children do not feel mood effects of paying tax
+
+            // all adults share the mood debuff of a household member paying tax
+            LoadedVillagers.find(resident.getVillagerId())
+                  .ifPresent(villager -> villager.getMood().addMemory(paidTaxMemory.get()));
+         }
+      }
+   }
+
+   private static Optional<ActiveMemoryMoodModifier> getPaidTaxMemory(
+         TaxRate taxRate,
+         boolean homemakerPresent,
+         long dayTime) {
+
+      int moodDebuff = switch (taxRate) {
+      case NONE -> 0;
+      case LIGHT -> -3;
+      case MODERATE -> -6;
+      case HIGH -> -12;
+      case EGREGIOUS -> -18;
+      };
+
+      if (moodDebuff == 0)
+         return Optional.empty();
+
+      if (homemakerPresent)
+         moodDebuff = moodDebuff / 2;
+
+      String memoryTranslationKey = "villager.mood.modifier.paid_taxes." + taxRate.name().toLowerCase();
+      ActiveMemoryMoodModifier memory =
+            MoodModifiers.Memory.PAID_TAXES.create(
+                  dayTime,
+                  moodDebuff,
+                  Component.translatable(memoryTranslationKey),
+                  Component.translatable(memoryTranslationKey + ".description"));
+      return Optional.ofNullable(memory);
    }
 
    private static void scheduleNextAccrual(SettlementState data, long today) {
@@ -137,37 +193,30 @@ public class TaxCollector {
       if (!building.getBuildingType().isFamilyResidence())
          return 0;
 
-      float dailyTax = 0;
-      List<VillagerInfo> residents = BuildingUtil.getOccupants(building, ServerVillagerStore.INSTANCE);
-      for (VillagerInfo resident : residents) {
-         if (resident.isChild())
-            continue;
+      int dailyTax = 0;
+      for (VillagerInfo resident : ServerVillagerStore.INSTANCE.getOccupants(building.getBuildingId()))
+         dailyTax += getDailyTaxForResident(resident);
 
-         if (resident.getOccupation().is(VillagerOccupations.SOLDIER))
-            continue;
-
-         Optional<VillagerInfo> partner = ServerVillagerStore.INSTANCE.find(resident.getPartnerId());
-         if (partner.isEmpty())
-            continue;
-
-         boolean livesWithPartner = residents.contains(partner.get());
-         if (!livesWithPartner)
-            continue;
-         // todo: should we really make villagers only pay tax if they live together? separated parents will be tax
-         // exempt
-
-         dailyTax += getDailyTaxForBuildingLevel(building.getUpgradeLevel()) / 2f;
-      }
-
-      return Math.round(dailyTax);
+      return dailyTax;
    }
 
-   public static int getDailyTaxForBuildingLevel(int buildingLevel) {
+   public static int getDailyTaxForResident(VillagerInfo resident) {
+      if (resident.isChild())
+         return 0;
 
-      return switch (buildingLevel) {
-      case 1 -> 4;
-      case 2 -> 8;
-      case 3 -> 12;
+      if (resident.getOccupation().is(VillagerOccupations.UNEMPLOYED)
+            || resident.getOccupation().is(VillagerOccupations.SOLDIER))
+         return 0;
+
+      return getDailyTaxForResidentSocialClass(resident.getSocialClass());
+   }
+
+   public static int getDailyTaxForResidentSocialClass(int socialClass) {
+
+      return switch (socialClass) {
+      case 1 -> 2;
+      case 2 -> 4;
+      case 3 -> 6;
       default -> 0;
       };
    }

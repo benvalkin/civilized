@@ -81,6 +81,10 @@ public class VillagerMood {
       activeMemoryModifiers.put(memory.key(), memory.create(villager.level().getDayTime(), value));
    }
 
+   public void addMemory(ActiveMemoryMoodModifier prebuiltActiveMemory) {
+      activeMemoryModifiers.put(prebuiltActiveMemory.key(), prebuiltActiveMemory);
+   }
+
    public void removeMemory(MemoryMoodModifierFactory memory) {
       activeMemoryModifiers.remove(memory.key());
    }

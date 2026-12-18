@@ -73,7 +73,7 @@ public class MoodModifiers {
 
       private static final List<MemoryMoodModifierFactory> ALL = new ArrayList<>();
 
-      private static MemoryMoodModifierFactory register(MemoryMoodModifierFactory memory) {
+      private static <T extends MemoryMoodModifierFactory> T register(T memory) {
          ALL.add(memory);
          return memory;
       }
@@ -127,5 +127,13 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.attended_festival"),
                         Component.translatable("villager.mood.modifier.attended_festival.description"),
                         3));
+      public static final MemoryMoodModifierFactory PAID_TAXES =
+            register(
+                  new MemoryMoodModifierFactory(
+                        "paid_taxes",
+                        -6,
+                        Component.translatable("villager.mood.modifier.paid_taxes.moderate"),
+                        Component.translatable("villager.mood.modifier.paid_taxes.moderate.description"),
+                        5));
    }
 }

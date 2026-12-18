@@ -34,4 +34,11 @@ public class MemoryMoodModifierFactory {
    public ActiveMemoryMoodModifier create(long currentDayTime, int valueOverride) {
       return new ActiveMemoryMoodModifier(key, valueOverride, headline, description, currentDayTime, daysToExpire);
    }
+
+   public ActiveMemoryMoodModifier create(
+         long currentDayTime,
+         int valueOverride,
+         Component headlineOverride, Component descriptionOverride) {
+      return new ActiveMemoryMoodModifier(key, valueOverride, headlineOverride, descriptionOverride, currentDayTime, daysToExpire);
+   }
 }

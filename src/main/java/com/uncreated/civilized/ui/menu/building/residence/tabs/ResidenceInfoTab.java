@@ -6,9 +6,11 @@ import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.settlement.tax.TaxCollector;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.Gender;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
+import com.uncreated.civilized.item.CurrencyItem;
 import com.uncreated.civilized.ui.components.widget.SocialDevelopmentProgressWidget;
 import com.uncreated.civilized.ui.context.BuildingScreenContext;
 import com.uncreated.civilized.ui.menu.building.ABuildingScreenTab;
@@ -30,6 +32,7 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
    private VillagerInfo householdRepresentative;
    @Nullable
    private SocialDevelopmentProgressWidget socialDevelopmentProgress;
+   private int householdTax;
 
    public ResidenceInfoTab(ITabHost tabHost, Font font, BuildingScreenContext context) {
       super(tabHost, font, Component.translatable("menu.building.info.tab.heading"), context);
@@ -65,7 +68,11 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
          if (socialDevelopmentProgress != null) {
             drawLine(graphics, socialDevelopmentLabel(), y);
             socialDevelopmentProgress.render(graphics, mouseX, mouseY, partialTicks);
+            y += LINE_HEIGHT;
          }
+
+         Component tax = CurrencyItem.amountTranslation(householdTax).withColor(Colors.COIN_DARK);
+         drawLine(graphics, Component.translatable("menu.building.residence.daily_tax", tax), y);
       }
 
       graphics.drawString(
@@ -101,6 +108,11 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
                   .filter(v -> !v.isChild())
                   .min(Comparator.comparingInt((VillagerInfo v) -> v.getGender() == Gender.MALE ? 0 : 1))
                   .orElse(null);
+
+      int dailyTax = 0;
+      for (VillagerInfo occupant : occupants)
+         dailyTax += TaxCollector.getDailyTaxForResident(occupant);
+      this.householdTax = dailyTax * TaxCollector.TAX_COLLECTION_INTERVAL_DAYS;
 
       boolean isFamilyHome = context.building().getBuildingType().isFamilyResidence();
       if (isFamilyHome && householdRepresentative != null

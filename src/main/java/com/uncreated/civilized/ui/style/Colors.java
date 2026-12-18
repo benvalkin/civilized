@@ -53,6 +53,7 @@ public class Colors {
    public static final int PLAYER_NAME_HIGHLIGHTED = 0x5ea0b5;
 
    public final static int COIN = 0xffe680;
+   public final static int COIN_DARK = 0x9e8b41;
    public final static int TRADE_STOCK = 0x9ce4ff;
 
    public final static int BUILDING_UPGRADE_LEVEL = 0x56b3ac;
