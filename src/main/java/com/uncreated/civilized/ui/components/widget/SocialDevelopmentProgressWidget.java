@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.jetbrains.annotations.Nullable;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -64,7 +65,8 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
          return; // there is no higher class to develop towards, so this widget will be invisible
 
       float points = citizen.getSocialDevelopmentPoints();
-      Optional<MoodLevel> moodLevel = calculateHouseholdAverageMood();
+      Optional<Integer> householdMood = calculateHouseholdAverageMood();
+      Optional<MoodLevel> moodLevel = householdMood.map(MoodLevel::fromMoodValue);
 
       String text = (int) points + "%" + moodLevel.map(level -> directionArrow(level, points)).orElse("");
       // right aligned so that the arrow and '%' symbol is always in the same place
@@ -73,28 +75,44 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
       graphics.drawString(font, text, textX, getY() + 2, colour, shadow);
 
       if (isHovered())
-         graphics.renderTooltip(font, buildTooltip(citizen), mouseX, mouseY);
+         graphics.renderTooltip(font, buildTooltip(citizen, householdMood.orElse(null)), mouseX, mouseY);
    }
 
-   private Optional<MoodLevel> calculateHouseholdAverageMood() {
+   private Optional<Integer> calculateHouseholdAverageMood() {
 
       if (householdAdults.isEmpty())
          return Optional.empty();
 
       float averageMood = (float) householdAdults.stream().mapToInt(v -> v.getMood().currentMood()).average().orElse(0);
-      return Optional.of(MoodLevel.fromMoodValue(Math.round(averageMood)));
+      return Optional.of(Math.round(averageMood));
    }
 
-   private List<FormattedCharSequence> buildTooltip(VillagerInfo info) {
+   private List<FormattedCharSequence> buildTooltip(VillagerInfo info, @Nullable Integer householdMood) {
       Component nextClass =
             VillagerInfo.getSocialClassTranslation(info.getSocialClass() + 1).copy().withColor(Colors.SOCIAL_CLASS);
       Component progress = Component.translatable("menu.villager.social_development.progress", nextClass);
+
+      List<FormattedCharSequence> lines = new ArrayList<>(font.split(progress, TOOLTIP_MAX_WIDTH));
+
       Component description =
             Component.translatable("menu.villager.social_development.description").withColor(Colors.TEXT_LIGHT_MUTED);
 
-      List<FormattedCharSequence> lines = new ArrayList<>(font.split(progress, TOOLTIP_MAX_WIDTH));
       lines.add(FormattedCharSequence.EMPTY);
       lines.addAll(font.split(description, TOOLTIP_MAX_WIDTH));
+
+      if (householdMood != null) {
+         // householdMood may be unknown when none of the household's adults are loaded on the client
+
+         lines.add(FormattedCharSequence.EMPTY);
+
+         MoodLevel moodLevel = MoodLevel.fromMoodValue(householdMood);
+         Component level = moodLevel.translation().copy().withColor(MoodBarWidget.colourFor(moodLevel));
+         Component householdMoodLine =
+               Component.translatable("menu.villager.social_development.household_mood", level, householdMood)
+                     .withColor(Colors.TEXT_LIGHT_MUTED);
+         lines.addAll(font.split(householdMoodLine, TOOLTIP_MAX_WIDTH));
+      }
+
       return lines;
    }
 
