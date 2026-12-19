@@ -35,6 +35,7 @@ import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -498,8 +499,7 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       if (furnaceSlot == 2) {
          villager.addWorkExhaustion(taken);
          cookingMachine.consumeTokens(taken);
-         // the villager is elsewhere while the furnace cooks, so they're paid for its cooking time instead, per item
-         gainOnceOffWorkXp(villager, taken * cookingTimePerItem());
+         gainWorkXp(villager, taken * VillagerXpValues.XP_SMELT_ITEM);
       } else if (taken > 0)
          villager.addWorkExhaustion(1);
 

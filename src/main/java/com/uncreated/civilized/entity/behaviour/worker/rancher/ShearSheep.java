@@ -16,6 +16,7 @@ import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -170,7 +171,7 @@ public class ShearSheep extends WorkTaskBehaviour {
       }
 
       shear(level, villager, sheep.get());
-      gainAccumulatedWorkXp(villager);
+      gainWorkXp(villager, VillagerXpValues.XP_SHEAR_SHEEP);
    }
 
    /** How far a position inside the pen is from the pen's nearest side. */

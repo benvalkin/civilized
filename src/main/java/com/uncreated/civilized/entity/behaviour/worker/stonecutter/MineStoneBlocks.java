@@ -4,6 +4,7 @@ import static net.neoforged.neoforge.common.Tags.Blocks.*;
 
 import java.util.Optional;
 
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
@@ -182,6 +183,6 @@ public class MineStoneBlocks extends WorkTaskBehaviour {
          villager.getInventory().addItem(drop);
          mineBlocks = true;
       }
-      gainAccumulatedWorkXp(villager);
+      gainWorkXp(villager, VillagerXpValues.XP_MINE_STONE);
    }
 }

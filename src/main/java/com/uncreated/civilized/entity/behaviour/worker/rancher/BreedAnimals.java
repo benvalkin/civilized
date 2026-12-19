@@ -21,6 +21,7 @@ import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -173,7 +174,7 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
 
          animal.get().setInLove(null);
          villager.getWorkInputInventory().removeItemType(animalFoodItemsInventory.get().getItem(), 1);
-         gainAccumulatedWorkXp(villager);
+         gainWorkXp(villager, VillagerXpValues.XP_BREED_ANIMALS);
       }
    }
 

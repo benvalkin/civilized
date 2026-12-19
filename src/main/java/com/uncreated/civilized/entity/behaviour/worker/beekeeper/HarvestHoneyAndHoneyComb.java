@@ -18,6 +18,7 @@ import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.util.ContainerHelper;
 import com.uncreated.civilized.util.ContainerItemReference;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -163,7 +164,7 @@ public class HarvestHoneyAndHoneyComb extends WorkTaskBehaviour {
 
       emptyBeehive(level, nextFullBeehive);
       hasWorkOutputItems = true;
-      gainAccumulatedWorkXp(villager);
+      gainWorkXp(villager, VillagerXpValues.XP_HARVEST_HONEY);
    }
 
    private void fillBottleWithHoney(ServerLevel level, CivilizedVillager villager, ContainerItemReference bottle) {

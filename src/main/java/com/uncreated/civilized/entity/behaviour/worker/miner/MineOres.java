@@ -24,6 +24,7 @@ import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.util.ConnectedBlocks;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -230,6 +231,6 @@ public class MineOres extends WorkTaskBehaviour {
          villager.getInventory().addItem(drop);
          minedBlocks = true;
       }
-      gainAccumulatedWorkXp(villager);
+      gainWorkXp(villager, blockState.is(ORES) ? VillagerXpValues.XP_MINE_ORE : VillagerXpValues.XP_MINE_STONE);
    }
 }

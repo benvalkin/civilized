@@ -24,6 +24,7 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -160,7 +161,7 @@ public class PlantCrops extends WorkTaskBehaviour {
 
             level.setBlockAndUpdate(cropPos, nextSeedToPlant.get().getStateForAge(0));
             villager.playSound(SoundEvents.CROP_BREAK, 1.0f, 1.0f);
-            gainAccumulatedWorkXp(villager);
+            gainWorkXp(villager, VillagerXpValues.XP_REPLANT_CROP_OR_SAPLING);
          }
       }
    }

@@ -26,19 +26,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ProjectileWeaponItem;
 
+import static com.uncreated.civilized.entity.data.VillagerXpValues.*;
+
 public class VillagerXpCollector {
 
    /** How much XP a full working day of productive work earns, whatever the job. */
-   public static final int WORK_XP_PER_DAY = 300;
-   public static final int GUARD_DUTY_XP_PER_DAY = 60;
-   public static final int XP_PER_HIT = 20;
-   public static final int XP_PER_KILL = 100;
-   public static final int XP_PER_FLIRT = 100;
-   public static final int XP_PER_HOSTED_CONVERSATION = 100;
 
-   private static final float WORK_XP_PER_TICK = WORK_XP_PER_DAY / (float) WorkShift.STANDARD_WORKSHIFT_DURATION_TICKS;
-   private static final float GUARD_DUTY_XP_PER_TICK =
-         GUARD_DUTY_XP_PER_DAY / (float) WorkShift.STANDARD_WORKSHIFT_DURATION_TICKS;
    private static final float XP_MULTIPLIER_PER_UPGRADE_LEVEL = 0.5F;
 
    private static final long SYNC_INTERVAL_TICKS = 30 * 20;
@@ -54,12 +47,12 @@ public class VillagerXpCollector {
       this.villager = villager;
    }
 
-   public void gainWorkXp(int workTicks, Building workBuilding) {
+   public void gainWorkXp(int xp, Building workBuilding) {
       VillagerSkill skill = villager.getInfo().getOccupation().relevantSkill();
-      if (skill == null || workTicks <= 0)
+      if (skill == null || xp <= 0)
          return;
 
-      gainXp(skill, workTicks * WORK_XP_PER_TICK * upgradeMultiplier(workBuilding));
+      gainXp(skill, xp * upgradeMultiplier(workBuilding));
    }
 
    public void gainHitXp() {

@@ -11,6 +11,7 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -102,7 +103,7 @@ public class SlaughterAnimals<T extends Animal> extends WorkTaskBehaviour {
          Animal toKill = killableAnimals.getFirst();
 
          toKill.kill(level);
-         gainAccumulatedWorkXp(villager);
+         gainWorkXp(villager, VillagerXpValues.XP_SLAUGHTER_ANIMAL);
 
          List<ItemEntity> droppedItems =
                level.getEntitiesOfClass(

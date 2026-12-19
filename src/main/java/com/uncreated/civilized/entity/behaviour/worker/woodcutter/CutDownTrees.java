@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
-
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.Building;
@@ -20,8 +19,8 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -172,7 +171,9 @@ public class CutDownTrees extends WorkTaskBehaviour {
 
             level.destroyBlock(pos, false);
             toolHits = 0;
-            gainAccumulatedWorkXp(villager);
+            // clearing leaves doesn't give XP
+            if (isLog)
+               gainWorkXp(villager, VillagerXpValues.XP_CHOP_WOOD);
 
             hasWood = true;
          }

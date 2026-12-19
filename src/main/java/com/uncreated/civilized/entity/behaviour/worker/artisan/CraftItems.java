@@ -10,7 +10,6 @@ import java.util.stream.Stream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
@@ -31,8 +30,8 @@ import com.uncreated.civilized.entity.behaviour.Cooldowns;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -234,7 +233,10 @@ public class CraftItems extends WorkTaskBehaviour {
 
          villager.getWorkOutputInventory().addItem(resultItem);
          pendingOutput.consumeIngredients(pendingOutput.getConsumableIngredients());
-         gainAccumulatedWorkXp(villager);
+         // tools, weapons and armour take more skill to make than other items
+         boolean isTool = resultItem.isDamageableItem();
+         int xp = isTool ? VillagerXpValues.XP_SMITH_TOOL : VillagerXpValues.XP_CRAFT_ITEM;
+         gainWorkXp(villager, xp);
 
          craftingMachine.consumeToken();
 

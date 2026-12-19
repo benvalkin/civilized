@@ -19,6 +19,7 @@ import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -195,7 +196,7 @@ public class Fish extends WorkTaskBehaviour {
 
       caughtItems.forEach(i -> villager.getWorkOutputInventory().addItem(i));
       fishCaught++;
-      gainAccumulatedWorkXp(villager);
+      gainWorkXp(villager, VillagerXpValues.XP_FISH);
       level.playSound(null, castTarget, SoundEvents.FISHING_BOBBER_RETRIEVE, villager.getSoundSource(), 1.0F, 1.0F);
    }
 

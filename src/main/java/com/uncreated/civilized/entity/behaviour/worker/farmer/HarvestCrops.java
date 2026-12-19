@@ -22,6 +22,7 @@ import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -180,7 +181,7 @@ public class HarvestCrops extends WorkTaskBehaviour {
                level.removeBlock(nextMaturesCropToHarvest, false);
             villager.playSound(SoundEvents.CROP_BREAK, 1.0f, 1.0f);
             toolHits = 0;
-            gainAccumulatedWorkXp(villager);
+            gainWorkXp(villager, VillagerXpValues.XP_HARVEST_CROP);
 
             hasWorkOutputItems = true;
          }
