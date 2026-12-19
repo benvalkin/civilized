@@ -13,7 +13,11 @@ import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import lombok.experimental.Accessors;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.resources.RegistryOps;
 
 @Accessors(fluent = true)
 public class VillagerMood {
@@ -38,6 +42,8 @@ public class VillagerMood {
    private static final String FIELD_MEMORY_KEY = "key";
    private static final String FIELD_MEMORY_START_DAY_TIME = "start_day_time";
    private static final String FIELD_MEMORY_VALUE = "value";
+   private static final String FIELD_MEMORY_HEADLINE = "headline";
+   private static final String FIELD_MEMORY_DESCRIPTION = "description";
 
    public VillagerMood(CivilizedVillager villager) {
       this.villager = villager;
@@ -96,12 +102,18 @@ public class VillagerMood {
    public void save(CompoundTag tag) {
       tag.putInt(FIELD_CURRENT_MOOD, currentMood());
 
+      RegistryOps<Tag> ops = villager.registryAccess().createSerializationContext(NbtOps.INSTANCE);
       ListTag memoriesTag = new ListTag();
       for (ActiveMemoryMoodModifier activeMemory : activeMemoryModifiers.values()) {
          CompoundTag memoryTag = new CompoundTag();
          memoryTag.putString(FIELD_MEMORY_KEY, activeMemory.key());
          memoryTag.putLong(FIELD_MEMORY_START_DAY_TIME, activeMemory.startDayTime());
          memoryTag.putInt(FIELD_MEMORY_VALUE, activeMemory.value());
+         // headline and description may have been overridden, so we need to save them
+         ComponentSerialization.CODEC.encodeStart(ops, activeMemory.headline())
+               .ifSuccess(headline -> memoryTag.put(FIELD_MEMORY_HEADLINE, headline));
+         ComponentSerialization.CODEC.encodeStart(ops, activeMemory.description())
+               .ifSuccess(description -> memoryTag.put(FIELD_MEMORY_DESCRIPTION, description));
          memoriesTag.add(memoryTag);
       }
       tag.put(FIELD_MOOD_MEMORIES, memoriesTag);
@@ -114,6 +126,9 @@ public class VillagerMood {
       villager.getEntityData().set(CivilizedVillager.CURRENT_MOOD, tag.getInt(FIELD_CURRENT_MOOD));
 
       activeMemoryModifiers.clear();
+
+      RegistryOps<Tag> ops = villager.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+
       for (Tag element : tag.getList(FIELD_MOOD_MEMORIES, Tag.TAG_COMPOUND)) {
          CompoundTag memoryTag = (CompoundTag) element;
          String key = memoryTag.getString(FIELD_MEMORY_KEY);
@@ -131,8 +146,22 @@ public class VillagerMood {
             // otherwise, just default factory value
             value = memory.value();
 
-         activeMemoryModifiers.put(key, memory.create(memoryTag.getLong(FIELD_MEMORY_START_DAY_TIME), value));
+         long startDayTime = memoryTag.getLong(FIELD_MEMORY_START_DAY_TIME);
+
+         Optional<Component> headline = loadComponent(ops, memoryTag, FIELD_MEMORY_HEADLINE);
+         Optional<Component> description = loadComponent(ops, memoryTag, FIELD_MEMORY_DESCRIPTION);
+         if (headline.isPresent() && description.isPresent())
+            activeMemoryModifiers.put(key, memory.create(startDayTime, value, headline.get(), description.get()));
+         else
+            // memories saved without saved headlines and descriptions are loaded with factory defaults
+            activeMemoryModifiers.put(key, memory.create(startDayTime, value));
       }
+   }
+
+   private static Optional<Component> loadComponent(RegistryOps<Tag> ops, CompoundTag tag, String field) {
+      if (!tag.contains(field))
+         return Optional.empty();
+      return ComponentSerialization.CODEC.parse(ops, tag.get(field)).result();
    }
 
    public void serverTickMood(long gameTime, long dayTime) {
