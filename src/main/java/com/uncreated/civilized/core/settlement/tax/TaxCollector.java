@@ -131,7 +131,7 @@ public class TaxCollector {
       UUID settlementId = loadedSettlement.getSettlement().getSettlementId();
       for (Building building : ServerBuildingsStore.INSTANCE.findForSettlement(settlementId)) {
 
-         if (!building.getBuildingType().isFamilyResidence())
+         if (getDailyTaxForBuilding(building) == 0)
             continue;
 
          Set<VillagerInfo> residents = ServerVillagerStore.INSTANCE.getOccupants(building.getBuildingId());
