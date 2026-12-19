@@ -14,7 +14,7 @@ import java.util.Optional;
 
 import com.uncreated.civilized.core.dialogue.DialogueScript;
 import com.uncreated.civilized.core.dialogue.context.DialogueContext;
-import com.uncreated.civilized.core.dialogue.questline.migrant.GiveFoodCheck;
+import com.uncreated.civilized.core.dialogue.questline.visitor.GiveFoodCheck;
 import com.uncreated.civilized.core.quest.ActivatedQuest;
 import com.uncreated.civilized.core.quest.Quests;
 

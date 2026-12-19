@@ -66,11 +66,10 @@ public class VisitorManager {
    private static final List<VillagerNpcRole> VISITOR_ROLES =
          List.of(
                VillagerNpcRoles.TRAVELLER,
-               VillagerNpcRoles.MIGRANT,
                VillagerNpcRoles.SUITOR,
-               VillagerNpcRoles.SKILLED_PROFESSIONAL,
-               VillagerNpcRoles.MERCENARY,
-               VillagerNpcRoles.BEGGAR,
+               VillagerNpcRoles.JOURNEYMAN,
+               VillagerNpcRoles.VETERAN,
+               VillagerNpcRoles.VAGRANT,
                VillagerNpcRoles.SCOUNDREL,
                VillagerNpcRoles.THIEF,
                VillagerNpcRoles.MERCHANT);
@@ -121,23 +120,29 @@ public class VisitorManager {
    }
 
    private static SimpleWeightedRandomList<VillagerNpcRole> visitorWeights(int attractiveness) {
-      int low;
-      int medium;
-      if (attractiveness < 15) {
-         low = 3;
-         medium = 0;
-      } else if (attractiveness < 20) {
-         low = 1;
-         medium = 2;
-      } else {
-         low = 0;
-         medium = 3;
-      }
-
       SimpleWeightedRandomList.Builder<VillagerNpcRole> weights = new SimpleWeightedRandomList.Builder<>();
-      weights.add(VillagerNpcRoles.BEGGAR, low);
-      weights.add(VillagerNpcRoles.MIGRANT, medium);
-      weights.add(VillagerNpcRoles.MERCHANT, 1);
+      // merchants make up about a quarter of visitors in every bracket
+      switch (AttractivenessBracket.of(attractiveness)) {
+         case LOW -> {
+            weights.add(VillagerNpcRoles.MERCHANT, 2);
+            weights.add(VillagerNpcRoles.VAGRANT, 6);
+         }
+         case MEDIUM -> {
+            weights.add(VillagerNpcRoles.MERCHANT, 4);
+            weights.add(VillagerNpcRoles.VAGRANT, 2);
+            weights.add(VillagerNpcRoles.TRAVELLER, 6);
+            weights.add(VillagerNpcRoles.SUITOR, 1);
+            weights.add(VillagerNpcRoles.JOURNEYMAN, 1);
+            weights.add(VillagerNpcRoles.VETERAN, 1);
+         }
+         case HIGH -> {
+            weights.add(VillagerNpcRoles.MERCHANT, 4);
+            weights.add(VillagerNpcRoles.TRAVELLER, 6);
+            weights.add(VillagerNpcRoles.SUITOR, 2);
+            weights.add(VillagerNpcRoles.JOURNEYMAN, 2);
+            weights.add(VillagerNpcRoles.VETERAN, 2);
+         }
+      }
       return weights.build();
    }
 

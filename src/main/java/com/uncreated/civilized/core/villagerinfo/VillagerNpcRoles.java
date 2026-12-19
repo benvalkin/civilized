@@ -10,8 +10,8 @@ import java.util.Objects;
 
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.dialogue.questline.advisor.AdvisorDialogue;
-import com.uncreated.civilized.core.dialogue.questline.migrant.MigrantDialogue;
-import com.uncreated.civilized.core.dialogue.questline.migrant.VagrantDialogue;
+import com.uncreated.civilized.core.dialogue.questline.visitor.VagrantDialogue;
+import com.uncreated.civilized.core.dialogue.questline.visitor.VisitorDialogue;
 import com.uncreated.civilized.core.dialogue.questline.worker.CitizenDialogue;
 import com.uncreated.civilized.core.recruitment.ImpressionRequirement;
 import com.uncreated.civilized.core.villagerinfo.skills.factory.HighSkillFactory;
@@ -93,14 +93,7 @@ public class VillagerNpcRoles {
                VillagerNpcRole.builder(createResourceKey("traveller"))
                      .createRoleBehaviour(VisitorBehaviour::new)
                      .skillFactory(MediumSkillFactory::new)
-                     .recruitTier(ImpressionRequirement.MID)
-                     .build());
-   public static final VillagerNpcRole MIGRANT =
-         declare(
-               VillagerNpcRole.builder(createResourceKey("migrant"))
-                     .createRoleBehaviour(VisitorBehaviour::new)
-                     .skillFactory(MediumSkillFactory::new)
-                     .dialogue(always(MigrantDialogue.SCRIPT))
+                     .dialogue(always(VisitorDialogue.TRAVELLER))
                      .recruitTier(ImpressionRequirement.MID)
                      .build());
    public static final VillagerNpcRole SUITOR =
@@ -108,24 +101,29 @@ public class VillagerNpcRoles {
                VillagerNpcRole.builder(createResourceKey("suitor"))
                      .createRoleBehaviour(VisitorBehaviour::new)
                      .skillFactory(SocialiteSkillFactory::new)
+                     .dialogue(always(VisitorDialogue.SUITOR))
+                     .recruitTier(ImpressionRequirement.MID)
                      .genderedTitle(true)
                      .build());
-   public static final VillagerNpcRole SKILLED_PROFESSIONAL =
+   public static final VillagerNpcRole JOURNEYMAN =
          declare(
-               VillagerNpcRole.builder(createResourceKey("skilled_professional"))
+               VillagerNpcRole.builder(createResourceKey("journeyman"))
                      .createRoleBehaviour(VisitorBehaviour::new)
                      .skillFactory(HighSkillFactory::new)
+                     .dialogue(always(VisitorDialogue.JOURNEYMAN))
                      .recruitTier(ImpressionRequirement.HIGH)
                      .build());
-   public static final VillagerNpcRole MERCENARY =
+   public static final VillagerNpcRole VETERAN =
          declare(
-               VillagerNpcRole.builder(createResourceKey("mercenary"))
+               VillagerNpcRole.builder(createResourceKey("veteran"))
                      .createRoleBehaviour(VisitorBehaviour::new)
                      .skillFactory(ProfessionalSoldierSkillFactory::new)
+                     .dialogue(always(VisitorDialogue.VETERAN))
+                     .recruitTier(ImpressionRequirement.MID)
                      .build());
-   public static final VillagerNpcRole BEGGAR =
+   public static final VillagerNpcRole VAGRANT =
          declare(
-               VillagerNpcRole.builder(createResourceKey("beggar"))
+               VillagerNpcRole.builder(createResourceKey("vagrant"))
                      .createRoleBehaviour(VisitorBehaviour::new)
                      .dialogue(always(VagrantDialogue.SCRIPT))
                      .recruitTier(ImpressionRequirement.LOW)

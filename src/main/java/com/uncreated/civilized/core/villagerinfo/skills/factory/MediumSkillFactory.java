@@ -20,16 +20,15 @@ public class MediumSkillFactory extends NewVillagerSkillFactory {
          skills[randomSkill.ordinal()] = randomXpUnskilled();
       }
 
-      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(1, 3)) {
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(0, 3)) {
          skills[randomSkill.ordinal()] = randomXpAmateur();
       }
 
-      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(1, 2)) {
-         skills[randomSkill.ordinal()] = randomXpProfessional();
-      }
+      skills[pickRandomSkill().ordinal()] = randomXpProfessional();
 
-      if (randomChance(0.15f))
-         skills[pickRandomSkill().ordinal()] = randomXpHighlySkilled();
+      if (randomChance(0.30f)) {
+         skills[pickRandomSkill().ordinal()] = randomXpProfessional();
+      }
 
       return skills;
    }

@@ -1,4 +1,4 @@
-package com.uncreated.civilized.core.dialogue.questline.migrant;
+package com.uncreated.civilized.core.dialogue.questline.visitor;
 
 import static com.uncreated.civilized.core.dialogue.DialogueScript.script;
 import static com.uncreated.civilized.core.dialogue.actions.server.ServerDialogueActions.*;

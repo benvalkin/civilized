@@ -1,4 +1,4 @@
-package com.uncreated.civilized.core.dialogue.questline.migrant;
+package com.uncreated.civilized.core.dialogue.questline.visitor;
 
 import static com.uncreated.civilized.core.dialogue.DialogueLines.text;
 import static net.minecraft.network.chat.Component.translatable;
