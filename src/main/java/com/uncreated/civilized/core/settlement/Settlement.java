@@ -98,6 +98,7 @@ public class Settlement {
       citizenIds = other.citizenIds; // TECHDEBT: this is sus if we are saving the list reference anywhere
       settlementLevel = other.settlementLevel;
       bounds = other.bounds;
+      state = other.state;
    }
 
    public String toStringLite() {

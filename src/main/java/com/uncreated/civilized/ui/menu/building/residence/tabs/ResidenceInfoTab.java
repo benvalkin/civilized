@@ -6,12 +6,13 @@ import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 import com.uncreated.civilized.core.building.Building;
-import com.uncreated.civilized.core.settlement.tax.TaxCollector;
+import com.uncreated.civilized.core.settlement.ClientSettlementsStore;
+import com.uncreated.civilized.core.settlement.tax.TaxRate;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.Gender;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
-import com.uncreated.civilized.item.CurrencyItem;
 import com.uncreated.civilized.ui.components.widget.SocialDevelopmentProgressWidget;
+import com.uncreated.civilized.ui.components.widget.TaxBreakdownWidget;
 import com.uncreated.civilized.ui.context.BuildingScreenContext;
 import com.uncreated.civilized.ui.menu.building.ABuildingScreenTab;
 import com.uncreated.civilized.ui.menu.building.IBuildingInfoTab;
@@ -32,7 +33,8 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
    private VillagerInfo householdRepresentative;
    @Nullable
    private SocialDevelopmentProgressWidget socialDevelopmentProgress;
-   private int householdTax;
+   @Nullable
+   private TaxBreakdownWidget taxBreakdown;
 
    public ResidenceInfoTab(ITabHost tabHost, Font font, BuildingScreenContext context) {
       super(tabHost, font, Component.translatable("menu.building.info.tab.heading"), context);
@@ -67,12 +69,15 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
 
          if (socialDevelopmentProgress != null) {
             drawLine(graphics, socialDevelopmentLabel(), y);
+            socialDevelopmentProgress.setY(y - 2);
             socialDevelopmentProgress.render(graphics, mouseX, mouseY, partialTicks);
             y += LINE_HEIGHT;
          }
 
-         Component tax = CurrencyItem.amountTranslation(householdTax).withColor(Colors.COIN_DARK);
-         drawLine(graphics, Component.translatable("menu.building.residence.daily_tax", tax), y);
+         if (taxBreakdown != null) {
+            taxBreakdown.setY(y);
+            taxBreakdown.render(graphics, mouseX, mouseY, partialTicks);
+         }
       }
 
       graphics.drawString(
@@ -109,23 +114,30 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
                   .min(Comparator.comparingInt((VillagerInfo v) -> v.getGender() == Gender.MALE ? 0 : 1))
                   .orElse(null);
 
-      int dailyTax = 0;
-      for (VillagerInfo occupant : occupants)
-         dailyTax += TaxCollector.getDailyTaxForResident(occupant);
-      this.householdTax = dailyTax * TaxCollector.TAX_COLLECTION_INTERVAL_DAYS;
-
       boolean isFamilyHome = context.building().getBuildingType().isFamilyResidence();
       if (isFamilyHome && householdRepresentative != null
             && householdRepresentative.getSocialClass() < VillagerInfo.MAX_SOCIAL_CLASS_LEVEL) {
          socialDevelopmentProgress = createSocialDevelopmentProgressWidget();
       } else
          socialDevelopmentProgress = null;
+
+      if (isFamilyHome && householdRepresentative != null)
+         taxBreakdown = createTaxBreakdownWidget();
+      else
+         taxBreakdown = null;
    }
 
    private SocialDevelopmentProgressWidget createSocialDevelopmentProgressWidget() {
       // widget is positioned after the label text "Next class progress:"
       int x = getX() + font.width(socialDevelopmentLabel()) + font.width(" ");
-      int y = getY() + TOP + LINE_HEIGHT * 3 - 2;
-      return new SocialDevelopmentProgressWidget(font, x, y, householdRepresentative).lightMode();
+      return new SocialDevelopmentProgressWidget(font, x, getY(), householdRepresentative).lightMode();
+   }
+
+   private TaxBreakdownWidget createTaxBreakdownWidget() {
+      TaxRate taxRate =
+            ClientSettlementsStore.INSTANCE.find(context.building().getSettlementId())
+                  .map(settlement -> settlement.getState().getTaxRate())
+                  .orElse(TaxRate.MODERATE);
+      return new TaxBreakdownWidget(font, getX(), getY(), occupants, taxRate).lightMode();
    }
 }

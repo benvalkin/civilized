@@ -2,6 +2,7 @@ package com.uncreated.civilized.core.settlement.tax;
 
 import lombok.Getter;
 import lombok.experimental.Accessors;
+import net.minecraft.network.chat.Component;
 
 @Getter
 @Accessors(fluent = true)
@@ -12,5 +13,9 @@ public enum TaxRate {
 
    TaxRate(float rateMultiplier) {
       this.rateMultiplier = rateMultiplier;
+   }
+
+   public Component translation() {
+      return Component.translatable("tax.rate." + this.name().toLowerCase());
    }
 }
