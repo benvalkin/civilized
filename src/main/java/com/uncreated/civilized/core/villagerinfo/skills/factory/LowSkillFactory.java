@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.villagerinfo.skills.factory;
 
+import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import net.minecraft.util.RandomSource;
 
 public class LowSkillFactory extends NewVillagerSkillFactory {
@@ -9,18 +10,22 @@ public class LowSkillFactory extends NewVillagerSkillFactory {
 
    @Override
    public int[] rollSkills() {
-      int[] skills = allIncapable();
+      int[] skills = allZero();
 
-      for (Integer randomSkill : pickNUniqueRandomSkills(1, 5)) {
-         skills[randomSkill] = randomXpUnskilled();
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(0, 3)) {
+         skills[randomSkill.ordinal()] = -1;
       }
 
-      for (Integer randomSkill : pickNUniqueRandomSkills(0, 2)) {
-         skills[randomSkill] = randomXpAmateur();
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(1, 5)) {
+         skills[randomSkill.ordinal()] = randomXpUnskilled();
+      }
+
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(0, 2)) {
+         skills[randomSkill.ordinal()] = randomXpAmateur();
       }
 
       if (randomChance(0.25f))
-         skills[pickRandomSkill()] = randomXpProfessional();
+         skills[pickRandomSkill().ordinal()] = randomXpProfessional();
 
       return skills;
    }

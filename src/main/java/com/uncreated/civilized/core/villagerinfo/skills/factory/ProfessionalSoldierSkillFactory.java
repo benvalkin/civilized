@@ -10,14 +10,18 @@ public class ProfessionalSoldierSkillFactory extends NewVillagerSkillFactory {
 
    @Override
    public int[] rollSkills() {
-      int[] skills = allIncapable();
+      int[] skills = allZero();
 
-      for (Integer randomSkill : pickNUniqueRandomSkills(0, 3)) {
-         skills[randomSkill] = randomXpUnskilled();
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(0, 3)) {
+         skills[randomSkill.ordinal()] = -1;
       }
 
-      for (Integer randomSkill : pickNUniqueRandomSkills(0, 1)) {
-         skills[randomSkill] = randomXpAmateur();
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(0, 3)) {
+         skills[randomSkill.ordinal()] = randomXpUnskilled();
+      }
+
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(0, 1)) {
+         skills[randomSkill.ordinal()] = randomXpAmateur();
       }
 
       skills[VillagerSkill.SHOOTING.ordinal()] = randomXpAmateur();
