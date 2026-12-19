@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.settlement;
 
+import com.uncreated.civilized.core.settlement.tax.TaxRate;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.nbt.CompoundTag;
@@ -16,6 +17,7 @@ public class SettlementState {
    private static final String FIELD_LAST_FESTIVAL_TIME = "last_festival_time";
    private static final String FIELD_FESTIVALS_HELD_COUNT = "festivals_held_count";
    private static final String FIELD_FESTIVAL_START_TIME = "festival_start_time";
+   private static final String FIELD_TAX_RATE = "tax_rate";
 
    private long nextTaxAccrualDay = NOT_SCHEDULED;
    private long nextTaxCollectionDay = NOT_SCHEDULED;
@@ -23,6 +25,7 @@ public class SettlementState {
    private long lastFestivalDay = NOT_SCHEDULED;
    private int festivalsHeldCount = 0;
    private long festivalStartTime = NOT_SCHEDULED;
+   private TaxRate taxRate = TaxRate.MODERATE;
 
    public CompoundTag toNbt() {
       CompoundTag tag = new CompoundTag();
@@ -32,6 +35,7 @@ public class SettlementState {
       tag.putLong(FIELD_LAST_FESTIVAL_TIME, lastFestivalDay);
       tag.putInt(FIELD_FESTIVALS_HELD_COUNT, festivalsHeldCount);
       tag.putLong(FIELD_FESTIVAL_START_TIME, festivalStartTime);
+      tag.putString(FIELD_TAX_RATE, taxRate.name());
       return tag;
    }
 
@@ -49,6 +53,8 @@ public class SettlementState {
          data.festivalsHeldCount = tag.getInt(FIELD_FESTIVALS_HELD_COUNT);
       if (tag.contains(FIELD_FESTIVAL_START_TIME))
          data.festivalStartTime = tag.getLong(FIELD_FESTIVAL_START_TIME);
+      if (tag.contains(FIELD_TAX_RATE))
+         data.taxRate = TaxRate.valueOf(tag.getString(FIELD_TAX_RATE));
       return data;
    }
 }

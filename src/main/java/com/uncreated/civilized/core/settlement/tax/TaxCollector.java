@@ -110,11 +110,14 @@ public class TaxCollector {
          scheduleNextCollection(state, day);
 
          int taxCollected = state.getTotalAccruedTax();
+         TaxRate taxRate = loadedSettlement.getSettlement().getState().getTaxRate();
+
+         taxCollected = Math.round(taxCollected * taxRate.rateMultiplier());
          if (taxCollected == 0)
             return;
 
          CurrencyItem.credit(loadedTownHall.get().chests(), taxCollected);
-         addPaidTaxesMemories(dayTime);
+         addPaidTaxesMemories(dayTime, taxRate);
 
          state.setTotalAccruedTax(0);
          ServerSettlementsStore.INSTANCE.setDirty();
@@ -124,13 +127,14 @@ public class TaxCollector {
       }
    }
 
-   private void addPaidTaxesMemories(long dayTime) {
+   private void addPaidTaxesMemories(long dayTime, TaxRate taxRate) {
       UUID settlementId = loadedSettlement.getSettlement().getSettlementId();
       for (Building building : ServerBuildingsStore.INSTANCE.findForSettlement(settlementId)) {
-         Set<VillagerInfo> residents = ServerVillagerStore.INSTANCE.getOccupants(building.getBuildingId());
 
-         // there is no way to change the tax rate yet
-         TaxRate taxRate = TaxRate.MODERATE;
+         if (!building.getBuildingType().isFamilyResidence())
+            continue;
+
+         Set<VillagerInfo> residents = ServerVillagerStore.INSTANCE.getOccupants(building.getBuildingId());
 
          boolean homeMakerPresent = residents.stream().anyMatch(VillagerInfo::isHomemaker);
 
