@@ -6,6 +6,8 @@ import java.util.function.Function;
 
 import com.uncreated.civilized.core.dialogue.controller.DialogueController;
 import com.uncreated.civilized.core.recruitment.ImpressionRequirement;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.LowSkillFactory;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.NewVillagerSkillFactory;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.DefaultRoleBehaviour;
 import com.uncreated.civilized.entity.VillagerRoleBehaviour;
@@ -17,6 +19,7 @@ import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 
 @Getter
 @Accessors(fluent = true)
@@ -33,6 +36,8 @@ public class VillagerNpcRole {
    private final List<String> clothingSets = List.of(ClothingTextureRegistry.DEFAULT_CLOTHING_SET);
    @Builder.Default
    private final ImpressionRequirement recruitTier = ImpressionRequirement.NOT_RECRUITABLE;
+   @Builder.Default
+   private final Function<RandomSource, NewVillagerSkillFactory> skillFactory = LowSkillFactory::new;
 
    public static VillagerNpcRoleBuilder builder(ResourceLocation key) {
       return internalBuilder().resourceLocation(key);

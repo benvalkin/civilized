@@ -10,6 +10,7 @@ import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.villagerinfo.events.model.VillagerInfoUpdatedEvent;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.LowSkillFactory;
 import com.uncreated.civilized.entity.CivilizedVillager;
 
 import net.minecraft.core.HolderLookup;
@@ -135,7 +136,7 @@ public class ServerVillagerStore extends VillagerStore {
       newVillager.gender(gender);
       Pair<String, String> names = VillagerInfo.generateRandomName(gender);
       newVillager.firstName(names.getFirst()).lastName(names.getSecond());
-      newVillager.skills(VillagerSkills.randomSpread(villager.getRandom()));
+      newVillager.skills(VillagerSkills.createForNewVillager(new LowSkillFactory(villager.getRandom())));
 
       VillagerInfo info = newVillager.build();
       villagers.add(info);

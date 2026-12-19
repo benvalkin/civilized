@@ -14,6 +14,10 @@ import com.uncreated.civilized.core.dialogue.questline.migrant.MigrantDialogue;
 import com.uncreated.civilized.core.dialogue.questline.migrant.VagrantDialogue;
 import com.uncreated.civilized.core.dialogue.questline.worker.CitizenDialogue;
 import com.uncreated.civilized.core.recruitment.ImpressionRequirement;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.HighSkillFactory;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.MediumSkillFactory;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.ProfessionalSoldierSkillFactory;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.SocialiteSkillFactory;
 import com.uncreated.civilized.entity.MerchantVisitorBehaviour;
 import com.uncreated.civilized.entity.VisitorBehaviour;
 
@@ -88,12 +92,14 @@ public class VillagerNpcRoles {
          declare(
                VillagerNpcRole.builder(createResourceKey("traveller"))
                      .createRoleBehaviour(VisitorBehaviour::new)
+                     .skillFactory(MediumSkillFactory::new)
                      .recruitTier(ImpressionRequirement.MID)
                      .build());
    public static final VillagerNpcRole MIGRANT =
          declare(
                VillagerNpcRole.builder(createResourceKey("migrant"))
                      .createRoleBehaviour(VisitorBehaviour::new)
+                     .skillFactory(MediumSkillFactory::new)
                      .dialogue(always(MigrantDialogue.SCRIPT))
                      .recruitTier(ImpressionRequirement.MID)
                      .build());
@@ -101,18 +107,21 @@ public class VillagerNpcRoles {
          declare(
                VillagerNpcRole.builder(createResourceKey("suitor"))
                      .createRoleBehaviour(VisitorBehaviour::new)
+                     .skillFactory(SocialiteSkillFactory::new)
                      .genderedTitle(true)
                      .build());
    public static final VillagerNpcRole SKILLED_PROFESSIONAL =
          declare(
                VillagerNpcRole.builder(createResourceKey("skilled_professional"))
                      .createRoleBehaviour(VisitorBehaviour::new)
+                     .skillFactory(HighSkillFactory::new)
                      .recruitTier(ImpressionRequirement.HIGH)
                      .build());
    public static final VillagerNpcRole MERCENARY =
          declare(
                VillagerNpcRole.builder(createResourceKey("mercenary"))
                      .createRoleBehaviour(VisitorBehaviour::new)
+                     .skillFactory(ProfessionalSoldierSkillFactory::new)
                      .build());
    public static final VillagerNpcRole BEGGAR =
          declare(

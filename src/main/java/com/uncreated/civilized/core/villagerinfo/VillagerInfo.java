@@ -8,17 +8,14 @@ import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.Random;
 import java.util.UUID;
-
 import javax.annotation.Nullable;
 
 import org.jetbrains.annotations.NotNull;
-
 import com.mojang.datafixers.util.Pair;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
 import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -242,7 +239,7 @@ public class VillagerInfo {
    private @Nullable UUID workAreaId;
    @Setter
    @Builder.Default
-   private VillagerSkills skills = VillagerSkills.allSkillsZeroXp();
+   private VillagerSkills skills = VillagerSkills.allZero();
    private @Nullable UUID motherId;
    private @Nullable UUID fatherId;
    @Setter

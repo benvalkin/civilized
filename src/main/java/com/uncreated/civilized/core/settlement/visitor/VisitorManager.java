@@ -32,6 +32,8 @@ import com.uncreated.civilized.core.villagerinfo.VillagerNpcRole;
 import com.uncreated.civilized.core.villagerinfo.VillagerNpcRoles;
 import com.uncreated.civilized.core.villagerinfo.inactive.visitor.RecurringVisitorRecord;
 import com.uncreated.civilized.core.villagerinfo.inactive.visitor.ServerRecurringVisitorStore;
+import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.NewVillagerSkillFactory;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.MerchantVisitorBehaviour;
 import com.uncreated.civilized.entity.VisitorBehaviour;
@@ -164,6 +166,8 @@ public class VisitorManager {
       }
 
       villager.changeNpcRole(role);
+      NewVillagerSkillFactory skillFactory = role.skillFactory().apply(villager.getRandom());
+      villager.getInfo().setSkills(VillagerSkills.createForNewVillager(skillFactory));
       if (villager.getRoleBehaviour() instanceof MerchantVisitorBehaviour merchant) {
          if (merchantType != null)
             merchant.stockWithNewTrades(merchantType);

@@ -189,8 +189,8 @@ public class BirthOrganiser {
       }
       info.setBirthDay(birthDay);
       info.setLifeStage(LifeStage.CHILD);
-      // newly spawned villagers start with some skills, but newborns haven't learnt anything yet
-      info.setSkills(VillagerSkills.allSkillsZeroXp());
+      // newborns start with no skills, but are at least capable of everything
+      info.setSkills(VillagerSkills.allZero());
       info.setHomeBuildingId(home.getBuildingId());
       ServerVillagerStore.INSTANCE.setDirty();
       ServerVillagerStore.INSTANCE.replicateChange(info, StoreOperation.ADD_OR_OVERWRITE);

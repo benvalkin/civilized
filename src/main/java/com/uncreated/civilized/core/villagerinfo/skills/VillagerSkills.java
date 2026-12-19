@@ -44,6 +44,10 @@ public class VillagerSkills {
       return new VillagerSkills(skillXp);
    }
 
+   public static VillagerSkills allZero() {
+      return new VillagerSkills(new int[VillagerSkill.values().length]);
+   }
+
    public static VillagerSkills createForNewVillager(NewVillagerSkillFactory factory) {
       int[] skills = factory.rollSkills();
       if (skills.length != VillagerSkill.values().length)
