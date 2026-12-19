@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.uncreated.civilized.core.villagerinfo.skills.factory.NewVillagerSkillFactory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.RandomSource;
 
 public class VillagerSkills {
 
@@ -44,30 +44,13 @@ public class VillagerSkills {
       return new VillagerSkills(skillXp);
    }
 
-   public static VillagerSkills allSkillsZeroXp() {
-      return new VillagerSkills(new int[VillagerSkill.values().length]);
-   }
-
-   private static final int SPREAD_MAX_LEVEL = 2;
-   private static final int TALENT_MIN_LEVEL = 3;
-   private static final int TALENT_MAX_LEVEL = 4;
-
-   public static VillagerSkills randomSpread(RandomSource random) {
-      VillagerSkill[] skills = VillagerSkill.values();
-      int[] skillXp = new int[skills.length];
-      for (VillagerSkill skill : skills)
-         skillXp[skill.ordinal()] = randomXpWithinLevel(random, random.nextInt(SPREAD_MAX_LEVEL + 1));
-
-      VillagerSkill talent = skills[random.nextInt(skills.length)];
-      int talentLevel = TALENT_MIN_LEVEL + random.nextInt(TALENT_MAX_LEVEL - TALENT_MIN_LEVEL + 1);
-      skillXp[talent.ordinal()] = randomXpWithinLevel(random, talentLevel);
-      return new VillagerSkills(skillXp);
-   }
-
-   private static int randomXpWithinLevel(RandomSource random, int level) {
-      int levelStart = requiredTotalXpForLevel(level);
-      int levelXp = requiredTotalXpForLevel(level + 1) - levelStart;
-      return levelStart + random.nextInt(levelXp);
+   public static VillagerSkills createForNewVillager(NewVillagerSkillFactory factory) {
+      int[] skills = factory.rollSkills();
+      if (skills.length != VillagerSkill.values().length)
+         throw new IllegalArgumentException(
+               "Invalid skill xp array. Expected array of %s xp values, got array of %s."
+                     .formatted(VillagerSkill.values().length, skills.length));
+      return new VillagerSkills(skills);
    }
 
    public static final int MAX_LEVEL = 10;
