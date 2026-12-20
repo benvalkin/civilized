@@ -62,11 +62,11 @@ public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorHospit
          impressions.add(
                new CompactImpressionWidget(
                      font,
-                     getRight() - IMPRESSION_WIDTH,
+                     getRight() - IMPRESSION_WIDTH - 10,
                      rowY(i),
                      IMPRESSION_WIDTH,
                      visitor,
-                     impression));
+                     impression).lightMode());
       }
    }
 

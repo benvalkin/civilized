@@ -3,12 +3,20 @@ package com.uncreated.civilized.ui.menu.villager.tabs;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
+import com.uncreated.civilized.core.building.ClientBuildingStore;
+import com.uncreated.civilized.core.recruitment.Impression;
+import com.uncreated.civilized.core.recruitment.ImpressionRequirement;
+import com.uncreated.civilized.core.recruitment.VisitorHospitality;
+import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
+import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.ActiveMoodModifier;
 import com.uncreated.civilized.ui.components.IListViewBuilder;
 import com.uncreated.civilized.ui.components.ScrollListView;
+import com.uncreated.civilized.ui.components.widget.CompactImpressionWidget;
 import com.uncreated.civilized.ui.components.widget.MoodBarWidget;
 import com.uncreated.civilized.ui.components.widget.SocialDevelopmentProgressWidget;
 import com.uncreated.civilized.ui.menu.villager.MoodModifierRowWidget;
@@ -30,6 +38,8 @@ public class MoodTab extends AVillagerPanelTab {
    private final VillagerScreenContext context;
    private final MoodBarWidget moodBar;
    private final SocialDevelopmentProgressWidget socialDevelopmentProgress;
+   @Nullable
+   private CompactImpressionWidget impressionWidget;
 
    private List<ActiveMoodModifier> modifiers = List.of();
    @Nullable
@@ -49,10 +59,34 @@ public class MoodTab extends AVillagerPanelTab {
 
    @Override
    public void refresh() {
+      impressionWidget = createVisitorImpressionWidget();
       modifiers = new ArrayList<>(context.moodModifiers());
       // biggest effects first
       modifiers.sort(Comparator.comparingInt(modifier -> -Math.abs(modifier.value())));
       modifierList = createModifierList();
+   }
+
+   private @Nullable CompactImpressionWidget createVisitorImpressionWidget() {
+      VillagerInfo info = villager.getInfo();
+      VisitorHospitality hospitality = context.hospitality();
+      UUID settlementId = info.getVisitingSettlementId();
+      if (hospitality == null || settlementId == null
+            || info.getNpcRole().recruitTier() == ImpressionRequirement.NOT_RECRUITABLE)
+         return null;
+
+      Impression visitorImpression =
+            Impression
+                  .compute(info, hospitality, settlementId, ClientBuildingStore.INSTANCE, ClientVillagerStore.INSTANCE);
+      int impressionWidth = CompactImpressionWidget.widgetMaxWidth(font);
+      // lined up with the text of the social development progress
+      int y = moodBar.getY() + 2;
+      return new CompactImpressionWidget(
+            font,
+            getRight() - PADDING - impressionWidth,
+            y,
+            impressionWidth,
+            info,
+            visitorImpression);
    }
 
    private ScrollListView<ActiveMoodModifier, MoodModifierRowWidget> createModifierList() {
@@ -106,7 +140,10 @@ public class MoodTab extends AVillagerPanelTab {
       else if (modifierList != null)
          modifierList.render(graphics, mouseX, mouseY, partialTick);
 
-      socialDevelopmentProgress.render(graphics, mouseX, mouseY, partialTick);
+      if (impressionWidget != null)
+         impressionWidget.render(graphics, mouseX, mouseY, partialTick);
+      else
+         socialDevelopmentProgress.render(graphics, mouseX, mouseY, partialTick);
       // drawn last, so that its tooltip isn't covered by the list
       moodBar.render(graphics, mouseX, mouseY, partialTick);
    }

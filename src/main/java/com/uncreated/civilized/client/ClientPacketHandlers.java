@@ -134,9 +134,16 @@ public final class ClientPacketHandlers {
    }
 
    public static void receiveVisitorHospitalityUpdated(VisitorHospitalityUpdated packet, IPayloadContext context) {
-      if (context.player().containerMenu instanceof VillagerMenu menu
-            && menu.getVillager().getId() == packet.villagerEntityId() && menu.getContext().hospitality() != null)
-         menu.getContext().hospitality().copyFrom(packet.hospitality());
+      if (!(context.player().containerMenu instanceof VillagerMenu menu)
+            || menu.getVillager().getId() != packet.villagerEntityId() || menu.getContext().hospitality() == null)
+         return;
+
+      menu.getContext().hospitality().copyFrom(packet.hospitality());
+
+      // the impression shown in the mood tab depends on hospitality
+      if (Minecraft.getInstance().screen instanceof VillagerScreen screen
+            && screen.getCurrentTab() instanceof MoodTab moodTab)
+         moodTab.refresh();
    }
 
    public static void receiveVillagerMoodModifiersUpdated(
