@@ -1,6 +1,7 @@
 package com.uncreated.civilized.core.villagerinfo;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +15,7 @@ import org.slf4j.Logger;
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.entity.CivilizedVillager;
 
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -38,6 +40,8 @@ public abstract class VillagerStore extends SavedData {
    public Set<VillagerInfo> getCitizens(UUID settlementId) {
       return villagers.getSettlementsToVillagersIndex().getValues(settlementId);
    }
+
+   public abstract List<CivilizedVillager> findLoaded(Collection<VillagerInfo> villagers);
 
    public Set<VillagerInfo> getOccupants(UUID buildingId) {
       return villagers.getHomesToVillagersIndex().getValues(buildingId);

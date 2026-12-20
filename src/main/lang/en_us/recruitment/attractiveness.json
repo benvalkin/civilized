@@ -5,5 +5,7 @@
   "tavern": "Tavern",
   "church": "Church",
   "inn": "Inn",
-  "population": "Population (%s)"
+  "population": "Population (%s)",
+  "happy_citizens": "Happy citizens (%s)",
+  "unhappy_citizens": "Unhappy citizens (%s)"
 }

@@ -12,6 +12,7 @@ import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.inactive.visitor.ServerRecurringVisitorStore;
 import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
+import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
 
 import lombok.Getter;
@@ -199,6 +200,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       if (!hospitality.receiveGift(VisitorHospitality.GIFT_BONUS))
          return false;
 
+      villager.getMood().addMemory(MoodModifiers.Memory.RECEIVED_CHARITY);
       hospitalityChanged();
       return true;
    }

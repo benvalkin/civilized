@@ -135,5 +135,13 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.paid_taxes.moderate"),
                         Component.translatable("villager.mood.modifier.paid_taxes.moderate.description"),
                         5));
+      public static final MemoryMoodModifierFactory RECEIVED_CHARITY =
+            register(
+                  new MemoryMoodModifierFactory(
+                        "received_charity",
+                        10,
+                        Component.translatable("villager.mood.modifier.received_charity"),
+                        Component.translatable("villager.mood.modifier.received_charity.description"),
+                        1));
    }
 }

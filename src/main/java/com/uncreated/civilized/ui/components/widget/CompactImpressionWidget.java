@@ -15,10 +15,9 @@ public class CompactImpressionWidget extends AbstractWidget {
 
    private static final String WIDEST_TEXT = "100%";
 
-   private static int color = 0x8a86b5;
-
    private final Font font;
    private final Impression impression;
+   private int color = 0x8a86b5;
    private boolean shadow = true;
 
    public CompactImpressionWidget(Font font, int x, int y, int width, VillagerInfo visitor, Impression impression) {

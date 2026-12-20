@@ -1,6 +1,7 @@
 {
   "impression": "Impression: %s/%s",
   "source": "  %s: +%s",
+  "negative_source": "  %s: %s",
   "good_mood": "  Good mood: +%s",
   "poor_mood": "  Poor mood: %s",
   "hospitality": "  Hospitality: +%s",

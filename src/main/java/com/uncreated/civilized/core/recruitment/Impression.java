@@ -68,9 +68,16 @@ public record Impression(List<AttractivenessSource> attractiveness, MoodLevel mo
                   .withColor(total() >= required ? Colors.VALIDATION_SUCCESS : Colors.TEXT_LIGHT);
 
       // settlement attractiveness
-      for (AttractivenessSource source : attractiveness)
-         tooltip.append("\n")
-               .append(text(TOOLTIPS, "source", source.name(), source.value()).withColor(Colors.TEXT_LIGHT_MUTED));
+      for (AttractivenessSource source : attractiveness) {
+         if (source.value() < 0)
+            tooltip.append("\n")
+                  .append(
+                        text(TOOLTIPS, "negative_source", source.name(), source.value())
+                              .withColor(Colors.VALIDATION_ERROR_MUTED));
+         else
+            tooltip.append("\n")
+                  .append(text(TOOLTIPS, "source", source.name(), source.value()).withColor(Colors.TEXT_LIGHT_MUTED));
+      }
 
       // mood
       int impressionFromMoodLevel = impressionFromMoodLevel();
@@ -79,7 +86,7 @@ public record Impression(List<AttractivenessSource> attractiveness, MoodLevel mo
                .append(text(TOOLTIPS, "good_mood", impressionFromMoodLevel).withColor(Colors.TEXT_LIGHT_MUTED));
       else if (impressionFromMoodLevel < 0)
          tooltip.append("\n")
-               .append(text(TOOLTIPS, "poor_mood", impressionFromMoodLevel).withColor(Colors.VALIDATION_ERROR));
+               .append(text(TOOLTIPS, "poor_mood", impressionFromMoodLevel).withColor(Colors.VALIDATION_ERROR_MUTED));
 
       // hospitality
       if (hospitality > 0)

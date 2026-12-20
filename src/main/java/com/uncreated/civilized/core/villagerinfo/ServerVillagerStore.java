@@ -1,5 +1,7 @@
 package com.uncreated.civilized.core.villagerinfo;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -8,6 +10,7 @@ import java.util.stream.Stream;
 import com.mojang.datafixers.util.Pair;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
+import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
 import com.uncreated.civilized.core.villagerinfo.events.model.VillagerInfoUpdatedEvent;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
 import com.uncreated.civilized.core.villagerinfo.skills.factory.LowSkillFactory;
@@ -71,6 +74,11 @@ public class ServerVillagerStore extends VillagerStore {
       }
 
       return store;
+   }
+
+   @Override
+   public List<CivilizedVillager> findLoaded(Collection<VillagerInfo> villagers) {
+      return LoadedVillagers.matching(villagers);
    }
 
    public void replicateChange(VillagerInfo villagerInfo, StoreOperation operation) {

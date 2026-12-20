@@ -1,13 +1,20 @@
 package com.uncreated.civilized.core.villagerinfo;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.villagerinfo.events.model.VillagerInfoUpdatedEvent;
+import com.uncreated.civilized.entity.CivilizedVillager;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -24,6 +31,20 @@ public class ClientVillagerStore extends VillagerStore {
    public static void loadClient() {
       // new instance in case the client is rejoining (the old instance might still have data in it)
       INSTANCE = new ClientVillagerStore();
+   }
+
+   @Override
+   public List<CivilizedVillager> findLoaded(Collection<VillagerInfo> villagers) {
+      List<CivilizedVillager> found = new ArrayList<>();
+      ClientLevel level = Minecraft.getInstance().level;
+      if (level == null || villagers.isEmpty())
+         return found;
+
+      for (Entity entity : level.entitiesForRendering()) {
+         if (entity instanceof CivilizedVillager villager && villagers.contains(villager.getInfo()))
+            found.add(villager);
+      }
+      return found;
    }
 
    @Override

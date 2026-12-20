@@ -657,6 +657,8 @@
   "villager.mood.modifier.paid_taxes.high.description": "There'd better be something to show for these exorbitant taxes we're paying.",
   "villager.mood.modifier.paid_taxes.egregious": "Paid egregious taxes",
   "villager.mood.modifier.paid_taxes.egregious.description": "These taxes are outrageous! My household is barely able to get by!",
+  "villager.mood.modifier.received_charity": "Received charity",
+  "villager.mood.modifier.received_charity.description": "Someone was kind enough to help me out when I needed it most.",
   "villager.renderer.icon": " %s",
   "villager.renderer.icon_with_value": " %s%s",
   "villager.renderer.title": "%s%s%s",

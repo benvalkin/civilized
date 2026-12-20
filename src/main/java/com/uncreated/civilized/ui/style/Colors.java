@@ -36,6 +36,7 @@ public class Colors {
    public final static int VALIDATION_ERROR = 0xebb2b2;
    public final static int VALIDATION_SUCCESS = 0xc5edcc;
    public final static int VALIDATION_PARTIAL_SUCCESS = 0xa5d4e8;
+   public final static int VALIDATION_ERROR_MUTED = 0xbd9d9d;
 
    public final static int INFO = 0xdbdbdb;
    public final static int WARNING_MINOR = 0xffeca8;
