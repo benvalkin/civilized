@@ -55,6 +55,7 @@ public class CanJoinSettlementCheck implements ChoiceCondition {
             Impression.compute(
                   visitor,
                   hospitality,
+                  context.getVillager().getMood().currentMoodLevel(),
                   settlementId,
                   ClientBuildingStore.INSTANCE,
                   ClientVillagerStore.INSTANCE);

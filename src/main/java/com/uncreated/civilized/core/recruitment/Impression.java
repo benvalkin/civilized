@@ -8,21 +8,25 @@ import java.util.UUID;
 import com.uncreated.civilized.core.building.BuildingStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerStore;
+import com.uncreated.civilized.entity.data.mood.MoodLevel;
 import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.network.chat.MutableComponent;
 
-public record Impression(List<AttractivenessSource> attractiveness, int hospitality, int required) {
+public record Impression(List<AttractivenessSource> attractiveness, MoodLevel moodLevel, int hospitality,
+      int required) {
 
    private static final String TOOLTIPS = "recruitment/tooltips";
 
    public static Impression compute(
          VillagerInfo visitor,
          VisitorHospitality hospitality,
+         MoodLevel moodLevel,
          UUID settlementId,
          BuildingStore buildingStore,
          VillagerStore villagerStore) {
       return new Impression(
             SettlementAttractiveness.compute(settlementId, buildingStore, villagerStore),
+            moodLevel,
             hospitality.getWholePoints(),
             impressionRequired(visitor));
    }
@@ -41,7 +45,17 @@ public record Impression(List<AttractivenessSource> attractiveness, int hospital
    }
 
    public int total() {
-      return SettlementAttractiveness.total(attractiveness) + hospitality;
+      return SettlementAttractiveness.total(attractiveness) + hospitality + impressionFromMoodLevel();
+   }
+
+   private int impressionFromMoodLevel() {
+      return switch (moodLevel) {
+      case HAPPY -> 5;
+      case CONTENT -> 2;
+      case NEUTRAL -> 0;
+      case AGITATED -> -3;
+      case UNHAPPY -> -6;
+      };
    }
 
    public boolean isWillingToJoin() {
@@ -53,12 +67,24 @@ public record Impression(List<AttractivenessSource> attractiveness, int hospital
             text(TOOLTIPS, "impression", total(), required)
                   .withColor(total() >= required ? Colors.VALIDATION_SUCCESS : Colors.TEXT_LIGHT);
 
+      // settlement attractiveness
       for (AttractivenessSource source : attractiveness)
          tooltip.append("\n")
                .append(text(TOOLTIPS, "source", source.name(), source.value()).withColor(Colors.TEXT_LIGHT_MUTED));
 
+      // mood
+      int impressionFromMoodLevel = impressionFromMoodLevel();
+      if (impressionFromMoodLevel > 0)
+         tooltip.append("\n")
+               .append(text(TOOLTIPS, "good_mood", impressionFromMoodLevel).withColor(Colors.TEXT_LIGHT_MUTED));
+      else if (impressionFromMoodLevel < 0)
+         tooltip.append("\n")
+               .append(text(TOOLTIPS, "poor_mood", impressionFromMoodLevel).withColor(Colors.VALIDATION_ERROR));
+
+      // hospitality
       if (hospitality > 0)
          tooltip.append("\n").append(text(TOOLTIPS, "hospitality", hospitality).withColor(Colors.FAMILY));
+
       return tooltip;
    }
 

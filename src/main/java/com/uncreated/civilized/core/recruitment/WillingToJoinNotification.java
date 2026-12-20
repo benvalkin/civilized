@@ -15,6 +15,7 @@ import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
+import com.uncreated.civilized.entity.data.mood.MoodLevel;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +34,7 @@ public final class WillingToJoinNotification {
    public static boolean trySendNotification(
          VillagerInfo visitor,
          VisitorHospitality hospitality,
+         MoodLevel moodLevel,
          boolean alreadySent) {
       Optional<Settlement> settlement = ServerSettlementsStore.INSTANCE.find(visitor.getVisitingSettlementId());
       if (settlement.isEmpty())
@@ -43,7 +45,7 @@ public final class WillingToJoinNotification {
          return false;
 
       Component notificationPoiTranslation = notificationPoi.get().getBuildingType().translation();
-      boolean canJoin = canJoin(visitor, hospitality, settlement.get());
+      boolean canJoin = canJoin(visitor, hospitality, moodLevel, settlement.get());
       if (canJoin && !alreadySent)
          NotificationService.INSTANCE.sendNotification(create(visitor, settlement.get(), notificationPoiTranslation));
       else if (!canJoin && alreadySent)
@@ -75,11 +77,16 @@ public final class WillingToJoinNotification {
       return ServerBuildingsStore.INSTANCE.findTownHall(visitor.getVisitingSettlementId());
    }
 
-   private static boolean canJoin(VillagerInfo visitor, VisitorHospitality hospitality, Settlement settlement) {
+   private static boolean canJoin(
+         VillagerInfo visitor,
+         VisitorHospitality hospitality,
+         MoodLevel moodLevel,
+         Settlement settlement) {
       return Impression
             .compute(
                   visitor,
                   hospitality,
+                  moodLevel,
                   settlement.getSettlementId(),
                   ServerBuildingsStore.INSTANCE,
                   ServerVillagerStore.INSTANCE)

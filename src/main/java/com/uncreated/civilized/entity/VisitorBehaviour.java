@@ -97,7 +97,12 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       // +getId() is just so that visitors arriving together don't all check on the same tick (staggers the
       // notification)
       if ((gameTime + villager.getId()) % NOTIFICATION_CHECK_INTERVAL == 0)
-         willingToJoin = WillingToJoinNotification.trySendNotification(villager.getInfo(), hospitality, willingToJoin);
+         willingToJoin =
+               WillingToJoinNotification.trySendNotification(
+                     villager.getInfo(),
+                     hospitality,
+                     villager.getMood().currentMoodLevel(),
+                     willingToJoin);
    }
 
    private void departSettlement(ServerLevel level) {

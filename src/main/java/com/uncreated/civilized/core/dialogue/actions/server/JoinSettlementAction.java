@@ -48,6 +48,7 @@ public class JoinSettlementAction implements IServerDialogueAction {
             .compute(
                   info,
                   visitor.get().getHospitality(),
+                  villager.getMood().currentMoodLevel(),
                   settlementId,
                   ServerBuildingsStore.INSTANCE,
                   ServerVillagerStore.INSTANCE)

@@ -75,8 +75,13 @@ public class MoodTab extends AVillagerPanelTab {
          return null;
 
       Impression visitorImpression =
-            Impression
-                  .compute(info, hospitality, settlementId, ClientBuildingStore.INSTANCE, ClientVillagerStore.INSTANCE);
+            Impression.compute(
+                  info,
+                  hospitality,
+                  villager.getMood().currentMoodLevel(),
+                  settlementId,
+                  ClientBuildingStore.INSTANCE,
+                  ClientVillagerStore.INSTANCE);
       int impressionWidth = CompactImpressionWidget.widgetMaxWidth(font);
       // lined up with the text of the social development progress
       int y = moodBar.getY() + 2;

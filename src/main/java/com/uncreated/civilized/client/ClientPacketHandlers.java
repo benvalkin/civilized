@@ -16,13 +16,13 @@ import com.uncreated.civilized.networking.packets.RequirementsChecked;
 import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
-import com.uncreated.civilized.networking.packets.VisitorHospitalityResponse;
+import com.uncreated.civilized.networking.packets.VisitorImpressionStatesResponse;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
 import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
 import com.uncreated.civilized.ui.menu.building.ABuildingMenuScreen;
 import com.uncreated.civilized.ui.menu.building.EstablishBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.IRequirementsCheckListener;
-import com.uncreated.civilized.ui.menu.building.inn.IVisitorHospitalityListener;
+import com.uncreated.civilized.ui.menu.building.inn.IVisitorImpressionStatesListener;
 import com.uncreated.civilized.ui.menu.building.military.ILoadoutListener;
 import com.uncreated.civilized.ui.menu.building.military.tabs.ManageSoldierTab;
 import com.uncreated.civilized.ui.menu.building.residence.artisan.EditProductionBillTab;
@@ -160,10 +160,10 @@ public final class ClientPacketHandlers {
          moodTab.refresh();
    }
 
-   public static void receiveListVisitorHospitality(VisitorHospitalityResponse packet, IPayloadContext context) {
+   public static void receiveVisitorImpressionStates(VisitorImpressionStatesResponse packet, IPayloadContext context) {
       if (Minecraft.getInstance().screen instanceof ITabHost tabHost
-            && tabHost.getCurrentTab() instanceof IVisitorHospitalityListener listener)
-         listener.receiveVisitorHospitality(packet.requestId(), packet.results());
+            && tabHost.getCurrentTab() instanceof IVisitorImpressionStatesListener listener)
+         listener.receiveVisitorImpressionStates(packet.requestId(), packet.results());
    }
 
    public static void receiveLoadoutSavedResult(LoadoutSavedResult packet, IPayloadContext context) {

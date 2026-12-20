@@ -8,14 +8,14 @@ import java.util.UUID;
 import com.uncreated.civilized.core.building.ClientBuildingStore;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.recruitment.Impression;
-import com.uncreated.civilized.core.recruitment.VisitorHospitality;
+import com.uncreated.civilized.core.recruitment.StatefulImpressionValues;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
-import com.uncreated.civilized.networking.packets.RequestVisitorHospitality;
+import com.uncreated.civilized.networking.packets.RequestVisitorImpressionStates;
 import com.uncreated.civilized.ui.components.widget.CompactImpressionWidget;
 import com.uncreated.civilized.ui.context.BuildingScreenContext;
 import com.uncreated.civilized.ui.menu.building.ABuildingScreenTab;
-import com.uncreated.civilized.ui.menu.building.inn.IVisitorHospitalityListener;
+import com.uncreated.civilized.ui.menu.building.inn.IVisitorImpressionStatesListener;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
@@ -25,7 +25,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorHospitalityListener {
+public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorImpressionStatesListener {
 
    private static final int LIST_TOP = 35;
    private static final int ROW_HEIGHT = 12;
@@ -41,21 +41,22 @@ public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorHospit
    }
 
    @Override
-   public void receiveVisitorHospitality(int requestId, Map<UUID, VisitorHospitality> results) {
+   public void receiveVisitorImpressionStates(int requestId, Map<UUID, StatefulImpressionValues> results) {
       if (requestId != hospitalityRequestId)
          return;
 
       impressions = new ArrayList<>();
       for (int i = 0; i < visitors.size(); i++) {
          VillagerInfo visitor = visitors.get(i);
-         VisitorHospitality hospitality = results.get(visitor.getVillagerId());
-         if (hospitality == null)
+         StatefulImpressionValues values = results.get(visitor.getVillagerId());
+         if (values == null)
             continue;
 
          Impression impression =
                Impression.compute(
                      visitor,
-                     hospitality,
+                     values.hospitality(),
+                     values.moodLevel(),
                      context.settlement().getSettlementId(),
                      ClientBuildingStore.INSTANCE,
                      ClientVillagerStore.INSTANCE);
@@ -126,8 +127,8 @@ public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorHospit
    public void refresh() {
       visitors = createVisitorsList();
       // hospitality is only kept on the server, and the settlement's attractiveness may have changed too
-      hospitalityRequestId = RequestVisitorHospitality.nextRequestId();
+      hospitalityRequestId = RequestVisitorImpressionStates.nextRequestId();
       PacketDistributor
-            .sendToServer(new RequestVisitorHospitality(hospitalityRequestId, context.building().getBuildingId()));
+            .sendToServer(new RequestVisitorImpressionStates(hospitalityRequestId, context.building().getBuildingId()));
    }
 }

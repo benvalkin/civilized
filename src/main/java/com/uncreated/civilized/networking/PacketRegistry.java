@@ -37,7 +37,7 @@ import com.uncreated.civilized.networking.packets.ProductionBillPreview;
 import com.uncreated.civilized.networking.packets.RequestEstablishBuilding;
 import com.uncreated.civilized.networking.packets.RequestSettlementLoadouts;
 import com.uncreated.civilized.networking.packets.RequestSoldierEquipment;
-import com.uncreated.civilized.networking.packets.RequestVisitorHospitality;
+import com.uncreated.civilized.networking.packets.RequestVisitorImpressionStates;
 import com.uncreated.civilized.networking.packets.RequirementsChecked;
 import com.uncreated.civilized.networking.packets.RunDialogueAction;
 import com.uncreated.civilized.networking.packets.SaveLoadoutRequest;
@@ -49,7 +49,7 @@ import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
 import com.uncreated.civilized.networking.packets.StartFestival;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
 import com.uncreated.civilized.networking.packets.UpgradeBuilding;
-import com.uncreated.civilized.networking.packets.VisitorHospitalityResponse;
+import com.uncreated.civilized.networking.packets.VisitorImpressionStatesResponse;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
 import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
@@ -208,14 +208,14 @@ public class PacketRegistry {
             invokeClientPacketHandler(() -> ClientPacketHandlers::receiveVillagerMoodModifiersUpdated));
 
       registrar.playToServer(
-            RequestVisitorHospitality.TYPE,
-            RequestVisitorHospitality.STREAM_CODEC,
-            RequestVisitorHospitality::serverReceiveRequest);
+            RequestVisitorImpressionStates.TYPE,
+            RequestVisitorImpressionStates.STREAM_CODEC,
+            RequestVisitorImpressionStates::serverReceiveRequest);
 
       registrar.playToClient(
-            VisitorHospitalityResponse.TYPE,
-            VisitorHospitalityResponse.STREAM_CODEC,
-            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveListVisitorHospitality));
+            VisitorImpressionStatesResponse.TYPE,
+            VisitorImpressionStatesResponse.STREAM_CODEC,
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveVisitorImpressionStates));
 
       registrar.playToClient(
             TradeSlotUpdated.TYPE,
