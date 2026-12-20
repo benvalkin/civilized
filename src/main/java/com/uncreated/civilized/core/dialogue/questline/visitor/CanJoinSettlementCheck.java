@@ -74,7 +74,7 @@ public class CanJoinSettlementCheck implements ChoiceCondition {
                   ClientBuildingStore.INSTANCE,
                   ClientVillagerStore.INSTANCE)
             .isEmpty()) {
-         tooltip.append("\n")
+         tooltip.append("\n\n")
                .append(
                      translatable("villager.dialogue.quest.migrant_worker.misc.response.accept.tooltip.option_disabled")
                            .withColor(Colors.VALIDATION_ERROR));

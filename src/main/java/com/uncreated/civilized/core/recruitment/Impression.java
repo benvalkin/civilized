@@ -9,9 +9,6 @@ import com.uncreated.civilized.core.building.BuildingStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerStore;
 import com.uncreated.civilized.ui.style.Colors;
-
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 public record Impression(List<AttractivenessSource> attractiveness, int hospitality, int required) {
@@ -51,8 +48,11 @@ public record Impression(List<AttractivenessSource> attractiveness, int hospital
       return total() >= required;
    }
 
-      public MutableComponent breakdown() {
-      MutableComponent tooltip = text(TOOLTIPS, "impression", total());
+   public MutableComponent breakdown() {
+      MutableComponent tooltip =
+            text(TOOLTIPS, "impression", total(), required)
+                  .withColor(total() >= required ? Colors.VALIDATION_SUCCESS : Colors.TEXT_LIGHT);
+
       for (AttractivenessSource source : attractiveness)
          tooltip.append("\n")
                .append(text(TOOLTIPS, "source", source.name(), source.value()).withColor(Colors.TEXT_LIGHT_MUTED));
@@ -63,14 +63,7 @@ public record Impression(List<AttractivenessSource> attractiveness, int hospital
    }
 
    public MutableComponent notWillingTooltip(VillagerInfo visitor) {
-      return text(TOOLTIPS, "not_willing", visitor.getFirstName(), required).withColor(Colors.VALIDATION_ERROR)
-            .append("\n")
-            .append(
-                  text(
-                        TOOLTIPS,
-                        "impression_needed",
-                        Component.literal(String.valueOf(required)).withStyle(ChatFormatting.WHITE))
-                        .withColor(Colors.TEXT_LIGHT_MUTED));
+      return text(TOOLTIPS, "not_willing", visitor.getFirstName(), required).withColor(Colors.VALIDATION_ERROR);
    }
 
    public MutableComponent willingTooltip(VillagerInfo visitor) {

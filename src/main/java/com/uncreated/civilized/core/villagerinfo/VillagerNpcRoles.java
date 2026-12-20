@@ -10,6 +10,7 @@ import java.util.Objects;
 
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.dialogue.questline.advisor.AdvisorDialogue;
+import com.uncreated.civilized.core.dialogue.questline.visitor.BeggarDialogue;
 import com.uncreated.civilized.core.dialogue.questline.visitor.VagrantDialogue;
 import com.uncreated.civilized.core.dialogue.questline.visitor.VisitorDialogue;
 import com.uncreated.civilized.core.dialogue.questline.worker.CitizenDialogue;
@@ -126,6 +127,13 @@ public class VillagerNpcRoles {
                VillagerNpcRole.builder(createResourceKey("vagrant"))
                      .createRoleBehaviour(VisitorBehaviour::new)
                      .dialogue(always(VagrantDialogue.SCRIPT))
+                     .recruitTier(ImpressionRequirement.LOW)
+                     .build());
+   public static final VillagerNpcRole BEGGAR =
+         declare(
+               VillagerNpcRole.builder(createResourceKey("beggar"))
+                     .createRoleBehaviour(VisitorBehaviour::new)
+                     .dialogue(always(BeggarDialogue.SCRIPT))
                      .recruitTier(ImpressionRequirement.LOW)
                      .build());
    public static final VillagerNpcRole SCOUNDREL =

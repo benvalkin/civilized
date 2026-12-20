@@ -27,9 +27,8 @@ public class GiveFoodAction implements IServerDialogueAction {
       if (food == null || food.nutrition() < minimumFood)
          return false;
 
-      // visitors only take one meal a visit, which counts towards their hospitality
       Optional<VisitorBehaviour> visitor = VisitorBehaviour.tryGet(villager);
-      if (visitor.isPresent() && !visitor.get().feed())
+      if (visitor.isPresent() && !visitor.get().receiveGift())
          return false;
 
       held.consume(1, player);

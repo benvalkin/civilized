@@ -22,9 +22,8 @@ public class GiveFoodCheck implements ChoiceCondition {
 
    @Override
    public ChoiceState check(DialogueContext context) {
-      // only visitors are limited to one meal
       VisitorHospitality hospitality = context.getVisitorHospitality();
-      if (hospitality != null && hospitality.isFed())
+      if (hospitality != null && hospitality.isReceivedGift())
          return ChoiceState.disabled(text("recruitment/tooltips", "already_fed"));
 
       ItemStack held = context.heldItem();

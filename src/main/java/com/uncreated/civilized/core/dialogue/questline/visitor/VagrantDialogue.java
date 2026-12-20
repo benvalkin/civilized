@@ -5,6 +5,7 @@ import static com.uncreated.civilized.core.dialogue.actions.server.ServerDialogu
 import static net.minecraft.network.chat.Component.translatable;
 
 import com.uncreated.civilized.core.dialogue.DialogueScript;
+import com.uncreated.civilized.core.recruitment.VisitorHospitality;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.network.chat.Component;
@@ -12,7 +13,8 @@ import net.minecraft.network.chat.Component;
 public final class VagrantDialogue {
 
    private static final Component PLUS_IMPRESSION =
-         translatable("villager.dialogue.misc.tooltip.plus_impression", 5).withColor(Colors.VALIDATION_SUCCESS);
+         translatable("villager.dialogue.misc.tooltip.plus_impression", VisitorHospitality.GIFT_BONUS)
+               .withColor(Colors.VALIDATION_SUCCESS);
 
    // @formatter:off
    public static final DialogueScript SCRIPT =

@@ -70,6 +70,7 @@ public class VisitorManager {
                VillagerNpcRoles.JOURNEYMAN,
                VillagerNpcRoles.VETERAN,
                VillagerNpcRoles.VAGRANT,
+               VillagerNpcRoles.BEGGAR,
                VillagerNpcRoles.SCOUNDREL,
                VillagerNpcRoles.THIEF,
                VillagerNpcRoles.MERCHANT);
@@ -125,11 +126,13 @@ public class VisitorManager {
       switch (AttractivenessBracket.of(attractiveness)) {
          case LOW -> {
             weights.add(VillagerNpcRoles.MERCHANT, 2);
-            weights.add(VillagerNpcRoles.VAGRANT, 6);
+            weights.add(VillagerNpcRoles.VAGRANT, 3);
+            weights.add(VillagerNpcRoles.BEGGAR, 3);
          }
          case MEDIUM -> {
             weights.add(VillagerNpcRoles.MERCHANT, 4);
-            weights.add(VillagerNpcRoles.VAGRANT, 2);
+            weights.add(VillagerNpcRoles.VAGRANT, 1);
+            weights.add(VillagerNpcRoles.BEGGAR, 1);
             weights.add(VillagerNpcRoles.TRAVELLER, 6);
             weights.add(VillagerNpcRoles.SUITOR, 1);
             weights.add(VillagerNpcRoles.JOURNEYMAN, 1);

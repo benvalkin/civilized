@@ -180,7 +180,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       hospitalityChanged();
    }
 
-   /** @return false if they had already been welcomed this visit */
+   /** @return false if the visitor has already been welcomed this visit */
    public boolean welcome() {
       if (!hospitality.welcome(VisitorHospitality.WELCOME_BONUS))
          return false;
@@ -189,9 +189,9 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       return true;
    }
 
-   /** @return false if they had already been fed this visit */
-   public boolean feed() {
-      if (!hospitality.feed(VisitorHospitality.FED_BONUS))
+   /** @return false if the visitor already received a gift this visit */
+   public boolean receiveGift() {
+      if (!hospitality.receiveGift(VisitorHospitality.GIFT_BONUS))
          return false;
 
       hospitalityChanged();

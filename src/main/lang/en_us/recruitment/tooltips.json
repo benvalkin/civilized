@@ -1,12 +1,13 @@
 {
-  "impression": "Impression: %s",
+  "impression": "Impression: %s/%s",
   "source": "  %s: +%s",
   "hospitality": "  Hospitality: +%s",
   "willing": "%s likes your settlement and would like to stay.",
   "not_willing": "%s does not like your settlement enough.",
   "visiting_elsewhere": "%s is visiting another settlement.",
-  "impression_needed": "Impression needed: %s",
   "welcome": "+%s hospitality",
   "already_welcomed": "You've already welcomed them.",
-  "already_fed": "They've already eaten."
+  "already_fed": "They've already eaten.",
+  "already_given_coins": "You've already given them some coins.",
+  "not_enough_coins": "You need %s in your inventory."
 }

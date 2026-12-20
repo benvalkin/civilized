@@ -20,7 +20,7 @@ public class VisitorHospitality {
 
    public static final float DAILY_CAP = 10;
    public static final int WELCOME_BONUS = 3;
-   public static final int FED_BONUS = 5;
+   public static final int GIFT_BONUS = 5;
    public static final int FESTIVAL_BONUS = 10;
 
    private static final String FIELD_POINTS = "points";
@@ -28,14 +28,15 @@ public class VisitorHospitality {
    private static final String FIELD_GAINED_DURING_VISIT = "gained_during_visit";
    private static final String FIELD_DAY = "day";
    private static final String FIELD_WELCOMED = "welcomed";
-   private static final String FIELD_FED = "fed";
+   private static final String FIELD_RECEIVED_GIFT = "received_gift";
 
    private float points;
    private float gainedToday;
    private float gainedDuringVisit;
    private long day;
    private boolean welcomed;
-   private boolean fed;
+   /** Whether they've been given food, coins etc. this visit, depending on what they ask for */
+   private boolean receivedGift;
 
    public int getWholePoints() {
       return (int) points;
@@ -85,12 +86,12 @@ public class VisitorHospitality {
       return true;
    }
 
-   /** @return false if they had already been fed this visit */
-   public boolean feed(float amount) {
-      if (fed)
-         return false; // todo: I think we should rather use a quest flag to keep track of fed
+   /** @return false if they had already received a gift this visit */
+   public boolean receiveGift(float amount) {
+      if (receivedGift)
+         return false; // todo: I think we should rather use a quest flag to keep track of gifts
 
-      fed = true;
+      receivedGift = true;
       awardUncapped(amount);
       return true;
    }
@@ -101,7 +102,7 @@ public class VisitorHospitality {
       buffer.writeFloat(gainedDuringVisit);
       buffer.writeVarLong(day);
       buffer.writeBoolean(welcomed);
-      buffer.writeBoolean(fed);
+      buffer.writeBoolean(receivedGift);
    }
 
    public static VisitorHospitality decode(FriendlyByteBuf buffer) {
@@ -111,7 +112,7 @@ public class VisitorHospitality {
       hospitality.gainedDuringVisit = buffer.readFloat();
       hospitality.day = buffer.readVarLong();
       hospitality.welcomed = buffer.readBoolean();
-      hospitality.fed = buffer.readBoolean();
+      hospitality.receivedGift = buffer.readBoolean();
       return hospitality;
    }
 
@@ -122,7 +123,7 @@ public class VisitorHospitality {
       gainedDuringVisit = other.gainedDuringVisit;
       day = other.day;
       welcomed = other.welcomed;
-      fed = other.fed;
+      receivedGift = other.receivedGift;
    }
 
    public CompoundTag toNbt() {
@@ -132,7 +133,7 @@ public class VisitorHospitality {
       tag.putFloat(FIELD_GAINED_DURING_VISIT, gainedDuringVisit);
       tag.putLong(FIELD_DAY, day);
       tag.putBoolean(FIELD_WELCOMED, welcomed);
-      tag.putBoolean(FIELD_FED, fed);
+      tag.putBoolean(FIELD_RECEIVED_GIFT, receivedGift);
       return tag;
    }
 
@@ -143,7 +144,7 @@ public class VisitorHospitality {
       hospitality.gainedDuringVisit = tag.getFloat(FIELD_GAINED_DURING_VISIT);
       hospitality.day = tag.getLong(FIELD_DAY);
       hospitality.welcomed = tag.getBoolean(FIELD_WELCOMED);
-      hospitality.fed = tag.getBoolean(FIELD_FED);
+      hospitality.receivedGift = tag.getBoolean(FIELD_RECEIVED_GIFT);
       return hospitality;
    }
 }
