@@ -39,6 +39,7 @@
      experience gain)
    * We'll probably need a dedicated widget for this. The entire breakdown tooltip should be built from a
      `Supplier<Tooltip>` field added to BuildingRequirement
+10. Merge in soldier patrols from the separate git branch
 
 ### Medium Priority
 
