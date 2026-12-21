@@ -15,7 +15,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record BuyItem(int sequence, int slot, int quantity) implements CustomPacketPayload {
@@ -53,18 +52,10 @@ public record BuyItem(int sequence, int slot, int quantity) implements CustomPac
       if (packet.quantity <= 0)
          return; // vibe check client
 
-      ItemStack carried = tradingMenu.getCarried();
-      // if you are already holding something, buying more of the same item is supported
-      if (!carried.isEmpty() && !ItemStack.isSameItemSameComponents(carried, tradeItem.item())) {
+      // bought items go into the inventory, so only buy as many as there's space for
+      int quantity = Math.min(packet.quantity, tradingMenu.countCustomerInventorySpaceForItem(tradeItem.item()));
+      if (quantity <= 0)
          return;
-      }
-
-      int remainingCarriedStackCapacity = tradeItem.item().getMaxStackSize() - carried.getCount();
-      if (remainingCarriedStackCapacity <= 0)
-         return; // cannot buy more - the stack you are holding is full
-
-      // ensure that your 'carried' item stack actually has space
-      int quantity = Math.min(packet.quantity, remainingCarriedStackCapacity);
 
       Container buyer = tradingMenu.getCustomer();
 
@@ -73,12 +64,8 @@ public record BuyItem(int sequence, int slot, int quantity) implements CustomPac
       ItemTraded bought = tradeItem.buyFromVendor(tradeQuote.quanity(), buyer, vendorCurrency.availableCurrency());
 
       vendorCurrency.availableCurrency(bought.newVendorAvailableCurrency());
-      if (!carried.isEmpty())
-         carried.grow(bought.itemStack().getCount());
-      else
-         carried = bought.itemStack();
-
-      tradingMenu.setCarried(carried);
+      // items that no longer fit, e.g. if change from the payment took up a slot, is dropped at the player's feet
+      tradingMenu.getCustomer().placeItemBackInInventory(bought.itemStack());
       // todo: drop loose coins
 
       context.reply(

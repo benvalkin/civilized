@@ -6,14 +6,6 @@
 2. We should remove stone and wood BuildingRequirements, and just have space requirements instead
 3. Ranchers do not milk cows yet. We need to add the work task.
 4. Traders need to be able to buy and sell more items, especially the type of items that the village produces
-5. Trade Menu: The selling items menu can be confusing. Dragging items onto slots should not be supported. Instead, you
-   should always click the slot to buy or sell.
-   * Clicking on a buy slot buys 1 or more items and adds them to your carried stack, if possible (as it works
-     currently).
-     * If the player cannot afford to purchase even just one item from a particular slot, the slot should be greyed
-       out.
-   * Clicking on a sell stack should sell one or more matching items from your inventory, if any are available.
-     * If the player has no matching items in their inventory, the slow should be greyed out.
 6. Building bounds for remaining worksites (mine, quarry, fishing site, crop farm)
    * It would make sense for these worksites to have fixed bounds. We need to think about the best way to support
      possibly auto-calculated bounds for Fishing Sites, Mines, and Crop Farms. Possibly we can still use the enclosed

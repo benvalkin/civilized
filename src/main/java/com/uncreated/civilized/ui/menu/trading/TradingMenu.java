@@ -99,6 +99,18 @@ public class TradingMenu extends AbstractContainerMenu {
       return count;
    }
 
+   /** How many more of the item fit in the main inventory, which is where bought items go. */
+   public int countCustomerInventorySpaceForItem(ItemStack item) {
+      int space = 0;
+      for (ItemStack stack : customer.items) {
+         if (stack.isEmpty())
+            space += item.getMaxStackSize();
+         else if (ItemStack.isSameItemSameComponents(stack, item))
+            space += Math.max(0, stack.getMaxStackSize() - stack.getCount());
+      }
+      return space;
+   }
+
    public void takeCustomerItems(ItemStack item, int quantity) {
       int remaining = quantity;
       for (ItemStack stack : customer.items) {

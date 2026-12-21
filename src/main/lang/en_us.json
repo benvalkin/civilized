@@ -699,6 +699,7 @@
   "menu.trading.tooltip.stock": "In stock: %s",
   "menu.trading.tooltip.cannot_afford": "You cannot afford this item",
   "menu.trading.tooltip.nothing_to_sell": "You don't have any to sell",
+  "menu.trading.tooltip.inventory_full": "Your inventory is full",
   "menu.trading_screen": "Trader",
   "menu.trading.tooltip.vendor_currency": "This vendor has %s to spend on purchases.",
   "menu.trading.tooltip.quantity_and_name": "%sx %s",

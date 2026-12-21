@@ -74,8 +74,6 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
       // avoid using Minecraft.getInstance.getWindow bc it doesn't check right shift
       boolean isShiftKeyPressed = Screen.hasShiftDown();
 
-      ItemStack carried = getMenu().getCarried();
-
       TradeItem tradeItem = tradeSlotWidget.getTradeItem();
       int slot = tradeSlotWidget.getSlot();
 
@@ -95,10 +93,6 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
          quantity = tradeItem.item().getMaxStackSize();
 
       if (tradeDirection == TradeDirection.BUY) {
-
-         if (!carried.isEmpty() && !ItemStack.isSameItemSameComponents(carried, tradeItem.item()))
-            return; // you can only buy an item from a slot if your hand is empty or you are carrying the same item
-
          sequence++;
          PacketDistributor.sendToServer(new BuyItem(sequence, slot, Math.min(quantity, tradeItem.stock())));
       } else if (tradeDirection == TradeDirection.SELL) {

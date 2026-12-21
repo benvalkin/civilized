@@ -62,6 +62,8 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
             return Optional.of(UnavailableReason.VENDOR_OUT_OF_STOCK);
          if (!customerCanAfford())
             return Optional.of(UnavailableReason.CUSTOMER_CANNOT_AFFORD);
+         if (parentScreen.getMenu().countCustomerInventorySpaceForItem(tradeItem.item()) < tradeItem.quantityPerTrade())
+            return Optional.of(UnavailableReason.CUSTOMER_INVENTORY_FULL);
       } else {
          if (!customerHasEnoughToSell())
             return Optional.of(UnavailableReason.CUSTOMER_OUT_OF_STOCK);
@@ -73,7 +75,7 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
    }
 
    public enum UnavailableReason {
-      VENDOR_OUT_OF_STOCK, VENDOR_CANNOT_AFFORD, CUSTOMER_OUT_OF_STOCK, CUSTOMER_CANNOT_AFFORD,
+      VENDOR_OUT_OF_STOCK, VENDOR_CANNOT_AFFORD, CUSTOMER_OUT_OF_STOCK, CUSTOMER_CANNOT_AFFORD, CUSTOMER_INVENTORY_FULL,
    }
 
    private boolean customerCanAfford() {
@@ -193,6 +195,9 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
 
       if (unavailableReason == UnavailableReason.CUSTOMER_OUT_OF_STOCK)
          return Component.translatable("menu.trading.tooltip.nothing_to_sell").withColor(Colors.VALIDATION_ERROR);
+
+      if (unavailableReason == UnavailableReason.CUSTOMER_INVENTORY_FULL)
+         return Component.translatable("menu.trading.tooltip.inventory_full").withColor(Colors.VALIDATION_ERROR);
       return null;
    }
 
