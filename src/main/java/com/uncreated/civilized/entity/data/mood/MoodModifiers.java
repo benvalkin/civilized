@@ -10,6 +10,7 @@ import com.uncreated.civilized.entity.data.mood.modifiers.conditional.Expectatio
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomeLevelMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomelessMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMoodDebuff;
+import com.uncreated.civilized.entity.data.mood.modifiers.conditional.InjuredMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
 import net.minecraft.core.Registry;
@@ -59,6 +60,7 @@ public class MoodModifiers {
       }
 
       public static final ConditionalMoodModifier HUNGRY = register(new HungryMoodDebuff());
+      public static final ConditionalMoodModifier INJURED = register(new InjuredMoodDebuff());
       public static final ConditionalMoodModifier UNEMPLOYED = register(new UnemployedMoodDebuff());
       public static final ConditionalMoodModifier PARTNER = register(new PartnerMoodBuff());
       public static final ConditionalMoodModifier HOMELESS = register(new HomelessMoodDebuff());
