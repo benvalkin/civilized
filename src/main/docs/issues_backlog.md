@@ -14,6 +14,7 @@
    * We'll probably need a dedicated widget for this. The entire breakdown tooltip should be built from a
      `Supplier<Tooltip>` field added to BuildingRequirement
 8. Merge in soldier patrols from the separate git branch
+9. No crafting recipes for items, making survival play impossible
 
 ### Medium Priority
 

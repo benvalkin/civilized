@@ -37,6 +37,7 @@ import com.uncreated.civilized.core.villagerinfo.skills.factory.NewVillagerSkill
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.MerchantVisitorBehaviour;
 import com.uncreated.civilized.entity.VisitorBehaviour;
+import com.uncreated.civilized.neoforge.registration.ItemRegistry;
 import com.uncreated.civilized.neoforge.registration.entity.EntityRegistry;
 import com.uncreated.civilized.util.random.DailyEventScheduler;
 
@@ -128,33 +129,33 @@ public class VisitorManager {
       SimpleWeightedRandomList.Builder<VillagerNpcRole> weights = new SimpleWeightedRandomList.Builder<>();
       // merchants make up about a quarter of visitors in every bracket
       switch (AttractivenessBracket.of(attractiveness)) {
-         case LOW -> {
-            weights.add(VillagerNpcRoles.MERCHANT, 2);
-            weights.add(VillagerNpcRoles.VAGRANT, 3);
-            weights.add(VillagerNpcRoles.BEGGAR, 3);
-         }
-         case MEDIUM -> {
-            weights.add(VillagerNpcRoles.MERCHANT, 4);
-            weights.add(VillagerNpcRoles.VAGRANT, 1);
-            weights.add(VillagerNpcRoles.BEGGAR, 1);
-            weights.add(VillagerNpcRoles.TRAVELLER, 6);
-            weights.add(VillagerNpcRoles.SUITOR, 1);
-            weights.add(VillagerNpcRoles.JOURNEYMAN, 1);
-            weights.add(VillagerNpcRoles.VETERAN, 1);
-            weights.add(VillagerNpcRoles.PROSPECTOR, 1);
-            weights.add(VillagerNpcRoles.HUNTER, 1);
-         }
-         case HIGH -> {
-            weights.add(VillagerNpcRoles.MERCHANT, 6);
-            weights.add(VillagerNpcRoles.TRAVELLER, 6);
-            weights.add(VillagerNpcRoles.SUITOR, 2);
-            weights.add(VillagerNpcRoles.JOURNEYMAN, 2);
-            weights.add(VillagerNpcRoles.VETERAN, 2);
-            weights.add(VillagerNpcRoles.PROSPECTOR, 2);
-            weights.add(VillagerNpcRoles.HUNTER, 2);
-            weights.add(VillagerNpcRoles.WEALTHY_TRAVELLER, 2);
-            weights.add(VillagerNpcRoles.ENVOY, 1);
-         }
+      case LOW -> {
+         weights.add(VillagerNpcRoles.MERCHANT, 2);
+         weights.add(VillagerNpcRoles.VAGRANT, 3);
+         weights.add(VillagerNpcRoles.BEGGAR, 3);
+      }
+      case MEDIUM -> {
+         weights.add(VillagerNpcRoles.MERCHANT, 4);
+         weights.add(VillagerNpcRoles.VAGRANT, 1);
+         weights.add(VillagerNpcRoles.BEGGAR, 1);
+         weights.add(VillagerNpcRoles.TRAVELLER, 6);
+         weights.add(VillagerNpcRoles.SUITOR, 1);
+         weights.add(VillagerNpcRoles.JOURNEYMAN, 1);
+         weights.add(VillagerNpcRoles.VETERAN, 1);
+         weights.add(VillagerNpcRoles.PROSPECTOR, 1);
+         weights.add(VillagerNpcRoles.HUNTER, 1);
+      }
+      case HIGH -> {
+         weights.add(VillagerNpcRoles.MERCHANT, 6);
+         weights.add(VillagerNpcRoles.TRAVELLER, 6);
+         weights.add(VillagerNpcRoles.SUITOR, 2);
+         weights.add(VillagerNpcRoles.JOURNEYMAN, 2);
+         weights.add(VillagerNpcRoles.VETERAN, 2);
+         weights.add(VillagerNpcRoles.PROSPECTOR, 2);
+         weights.add(VillagerNpcRoles.HUNTER, 2);
+         weights.add(VillagerNpcRoles.WEALTHY_TRAVELLER, 2);
+         weights.add(VillagerNpcRoles.ENVOY, 1);
+      }
       }
       return weights.build();
    }
@@ -187,6 +188,7 @@ public class VisitorManager {
       NewVillagerSkillFactory skillFactory = role.skillFactory().apply(villager.getRandom());
       villager.getInfo().setSkills(VillagerSkills.createForNewVillager(skillFactory));
       villager.getInfo().setSocialClass(role.startingSocialClass());
+      boolean isMerchant = villager.getRoleBehaviour() instanceof MerchantVisitorBehaviour;
       if (villager.getRoleBehaviour() instanceof MerchantVisitorBehaviour merchant) {
          if (merchantType != null)
             merchant.stockWithNewTrades(merchantType);
@@ -203,6 +205,9 @@ public class VisitorManager {
 
       // villager's activities may have changed with its role so we need refresh its brain
       villager.refreshBrain(level);
+
+      if (isMerchant)
+         sendMerchantArrivedNotification(villager.getInfo());
 
       LOGGER.debug("Visitor spawned in settlement {}: {}", settlementId(), villager.getUUID());
       return Optional.of(villager);
@@ -297,6 +302,27 @@ public class VisitorManager {
       ServerSettlementsStore.INSTANCE.find(visitor.getVisitingSettlementId())
             .ifPresent(
                   settlement -> NotificationService.INSTANCE.sendNotification(create(visitor, settlement, visits)));
+   }
+
+   private void sendMerchantArrivedNotification(VillagerInfo merchant) {
+      ServerSettlementsStore.INSTANCE.find(settlementId())
+            .ifPresent(
+                  settlement -> NotificationService.INSTANCE.sendNotification(
+                        Notification.builder()
+                              .type("merchant_arrived")
+                              .settlementId(settlement.getSettlementId())
+                              .villagerId(merchant.getVillagerId())
+                              .receiver(Receiver.ADMINISTRATION)
+                              .severity(Severity.POSITIVE)
+                              .headline(translatable("notification.visitor.merchant_arrived"))
+                              .detail(
+                                    translatable(
+                                          "notification.visitor.merchant_arrived.detail",
+                                          merchant.getFirstName(),
+                                          merchant.getNpcRole().translation(merchant.getGender())))
+                              .expireAfter(Duration.ofMinutes(20))
+                              .icon(new ItemStack(ItemRegistry.COIN.get()))
+                              .build()));
    }
 
    private static Notification create(VillagerInfo visitor, Settlement settlement, int visits) {
