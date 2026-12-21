@@ -11,7 +11,6 @@ import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
-import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
@@ -23,6 +22,7 @@ import com.uncreated.civilized.core.villagerinfo.VillagerNpcRoles;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.InvalidateImportantLocations;
+import com.uncreated.civilized.entity.data.mood.MoodLevel;
 import com.uncreated.civilized.neoforge.registration.entity.EntityRegistry;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.util.random.DailyEventScheduler;
@@ -38,7 +38,10 @@ public class BirthOrganiser {
    private static final Logger LOGGER = LogUtils.getLogger();
 
    public static final int BIRTH_ODDS_PERCENT = 6;
-   public static final int BIRTH_ODDS_PERCENT_HOMEMAKER = 12;
+   public static final float BIRTH_ODDS_MULTIPLIER_HOMEMAKER = 2f;
+   public static final float BIRTH_ODDS_MULTIPLIER_1_CHILD = 0.25f;
+   public static final float BIRTH_ODDS_MULTIPLIER_2_CHILD = 0.1f;
+
    private static final int BIRTH_WINDOW_START_TIME = 21000;
    private static final int BIRTH_WINDOW_END_TIME = 23000;
 
@@ -89,10 +92,21 @@ public class BirthOrganiser {
    private void rollBirths(ServerLevel level, long dayTime) {
       long day = dayTime / 24000;
       for (Couple couple : findCouplesLivingTogether()) {
-         if (!hasRoomForAnotherChild(couple.home()))
+         if (!(isHappyEnoughToHaveChildren(couple.mother) && isHappyEnoughToHaveChildren(couple.father)))
             continue;
 
-         int odds = couple.hasHomemaker() ? BIRTH_ODDS_PERCENT_HOMEMAKER : BIRTH_ODDS_PERCENT;
+         int existingChildren = ServerVillagerStore.INSTANCE.findChildren(couple.mother.getVillagerId()).size();
+
+         int odds = BIRTH_ODDS_PERCENT;
+         if (couple.hasHomemaker())
+            odds = Math.round(odds * BIRTH_ODDS_MULTIPLIER_HOMEMAKER);
+         if (existingChildren == 1)
+            odds = Math.round(odds * BIRTH_ODDS_MULTIPLIER_1_CHILD);
+         if (existingChildren == 2)
+            odds = Math.round(odds * BIRTH_ODDS_MULTIPLIER_2_CHILD);
+         else if (existingChildren >= 3)
+            continue;
+
          if (level.getRandom().nextInt(100) < odds)
             tryGiveBirth(level, couple, day);
       }
@@ -135,21 +149,13 @@ public class BirthOrganiser {
       return villager.getNpcRole().is(VillagerNpcRoles.CITIZEN) && !villager.isChild();
    }
 
-   public static int childSlots(Building home) {
-      return childSlots(home.getUpgradeLevel());
-   }
+   private boolean isHappyEnoughToHaveChildren(VillagerInfo parent) {
+      Optional<CivilizedVillager> entity = LoadedVillagers.find(parent.getVillagerId());
+      if (entity.isEmpty())
+         return false; // parent must be loaded in order to have children
 
-   public static int childSlots(int homeUpgradeLevel) {
-      return Math.max(0, homeUpgradeLevel - 1);
-   }
-
-   private static boolean hasRoomForAnotherChild(Building home) {
-      int children = 0;
-      for (VillagerInfo resident : BuildingUtil.getOccupants(home, ServerVillagerStore.INSTANCE)) {
-         if (resident.isChild())
-            children++;
-      }
-      return children < childSlots(home);
+      MoodLevel moodLevel = entity.get().getMood().currentMoodLevel();
+      return moodLevel.ordinal() <= MoodLevel.CONTENT.ordinal();
    }
 
    private void tryGiveBirth(ServerLevel level, Couple couple, long day) {

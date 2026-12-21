@@ -582,8 +582,6 @@
   "menu.building.info.level.perks": "Perks at this level:",
   "menu.building.level_perks.work_xp": "%s worker experience gain",
   "menu.building.level_perks.resident_mood": "%s resident mood",
-  "menu.building.level_perks.child_slot": "Room for %s child",
-  "menu.building.level_perks.child_slots": "Room for %s children",
   "menu.building.level_perks.attractiveness": "%s settlement attractiveness",
   "menu.building.level_perks.entertainment_mood": "%s mood from entertainment",
   "menu.building.upgrade.highest_level": "This building is at its highest level.",

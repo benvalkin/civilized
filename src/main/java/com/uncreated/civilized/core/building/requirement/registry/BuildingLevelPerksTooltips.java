@@ -1,7 +1,6 @@
 package com.uncreated.civilized.core.building.requirement.registry;
 
 import com.uncreated.civilized.core.recruitment.SettlementAttractiveness;
-import com.uncreated.civilized.core.settlement.family.BirthOrganiser;
 import com.uncreated.civilized.entity.data.VillagerXpCollector;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomeLevelMoodBuff;
@@ -63,11 +62,7 @@ public class BuildingLevelPerksTooltips {
    }
 
    private static MutableComponent familyHomePerks(int level) {
-      int childSlots = BirthOrganiser.childSlots(level);
-      String childKey = childSlots == 1 ? "child_slot" : "child_slots";
-      return lines(
-            perk("resident_mood", "+" + HomeLevelMoodBuff.moodForHomeLevel(level)),
-            perk(childKey, String.valueOf(childSlots)));
+      return lines(perk("resident_mood", "+" + HomeLevelMoodBuff.moodForHomeLevel(level)));
    }
 
    private static MutableComponent townHallPerks(int level) {
