@@ -51,6 +51,7 @@ import com.uncreated.civilized.entity.behaviour.worker.soldier.ArrowLineOfFire;
 import com.uncreated.civilized.entity.control.CivilizedVillagerLookControl;
 import com.uncreated.civilized.entity.data.VillagerHunger;
 import com.uncreated.civilized.entity.data.VillagerXpCollector;
+import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.entity.data.mood.VillagerMood;
 import com.uncreated.civilized.entity.equipment.VillagerEquipment;
 import com.uncreated.civilized.entity.equipment.VillagerInventoryType;
@@ -643,6 +644,9 @@ public class CivilizedVillager extends AgeableMob
 
    @Override
    public void stopSleeping() {
+      if (isSleepingOnFloor() && !level().isClientSide)
+         getMood().addMemory(MoodModifiers.Memory.SLEPT_ON_GROUND);
+
       super.stopSleeping();
       getEntityData().set(FLOOR_SLEEPING_DIRECTION, NOT_SLEEPING_ON_FLOOR);
    }

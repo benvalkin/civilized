@@ -145,5 +145,13 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.received_charity"),
                         Component.translatable("villager.mood.modifier.received_charity.description"),
                         1));
+      public static final MemoryMoodModifierFactory SLEPT_ON_GROUND =
+            register(
+                  new MemoryMoodModifierFactory(
+                        "slept_on_ground",
+                        -8,
+                        Component.translatable("villager.mood.modifier.slept_on_ground"),
+                        Component.translatable("villager.mood.modifier.slept_on_ground.description"),
+                        1));
    }
 }
