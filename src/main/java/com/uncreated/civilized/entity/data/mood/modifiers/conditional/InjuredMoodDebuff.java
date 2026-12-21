@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 
 public class InjuredMoodDebuff extends ConditionalMoodModifier {
 
-   private static final float INJURED_BELOW_HEALTH = 15;
+   private static final float INJURED_BELOW_HEALTH = 14;
    private static final float SEVERELY_INJURED_BELOW_HEALTH = 7;
 
    public InjuredMoodDebuff() {

@@ -58,7 +58,7 @@ public class VillagerHunger {
    }
 
    public boolean shouldEat() {
-      return isHungry() || (isInjured() && hunger() < HEAL_HUNGER_THRESHOLD);
+      return isHungry() || (isInjured() && hunger() < MAX_HUNGER);
    }
 
    private boolean isInjured() {
