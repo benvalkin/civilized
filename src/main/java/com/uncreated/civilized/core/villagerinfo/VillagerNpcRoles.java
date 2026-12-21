@@ -16,8 +16,10 @@ import com.uncreated.civilized.core.dialogue.questline.visitor.VisitorDialogue;
 import com.uncreated.civilized.core.dialogue.questline.worker.CitizenDialogue;
 import com.uncreated.civilized.core.recruitment.ImpressionRequirement;
 import com.uncreated.civilized.core.villagerinfo.skills.factory.HighSkillFactory;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.HunterSkillFactory;
 import com.uncreated.civilized.core.villagerinfo.skills.factory.MediumSkillFactory;
 import com.uncreated.civilized.core.villagerinfo.skills.factory.ProfessionalSoldierSkillFactory;
+import com.uncreated.civilized.core.villagerinfo.skills.factory.ProspectorSkillFactory;
 import com.uncreated.civilized.core.villagerinfo.skills.factory.SocialiteSkillFactory;
 import com.uncreated.civilized.entity.MerchantVisitorBehaviour;
 import com.uncreated.civilized.entity.VisitorBehaviour;
@@ -121,6 +123,43 @@ public class VillagerNpcRoles {
                      .skillFactory(ProfessionalSoldierSkillFactory::new)
                      .dialogue(always(VisitorDialogue.VETERAN))
                      .recruitTier(ImpressionRequirement.MID)
+                     .build());
+   public static final VillagerNpcRole PROSPECTOR =
+         declare(
+               VillagerNpcRole.builder(createResourceKey("prospector"))
+                     .createRoleBehaviour(VisitorBehaviour::new)
+                     .skillFactory(ProspectorSkillFactory::new)
+                     .dialogue(always(VisitorDialogue.PROSPECTOR))
+                     .recruitTier(ImpressionRequirement.MID)
+                     .build());
+   public static final VillagerNpcRole HUNTER =
+         declare(
+               VillagerNpcRole.builder(createResourceKey("hunter"))
+                     .createRoleBehaviour(VisitorBehaviour::new)
+                     .skillFactory(HunterSkillFactory::new)
+                     .dialogue(always(VisitorDialogue.HUNTER))
+                     .recruitTier(ImpressionRequirement.MID)
+                     .build());
+   public static final VillagerNpcRole WEALTHY_TRAVELLER =
+         declare(
+               VillagerNpcRole.builder(createResourceKey("wealthy_traveller"))
+                     .createRoleBehaviour(VisitorBehaviour::new)
+                     .clothingSets(List.of(CLOTHING_SET_PATRICIAN))
+                     .startingSocialClass(2)
+                     .skillFactory(MediumSkillFactory::new)
+                     .dialogue(always(VisitorDialogue.WEALTHY_TRAVELLER))
+                     .recruitTier(ImpressionRequirement.HIGH)
+                     .genderedTitle(true)
+                     .build());
+   public static final VillagerNpcRole ENVOY =
+         declare(
+               VillagerNpcRole.builder(createResourceKey("envoy"))
+                     .createRoleBehaviour(VisitorBehaviour::new)
+                     .clothingSets(List.of(CLOTHING_SET_PATRICIAN))
+                     .startingSocialClass(2)
+                     .skillFactory(SocialiteSkillFactory::new)
+                     .dialogue(always(VisitorDialogue.ENVOY))
+                     .recruitTier(ImpressionRequirement.HIGH)
                      .build());
    public static final VillagerNpcRole VAGRANT =
          declare(

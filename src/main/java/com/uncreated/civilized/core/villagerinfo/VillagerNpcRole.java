@@ -38,6 +38,8 @@ public class VillagerNpcRole {
    private final ImpressionRequirement recruitTier = ImpressionRequirement.NOT_RECRUITABLE;
    @Builder.Default
    private final Function<RandomSource, NewVillagerSkillFactory> skillFactory = LowSkillFactory::new;
+   @Builder.Default
+   private final int startingSocialClass = 1;
 
    public static VillagerNpcRoleBuilder builder(ResourceLocation key) {
       return internalBuilder().resourceLocation(key);

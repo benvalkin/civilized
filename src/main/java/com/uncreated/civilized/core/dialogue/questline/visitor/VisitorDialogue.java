@@ -13,6 +13,10 @@ public final class VisitorDialogue {
    public static final DialogueScript VETERAN = create("dialogue/veteran");
    public static final DialogueScript JOURNEYMAN = create("dialogue/journeyman");
    public static final DialogueScript SUITOR = create("dialogue/suitor");
+   public static final DialogueScript PROSPECTOR = create("dialogue/prospector");
+   public static final DialogueScript HUNTER = create("dialogue/hunter");
+   public static final DialogueScript WEALTHY_TRAVELLER = create("dialogue/wealthy_traveller");
+   public static final DialogueScript ENVOY = create("dialogue/envoy");
 
    private VisitorDialogue() {
    }

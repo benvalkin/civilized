@@ -92,7 +92,7 @@ public class VillagerOccupations {
    }
 
    public static final VillagerOccupation UNEMPLOYED =
-         VillagerOccupation.builder(createResourceKey("unemployed")).build();
+         VillagerOccupation.builder(createResourceKey("unemployed")).clothingSets(List.of()).build();
    // resource gatherer
    public static final VillagerOccupation FARMER =
          VillagerOccupation.builder(createResourceKey("farmer"))

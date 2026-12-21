@@ -137,13 +137,19 @@ public class VisitorManager {
             weights.add(VillagerNpcRoles.SUITOR, 1);
             weights.add(VillagerNpcRoles.JOURNEYMAN, 1);
             weights.add(VillagerNpcRoles.VETERAN, 1);
+            weights.add(VillagerNpcRoles.PROSPECTOR, 1);
+            weights.add(VillagerNpcRoles.HUNTER, 1);
          }
          case HIGH -> {
-            weights.add(VillagerNpcRoles.MERCHANT, 4);
+            weights.add(VillagerNpcRoles.MERCHANT, 6);
             weights.add(VillagerNpcRoles.TRAVELLER, 6);
             weights.add(VillagerNpcRoles.SUITOR, 2);
             weights.add(VillagerNpcRoles.JOURNEYMAN, 2);
             weights.add(VillagerNpcRoles.VETERAN, 2);
+            weights.add(VillagerNpcRoles.PROSPECTOR, 2);
+            weights.add(VillagerNpcRoles.HUNTER, 2);
+            weights.add(VillagerNpcRoles.WEALTHY_TRAVELLER, 2);
+            weights.add(VillagerNpcRoles.ENVOY, 1);
          }
       }
       return weights.build();
@@ -176,6 +182,7 @@ public class VisitorManager {
       villager.changeNpcRole(role);
       NewVillagerSkillFactory skillFactory = role.skillFactory().apply(villager.getRandom());
       villager.getInfo().setSkills(VillagerSkills.createForNewVillager(skillFactory));
+      villager.getInfo().setSocialClass(role.startingSocialClass());
       if (villager.getRoleBehaviour() instanceof MerchantVisitorBehaviour merchant) {
          if (merchantType != null)
             merchant.stockWithNewTrades(merchantType);
