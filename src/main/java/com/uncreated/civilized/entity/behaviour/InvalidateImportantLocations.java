@@ -108,10 +108,8 @@ public class InvalidateImportantLocations extends RecurringIntervalBehaviour<Civ
                villagerInfo.getHomeBuildingId(),
                villagerInfo.getWorkBuildingId());
       }
-      if (jobChanged) {
+      if (jobChanged)
          villager.refreshBrain(level);
-         villager.updateClothing();
-      }
    }
 
    private static Optional<Building> invalidateWorksite(VillagerInfo villagerInfo) {

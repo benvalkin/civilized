@@ -73,12 +73,8 @@ public class BirthOrganiser {
          villager.setLifeStage(LifeStage.ADULT);
          ServerVillagerStore.INSTANCE.replicateChange(villager, StoreOperation.UPDATE);
 
-         // e.g. refresh their appearance
-         Optional<CivilizedVillager> entity = LoadedVillagers.find(villager.getVillagerId());
-         if (entity.isPresent()) {
-            entity.get().refreshBrain(level);
-            entity.get().updateClothing();
-         }
+         // their activities change as adults; clients refresh their appearance from the info update
+         LoadedVillagers.find(villager.getVillagerId()).ifPresent(entity -> entity.refreshBrain(level));
 
          announce(
                level,
