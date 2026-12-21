@@ -11,6 +11,10 @@ import java.util.function.Consumer;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.uncreated.civilized.core.building.bounds.detection.BoundsDetectionResult;
+import com.uncreated.civilized.core.building.bounds.detection.BoundsDetector;
+import com.uncreated.civilized.core.building.bounds.detection.Room;
+
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -139,27 +143,21 @@ public class BuildingBounds {
       }
    }
 
-   public static final int MIN_ROOF_HEIGHT_ABOVE_FLOOR = 3;
-
+   /**
+    * @returns a set of floor block positions inside any of the building's detected rooms. Floor positions must be fully
+    *          enclosed by valid rooms in order to be included in the result set.
+    */
    public Set<BlockPos> findValidInsideFloorBlocks(Level level) {
-      Set<BlockPos> validFloorPositions = new HashSet<>();
-      BlockPos.MutableBlockPos current = lowerCorner.mutable();
-      for (int x = lowerCorner.getX(); x <= upperCorner.getX(); x++) {
-         for (int z = lowerCorner.getZ(); z <= upperCorner.getZ(); z++) {
-            for (int y = lowerCorner.getY(); y <= upperCorner.getY(); y++) {
-               current.set(x, y, z);
-
-               if (level.canSeeSky(current)) {
-                  break;
-               }
-
-               if (blockIsAirAboveFloor(current, level) && blockHasRoofWithEnoughHeight(current, level)) {
-                  validFloorPositions.add(current.immutable());
-               }
-            }
+      Set<BlockPos> floor = new HashSet<>();
+      BoundsDetectionResult rooms = new BoundsDetector().detect(center, level);
+      for (Room room : rooms.enclosedRooms()) {
+         for (BlockPos pos : room.validFloorBlocks()) {
+            // a door can lead into a room of a neighbouring building
+            if (contains(pos))
+               floor.add(pos);
          }
       }
-      return validFloorPositions;
+      return floor;
    }
 
    public BlockPos findRandomInsideFloorBlock(Level level) {
@@ -202,24 +200,6 @@ public class BuildingBounds {
 
       BlockPos.MutableBlockPos below = pos.mutable().move(Direction.DOWN, 1);
       return !level.getBlockState(below).isAir();
-   }
-
-   public static boolean blockHasRoofWithEnoughHeight(BlockPos blockAboveFloor, Level level) {
-
-      BlockPos.MutableBlockPos current = blockAboveFloor.mutable();
-
-      for (int y = 0; y < MIN_ROOF_HEIGHT_ABOVE_FLOOR; y++) {
-
-         if (level.canSeeSky(current))
-            return false;
-
-         if (!level.getBlockState(current).isAir())
-            return false;
-
-         current.move(Direction.UP);
-      }
-
-      return true;
    }
 
    public List<BlockEntity> getBlockEntitiesInsideBuilding(@NotNull Level level, boolean checkUnloadedChunks) {

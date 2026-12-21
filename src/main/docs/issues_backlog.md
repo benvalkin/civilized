@@ -14,7 +14,6 @@
    * We'll probably need a dedicated widget for this. The entire breakdown tooltip should be built from a
      `Supplier<Tooltip>` field added to BuildingRequirement
 8. Merge in soldier patrols from the separate git branch
-9. "Slept on ground" mood debuff
 
 ### Medium Priority
 
@@ -40,5 +39,3 @@
 1. Patch sapling growth so that they don't grow if a villager is too close (to prevent leaves growing over and trapping
    the lumberjack)
 2. Notification for merchants
-3. Villagers can sleep on the ground outside if the building has a porch. Sleeping spots need to explicitly be in an
-   enclosed space.
