@@ -34,9 +34,12 @@
    * It should scale with tavern building upgrade
    * Should work the same way for Church and Garden
 6. Town Hall - change settlement name text box
+7. Merchant visitors become scheduled settlement events instead of random visitors
+   * I think this means we should also add a SettlementEventScheduler class that behaves like rimworld. It's able to
+     schedule events every few days at a carefully controlled interval. Event scheduling will be important for raids
+     later on.
 
 ### Low priority
 
 1. Patch sapling growth so that they don't grow if a villager is too close (to prevent leaves growing over and trapping
    the lumberjack)
-2. Notification for merchants
