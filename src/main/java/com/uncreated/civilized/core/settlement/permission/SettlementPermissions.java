@@ -92,6 +92,11 @@ public class SettlementPermissions {
             .orElse(false);
    }
 
+   public boolean hasManageTaxesPermission(UUID playerId) {
+      return getPermissionForPlayer(playerId).map(p -> p.accessLevel().isAboveOrEqualTo(AccessLevel.GOVERNOR))
+            .orElse(false);
+   }
+
    void removeAccess(UUID playerId) {
       permissions.remove(playerId);
    }
@@ -128,7 +133,7 @@ public class SettlementPermissions {
 
    public boolean hasRecruitNewVillagersPermission(UUID playerId) {
       return getPermissionForPlayer(playerId).map(p -> p.accessLevel().isAboveOrEqualTo(AccessLevel.ADMINISTRATOR))
-              .orElse(false);
+            .orElse(false);
    }
 
    public boolean hasEditBuildingPermission(UUID playerId) {

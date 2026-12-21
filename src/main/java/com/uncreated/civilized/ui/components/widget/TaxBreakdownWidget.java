@@ -53,7 +53,7 @@ public class TaxBreakdownWidget extends AbstractWidget {
             homemakers++;
          else if (resident.getOccupation().is(VillagerOccupations.UNEMPLOYED))
             unemployed++;
-         else if (TaxCollector.getDailyTaxForResident(resident) > 0)
+         else if (TaxCollector.getBaseDailyTaxForResident(resident) > 0)
             workers++;
       }
 

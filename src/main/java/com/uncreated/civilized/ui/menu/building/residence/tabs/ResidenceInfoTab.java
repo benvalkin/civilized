@@ -122,7 +122,7 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
          socialDevelopmentProgress = null;
 
       if (isFamilyHome && householdRepresentative != null)
-         taxBreakdown = createTaxBreakdownWidget();
+         taxBreakdown = createTaxBreakdownWidget(householdRepresentative.getSocialClass());
       else
          taxBreakdown = null;
    }
@@ -133,10 +133,10 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
       return new SocialDevelopmentProgressWidget(font, x, getY(), householdRepresentative).lightMode();
    }
 
-   private TaxBreakdownWidget createTaxBreakdownWidget() {
+   private TaxBreakdownWidget createTaxBreakdownWidget(int socialClass) {
       TaxRate taxRate =
             ClientSettlementsStore.INSTANCE.find(context.building().getSettlementId())
-                  .map(settlement -> settlement.getState().getTaxRate())
+                  .map(settlement -> settlement.getState().getTaxRate(socialClass))
                   .orElse(TaxRate.MODERATE);
       return new TaxBreakdownWidget(font, getX(), getY(), occupants, taxRate).lightMode();
    }

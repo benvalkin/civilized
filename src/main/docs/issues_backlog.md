@@ -59,6 +59,7 @@
    * It should trigger when the villager is standing in a tavern (not just when they go to visit it) and is Idle
    * It should scale with tavern building upgrade
    * Should work the same way for Church and Garden
+6. Town Hall - change settlement name text box
 
 ### Low priority
 

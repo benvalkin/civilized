@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.BuildingStore;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
@@ -23,6 +24,7 @@ import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
+import com.uncreated.civilized.core.villagerinfo.VillagerStore;
 import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.item.CurrencyItem;
@@ -66,24 +68,14 @@ public class TaxCollector {
       if (day >= nextTaxAccrualDay) {
          scheduleNextAccrual(state, day);
 
-         Optional<Building> townHall =
-               ServerBuildingsStore.INSTANCE.findTownHall(loadedSettlement.getSettlement().getSettlementId());
-         if (townHall.isEmpty())
-            return; // no town hall means the settlement does not accrue any taxes
-
-         int newlyAccruedTax = 0;
-
-         Set<Building> buildings =
-               ServerBuildingsStore.INSTANCE.findForSettlement(loadedSettlement.getSettlement().getSettlementId());
-         for (Building building : buildings) {
-            int dailyAccrued = getDailyTaxForBuilding(building);
-            newlyAccruedTax += dailyAccrued;
-         }
-
-         float townHallMultiplier = getTownHallTaxMultiplier(townHall.get());
+         float dailyTax =
+               getTotalDailyTaxForSettlement(
+                     loadedSettlement.getSettlement(),
+                     ServerBuildingsStore.INSTANCE,
+                     ServerVillagerStore.INSTANCE);
          // accruedDays is usually 1, but also account for missed days when the settlement wasn't loaded
          long accruedDays = Math.min(day - nextTaxAccrualDay + 1, TAX_COLLECTION_INTERVAL_DAYS);
-         newlyAccruedTax = Math.round(newlyAccruedTax * accruedDays * townHallMultiplier);
+         int newlyAccruedTax = Math.round(dailyTax * accruedDays);
          state.setTotalAccruedTax(state.getTotalAccruedTax() + newlyAccruedTax);
          ServerSettlementsStore.INSTANCE.setDirty();
          ServerSettlementsStore.INSTANCE.replicateChange(loadedSettlement.getSettlement(), StoreOperation.UPDATE);
@@ -109,15 +101,13 @@ public class TaxCollector {
 
          scheduleNextCollection(state, day);
 
+         // tax rates were already applied as the tax accrued
          int taxCollected = state.getTotalAccruedTax();
-         TaxRate taxRate = loadedSettlement.getSettlement().getState().getTaxRate();
-
-         taxCollected = Math.round(taxCollected * taxRate.rateMultiplier());
          if (taxCollected == 0)
             return;
 
          CurrencyItem.credit(loadedTownHall.get().chests(), taxCollected);
-         addPaidTaxesMemories(dayTime, taxRate);
+         addPaidTaxesMemories(dayTime, state);
 
          state.setTotalAccruedTax(0);
          ServerSettlementsStore.INSTANCE.setDirty();
@@ -127,16 +117,21 @@ public class TaxCollector {
       }
    }
 
-   private void addPaidTaxesMemories(long dayTime, TaxRate taxRate) {
+   private void addPaidTaxesMemories(long dayTime, SettlementState state) {
       UUID settlementId = loadedSettlement.getSettlement().getSettlementId();
       for (Building building : ServerBuildingsStore.INSTANCE.findForSettlement(settlementId)) {
 
-         if (getDailyTaxForBuilding(building) == 0)
+         if (getDailyTaxForBuilding(building, state, ServerVillagerStore.INSTANCE) == 0)
             continue;
 
          Set<VillagerInfo> residents = ServerVillagerStore.INSTANCE.getOccupants(building.getBuildingId());
 
          boolean homeMakerPresent = residents.stream().anyMatch(VillagerInfo::isHomemaker);
+         // households share a social class, so they share its tax rate
+         int householdSocialClass = 1;
+         for (VillagerInfo resident : residents)
+            householdSocialClass = Math.max(householdSocialClass, resident.getSocialClass());
+         TaxRate taxRate = state.getTaxRate(householdSocialClass);
 
          Optional<ActiveMemoryMoodModifier> paidTaxMemory = getPaidTaxMemory(taxRate, homeMakerPresent, dayTime);
          if (paidTaxMemory.isEmpty())
@@ -192,19 +187,52 @@ public class TaxCollector {
       ServerSettlementsStore.INSTANCE.setDirty();
    }
 
-   public static int getDailyTaxForBuilding(Building building) {
+   public static float getTotalDailyTaxForSettlement(
+         Settlement settlement,
+         BuildingStore buildingStore,
+         VillagerStore villagerStore) {
+
+      Optional<Building> townHall = buildingStore.findTownHall(settlement.getSettlementId());
+      if (townHall.isEmpty())
+         return 0; // no town hall means the settlement does not pay any tax at all
+
+      float dailyTax = 0;
+      for (Building building : buildingStore.findForSettlement(settlement.getSettlementId()))
+         dailyTax += getDailyTaxForBuilding(building, settlement.getState(), villagerStore);
+
+      return dailyTax * getTownHallTaxMultiplier(townHall.get());
+   }
+
+   /** The tax that will have accrued by the next collection, including what has accrued so far */
+   public static int getNextCollectionAmount(
+         Settlement settlement,
+         BuildingStore buildingStore,
+         VillagerStore villagerStore) {
+
+      SettlementState state = settlement.getState();
+      long remainingAccrualDays = 0;
+      if (state.getNextTaxAccrualDay() != SettlementState.NOT_SCHEDULED
+            && state.getNextTaxCollectionDay() != SettlementState.NOT_SCHEDULED)
+         remainingAccrualDays = Math.max(state.getNextTaxCollectionDay() - state.getNextTaxAccrualDay() + 1, 0);
+
+      float dailyTax = getTotalDailyTaxForSettlement(settlement, buildingStore, villagerStore);
+      return state.getTotalAccruedTax() + Math.round(dailyTax * remainingAccrualDays);
+   }
+
+   public static float getDailyTaxForBuilding(Building building, SettlementState state, VillagerStore villagerStore) {
       // currently, only family residences will pay tax
       if (!building.getBuildingType().isFamilyResidence())
          return 0;
 
-      int dailyTax = 0;
-      for (VillagerInfo resident : ServerVillagerStore.INSTANCE.getOccupants(building.getBuildingId()))
-         dailyTax += getDailyTaxForResident(resident);
+      float dailyTax = 0;
+      for (VillagerInfo resident : villagerStore.getOccupants(building.getBuildingId()))
+         dailyTax +=
+               getBaseDailyTaxForResident(resident) * state.getTaxRate(resident.getSocialClass()).rateMultiplier();
 
       return dailyTax;
    }
 
-   public static int getDailyTaxForResident(VillagerInfo resident) {
+   public static int getBaseDailyTaxForResident(VillagerInfo resident) {
       if (resident.isChild())
          return 0;
 
