@@ -2,20 +2,20 @@ package com.uncreated.civilized.ui.components.widget;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.uncreated.civilized.core.trading.TradeDirection;
 import com.uncreated.civilized.core.trading.TradeItem;
-import com.uncreated.civilized.core.trading.TradeQuote;
 import com.uncreated.civilized.item.CurrencyItem;
 import com.uncreated.civilized.ui.components.SlotFrameRenderer;
 import com.uncreated.civilized.ui.menu.trading.TradingMenuScreen;
 import com.uncreated.civilized.ui.style.Colors;
 
 import lombok.Getter;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -32,8 +32,8 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
    public static final int SIZE = 16;
    /** The same white overlay vanilla draws over a hovered slot. */
    private static final int SLOT_HIGHLIGHT_COLOR = 0x80FFFFFF;
-   /** Darkens the slot's background when there's nothing left to buy. */
-   private static final int OUT_OF_STOCK_COLOR = 0x80404040;
+   /** Greys out the slot when not even one trade can be made. */
+   private static final int UNAVAILABLE_COLOR = 0x80404040;
 
    private final TradingMenuScreen parentScreen;
    @Getter
@@ -56,9 +56,36 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
       this.onClicked = onClicked;
    }
 
-   /** Selling to a vendor doesn't need any stock, so the slot only looks unavailable while buying. */
-   private boolean isOutOfStockToBuy() {
-      return parentScreen.getTradeDirection() == TradeDirection.BUY && tradeItem.stock() <= 0;
+   public Optional<UnavailableReason> checkUnavailable() {
+      if (parentScreen.getTradeDirection() == TradeDirection.BUY) {
+         if (tradeItem.wholeTrades(tradeItem.stock()) <= 0)
+            return Optional.of(UnavailableReason.VENDOR_OUT_OF_STOCK);
+         if (!customerCanAfford())
+            return Optional.of(UnavailableReason.CUSTOMER_CANNOT_AFFORD);
+      } else {
+         if (!customerHasEnoughToSell())
+            return Optional.of(UnavailableReason.CUSTOMER_OUT_OF_STOCK);
+         if (!vendorCanAfford())
+            return Optional.of(UnavailableReason.VENDOR_CANNOT_AFFORD);
+      }
+
+      return Optional.empty();
+   }
+
+   public enum UnavailableReason {
+      VENDOR_OUT_OF_STOCK, VENDOR_CANNOT_AFFORD, CUSTOMER_OUT_OF_STOCK, CUSTOMER_CANNOT_AFFORD,
+   }
+
+   private boolean customerCanAfford() {
+      return CurrencyItem.countCurrency(parentScreen.getMenu().getCustomer()) >= tradeItem.buyPrice();
+   }
+
+   private boolean customerHasEnoughToSell() {
+      return tradeItem.wholeTrades(parentScreen.getMenu().countCustomerItems(tradeItem.item())) > 0;
+   }
+
+   private boolean vendorCanAfford() {
+      return parentScreen.getMenu().getVendorCurrency().availableCurrency() >= tradeItem.sellPrice();
    }
 
    @Override
@@ -67,20 +94,20 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
    }
 
    /**
-    * The out-of-stock grey overlay needs to be drawn at a custom Z coordinate which is above the item (z ≈ 150) so it
+    * The unavailable grey overlay needs to be drawn at a custom Z coordinate which is above the item (z ≈ 150) so it
     * greys it out, but below the tooltip (z = 400) so it doesn't cover it.
     */
-   private static final int OUT_OF_STOCK_OVERLAY_Z = 180;
+   private static final int UNAVAILABLE_OVERLAY_Z = 180;
 
    @Override
    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 
       SlotFrameRenderer.render(graphics, getX(), getY());
 
-      // out of stock grey overlay - take care to draw under the item so that the item can still be seen
-      boolean isOutOfStockToBuy = isOutOfStockToBuy();
+      Optional<UnavailableReason> unavailableReason = checkUnavailable();
+      boolean isAvailable = unavailableReason.isEmpty();
 
-      if (isHovered() && !isOutOfStockToBuy)
+      if (isHovered() && isAvailable)
          graphics.fill(getX(), getY(), getX() + SIZE, getY() + SIZE, SLOT_HIGHLIGHT_COLOR);
 
       if (tradeItem.item().isEmpty())
@@ -96,23 +123,27 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
                String.valueOf(tradeItem.quantityPerTrade()));
       }
 
-      if (isOutOfStockToBuy)
+      if (!isAvailable)
          graphics.fill(
                RenderType.GUI,
                getX(),
                getY(),
                getX() + SIZE,
                getY() + SIZE,
-               OUT_OF_STOCK_OVERLAY_Z,
-               OUT_OF_STOCK_COLOR);
+               UNAVAILABLE_OVERLAY_Z,
+               UNAVAILABLE_COLOR);
 
       if (isHovered())
-         renderTradeTooltip(graphics, mouseX, mouseY);
+         renderTradeTooltip(graphics, mouseX, mouseY, unavailableReason.orElse(null));
    }
 
    // The item's usual tooltip, followed by price/stock etc.
 
-   private void renderTradeTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+   private void renderTradeTooltip(
+         GuiGraphics graphics,
+         int mouseX,
+         int mouseY,
+         @Nullable UnavailableReason unavailableReason) {
       ItemStack item = tradeItem.item();
       List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(Minecraft.getInstance(), item));
       if (tradeItem.quantityPerTrade() > 1 && !lines.isEmpty()) {
@@ -123,8 +154,13 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
                      .withColor(Colors.TEXT_LIGHT_MUTED));
       }
       lines.add(createPriceLine());
-      // lines.add(Component.empty());
-      lines.add(createStockLine());
+      if (parentScreen.getTradeDirection() == TradeDirection.BUY)
+         lines.add(createStockLine());
+
+      if (unavailableReason != null) {
+         lines.add(Component.empty());
+         lines.add(createUnavailableReason(unavailableReason));
+      }
 
       // drawn like vanilla draws an item's tooltip, so things like bundle contents and custom tooltip styles still show
       graphics.renderTooltip(
@@ -138,34 +174,26 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
    }
 
    private Component createPriceLine() {
-      ItemStack carried = parentScreen.getMenu().getCarried();
-      if (parentScreen.getTradeDirection() == TradeDirection.SELL) {
-
-         if (parentScreen.getMenu().getVendorCurrency().availableCurrency() < tradeItem.sellPrice())
-            return Component.translatable("menu.trading.tooltip.vendor_cannot_afford")
-                  .withColor(Colors.VALIDATION_ERROR);
-
-         if (!carried.isEmpty() && ItemStack.isSameItemSameComponents(carried, tradeItem.item())) {
-
-            TradeQuote quote =
-                  tradeItem.adjustIfOddOrNotAffordable(
-                        parentScreen.getMenu().getVendorCurrency().availableCurrency(),
-                        parentScreen.getTradeDirection(),
-                        carried.getCount());
-            Component quantity =
-                  Component.literal(String.valueOf(quote.quanity())).withColor(Colors.VALIDATION_SUCCESS);
-            if (tradeItem.sellPrice() <= 0)
-               return Component.translatable("menu.trading.tooltip.sell_stack_for_nothing", quantity);
-
-            int carriedStackValue = quote.quanity() / tradeItem.quantityPerTrade() * tradeItem.sellPrice();
-            return Component
-                  .translatable("menu.trading.tooltip.sell_stack_for", quantity, coinsTransaction(carriedStackValue))
-                  .withColor(Colors.TEXT_LIGHT_MUTED)
-                  .withStyle(ChatFormatting.ITALIC);
-         } else
-            return coinsTransaction(tradeItem.sellPrice());
-      } else
+      if (parentScreen.getTradeDirection() == TradeDirection.BUY)
          return coinsTransaction(tradeItem.buyPrice());
+
+      return coinsTransaction(tradeItem.sellPrice());
+   }
+
+   private @Nullable Component createUnavailableReason(UnavailableReason unavailableReason) {
+
+      if (unavailableReason == UnavailableReason.VENDOR_CANNOT_AFFORD)
+         return Component.translatable("menu.trading.tooltip.vendor_cannot_afford").withColor(Colors.VALIDATION_ERROR);
+
+      if (unavailableReason == UnavailableReason.VENDOR_OUT_OF_STOCK)
+         return Component.translatable("menu.trading.tooltip.out_of_stock").withColor(Colors.VALIDATION_ERROR);
+
+      if (unavailableReason == UnavailableReason.CUSTOMER_CANNOT_AFFORD)
+         return Component.translatable("menu.trading.tooltip.cannot_afford").withColor(Colors.VALIDATION_ERROR);
+
+      if (unavailableReason == UnavailableReason.CUSTOMER_OUT_OF_STOCK)
+         return Component.translatable("menu.trading.tooltip.nothing_to_sell").withColor(Colors.VALIDATION_ERROR);
+      return null;
    }
 
    private @NotNull MutableComponent coinsTransaction(int amount) {
@@ -174,10 +202,7 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
 
    private Component createStockLine() {
       Component stock = Component.literal(String.valueOf(tradeItem.stock())).withColor(Colors.TRADE_STOCK);
-      if (tradeItem.stock() > 0)
-         return Component.translatable("menu.trading.tooltip.stock", stock).withColor(Colors.TEXT_LIGHT_MUTED);
-
-      return Component.translatable("menu.trading.tooltip.out_of_stock").withColor(Colors.VALIDATION_ERROR);
+      return Component.translatable("menu.trading.tooltip.stock", stock).withColor(Colors.TEXT_LIGHT_MUTED);
    }
 
    @Override

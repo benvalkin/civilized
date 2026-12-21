@@ -82,29 +82,28 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
       if (tradeItem.item().isEmpty())
          return; // cannot click on empty trade slots
 
+      boolean unavailable = tradeSlotWidget.checkUnavailable().isPresent();
+      if (unavailable)
+         return; // greyed out slots can't be traded with
+
+      // trade quantity is 1x the slot's quantity, or up to a whole stack if shift is held down. The server rounds down
+      // to whole trades.
+      int quantity;
+      if (!isShiftKeyPressed)
+         quantity = tradeItem.quantityPerTrade();
+      else
+         quantity = tradeItem.item().getMaxStackSize();
+
       if (tradeDirection == TradeDirection.BUY) {
 
          if (!carried.isEmpty() && !ItemStack.isSameItemSameComponents(carried, tradeItem.item()))
             return; // you can only buy an item from a slot if your hand is empty or you are carrying the same item
 
-         // one trade at a time, or as many as fit in a stack with shift. The server rounds down to whole trades
-         int quantityToBuy;
-         if (!isShiftKeyPressed)
-            quantityToBuy = tradeItem.quantityPerTrade();
-         else
-            quantityToBuy = Math.min(tradeItem.stock(), tradeItem.item().getMaxStackSize());
-
          sequence++;
-         PacketDistributor.sendToServer(new BuyItem(sequence, slot, quantityToBuy));
+         PacketDistributor.sendToServer(new BuyItem(sequence, slot, Math.min(quantity, tradeItem.stock())));
       } else if (tradeDirection == TradeDirection.SELL) {
-         if (carried.isEmpty())
-            return; // cannot sell an empty item
-
-         if (!ItemStack.isSameItemSameComponents(carried, tradeItem.item()))
-            return; // trying to click with the wrong type of item
-
          sequence++;
-         PacketDistributor.sendToServer(new SellItem(sequence, slot));
+         PacketDistributor.sendToServer(new SellItem(sequence, slot, quantity));
       }
    }
 

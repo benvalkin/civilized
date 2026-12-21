@@ -4,7 +4,9 @@ import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
 import com.uncreated.civilized.core.trading.CurrencyStock;
 import com.uncreated.civilized.core.trading.ItemTraded;
+import com.uncreated.civilized.core.trading.TradeDirection;
 import com.uncreated.civilized.core.trading.TradeItem;
+import com.uncreated.civilized.core.trading.TradeQuote;
 import com.uncreated.civilized.ui.menu.trading.TradingMenu;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -12,11 +14,10 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SellItem(int sequence, int slot) implements CustomPacketPayload {
+public record SellItem(int sequence, int slot, int quantity) implements CustomPacketPayload {
 
    public static final Type<SellItem> TYPE =
          new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sell_item"));
@@ -27,6 +28,8 @@ public record SellItem(int sequence, int slot) implements CustomPacketPayload {
                SellItem::sequence,
                ByteBufCodecs.VAR_INT,
                SellItem::slot,
+               ByteBufCodecs.VAR_INT,
+               SellItem::quantity,
                SellItem::new);
 
    @Override
@@ -46,18 +49,25 @@ public record SellItem(int sequence, int slot) implements CustomPacketPayload {
       if (tradeItem.item().isEmpty())
          return;
 
-      ItemStack toSell = tradingMenu.getCarried();
-      // is it correct to use isSameItemSameComponents? what are the implications?
-      if (toSell.isEmpty() || !ItemStack.isSameItemSameComponents(toSell, tradeItem.item()))
-         return;
+      if (packet.quantity <= 0)
+         return; // vibe check client
 
-      Container seller = tradingMenu.getCustomer();
+      // items are sold straight from the inventory, rounded down to whole trades the vendor can afford
+      int quantity = Math.min(packet.quantity, tradingMenu.countCustomerItems(tradeItem.item()));
 
       CurrencyStock vendorCurrency = tradingMenu.getVendorCurrency();
-      ItemTraded sold = tradeItem.sellToVendor(toSell, seller, vendorCurrency.availableCurrency());
+      TradeQuote quote =
+            tradeItem.adjustIfOddOrNotAffordable(vendorCurrency.availableCurrency(), TradeDirection.SELL, quantity);
+
+      if (quote.quanity() <= 0)
+         return;
+
+      // taken before the coins are paid, so that the freed up space can hold them
+      tradingMenu.takeCustomerItems(tradeItem.item(), quote.quanity());
+      ItemStack toSell = tradeItem.item().copyWithCount(quote.quanity());
+      ItemTraded sold = tradeItem.sellToVendor(toSell, tradingMenu.getCustomer(), vendorCurrency.availableCurrency());
 
       vendorCurrency.availableCurrency(sold.newVendorAvailableCurrency());
-      tradingMenu.setCarried(sold.itemStack());
       // todo: drop loose coins
 
       context.reply(

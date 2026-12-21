@@ -13,7 +13,6 @@ import lombok.Getter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -35,7 +34,7 @@ public class TradingMenu extends AbstractContainerMenu {
    @Getter
    private final List<TradeItem> tradeItems;
    @Getter
-   private final Container customer;
+   private final Inventory customer;
 
    // client constructor
    public TradingMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf extraDataFromServer) {
@@ -62,13 +61,13 @@ public class TradingMenu extends AbstractContainerMenu {
          CivilizedVillager vendor,
          CurrencyStock vendorCurrency,
          List<TradeItem> tradeItems,
-         Container customerStock) {
+         Inventory customer) {
       super(GuiRegistry.TRADING_MENU.get(), containerId);
       this.vendor = vendor;
       this.vendorCurrency = vendorCurrency;
       this.tradeItems = tradeItems;
 
-      this.customer = customerStock;
+      this.customer = customer;
 
       addStandardInventorySlots(playerInventory, INVENTORY_X, INVENTORY_Y);
    }
@@ -88,6 +87,30 @@ public class TradingMenu extends AbstractContainerMenu {
          return tradeItems.get(slot);
 
       return null;
+   }
+
+   /** Only the main inventory is counted. Worn armour and the offhand item are never sold. */
+   public int countCustomerItems(ItemStack item) {
+      int count = 0;
+      for (ItemStack stack : customer.items) {
+         if (ItemStack.isSameItemSameComponents(stack, item))
+            count += stack.getCount();
+      }
+      return count;
+   }
+
+   public void takeCustomerItems(ItemStack item, int quantity) {
+      int remaining = quantity;
+      for (ItemStack stack : customer.items) {
+         if (remaining <= 0)
+            return;
+         if (!ItemStack.isSameItemSameComponents(stack, item))
+            continue;
+
+         int taken = Math.min(remaining, stack.getCount());
+         stack.shrink(taken);
+         remaining -= taken;
+      }
    }
 
    @Override
