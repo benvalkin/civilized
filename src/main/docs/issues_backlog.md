@@ -15,6 +15,8 @@
      `Supplier<Tooltip>` field added to BuildingRequirement
 8. Merge in soldier patrols from the separate git branch
 9. No crafting recipes for items, making survival play impossible
+10. Having children should no longer depend on building level. Instead, it should depend on happiness - only Content or Happy parents
+    should be able to have children
 
 ### Medium Priority
 

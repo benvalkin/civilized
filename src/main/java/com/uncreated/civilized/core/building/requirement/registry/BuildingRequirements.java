@@ -5,6 +5,7 @@ import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.building.BuildingType;
@@ -26,6 +27,7 @@ import com.uncreated.civilized.core.building.requirement.blockcount.specific.Sig
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.SmokersPresentRequirement;
 
 import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -271,7 +273,7 @@ public class BuildingRequirements {
    private static void registerTownHall(RegisterEvent.RegisterHelper<BuildingRequirementList> registry) {
       registerRequirements(
             registry,
-            BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 1)
+            BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 1, BuildingLevelPerksTooltips::descriptionL1TownHallPerks)
                   .add(new SpaceRequirement(40))
                   .add(new EnclosedRoomRequirement())
                   .add(new ChestsPresentRequirement(2, false))
@@ -280,7 +282,7 @@ public class BuildingRequirements {
 
       registerRequirements(
             registry,
-            BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 2)
+            BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 2, BuildingLevelPerksTooltips::descriptionL2TownHallPerks)
                   .add(new SpaceRequirement(60))
                   .add(new EnclosedRoomRequirement())
                   .add(new ChestsPresentRequirement(2, false))
@@ -311,7 +313,10 @@ public class BuildingRequirements {
    }
 
    public static BuildingRequirementList.BuildingRequirementListBuilder standardHouseL2(BuildingType buildingType) {
-      return BuildingRequirementList.forBuilding(buildingType, 2)
+      Supplier<List<Component>> perksTooltip =
+            buildingType.isWorkerResidence() ? BuildingLevelPerksTooltips::descriptionL2WorkerHousePerks
+                  : BuildingLevelPerksTooltips::descriptionL2GenericHousePerks;
+      return BuildingRequirementList.forBuilding(buildingType, 2, perksTooltip)
             .add(new SpaceRequirement(30))
             .add(new EnclosedRoomRequirement())
             .add(new ChestsPresentRequirement(1, false))
@@ -383,6 +388,6 @@ public class BuildingRequirements {
 
    public static BuildingRequirementList getBuildingRequirements(BuildingType buildingType, int upgradeLevel) {
       return find(buildingType, upgradeLevel)
-            .orElseGet(() -> BuildingRequirementList.forBuilding(buildingType, upgradeLevel).create());
+            .orElseGet(() -> BuildingRequirementList.forBuilding(buildingType, upgradeLevel, null).create());
    }
 }

@@ -6,15 +6,16 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-
+import org.jetbrains.annotations.Nullable;
 import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.requirement.IBuildingRequirement;
 import com.uncreated.civilized.core.building.requirement.IBuildingRequirementResult;
 import com.uncreated.civilized.core.building.requirement.RequirementContext;
 import com.uncreated.civilized.core.building.requirement.RequirementKind;
-
 import lombok.Builder;
 import lombok.Getter;
 
@@ -25,13 +26,26 @@ public class BuildingRequirementList implements Iterable<IBuildingRequirement> {
    private final BuildingType buildingType;
    @Getter
    private final int upgradeLevel;
+   @Getter
+   @Builder.Default
+   @Nullable
+   private final Supplier<List<Component>> perksTooltipLines = null;
+
+   public static BuildingRequirementListBuilder forBuilding(
+         BuildingType buildingType,
+         int upgradeLevel,
+         @Nullable Supplier<List<Component>> perksTooltip) {
+      return new BuildingRequirementListBuilder().buildingType(buildingType)
+            .upgradeLevel(upgradeLevel)
+            .perksTooltipLines(perksTooltip);
+   }
 
    public static BuildingRequirementListBuilder forBuilding(BuildingType buildingType, int upgradeLevel) {
-      return new BuildingRequirementListBuilder().buildingType(buildingType).upgradeLevel(upgradeLevel);
+      return forBuilding(buildingType, upgradeLevel, null);
    }
 
    public static class BuildingRequirementListBuilder {
-      private List<IBuildingRequirement> requirements = new ArrayList<>();
+      private final List<IBuildingRequirement> requirements = new ArrayList<>();
 
       public BuildingRequirementListBuilder add(IBuildingRequirement requirement) {
          requirements.add(requirement);
