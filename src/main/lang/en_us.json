@@ -749,7 +749,7 @@
   "notification.visitor.returned": "Visitor returned",
   "notification.visitor.returned.detail": "%s the %s enjoyed their last stay in %s and has come back to visit (visit %s).",
   "notification.visitor.merchant_arrived": "Merchant arrived",
-  "notification.visitor.merchant_arrived.detail": "%s the %s has arrived with goods to trade.",
+  "notification.visitor.merchant_arrived.detail": "%s the %s has arrived in %s with goods to trade.",
   "notification.visitor.willing_to_join": "Visitor willing to join",
   "notification.visitor.willing_to_join.detail": "%s the %s has been impressed by %s' hospitality and would like to move here.\n\nTalk to them at the %s to welcome them.",
   "notification.tax.taxes_collected.detail": "Citizens of %s have paid %s in taxes",

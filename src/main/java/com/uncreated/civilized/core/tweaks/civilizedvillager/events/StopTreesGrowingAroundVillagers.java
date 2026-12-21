@@ -9,7 +9,7 @@ import net.neoforged.neoforge.event.level.BlockGrowFeatureEvent;
 
 @EventBusSubscriber
 public class StopTreesGrowingAroundVillagers {
-   /** How far out from the sapling a tree's leaves can reach, roughly covering the widest vanilla trees. */
+   /** How far out from the sapling the safety area extends, roughly covering the widest leaves span of most vanilla trees. */
    private static final int TREE_GROWTH_SAFETY_RADIUS = 4;
    private static final int TREE_GROWTH_SAFETY_HEIGHT = 8;
 

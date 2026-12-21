@@ -319,7 +319,8 @@ public class VisitorManager {
                                     translatable(
                                           "notification.visitor.merchant_arrived.detail",
                                           merchant.getFirstName(),
-                                          merchant.getNpcRole().translation(merchant.getGender())))
+                                          merchant.getNpcRole().translation(merchant.getGender()),
+                                          settlement.displayNameTranslation()))
                               .expireAfter(Duration.ofMinutes(20))
                               .icon(new ItemStack(ItemRegistry.COIN.get()))
                               .build()));
