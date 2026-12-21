@@ -66,12 +66,16 @@ public class BuildingLevelPerksTooltips {
    }
 
    private static MutableComponent townHallPerks(int level) {
-      return lines(perk("attractiveness", "+" + level * SettlementAttractiveness.PER_TOWN_HALL_LEVEL));
+      return lines(
+            perk(
+                  "attractiveness",
+                  "+" + level * SettlementAttractiveness.PER_TOWN_HALL_LEVEL,
+                  Colors.VALIDATION_PARTIAL_SUCCESS));
    }
 
    private static MutableComponent tavernPerks() {
       return lines(
-            perk("attractiveness", "+" + SettlementAttractiveness.TAVERN),
+            perk("attractiveness", "+" + SettlementAttractiveness.TAVERN, Colors.VALIDATION_PARTIAL_SUCCESS),
             perk("entertainment_mood", "+" + MoodModifiers.Memory.ENJOYED_TAVERN.value()));
    }
 
@@ -87,8 +91,11 @@ public class BuildingLevelPerksTooltips {
    }
 
    private static Component perk(String key, String value) {
-      return Component.translatable(
-            "menu.building.level_perks." + key,
-            Component.literal(value).withColor(Colors.VALIDATION_SUCCESS));
+      return perk(key, value, Colors.VALIDATION_SUCCESS);
+   }
+
+   private static Component perk(String key, String value, int color) {
+      return Component.translatable("menu.building.level_perks." + key, Component.literal(value).withColor(color))
+            .withColor(Colors.TEXT_LIGHT_MUTED);
    }
 }
