@@ -1,6 +1,7 @@
 package com.uncreated.civilized.ui.menu.building.townhall.tabs;
 
 import java.util.List;
+import java.util.Set;
 
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ClientBuildingStore;
@@ -20,6 +21,7 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
 
    private int population;
    private int buildings;
+   private int worksites;
 
    public TownHallInfoTab(ITabHost tabHost, Font font, BuildingScreenContext context) {
       super(tabHost, font, Component.translatable("menu.building.info.tab.heading"), context);
@@ -55,6 +57,14 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
 
       graphics.drawString(
             font,
+            Component.translatable("menu.building.info.town_hall.worksites.count", worksites),
+            getX() + 8,
+            getY() + 55,
+            Colors.MENU_TEXT_DARK,
+            false);
+
+      graphics.drawString(
+            font,
             Component.translatable(
                   "menu.building.info.town_hall.level",
                   Building.upgradeLevelTranslationFull(context.building().getUpgradeLevel())),
@@ -72,6 +82,9 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
    @Override
    public void refresh() {
       population = ClientVillagerStore.INSTANCE.getCitizens(context.settlement().getSettlementId()).size();
-      buildings = ClientBuildingStore.INSTANCE.findForSettlement(context.settlement().getSettlementId()).size();
+      Set<Building> allBuildings =
+            ClientBuildingStore.INSTANCE.findForSettlement(context.settlement().getSettlementId());
+      buildings = (int) allBuildings.stream().filter(b -> !b.getBuildingType().isWorksite()).count();
+      worksites = (int) allBuildings.stream().filter(b -> b.getBuildingType().isWorksite()).count();
    }
 }

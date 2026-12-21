@@ -570,6 +570,7 @@
   "menu.building.management.requirements.beehives_with_campfire.description": "Beehives",
   "menu.building.info.town_hall.population.count": "Population: %s",
   "menu.building.info.town_hall.buildings.count": "Buildings: %s",
+  "menu.building.info.town_hall.worksites.count": "Worksites: %s",
   "menu.building.info.town_hall.level": "Town Hall %s",
   "menu.building.upgrade.tab.heading": "Upgrade Building to %s",
   "menu.building.upgrade.button": "Upgrade",
