@@ -62,8 +62,8 @@ public class VillagerInfoCardWidget extends AbstractWidget {
    }
 
    /**
-    * Combined pixel height of the following child widgets stacked below each other: Name and title, then health, hunger
-    * and mood, then the skills heading and the list of skills.
+    * Combined pixel height of the following child widgets stacked below each other: Name, title and social class, then
+    * health, hunger and mood, then the skills heading and the list of skills.
     */
    private static int heightFor(Font font) {
       return skillListY(font) + SkillWidget.heightFor(font) * SKILLS_SHOWN + PADDING;
@@ -74,7 +74,7 @@ public class VillagerInfoCardWidget extends AbstractWidget {
    }
 
    private static int iconRowsBottom(Font font) {
-      return PADDING + font.lineHeight * 2 + SECTION_GAP + ICON_SIZE * 2 + ICON_ROW_GAP;
+      return PADDING + font.lineHeight * 3 + SECTION_GAP + SECTION_GAP + ICON_SIZE * 2 + ICON_ROW_GAP;
    }
 
    private MoodBarWidget createMoodBar() {
@@ -123,6 +123,13 @@ public class VillagerInfoCardWidget extends AbstractWidget {
             y,
             Colors.TEXT_LIGHT_MUTED);
       y += font.lineHeight + SECTION_GAP;
+      graphics.drawCenteredString(
+            font,
+            VillagerInfo.getSocialClassTranslation(info.getSocialClass()).copy().withColor(Colors.TEXT_DARK_MUTED),
+            centreX,
+            y,
+            Colors.TEXT_LIGHT_MUTED);
+      y += font.lineHeight + SECTION_GAP;
 
       renderHealth(graphics, x, y);
       y += ICON_SIZE + ICON_ROW_GAP;
@@ -131,8 +138,7 @@ public class VillagerInfoCardWidget extends AbstractWidget {
 
       moodBar.render(graphics, mouseX, mouseY, partialTick);
 
-      graphics
-            .drawString(font, Component.translatable("menu.villager.skills"), x, y, Colors.TEXT_LIGHT);
+      graphics.drawString(font, Component.translatable("menu.villager.skills"), x, y, Colors.TEXT_LIGHT);
       skillRows.forEach(row -> row.render(graphics, mouseX, mouseY, partialTick));
 
    }

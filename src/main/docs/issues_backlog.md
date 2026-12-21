@@ -19,7 +19,6 @@
 
 ### Medium Priority
 
-1. Villager Screen should display the villager's social status somewhere
 2. Toasts: The achievement-like toasts are a little bulky to look at, especially for less important notifications - e.g.
    returning visitors, visitors ready to join, etc. We may need a lighter-weight toast of some kind, I was thinking
    maybe a top-left white text message + audio cue (we could have different audio cues for different things), kind of
