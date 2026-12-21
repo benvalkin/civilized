@@ -672,6 +672,8 @@
   "villager.mood.modifier.unemployed.description": "I really want to work to earn a living, but there aren't any jobs available around here.",
   "villager.mood.modifier.partner": "Opinion of my partner",
   "villager.mood.modifier.partner.description": "Being with my partner makes me feel this way.",
+  "villager.mood.modifier.child": "Child-like wonder",
+  "villager.mood.modifier.child.description": "The world is full of wonders that I have yet to discover.",
   "villager.mood.modifier.fine_meal": "Ate a fine meal",
   "villager.mood.modifier.fine_meal.description": "I had a really good meal recently.",
   "villager.mood.modifier.lavish_meal": "Ate a lavish meal",
