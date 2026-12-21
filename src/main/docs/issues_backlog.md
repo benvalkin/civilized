@@ -18,28 +18,12 @@
    * It would make sense for these worksites to have fixed bounds. We need to think about the best way to support
      possibly auto-calculated bounds for Fishing Sites, Mines, and Crop Farms. Possibly we can still use the enclosed
      pen check (not for Fishing Sites)?
-7. Mood debuff when hurt
-   * Hurt mood modifier condition:
-     * If health between 15 and 19
-       * add memory "Hurt: -5"
-     * If health between 7 and 14
-       * add memory "Injured: -12"
-     * If health between 1 and 6
-       * add memory "Severely injured: -20"
-   * We might also want to change villager health regeneration to work just like the player (full hunger/saturation
-     based) so that injury mood debuffs last longer
-8. Town Hall UI Tax Rate tab
-   * arrow selector buttons that change the tax rate for each social class
-     * defaults:
-       * commoners pay no tax (tax is completely opt-in until you get patricians)
-       * patricians pay moderate tax
-       * nobleman pay moderate tax
-9. "Building Level X" UI tooltip
+7. "Building Level X" UI tooltip
    * They should show the breakdown of what benefits the building level gives (e.g. +10 visitor impression, +50%
      experience gain)
    * We'll probably need a dedicated widget for this. The entire breakdown tooltip should be built from a
      `Supplier<Tooltip>` field added to BuildingRequirement
-10. Merge in soldier patrols from the separate git branch
+8. Merge in soldier patrols from the separate git branch
 
 ### Medium Priority
 
