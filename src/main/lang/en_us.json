@@ -374,6 +374,7 @@
   "menu.building.town_hall.taxes.class.2": "Patricians (%s)",
   "menu.building.town_hall.taxes.class.3": "Nobles (%s)",
   "menu.building.town_hall.taxes.per_worker": "%s per worker",
+  "menu.building.town_hall.taxes.exemptions": "Only employed workers pay taxes. Soldiers and unemployed spouses are exempt.",
   "menu.building.town_hall.taxes.next_collection": "Next collection: %s (%s)",
   "menu.building.town_hall.taxes.next_collection.today": "today",
   "menu.building.town_hall.taxes.next_collection.tomorrow": "tomorrow",

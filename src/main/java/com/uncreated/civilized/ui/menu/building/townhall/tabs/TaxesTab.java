@@ -12,6 +12,7 @@ import com.uncreated.civilized.core.settlement.tax.TaxCollector;
 import com.uncreated.civilized.core.settlement.tax.TaxRate;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
+import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.item.CurrencyItem;
 import com.uncreated.civilized.networking.packets.SetSettlementTaxRate;
 import com.uncreated.civilized.ui.components.widget.ArrowSelectorWidget;
@@ -25,6 +26,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class TaxesTab extends ABuildingScreenTab {
@@ -35,11 +37,14 @@ public class TaxesTab extends ABuildingScreenTab {
    private static final int SELECTOR_WIDTH = 90;
    private static final int SELECTOR_HEIGHT = 16;
    private static final int AMOUNT_X = SELECTOR_X + SELECTOR_WIDTH + 10;
+   private static final int TOOLTIP_MAX_WIDTH = 170;
 
    private final List<ArrowSelectorWidget<TaxRate>> selectors = new ArrayList<>();
    private boolean canManage;
    private int nextCollectionAmount;
    private long daysUntilCollection;
+
+   private TaxPayerBreakdown[] breakdowns = new TaxPayerBreakdown[VillagerInfo.MAX_SOCIAL_CLASS_LEVEL];
 
    public TaxesTab(ITabHost tabHost, Font font, BuildingScreenContext context) {
       super(tabHost, font, Component.translatable("menu.building.town_hall.taxes.tab.heading"), context);
@@ -56,27 +61,19 @@ public class TaxesTab extends ABuildingScreenTab {
                         : "menu.building.town_hall.taxes.heading.governors_only");
       graphics.drawWordWrap(font, subHeading, getX(), getY() + 15, width, Colors.MENU_TEXT_DARK, false);
 
-      Set<VillagerInfo> citizens = ClientVillagerStore.INSTANCE.getCitizens(context.settlement().getSettlementId());
+      TaxPayerBreakdown hoveredBreakdown = null;
 
       for (int socialClass = 1; socialClass <= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL; socialClass++) {
          int rowY = rowY(socialClass);
          int textY = rowY + (SELECTOR_HEIGHT - font.lineHeight) / 2 + 1;
 
-         int socialClassFinal = socialClass;
-         int numberOfTaxPayers =
-               (int) citizens.stream()
-                     .filter(
-                           v -> v.getSocialClass() == socialClassFinal
-                                 && TaxCollector.getBaseDailyTaxForResident(v) > 0)
-                     .count();
+         TaxPayerBreakdown breakdown = breakdowns[socialClass - 1];
 
-         graphics.drawString(
-               font,
-               Component.translatable("menu.building.town_hall.taxes.class." + socialClass, numberOfTaxPayers),
-               getX(),
-               textY,
-               Colors.MENU_TEXT_DARK,
-               false);
+         Component classLabel =
+               Component.translatable("menu.building.town_hall.taxes.class." + socialClass, breakdown.workers());
+         graphics.drawString(font, classLabel, getX(), textY, Colors.MENU_TEXT_DARK, false);
+         if (isTextHovered(mouseX, mouseY, getX(), textY, classLabel))
+            hoveredBreakdown = breakdown;
 
          selectors.get(socialClass - 1).render(graphics, mouseX, mouseY, partialTicks);
 
@@ -98,6 +95,61 @@ public class TaxesTab extends ABuildingScreenTab {
             getBottom() - 13,
             Colors.MENU_TEXT_DARK,
             false);
+
+      // drawn last so that it renders above the selectors
+      if (hoveredBreakdown != null)
+         graphics.renderTooltip(font, taxPayerBreakDownTooltip(hoveredBreakdown), mouseX, mouseY);
+   }
+
+   private boolean isTextHovered(int mouseX, int mouseY, int textX, int textY, Component text) {
+      return mouseX >= textX && mouseX < textX + font.width(text) && mouseY >= textY - 1
+            && mouseY < textY + font.lineHeight;
+   }
+
+   private TaxPayerBreakdown getTaxPayerBreakDown(Set<VillagerInfo> citizens, int socialClass) {
+      int workers = 0;
+      int soldiers = 0;
+      int homemakers = 0;
+      int unemployed = 0;
+
+      // categorised the same way as TaxBreakdownWidget
+      for (VillagerInfo citizen : citizens) {
+         if (citizen.isChild() || citizen.getSocialClass() != socialClass)
+            continue;
+
+         if (citizen.getOccupation().is(VillagerOccupations.SOLDIER))
+            soldiers++;
+         else if (citizen.isHomemaker())
+            homemakers++;
+         else if (citizen.getOccupation().is(VillagerOccupations.UNEMPLOYED))
+            unemployed++;
+         else if (TaxCollector.getBaseDailyTaxForResident(citizen) > 0)
+            workers++;
+      }
+
+      return new TaxPayerBreakdown(workers, soldiers, homemakers, unemployed);
+   }
+
+   private List<FormattedCharSequence> taxPayerBreakDownTooltip(TaxPayerBreakdown counts) {
+      List<FormattedCharSequence> lines = new ArrayList<>();
+
+      Component workers = Component.literal(String.valueOf(counts.workers())).withColor(Colors.VALIDATION_SUCCESS);
+      lines.add(Component.translatable("menu.tax_breakdown.workers", workers).getVisualOrderText());
+      if (counts.soldiers() > 0)
+         lines.add(exemptLine("menu.tax_breakdown.soldiers", counts.soldiers()));
+      if (counts.homemakers() > 0)
+         lines.add(exemptLine("menu.tax_breakdown.homemakers", counts.homemakers()));
+      if (counts.unemployed() > 0)
+         lines.add(exemptLine("menu.tax_breakdown.unemployed", counts.unemployed()));
+
+      Component exemptions = Component.translatable("menu.building.town_hall.taxes.exemptions");
+      lines.add(FormattedCharSequence.EMPTY);
+      lines.addAll(font.split(exemptions, TOOLTIP_MAX_WIDTH));
+      return lines;
+   }
+
+   private static FormattedCharSequence exemptLine(String key, int count) {
+      return Component.translatable(key, count).withColor(Colors.TEXT_LIGHT_MUTED).getVisualOrderText();
    }
 
    private Component timeUntilCollection() {
@@ -113,6 +165,9 @@ public class TaxesTab extends ABuildingScreenTab {
       return Math.round(
             TaxCollector.getDailyTaxForResidentSocialClass(socialClass) * taxRate.rateMultiplier()
                   * TaxCollector.TAX_COLLECTION_INTERVAL_DAYS);
+   }
+
+   private record TaxPayerBreakdown(int workers, int soldiers, int homemakers, int unemployed) {
    }
 
    private int rowY(int socialClass) {
@@ -143,10 +198,15 @@ public class TaxesTab extends ABuildingScreenTab {
       long today = Minecraft.getInstance().level.getDayTime() / 24000;
       daysUntilCollection = state.getNextTaxCollectionDay() - today;
 
+      Set<VillagerInfo> citizens = ClientVillagerStore.INSTANCE.getCitizens(context.settlement().getSettlementId());
+
       List<TaxRate> taxRates = List.of(TaxRate.values());
       selectors.clear();
       for (int socialClass = 1; socialClass <= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL; socialClass++) {
-         int rowSocialClass = socialClass;
+         int socialClassFinal = socialClass;
+
+         breakdowns[socialClassFinal - 1] = getTaxPayerBreakDown(citizens, socialClassFinal);
+
          ArrowSelectorWidget<TaxRate> selector =
                new ArrowSelectorWidget<>(
                      getX() + SELECTOR_X,
@@ -157,7 +217,7 @@ public class TaxesTab extends ABuildingScreenTab {
                      taxRates,
                      taxRates.indexOf(state.getTaxRate(socialClass)),
                      TaxRate::translation,
-                     taxRate -> requestTaxRate(rowSocialClass, taxRate));
+                     taxRate -> requestTaxRate(socialClassFinal, taxRate));
          selector.active = canManage;
          selectors.add(selector);
       }
