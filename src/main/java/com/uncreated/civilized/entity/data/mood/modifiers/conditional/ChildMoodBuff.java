@@ -19,7 +19,7 @@ public class ChildMoodBuff extends ConditionalMoodModifier {
       if (villager.getInfo().isChild())
          return ActiveMoodModifier.of(
                key,
-               20,
+               30,
                Component.translatable("villager.mood.modifier.child"),
                Component.translatable("villager.mood.modifier.child.description"));
 
