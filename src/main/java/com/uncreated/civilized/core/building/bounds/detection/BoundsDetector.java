@@ -84,6 +84,13 @@ public class BoundsDetector {
       return collisionShape.max(Direction.Axis.Y) <= MAX_STEP_OVER_HEIGHT;
    }
 
+   protected static boolean aboveAndBelowImpassable(BlockGetter level, BlockPos pos) {
+      BlockPos above = pos.above();
+      BlockPos below = pos.below();
+      return !isPassable(level, above, level.getBlockState(above))
+            && !isPassable(level, below, level.getBlockState(below));
+   }
+
    protected static boolean isDoor(BlockState state, boolean includeTrapDoors) {
       return state.is(BlockTags.DOORS) || state.is(BlockTags.FENCE_GATES)
             || (includeTrapDoors && state.is(BlockTags.TRAPDOORS));
@@ -134,12 +141,16 @@ public class BoundsDetector {
             if (isOutside(level, neighbour)) {
                // it's better to treat unloaded chunks as "outside" so that we don't have to load them in using
                // getBlockState
-               if (!level.isLoaded(neighbour) || isPassable(level, neighbour, level.getBlockState(neighbour)))
+               if (!level.isLoaded(neighbour) || (isPassable(level, neighbour, level.getBlockState(neighbour))
+                     && !aboveAndBelowImpassable(level, neighbour)))
                   room.markLeak(neighbour);
                continue;
             }
 
             BlockState blockState = level.getBlockState(neighbour);
+
+            if (isPassable(level, neighbour, blockState) && aboveAndBelowImpassable(level, neighbour))
+               continue;
 
             if (isPassable(level, neighbour, blockState)) {
                room.passableBlocks().add(neighbour);

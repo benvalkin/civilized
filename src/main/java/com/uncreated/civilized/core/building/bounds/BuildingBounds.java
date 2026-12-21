@@ -145,19 +145,26 @@ public class BuildingBounds {
 
    /**
     * @returns a set of floor block positions inside any of the building's detected rooms. Floor positions must be fully
-    *          enclosed by valid rooms in order to be included in the result set.
+    *          enclosed by valid rooms in order to be included in the result set. If none of the rooms are enclosed
+    *          anymore (e.g. a wall was knocked out) the main room's floor is used instead.
     */
    public Set<BlockPos> findValidInsideFloorBlocks(Level level) {
-      Set<BlockPos> floor = new HashSet<>();
       BoundsDetectionResult rooms = new BoundsDetector().detect(center, level);
-      for (Room room : rooms.enclosedRooms()) {
-         for (BlockPos pos : room.validFloorBlocks()) {
-            // a door can lead into a room of a neighbouring building
-            if (contains(pos))
-               floor.add(pos);
-         }
-      }
+      Set<BlockPos> floor = new HashSet<>();
+      for (Room room : rooms.enclosedRooms())
+         addFloorWithinBounds(room, floor);
+
+      if (floor.isEmpty())
+         addFloorWithinBounds(rooms.mainRoom(), floor);
       return floor;
+   }
+
+   private void addFloorWithinBounds(Room room, Set<BlockPos> floor) {
+      for (BlockPos pos : room.validFloorBlocks()) {
+         // a door can lead into a room of a neighbouring building, and an unenclosed room can lead anywhere
+         if (contains(pos))
+            floor.add(pos);
+      }
    }
 
    public BlockPos findRandomInsideFloorBlock(Level level) {
