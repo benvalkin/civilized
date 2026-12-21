@@ -49,6 +49,11 @@ public class TabController implements IRefreshableUI {
       return currentTab;
    }
 
+   public void onScreenClosed() {
+      if (currentTab != null)
+         currentTab.onClose();
+   }
+
    public ATab changeToDefaultTabIfNotSet(ITabHost tabHost) {
       if (currentTab == null) {
          ATab defaultTab = this.defaultTab.apply(tabHost);

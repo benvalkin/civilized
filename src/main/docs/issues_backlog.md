@@ -3,7 +3,6 @@
 1. Visitors need a way to eat.
    * Perhaps they can buy food from food vendors? This relies on food vendors retaining some food, which they do not
      currently. Maybe they can purchase food from the storehouse?
-2. We should remove stone and wood BuildingRequirements, and just have space requirements instead
 4. Traders need to be able to buy and sell more items, especially the type of items that the village produces
 6. Building bounds for remaining worksites (mine, quarry, fishing site, crop farm)
    * It would make sense for these worksites to have fixed bounds. We need to think about the best way to support
@@ -15,6 +14,7 @@
    * We'll probably need a dedicated widget for this. The entire breakdown tooltip should be built from a
      `Supplier<Tooltip>` field added to BuildingRequirement
 8. Merge in soldier patrols from the separate git branch
+9. "Slept on ground" mood debuff
 
 ### Medium Priority
 
@@ -40,3 +40,5 @@
 1. Patch sapling growth so that they don't grow if a villager is too close (to prevent leaves growing over and trapping
    the lumberjack)
 2. Notification for merchants
+3. Villagers can sleep on the ground outside if the building has a porch. Sleeping spots need to explicitly be in an
+   enclosed space.

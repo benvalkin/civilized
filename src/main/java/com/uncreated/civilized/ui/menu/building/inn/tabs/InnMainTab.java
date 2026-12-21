@@ -10,8 +10,6 @@ import com.uncreated.civilized.ui.menu.building.ABuildingScreenTab;
 import com.uncreated.civilized.ui.menu.building.IBuildingInfoTab;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
-
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -22,14 +20,7 @@ public class InnMainTab extends ABuildingScreenTab implements IBuildingInfoTab {
    private List<VillagerInfo> visitors;
 
    public InnMainTab(ITabHost tabHost, Font font, BuildingScreenContext context) {
-      super(
-            tabHost,
-            font,
-            context.settlement()
-                  .displayNameTranslationExtended()
-                  .withColor(Colors.SETTLEMENT_NAME)
-                  .withStyle(ChatFormatting.ITALIC),
-            context);
+      super(tabHost, font, Component.translatable("menu.building.info.tab.heading"), context);
 
       visitors = createVisitorsList();
    }

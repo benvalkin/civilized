@@ -45,6 +45,7 @@ import com.uncreated.civilized.networking.packets.SaveProductionBill;
 import com.uncreated.civilized.networking.packets.SellItem;
 import com.uncreated.civilized.networking.packets.SetEyeDropperSlotItem;
 import com.uncreated.civilized.networking.packets.SetSettlementAccessLevel;
+import com.uncreated.civilized.networking.packets.RenameSettlement;
 import com.uncreated.civilized.networking.packets.SetSettlementTaxRate;
 import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
 import com.uncreated.civilized.networking.packets.StartFestival;
@@ -178,6 +179,11 @@ public class PacketRegistry {
             SetSettlementAccessLevel.TYPE,
             SetSettlementAccessLevel.STREAM_CODEC,
             SetSettlementAccessLevel::serverReceiveSetSettlementAccessLevel);
+
+      registrar.playToServer(
+            RenameSettlement.TYPE,
+            RenameSettlement.STREAM_CODEC,
+            RenameSettlement::serverReceiveRenameSettlement);
 
       registrar.playToServer(
             SetSettlementTaxRate.TYPE,

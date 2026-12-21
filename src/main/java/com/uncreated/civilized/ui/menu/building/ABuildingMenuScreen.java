@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.requirement.registry.BuildingRequirements;
@@ -20,7 +21,9 @@ import com.uncreated.civilized.ui.tabs.TabCoords;
 import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderType;
@@ -146,6 +149,33 @@ public abstract class ABuildingMenuScreen extends AbstractContainerScreen<Buildi
 
    public @Nullable ATab getCurrentTab() {
       return tabController.getCurrentTab();
+   }
+
+   @Override
+   public void removed() {
+      tabController.onScreenClosed();
+      super.removed();
+   }
+
+   /**
+    * While typing into a text box, keys like the inventory key (E) or the hotbar number keys would otherwise close the
+    * screen or move items, so every key except escape goes to the text box instead.
+    */
+   @Override
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      GuiEventListener focused = getFocused();
+      if (keyCode != GLFW.GLFW_KEY_ESCAPE && focused != null && isTypingInTextBox()) {
+         focused.keyPressed(keyCode, scanCode, modifiers);
+         return true;
+      }
+      return super.keyPressed(keyCode, scanCode, modifiers);
+   }
+
+   private boolean isTypingInTextBox() {
+      GuiEventListener focused = getFocused();
+      while (focused instanceof ContainerEventHandler container)
+         focused = container.getFocused();
+      return focused instanceof EditBox textBox && textBox.canConsumeInput();
    }
 
    @Override

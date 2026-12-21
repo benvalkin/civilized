@@ -97,6 +97,11 @@ public class SettlementPermissions {
             .orElse(false);
    }
 
+   public boolean hasRenameSettlementPermission(UUID playerId) {
+      return getPermissionForPlayer(playerId).map(p -> p.accessLevel().isAboveOrEqualTo(AccessLevel.GOVERNOR))
+            .orElse(false);
+   }
+
    void removeAccess(UUID playerId) {
       permissions.remove(playerId);
    }

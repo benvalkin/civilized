@@ -17,6 +17,7 @@ import com.uncreated.civilized.ui.style.Colors;
 
 import lombok.Builder;
 import lombok.Getter;
+import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -68,11 +69,13 @@ public class Settlement {
    public static final String FIELD_ORIGIN_POS = "origin_pos";
    public static final String FIELD_LOWER_CORNER_POS = "lower_corner_pos";
    public static final String FIELD_UPPER_CORNER_POS = "upper_corner_pos";
+   public static final int DISPLAY_NAME_MAX_LENGTH = 32;
    public static final String FIELD_ADDITIONAL_DATA = "additional_data";
 
    private UUID settlementId;
    private ResourceKey<Level> dimension;
    private UUID ownerId;
+   @Setter
    private String displayName;
    @Builder.Default
    private List<UUID> citizenIds = new ArrayList<>();
