@@ -689,7 +689,6 @@ public class CivilizedVillager extends AgeableMob
          return;
 
       updateActivity(serverLevel.getDayTime(), serverLevel.getGameTime());
-      regenerateHealth(serverLevel.getGameTime());
       hunger.serverTickHunger(serverLevel.getGameTime());
       mood.serverTickMood(serverLevel.getGameTime(), serverLevel.getDayTime());
       skillTraining.serverTick(serverLevel, serverLevel.getGameTime());
@@ -754,19 +753,10 @@ public class CivilizedVillager extends AgeableMob
       hunger.addExhaustion(toAdd);
    }
 
-   /** Health regenerated every {@link #REGEN_INTERVAL_TICKS}. */
-   private static final float REGEN_AMOUNT = 1.0F;
-   private static final int REGEN_INTERVAL_TICKS = 5 * 20;
-   /** Regeneration only happens once the villager hasn't taken damage for this long. */
-   private static final int REGEN_DELAY_AFTER_DAMAGE_TICKS = 10 * 20;
-
-   private long lastDamageTime;
-
    @Override
    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
       boolean hurt = super.hurtServer(level, source, amount);
       if (hurt) {
-         lastDamageTime = level.getGameTime();
          if (!isRouted() && shouldRout())
             rout();
          // else if (source.getEntity() instanceof LivingEntity livingEntity
@@ -775,17 +765,6 @@ public class CivilizedVillager extends AgeableMob
          // }
       }
       return hurt;
-   }
-
-   private void regenerateHealth(long gameTime) {
-      if (!isAlive() || getHealth() >= getMaxHealth())
-         return;
-
-      if (gameTime - lastDamageTime < REGEN_DELAY_AFTER_DAMAGE_TICKS)
-         return;
-
-      if (tickCount % REGEN_INTERVAL_TICKS == 0)
-         heal(REGEN_AMOUNT);
    }
 
    private void reportNearbyHostiles() {

@@ -1,9 +1,7 @@
 package com.uncreated.civilized.entity.data;
 
 import org.jetbrains.annotations.Nullable;
-
 import com.uncreated.civilized.entity.CivilizedVillager;
-
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -20,6 +18,12 @@ public class VillagerHunger {
    public static final int VERY_HUNGRY_THRESHOLD = 10;
    public static final int MAX_HUNGER = 20;
    public static final float EXHAUSTION_PER_WORK_UNIT = 0.4f;
+   /** Healing works the same way as the player's, see {@link net.minecraft.world.food.FoodData#tick} */
+   private static final int SATURATED_HEAL_INTERVAL_TICKS = 10;
+   private static final float SATURATION_PER_HEALTH = 6;
+   private static final int HEAL_HUNGER_THRESHOLD = 18;
+   private static final int HEAL_INTERVAL_TICKS = 80;
+   private static final float EXHAUSTION_PER_HEAL = 6;
 
    private static final String FIELD_HUNGER = "hunger";
    private static final String FIELD_SATURATION = "saturation";
@@ -35,6 +39,7 @@ public class VillagerHunger {
    /** Only counts while the villager is loaded. Server-side only. */
    @Getter
    private int ticksSpentStarving;
+   private int ticksSinceHeal;
 
    public VillagerHunger(CivilizedVillager villager) {
       this.villager = villager;
@@ -50,6 +55,14 @@ public class VillagerHunger {
 
    public boolean isHungry() {
       return hunger() <= HUNGRY_THRESHOLD;
+   }
+
+   public boolean shouldEat() {
+      return isHungry() || (isInjured() && hunger() < HEAL_HUNGER_THRESHOLD);
+   }
+
+   private boolean isInjured() {
+      return villager.getHealth() < villager.getMaxHealth();
    }
 
    public boolean isVeryHungry() {
@@ -104,6 +117,8 @@ public class VillagerHunger {
 
    public void serverTickHunger(long gameTime) {
 
+      tickHealing();
+
       int hunger = villager.getEntityData().get(CivilizedVillager.HUNGER);
       int saturation = villager.getEntityData().get(CivilizedVillager.SATURATION);
       long hungryStartTime = villager.getEntityData().get(CivilizedVillager.HUNGRY_START_TIME);
@@ -145,5 +160,36 @@ public class VillagerHunger {
          villager.getEntityData().set(CivilizedVillager.SATURATION, saturation);
       if (hunger != oldhunger)
          villager.getEntityData().set(CivilizedVillager.HUNGER, hunger);
+   }
+
+   private void tickHealing() {
+      // this method is mostly copy-pasted from vanilla player hunger-based healing
+
+      boolean canHeal = villager.isAlive() && isInjured();
+      /*
+       * && villager.level() instanceof ServerLevel level &&
+       * level.getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
+       */
+      if (!canHeal || hunger() < HEAL_HUNGER_THRESHOLD) {
+         ticksSinceHeal = 0;
+         return;
+      }
+
+      ticksSinceHeal++;
+      if (hunger() >= MAX_HUNGER && saturation() > 0) {
+         if (ticksSinceHeal < SATURATED_HEAL_INTERVAL_TICKS)
+            return;
+
+         float saturationUsed = Math.min(saturation(), SATURATION_PER_HEALTH);
+         villager.heal(saturationUsed / SATURATION_PER_HEALTH);
+         exhaustion += saturationUsed;
+      } else {
+         if (ticksSinceHeal < HEAL_INTERVAL_TICKS)
+            return;
+
+         villager.heal(1);
+         exhaustion += EXHAUSTION_PER_HEAL;
+      }
+      ticksSinceHeal = 0;
    }
 }

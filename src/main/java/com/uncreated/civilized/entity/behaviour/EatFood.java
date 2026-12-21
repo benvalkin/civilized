@@ -71,7 +71,7 @@ public class EatFood extends StatefulBehaviour {
    @Override
    protected boolean checkExtraStartConditions(ServerLevel level, CivilizedVillager villager) {
 
-      if (!villager.getHunger().isHungry())
+      if (!villager.getHunger().shouldEat())
          return false;
 
       if (findSlotOfMostSatiatingFood(villager.getLogisticsInventory()) != -1)
@@ -186,7 +186,7 @@ public class EatFood extends StatefulBehaviour {
 
       if (eatingFood.isEmpty()) {
          // done with the last item: keep going only while still hungry and there is food left
-         if (!villager.getHunger().isHungry() || !startEatingNextFood(villager, inventory)) {
+         if (!villager.getHunger().shouldEat() || !startEatingNextFood(villager, inventory)) {
             doStop(level, villager, gameTime);
             return;
          }
