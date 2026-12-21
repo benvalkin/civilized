@@ -1,0 +1,193 @@
+package com.uncreated.civilized.entity.behaviour.worker.rancher;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+import com.uncreated.civilized.core.building.BuildingTypes;
+import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
+import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
+import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
+import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
+import com.uncreated.civilized.entity.CivilizedVillager;
+import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
+import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
+import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
+import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
+import com.uncreated.civilized.neoforge.registration.attachments.DataAttachments;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.ai.behavior.EntityTracker;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
+
+public class MilkCows extends WorkTaskBehaviour {
+
+   private static final int WORK_INTERVAL_TICKS = 20;
+   /** How close the villager has to be to a cow to milk it, in blocks. Far enough to reach over a fence. */
+   private static final double MILKING_REACH = 3.5;
+   private static final int IDEAL_BUCKETS = 4;
+
+   private static final InventoryStockRequirement bucketsRequirement =
+         new InventoryStockRequirement(
+               "buckets",
+               i -> i.is(Items.BUCKET),
+               1,
+               IDEAL_BUCKETS,
+               CivilizedVillager::getWorkInputInventory);
+
+   private long lastWorkTime;
+   private int workIntervalTicks;
+   private MediumDistanceTravelTask travelHelper;
+   private boolean hasMilkedCow;
+
+   public MilkCows() {
+      super(WorkStates.MILKING_COWS, true, 120 * 20, 30 * 20);
+   }
+
+   @Override
+   protected boolean checkExtraStartConditions(ServerLevel level, CivilizedVillager villager) {
+      if (!super.checkExtraStartConditions(level, villager))
+         return false;
+
+      if (!getWorksite().getBuilding().getBuildingType().is(BuildingTypes.COW_FARM))
+         return false;
+
+      if (getMilkableCows(level).isEmpty())
+         return false;
+
+      InventoryStockRequirement.StockResult carrying = bucketsRequirement.evaluate(villager);
+      if (!carrying.satisfied()) {
+         String party = reservationPartyKey(villager);
+         Optional<TakeToInventoryInstruction> instruction =
+               TakeToInventoryInstruction.createIfMetFromSourceBuildings(
+                     villager,
+                     new ReservationKey(party, bucketsRequirement.key()),
+                     bucketsRequirement,
+                     workBuildingAndStorehouseIfPresent());
+         if (instruction.isPresent()) {
+            villager.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), instruction.get());
+            getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);
+            getStateMachine().queueActionOnce(this.getState());
+         } else {
+            notifyMissingItem(Notification.missingTool("missing_buckets", villager.getInfo(), Items.BUCKET));
+         }
+         return false;
+      }
+
+      resolveMissingItemNotification();
+      return true;
+   }
+
+   @Override
+   protected void start(ServerLevel level, CivilizedVillager villager, long gameTime) {
+      super.start(level, villager, gameTime);
+      workIntervalTicks =
+            MoodEffects.applyMoodMultiplierToWorkTicks(WORK_INTERVAL_TICKS, villager.getMood().currentMoodLevel());
+      AABB tooCloseBounds = getWorksite().getBuilding().getBounds().getEncapsulatingAABB();
+      AABB closeEnoughBounds = tooCloseBounds.inflate(4);
+
+      travelHelper =
+            new MediumDistanceTravelTask(
+                  villager,
+                  getWorksite().getBuilding().getBlockPos(),
+                  (v, d, closeEnough) -> closeEnoughBounds.contains(v.position()),
+                  Math.max((int) closeEnoughBounds.getXsize() / 2, (int) closeEnoughBounds.getZsize() / 2));
+
+      villager.getEquipment().showInMainHand(new ItemStack(Items.BUCKET));
+      hasMilkedCow = false;
+   }
+
+   @Override
+   protected void stop(ServerLevel level, CivilizedVillager villager, long gameTime) {
+      super.stop(level, villager, gameTime);
+      villager.getEquipment().stopShowingInMainHand();
+
+      if (hasMilkedCow)
+         goDropOffWorkOutputAtWorkBuilding(villager);
+   }
+
+   @Override
+   protected boolean canStillUse(ServerLevel level, CivilizedVillager villager, long gameTime) {
+      return villager.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT);
+   }
+
+   @Override
+   protected void tick(ServerLevel level, CivilizedVillager villager, long gameTime) {
+
+      if (!travelHelper.isJourneySuccessful()) {
+         travelHelper.walkToPoi(gameTime);
+         return;
+      }
+
+      if (gameTime - lastWorkTime <= workIntervalTicks)
+         return;
+
+      lastWorkTime = gameTime;
+
+      // milk buckets don't stack, so a full output inventory also ends the run so they can be dropped off
+      List<Cow> milkableCows = getMilkableCows(level);
+      boolean hasRoomForMilkBucket = villager.getWorkOutputInventory().canAddItem(new ItemStack(Items.MILK_BUCKET));
+      if (milkableCows.isEmpty() || !bucketsRequirement.evaluate(villager).satisfied() || !hasRoomForMilkBucket) {
+         doStop(level, villager, gameTime);
+         return;
+      }
+
+      // cows in the middle of a big pen can't be reached over the fence, so wait for them to wander closer. If they
+      // never do, the behaviour eventually times out
+      AABB pen = getWorksite().getBuilding().getBounds().getEncapsulatingAABB();
+      Optional<Cow> cow =
+            milkableCows.stream()
+                  .filter(c -> ShearSheep.distanceToPenEdge(pen, c.position()) <= MILKING_REACH - 1)
+                  .min(Comparator.comparingDouble(c -> c.distanceToSqr(villager)));
+      if (cow.isEmpty())
+         return;
+
+      villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(cow.get(), true));
+
+      // cows wander about, so walk over and milk it on a later work tick once it's within reach
+      if (!villager.closerThan(cow.get(), MILKING_REACH)) {
+         BlockPos spotOutsidePen = BlockPos.containing(ShearSheep.closestSpotOutsidePen(pen, cow.get().position()));
+         villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(spotOutsidePen, 0.4f, 0));
+         return;
+      }
+
+      milk(level, villager, cow.get());
+      gainWorkXp(villager, VillagerXpValues.XP_MILK_COW);
+   }
+
+   private void milk(ServerLevel level, CivilizedVillager villager, Cow cow) {
+      villager.swing(InteractionHand.MAIN_HAND, true);
+      villager.addWorkExhaustion(1);
+
+      // swap one empty bucket for a bucket of milk
+      villager.getWorkInputInventory().removeItemType(Items.BUCKET, 1);
+      villager.getWorkOutputInventory().addItem(new ItemStack(Items.MILK_BUCKET));
+
+      level.playSound(null, cow, SoundEvents.COW_MILK, villager.getSoundSource(), 1.0F, 1.0F);
+      level.gameEvent(villager, GameEvent.FLUID_PICKUP, cow.position());
+      long today = level.getDayTime() / 24000;
+      cow.setData(DataAttachments.LAST_MILKED_DAY, today);
+
+      hasMilkedCow = true;
+   }
+
+   private List<Cow> getMilkableCows(ServerLevel level) {
+      long today = level.getDayTime() / 24000;
+      return level.getEntitiesOfClass(
+            Cow.class,
+            getWorksite().getBuilding().getBounds().getEncapsulatingAABB(),
+            cow -> !cow.isBaby() && cow.getData(DataAttachments.LAST_MILKED_DAY) < today);
+   }
+}

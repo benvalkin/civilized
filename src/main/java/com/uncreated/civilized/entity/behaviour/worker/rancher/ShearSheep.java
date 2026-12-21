@@ -175,12 +175,12 @@ public class ShearSheep extends WorkTaskBehaviour {
    }
 
    /** How far a position inside the pen is from the pen's nearest side. */
-   private static double distanceToPenEdge(AABB pen, Vec3 pos) {
+   static double distanceToPenEdge(AABB pen, Vec3 pos) {
       return Math.min(Math.min(pos.x - pen.minX, pen.maxX - pos.x), Math.min(pos.z - pen.minZ, pen.maxZ - pos.z));
    }
 
    /** The spot just outside the pen's nearest side to a position inside it. */
-   private static Vec3 closestSpotOutsidePen(AABB pen, Vec3 pos) {
+   static Vec3 closestSpotOutsidePen(AABB pen, Vec3 pos) {
       double toWest = pos.x - pen.minX;
       double toEast = pen.maxX - pos.x;
       double toNorth = pos.z - pen.minZ;

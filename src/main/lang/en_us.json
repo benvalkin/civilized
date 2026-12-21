@@ -621,6 +621,7 @@
   "villager.behaviour.planting_crops.description": "Planting crops",
   "villager.behaviour.replant_saplings.description": "Planting saplings",
   "villager.behaviour.shearing_sheep.description": "Shearing Sheep",
+  "villager.behaviour.milking_cows.description": "Milking Cows",
   "villager.behaviour.slaughtering_animals.description": "Slaughtering animals",
   "villager.behaviour.smelting_items.description": "Tending to Furnace",
   "villager.behaviour.smoking_items.description": "Tending to Smoker",

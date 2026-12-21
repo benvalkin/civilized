@@ -5,12 +5,10 @@ import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-import com.uncreated.civilized.core.quest.attachments.PlayerDialogueCooldowns;
 import org.jetbrains.annotations.Nullable;
-
 import com.mojang.serialization.Codec;
+import com.uncreated.civilized.core.quest.attachments.PlayerDialogueCooldowns;
 import com.uncreated.civilized.core.quest.attachments.PlayerQuests;
-
 import lombok.Getter;
 import lombok.Setter;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -23,26 +21,28 @@ public class DataAttachments {
          DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, CIVILIZED_MOD_ID);
 
    public static final Supplier<AttachmentType<LinkedBuilding>> LINKED_BUILDING =
-         ATTACHMENTS.register(
-               "civilized_building_id",
-               () -> AttachmentType.builder(() -> new LinkedBuilding())
-                     .build());
+         ATTACHMENTS
+               .register("civilized_building_id", () -> AttachmentType.builder(() -> new LinkedBuilding()).build());
 
    public static final Supplier<AttachmentType<PlayerQuests>> QUESTS =
-           ATTACHMENTS.register(
-                   "civilized_player_quests",
-                   () -> AttachmentType.serializable(PlayerQuests::new)
-                           .copyOnDeath()
-                           .build());
+         ATTACHMENTS.register(
+               "civilized_player_quests",
+               () -> AttachmentType.serializable(PlayerQuests::new).copyOnDeath().build());
 
    public static final Supplier<AttachmentType<PlayerDialogueCooldowns>> DIALOGUE_COOLDOWNS =
-           ATTACHMENTS.register(
-                   "civilized_player_dialogue_cooldowns",
-                   () -> AttachmentType.builder(PlayerDialogueCooldowns::new)
-                           .build());
+         ATTACHMENTS.register(
+               "civilized_player_dialogue_cooldowns",
+               () -> AttachmentType.builder(PlayerDialogueCooldowns::new).build());
 
-   public static final Supplier<AttachmentType<Integer>> COIN_VALUE = ATTACHMENTS.register(
-           "coin_value", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).build());
+   public static final Supplier<AttachmentType<Integer>> COIN_VALUE =
+         ATTACHMENTS.register("coin_value", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).build());
+
+   /**
+    * The day a cow was last milked by a rancher. This is so that ranchers only milk cows once a day for balance
+    * purposes.
+    */
+   public static final Supplier<AttachmentType<Long>> LAST_MILKED_DAY =
+         ATTACHMENTS.register("last_milked_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG).build());
 
    @Getter
    @Setter

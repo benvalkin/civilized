@@ -24,6 +24,7 @@ import com.uncreated.civilized.entity.behaviour.worker.farmer.PlantCrops;
 import com.uncreated.civilized.entity.behaviour.worker.fisherman.Fish;
 import com.uncreated.civilized.entity.behaviour.worker.miner.MineOres;
 import com.uncreated.civilized.entity.behaviour.worker.rancher.BreedAnimals;
+import com.uncreated.civilized.entity.behaviour.worker.rancher.MilkCows;
 import com.uncreated.civilized.entity.behaviour.worker.rancher.ShearSheep;
 import com.uncreated.civilized.entity.behaviour.worker.rancher.SlaughterAnimals;
 import com.uncreated.civilized.entity.behaviour.worker.soldier.SoldierWorkBehaviourControl;
@@ -131,6 +132,7 @@ public class WorkActivities {
                         ImmutableList.of(
                               new BreedAnimals<>(),
                               new ShearSheep(),
+                              new MilkCows(),
                               new SlaughterAnimals<>(),
                               new CheckLogisticsOpportunities(),
                               new TakeItemsToInventory(),
@@ -141,6 +143,7 @@ public class WorkActivities {
                               WorkStates.CHECK_LOGISTICS_OPPORTUNITIES,
                               WorkStates.BREEDING_ANIMALS,
                               WorkStates.SHEARING_SHEEP,
+                              WorkStates.MILKING_COWS,
                               WorkStates.SLAUGHTERING_ANIMALS),
                         ImmutableList.of(WorkStates.MONITOR_WORKSITE, BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT))));
    }
