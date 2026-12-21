@@ -136,7 +136,11 @@ public class BirthOrganiser {
    }
 
    public static int childSlots(Building home) {
-      return Math.max(0, home.getUpgradeLevel() - 1);
+      return childSlots(home.getUpgradeLevel());
+   }
+
+   public static int childSlots(int homeUpgradeLevel) {
+      return Math.max(0, homeUpgradeLevel - 1);
    }
 
    private static boolean hasRoomForAnotherChild(Building home) {

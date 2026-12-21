@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
-import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.settlement.ClientSettlementsStore;
 import com.uncreated.civilized.core.settlement.tax.TaxRate;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
@@ -16,6 +15,7 @@ import com.uncreated.civilized.ui.components.widget.TaxBreakdownWidget;
 import com.uncreated.civilized.ui.context.BuildingScreenContext;
 import com.uncreated.civilized.ui.menu.building.ABuildingScreenTab;
 import com.uncreated.civilized.ui.menu.building.IBuildingInfoTab;
+import com.uncreated.civilized.ui.menu.building.widgets.BuildingLevelWidget;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 import net.minecraft.client.gui.Font;
@@ -35,6 +35,8 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
    private SocialDevelopmentProgressWidget socialDevelopmentProgress;
    @Nullable
    private TaxBreakdownWidget taxBreakdown;
+
+   private BuildingLevelWidget buildingLevelWidget;
 
    public ResidenceInfoTab(ITabHost tabHost, Font font, BuildingScreenContext context) {
       super(tabHost, font, Component.translatable("menu.building.info.tab.heading"), context);
@@ -80,15 +82,7 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
          }
       }
 
-      graphics.drawString(
-            font,
-            Component.translatable(
-                  "menu.building.info.level",
-                  Building.upgradeLevelTranslationFull(context.building().getUpgradeLevel())),
-            getX(),
-            getBottom() - 13,
-            Colors.MENU_TEXT_DARK,
-            false);
+      buildingLevelWidget.render(graphics, mouseX, mouseY, partialTicks);
    }
 
    private void drawLine(GuiGraphics graphics, Component text, int y) {
@@ -107,6 +101,9 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
    @Override
    public void refresh() {
       this.occupants = ClientVillagerStore.INSTANCE.getOccupants(context.building().getBuildingId());
+      // recreated in case the building was upgraded
+      buildingLevelWidget =
+            new BuildingLevelWidget(font, getX(), getBottom() - 13, "menu.building.info.level", context.building());
 
       householdRepresentative =
             occupants.stream()

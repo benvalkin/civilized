@@ -23,9 +23,9 @@ public final class SettlementAttractiveness {
 
    private static final String SOURCES_FILE = "recruitment/attractiveness";
 
-   private static final int PER_TOWN_HALL_LEVEL = 5;
+   public static final int PER_TOWN_HALL_LEVEL = 5;
    private static final int JOBS_AVAILABLE = 5;
-   private static final int TAVERN = 8;
+   public static final int TAVERN = 8;
    private static final int CHURCH = 8;
    private static final int INN = 5;
    private static final int CITIZENS_PER_POINT = 2;

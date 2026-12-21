@@ -16,6 +16,7 @@ import com.uncreated.civilized.networking.packets.RenameSettlement;
 import com.uncreated.civilized.ui.context.BuildingScreenContext;
 import com.uncreated.civilized.ui.menu.building.ABuildingScreenTab;
 import com.uncreated.civilized.ui.menu.building.IBuildingInfoTab;
+import com.uncreated.civilized.ui.menu.building.widgets.BuildingLevelWidget;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
@@ -42,6 +43,7 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
    private @Nullable EditBox nameBox;
    /** The last name sent to the server, so that the same rename isn't sent twice before the server replies. */
    private @Nullable String lastRequestedName;
+   private BuildingLevelWidget buildingLevelWidget;
 
    public TownHallInfoTab(ITabHost tabHost, Font font, BuildingScreenContext context) {
       super(tabHost, font, Component.translatable("menu.building.info.tab.heading"), context);
@@ -158,15 +160,7 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
             Colors.MENU_TEXT_DARK,
             false);
 
-      graphics.drawString(
-            font,
-            Component.translatable(
-                  "menu.building.info.town_hall.level",
-                  Building.upgradeLevelTranslationFull(context.building().getUpgradeLevel())),
-            getX(),
-            getBottom() - 13,
-            Colors.MENU_TEXT_DARK,
-            false);
+      buildingLevelWidget.render(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override
@@ -176,6 +170,14 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
 
    @Override
    public void refresh() {
+      // recreated in case the town hall was upgraded
+      buildingLevelWidget =
+            new BuildingLevelWidget(
+                  font,
+                  getX(),
+                  getBottom() - 13,
+                  "menu.building.info.town_hall.level",
+                  context.building());
       settlement =
             ClientSettlementsStore.INSTANCE.find(context.settlement().getSettlementId()).orElse(context.settlement());
 

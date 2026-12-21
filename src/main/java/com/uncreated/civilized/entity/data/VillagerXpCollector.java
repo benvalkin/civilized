@@ -1,5 +1,7 @@
 package com.uncreated.civilized.entity.data;
 
+import static com.uncreated.civilized.entity.data.VillagerXpValues.*;
+
 import java.util.Optional;
 
 import com.uncreated.civilized.core.StoreOperation;
@@ -14,19 +16,15 @@ import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
-import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.equipment.CarriedEquipmentSlot;
 import com.uncreated.civilized.ui.style.Colors;
-
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ProjectileWeaponItem;
-
-import static com.uncreated.civilized.entity.data.VillagerXpValues.*;
 
 public class VillagerXpCollector {
 
@@ -72,7 +70,11 @@ public class VillagerXpCollector {
    }
 
    private static float upgradeMultiplier(Building building) {
-      return 1 + (building.getUpgradeLevel() - Building.FIRST_UPGRADE_LEVEL) * XP_MULTIPLIER_PER_UPGRADE_LEVEL;
+      return upgradeMultiplier(building.getUpgradeLevel());
+   }
+
+   public static float upgradeMultiplier(int upgradeLevel) {
+      return 1 + (upgradeLevel - Building.FIRST_UPGRADE_LEVEL) * XP_MULTIPLIER_PER_UPGRADE_LEVEL;
    }
 
    private VillagerSkill combatSkill() {

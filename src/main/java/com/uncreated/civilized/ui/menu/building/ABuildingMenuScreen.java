@@ -9,6 +9,8 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.requirement.registry.BuildingLevelPerksTooltips;
+import com.uncreated.civilized.core.building.requirement.registry.BuildingRequirementList;
 import com.uncreated.civilized.core.building.requirement.registry.BuildingRequirements;
 import com.uncreated.civilized.ui.components.SlotFrameRenderer;
 import com.uncreated.civilized.ui.context.BuildingScreenContext;
@@ -126,11 +128,21 @@ public abstract class ABuildingMenuScreen extends AbstractContainerScreen<Buildi
       if (!hasPermission)
          upgradeButton.setTooltip(Tooltip.create(Component.translatable("menu.building.upgrade.no_permission")));
       else
-         upgradeButton.setTooltip(
-               Tooltip.create(
-                     Component.translatable(
-                           "menu.building.upgrade.levels",
-                           Building.upgradeLevelTranslationFull(building.getUpgradeLevel() + 1))));
+         upgradeButton.setTooltip(Tooltip.create(createUpgradeTooltip(building)));
+   }
+
+   private Component createUpgradeTooltip(Building building) {
+      int nextLevel = building.getUpgradeLevel() + 1;
+      Optional<Component> nextLevelPerks =
+            BuildingRequirements.find(building.getBuildingType(), nextLevel).flatMap(BuildingRequirementList::perks);
+
+      Component levelName = Building.upgradeLevelTranslationFull(nextLevel);
+      if (nextLevelPerks.isEmpty())
+         return Component.translatable("menu.building.upgrade.levels", levelName);
+
+      return BuildingLevelPerksTooltips.withHeading(
+            Component.translatable("menu.building.upgrade.next_level_perks", levelName),
+            nextLevelPerks.get());
    }
 
    /**

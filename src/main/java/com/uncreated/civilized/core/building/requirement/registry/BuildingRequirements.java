@@ -110,7 +110,8 @@ public class BuildingRequirements {
 
          registerRequirements(
                registry,
-               BuildingRequirementList.forBuilding(BuildingTypes.TAVERN, 1)
+               BuildingRequirementList
+                     .forBuilding(BuildingTypes.TAVERN, 1, BuildingLevelPerksTooltips::descriptionL1TavernPerks)
                      .add(new SpaceRequirement(50))
                      .add(new EnclosedRoomRequirement())
                      .add(new ChestsPresentRequirement(2, false))
@@ -273,7 +274,8 @@ public class BuildingRequirements {
    private static void registerTownHall(RegisterEvent.RegisterHelper<BuildingRequirementList> registry) {
       registerRequirements(
             registry,
-            BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 1, BuildingLevelPerksTooltips::descriptionL1TownHallPerks)
+            BuildingRequirementList
+                  .forBuilding(BuildingTypes.TOWN_HALL, 1, BuildingLevelPerksTooltips::descriptionL1TownHallPerks)
                   .add(new SpaceRequirement(40))
                   .add(new EnclosedRoomRequirement())
                   .add(new ChestsPresentRequirement(2, false))
@@ -282,7 +284,8 @@ public class BuildingRequirements {
 
       registerRequirements(
             registry,
-            BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 2, BuildingLevelPerksTooltips::descriptionL2TownHallPerks)
+            BuildingRequirementList
+                  .forBuilding(BuildingTypes.TOWN_HALL, 2, BuildingLevelPerksTooltips::descriptionL2TownHallPerks)
                   .add(new SpaceRequirement(60))
                   .add(new EnclosedRoomRequirement())
                   .add(new ChestsPresentRequirement(2, false))
@@ -293,7 +296,8 @@ public class BuildingRequirements {
 
       registerRequirements(
             registry,
-            BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 3)
+            BuildingRequirementList
+                  .forBuilding(BuildingTypes.TOWN_HALL, 3, BuildingLevelPerksTooltips::descriptionL3TownHallPerks)
                   .add(new SpaceRequirement(80))
                   .add(new EnclosedRoomRequirement())
                   .add(new ChestsPresentRequirement(2, false))
@@ -313,8 +317,8 @@ public class BuildingRequirements {
    }
 
    public static BuildingRequirementList.BuildingRequirementListBuilder standardHouseL2(BuildingType buildingType) {
-      Supplier<List<Component>> perksTooltip =
-            buildingType.isWorkerResidence() ? BuildingLevelPerksTooltips::descriptionL2WorkerHousePerks
+      Supplier<Component> perksTooltip =
+            buildingType.isWorkBuilding() ? BuildingLevelPerksTooltips::descriptionL2WorkerHousePerks
                   : BuildingLevelPerksTooltips::descriptionL2GenericHousePerks;
       return BuildingRequirementList.forBuilding(buildingType, 2, perksTooltip)
             .add(new SpaceRequirement(30))
@@ -326,7 +330,10 @@ public class BuildingRequirements {
    }
 
    public static BuildingRequirementList.BuildingRequirementListBuilder standardHouseL3(BuildingType buildingType) {
-      return BuildingRequirementList.forBuilding(buildingType, 3)
+      Supplier<Component> perksTooltip =
+            buildingType.isWorkBuilding() ? BuildingLevelPerksTooltips::descriptionL3WorkerHousePerks
+                  : BuildingLevelPerksTooltips::descriptionL3GenericHousePerks;
+      return BuildingRequirementList.forBuilding(buildingType, 3, perksTooltip)
             .add(new SpaceRequirement(50))
             .add(new EnclosedRoomRequirement())
             .add(new ChestsPresentRequirement(1, false))

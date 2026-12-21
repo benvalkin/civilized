@@ -1,43 +1,99 @@
 package com.uncreated.civilized.core.building.requirement.registry;
 
-import java.util.List;
+import com.uncreated.civilized.core.recruitment.SettlementAttractiveness;
+import com.uncreated.civilized.core.settlement.family.BirthOrganiser;
+import com.uncreated.civilized.entity.data.VillagerXpCollector;
+import com.uncreated.civilized.entity.data.mood.MoodModifiers;
+import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomeLevelMoodBuff;
+import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
+/**
+ * The perks each building level gives, as tooltip text. The values come from the same places that apply them, so the
+ * tooltips stay correct when the perks are rebalanced.
+ */
 public class BuildingLevelPerksTooltips {
 
-   public static List<Component> descriptionL2GenericHousePerks() {
-      // "+10 resident mood"
+   /** Puts the perks under a heading, ready to be used as a single tooltip. */
+   public static MutableComponent withHeading(Component heading, Component perks) {
+      return heading.copy().append("\n\n").append(perks);
    }
 
-   public static List<Component> descriptionL2WorkerHousePerks() {
-      // todo:
-      // "+50% work experience gain"
-      // "+10 resident mood"
+   public static Component descriptionL2GenericHousePerks() {
+      return familyHomePerks(2);
    }
 
-   public static List<Component> descriptionL1TownHallPerks() {
-      // todo:
-      // "+5 settlement attractiveness"
+   public static Component descriptionL3GenericHousePerks() {
+      return familyHomePerks(3);
    }
 
-   public static List<Component> descriptionL2TownHallPerks() {
-      // todo:
-      // "+10 settlement attractiveness"
+   public static Component descriptionL2WorkerHousePerks() {
+      return workerHousePerks(2);
    }
 
-   public static List<Component> descriptionL1TavernPerks() {
-      // todo:
-      // "+8 settlement attractiveness"
-      // "+8 mood from entertainment"
+   public static Component descriptionL3WorkerHousePerks() {
+      return workerHousePerks(3);
    }
 
-   public static List<Component> descriptionL2TavernPerks() {
-      // todo:
-      // "+12 settlement attractiveness"
-      // "+12 mood from entertainment"
-      // \n
-      // "+50% work experience gain"
-      // "+10 resident mood"
+   public static Component descriptionL1TownHallPerks() {
+      return townHallPerks(1);
+   }
+
+   public static Component descriptionL2TownHallPerks() {
+      return townHallPerks(2);
+   }
+
+   public static Component descriptionL3TownHallPerks() {
+      return townHallPerks(3);
+   }
+
+   public static Component descriptionL1TavernPerks() {
+      return tavernPerks();
+   }
+
+   public static Component descriptionL2TavernPerks() {
+      return tavernPerks().append("\n\n").append(workerHousePerks(2));
+   }
+
+   private static MutableComponent workerHousePerks(int level) {
+      int xpPercent = Math.round((VillagerXpCollector.upgradeMultiplier(level) - 1) * 100);
+      return lines(perk("work_xp", "+" + xpPercent + "%"), familyHomePerks(level));
+   }
+
+   private static MutableComponent familyHomePerks(int level) {
+      int childSlots = BirthOrganiser.childSlots(level);
+      String childKey = childSlots == 1 ? "child_slot" : "child_slots";
+      return lines(
+            perk("resident_mood", "+" + HomeLevelMoodBuff.moodForHomeLevel(level)),
+            perk(childKey, String.valueOf(childSlots)));
+   }
+
+   private static MutableComponent townHallPerks(int level) {
+      return lines(perk("attractiveness", "+" + level * SettlementAttractiveness.PER_TOWN_HALL_LEVEL));
+   }
+
+   private static MutableComponent tavernPerks() {
+      return lines(
+            perk("attractiveness", "+" + SettlementAttractiveness.TAVERN),
+            perk("entertainment_mood", "+" + MoodModifiers.Memory.ENJOYED_TAVERN.value()));
+   }
+
+   /** Joins the components into one, each on its own line. */
+   private static MutableComponent lines(Component... lines) {
+      MutableComponent joined = Component.empty();
+      for (int i = 0; i < lines.length; i++) {
+         if (i > 0)
+            joined.append("\n");
+         joined.append(lines[i]);
+      }
+      return joined;
+   }
+
+   private static Component perk(String key, String value) {
+      return Component.translatable(
+            "menu.building.level_perks." + key,
+            Component.literal(value).withColor(Colors.VALIDATION_SUCCESS));
    }
 }

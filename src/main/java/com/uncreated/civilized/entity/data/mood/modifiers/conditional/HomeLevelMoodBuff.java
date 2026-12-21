@@ -11,6 +11,18 @@ import com.uncreated.civilized.entity.data.mood.ConditionalMoodModifier;
 import net.minecraft.network.chat.Component;
 
 public class HomeLevelMoodBuff extends ConditionalMoodModifier {
+   private static final int COMFORTABLE_HOME_MOOD = 8;
+   private static final int WEALTHY_HOME_MOOD = 15;
+
+   /** The mood that living in a family home of this level gives its residents. */
+   public static int moodForHomeLevel(int upgradeLevel) {
+      if (upgradeLevel >= 3)
+         return WEALTHY_HOME_MOOD;
+      if (upgradeLevel == 2)
+         return COMFORTABLE_HOME_MOOD;
+      return 0;
+   }
+
    public HomeLevelMoodBuff() {
       super("home_level");
    }
@@ -29,13 +41,13 @@ public class HomeLevelMoodBuff extends ConditionalMoodModifier {
       if (home.get().getUpgradeLevel() >= 3)
          return ActiveMoodModifier.of(
                key,
-               15,
+               WEALTHY_HOME_MOOD,
                Component.translatable("villager.mood.modifier.home_level.wealthy"),
                Component.translatable("villager.mood.modifier.home_level.wealthy.description"));
       if (home.get().getUpgradeLevel() == 2)
          return ActiveMoodModifier.of(
                key,
-               8,
+               COMFORTABLE_HOME_MOOD,
                Component.translatable("villager.mood.modifier.home_level.comfortable"),
                Component.translatable("villager.mood.modifier.home_level.comfortable.description"));
 
