@@ -16,8 +16,6 @@ import com.uncreated.civilized.core.building.requirement.PopulationRequirement;
 import com.uncreated.civilized.core.building.requirement.SpaceRequirement;
 import com.uncreated.civilized.core.building.requirement.SurfaceAreaRequirement;
 import com.uncreated.civilized.core.building.requirement.TownHallLevelRequirement;
-import com.uncreated.civilized.core.building.requirement.blockcount.BlockTypeRequirement;
-import com.uncreated.civilized.core.building.requirement.blockcount.BuildingBlockTypes;
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.BedsPresentRequirement;
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.BeehivesPresentRequirement;
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.BlastFurnacesPresentRequirement;
@@ -72,7 +70,6 @@ public class BuildingRequirements {
                BuildingRequirementList.forBuilding(BuildingTypes.INN, 1)
                      .add(new SpaceRequirement(22))
                      .add(new EnclosedRoomRequirement())
-                     .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 200))
                      .add(new ChestsPresentRequirement(1, false))
                      .add(new BedsPresentRequirement(4, 4, false))
                      .add(new SignsPresentRequirement(1, false))
@@ -104,8 +101,6 @@ public class BuildingRequirements {
                BuildingRequirementList.forBuilding(BuildingTypes.CHURCH, 1)
                      .add(new SpaceRequirement(50))
                      .add(new EnclosedRoomRequirement())
-                     .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 80))
-                     .add(new BlockTypeRequirement(BuildingBlockTypes.STONE, 100))
                      .add(new ChestsPresentRequirement(1, false))
                      .add(new BedsPresentRequirement(1, false))
                      .add(new SignsPresentRequirement(1, false))
@@ -116,7 +111,6 @@ public class BuildingRequirements {
                BuildingRequirementList.forBuilding(BuildingTypes.TAVERN, 1)
                      .add(new SpaceRequirement(50))
                      .add(new EnclosedRoomRequirement())
-                     .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 200))
                      .add(new ChestsPresentRequirement(2, false))
                      .add(new BedsPresentRequirement(1, false))
                      .add(new SignsPresentRequirement(1, false))
@@ -245,8 +239,6 @@ public class BuildingRequirements {
             BuildingRequirementList.forBuilding(BuildingTypes.BARRACKS, 1)
                   .add(new SpaceRequirement(40))
                   .add(new EnclosedRoomRequirement())
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 120))
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.STONE, 64))
                   .add(new ChestsPresentRequirement(2, false))
                   .add(new BedsPresentRequirement(5, 5, false))
                   .add(new SignsPresentRequirement(1, false))
@@ -258,8 +250,6 @@ public class BuildingRequirements {
             BuildingRequirementList.forBuilding(BuildingTypes.BARRACKS, 2)
                   .add(new SpaceRequirement(50))
                   .add(new EnclosedRoomRequirement())
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 120))
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.STONE, 120))
                   .add(new ChestsPresentRequirement(2, false))
                   .add(new BedsPresentRequirement(8, 8, false))
                   .add(new SignsPresentRequirement(1, false))
@@ -271,8 +261,6 @@ public class BuildingRequirements {
             BuildingRequirementList.forBuilding(BuildingTypes.BARRACKS, 3)
                   .add(new SpaceRequirement(60))
                   .add(new EnclosedRoomRequirement())
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 100))
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.STONE, 250))
                   .add(new ChestsPresentRequirement(2, false))
                   .add(new BedsPresentRequirement(12, 12, false))
                   .add(new SignsPresentRequirement(1, false))
@@ -286,7 +274,6 @@ public class BuildingRequirements {
             BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 1)
                   .add(new SpaceRequirement(40))
                   .add(new EnclosedRoomRequirement())
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 200))
                   .add(new ChestsPresentRequirement(2, false))
                   .add(new SignsPresentRequirement(1, false))
                   .create());
@@ -296,8 +283,6 @@ public class BuildingRequirements {
             BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 2)
                   .add(new SpaceRequirement(60))
                   .add(new EnclosedRoomRequirement())
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 250))
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.STONE, 100))
                   .add(new ChestsPresentRequirement(2, false))
                   .add(new SignsPresentRequirement(1, false))
                   .add(new PopulationRequirement(16))
@@ -309,8 +294,6 @@ public class BuildingRequirements {
             BuildingRequirementList.forBuilding(BuildingTypes.TOWN_HALL, 3)
                   .add(new SpaceRequirement(80))
                   .add(new EnclosedRoomRequirement())
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 300))
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.STONE, 150))
                   .add(new ChestsPresentRequirement(2, false))
                   .add(new SignsPresentRequirement(1, false))
                   .add(new PopulationRequirement(28))
@@ -322,7 +305,6 @@ public class BuildingRequirements {
       return BuildingRequirementList.forBuilding(buildingType, 1)
             .add(new EnclosedRoomRequirement())
             .add(new SpaceRequirement(15))
-            .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 120))
             .add(new ChestsPresentRequirement(1, false))
             .add(new BedsPresentRequirement(1, false))
             .add(new SignsPresentRequirement(1, false));
@@ -332,8 +314,6 @@ public class BuildingRequirements {
       return BuildingRequirementList.forBuilding(buildingType, 2)
             .add(new SpaceRequirement(30))
             .add(new EnclosedRoomRequirement())
-            .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 160))
-            .add(new BlockTypeRequirement(BuildingBlockTypes.STONE, 32))
             .add(new ChestsPresentRequirement(1, false))
             .add(new BedsPresentRequirement(2, false))
             .add(new SignsPresentRequirement(1, false))
@@ -344,8 +324,6 @@ public class BuildingRequirements {
       return BuildingRequirementList.forBuilding(buildingType, 3)
             .add(new SpaceRequirement(50))
             .add(new EnclosedRoomRequirement())
-            .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 160))
-            .add(new BlockTypeRequirement(BuildingBlockTypes.STONE, 100))
             .add(new ChestsPresentRequirement(1, false))
             .add(new BedsPresentRequirement(2, false))
             .add(new SignsPresentRequirement(1, false))
@@ -369,7 +347,6 @@ public class BuildingRequirements {
       registerWithExtras(
             BuildingRequirementList.forBuilding(BuildingTypes.STOREHOUSE, upgradeLevel)
                   .add(new SpaceRequirement(30))
-                  .add(new BlockTypeRequirement(BuildingBlockTypes.WOOD, 40))
                   .add(new ChestsPresentRequirement(numberOfChests, numberOfChests, false))
                   .add(new SignsPresentRequirement(1, false)),
             registry,
