@@ -43,7 +43,7 @@ public class EatFood extends StatefulBehaviour {
 
    private static final String FOOD_RESERVATION_NAME = "food";
    private static final int PARTICLES_PER_BITE = 5;
-   private static final int FINE_MEAL_NUTRITION = 7;
+   private static final int FINE_MEAL_NUTRITION = 6;
    private static final int LAVISH_MEAL_NUTRITION = 10;
 
    /** Fetching one item at a time keeps villagers from hoarding food that others in the settlement could eat. */
