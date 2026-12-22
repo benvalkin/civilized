@@ -385,7 +385,7 @@
   "menu.building.worksite.workers.heading": "Assigned Workers: %s/%s",
   "menu.building.worksite.workers.tab.heading": "Manage Workers",
   "menu.title.civilized.mymenu": "Settlement Menu",
-  "message.building.placement.help.detected": "Successfully detected rooms for %s. Right-click inside to establish it. Shift + Right-click to cancel.",
+  "message.building.placement.help.detected": "Successfully detected bounds of %s. Right-click inside to establish it. Shift + Right-click to cancel.",
   "message.building.placement.detection.start_obstructed": "Invalid placement - clicked position appears to be obstructed.",
   "message.building.placement.detection.start_outside": "This building cannot be placed outside. Try clicking inside a building with a roof.",
   "message.building.placement.detection.indoor.too_large": "Invalid placement - indoor space appears to be too large. Make sure its walls are enclosed.",

@@ -383,7 +383,7 @@ public class BuildingTypes {
          declare(
                BuildingType.builder(createResourceKey("cow_farm"))
                      .isWorksite(true)
-                     .detectionType(BuildingDetectionType.MANUAL_DRAG)
+                     .detectionType(BuildingDetectionType.PEN)
                      .animalFarmMobType(Cow.class)
                      .shouldSlaughterAnimals(true)
                      .createState(CowFarmState::new)
@@ -394,7 +394,7 @@ public class BuildingTypes {
          declare(
                BuildingType.builder(createResourceKey("sheep_farm"))
                      .isWorksite(true)
-                     .detectionType(BuildingDetectionType.MANUAL_DRAG)
+                     .detectionType(BuildingDetectionType.PEN)
                      .animalFarmMobType(Sheep.class)
                      .shouldSlaughterAnimals(true)
                      .createState(SheepFarmState::new)
@@ -405,7 +405,7 @@ public class BuildingTypes {
          declare(
                BuildingType.builder(createResourceKey("pig_farm"))
                      .isWorksite(true)
-                     .detectionType(BuildingDetectionType.MANUAL_DRAG)
+                     .detectionType(BuildingDetectionType.PEN)
                      .animalFarmMobType(Pig.class)
                      .shouldSlaughterAnimals(true)
                      .createState(PigFarmState::new)
@@ -416,7 +416,7 @@ public class BuildingTypes {
          declare(
                BuildingType.builder(createResourceKey("chicken_farm"))
                      .isWorksite(true)
-                     .detectionType(BuildingDetectionType.MANUAL_DRAG)
+                     .detectionType(BuildingDetectionType.PEN)
                      .animalFarmMobType(Chicken.class)
                      .shouldSlaughterAnimals(true)
                      .createState(ChickenFarmState::new)

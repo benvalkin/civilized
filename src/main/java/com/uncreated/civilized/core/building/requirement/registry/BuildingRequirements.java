@@ -193,12 +193,19 @@ public class BuildingRequirements {
                      .add(new SignsPresentRequirement(1, false))
                      .create());
 
-         registerRequirements(
-               registry,
-               BuildingRequirementList.forBuilding(BuildingTypes.COW_FARM, 1)
-                     .add(new SurfaceAreaRequirement(6 * 6, 10 * 10))
-                     .add(new SignsPresentRequirement(1, false))
-                     .create());
+         for (BuildingType animalPen : List.of(
+               BuildingTypes.COW_FARM,
+               BuildingTypes.SHEEP_FARM,
+               BuildingTypes.PIG_FARM,
+               BuildingTypes.CHICKEN_FARM)) {
+            // measured on the rectangle around the pen, fences included, so L-shaped pens need a bit of extra room
+            registerRequirements(
+                  registry,
+                  BuildingRequirementList.forBuilding(animalPen, 1)
+                        .add(new SurfaceAreaRequirement(6 * 6, 12 * 12))
+                        .add(new SignsPresentRequirement(1, false))
+                        .create());
+         }
 
          registerStandardHouse(BuildingTypes.BEEKEEPER_HOUSE, registry, b -> {
          });
@@ -216,6 +223,7 @@ public class BuildingRequirements {
          registerRequirements(
                registry,
                BuildingRequirementList.forBuilding(BuildingTypes.BEE_FARM, 1)
+                     .add(new SurfaceAreaRequirement(3 * 3, 7 * 7))
                      .add(new BeehivesPresentRequirement(1, 4, false))
                      .add(new SignsPresentRequirement(1, false))
                      .create());

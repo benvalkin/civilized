@@ -21,13 +21,33 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class PenDetector extends BoundsDetector {
 
    private static final int PEN_MAX_AREA = 1000;
+   /** How tall a plant the player can click on to start detection, e.g. 2 for tall grass. */
+   private static final int MAX_PLANT_HEIGHT = 2;
 
    @Override
    public BoundsDetectionResult detect(BlockPos start, Level level) {
 
-      Room penSpace = bfsDetectPen(start, level);
+      // need to drop the clicked pos to the ground in case a (tall) grass block was clicked - if we don't, then
+      // clicking on a grass block next to fence may produce the wrong bounds detection results.
+      BlockPos groundBlock = dropToGround(start, level);
+
+      Room penSpace = bfsDetectPen(groundBlock, level);
 
       return new BoundsDetectionResult(new LinkedList<>(List.of(penSpace)), penSpace);
+   }
+
+   /**
+    * Finds the first solid (i.e. can be stood on) ground block below the specified start position. If no viable ground
+    * block exists with {@link MAX_PLANT_HEIGHT} below the specified start block, it is returned as is.
+    */
+   private static BlockPos dropToGround(BlockPos start, Level level) {
+      BlockPos pos = start;
+      for (int i = 0; i <= MAX_PLANT_HEIGHT; i++) {
+         if (standingHeight(level, pos).isPresent())
+            return pos;
+         pos = pos.below();
+      }
+      return start;
    }
 
    protected Room bfsDetectPen(BlockPos start, Level level) {
@@ -161,7 +181,12 @@ public class PenDetector extends BoundsDetector {
       if (isPassable(level, below, belowState))
          return OptionalDouble.empty(); // nothing to stand on
 
+      VoxelShape belowShape = belowState.getCollisionShape(level, below);
+      if (belowShape.isEmpty())
+         return OptionalDouble.empty(); // a block with no collision shape (e.g. an open gate) is not passable but
+                                        // cannot be stood on either
+
       // the top of a fence counts too, at 1.5 above its block. Whether it can be reached is up to MAX_CLIMB_HEIGHT
-      return OptionalDouble.of(below.getY() + belowState.getCollisionShape(level, below).max(Direction.Axis.Y));
+      return OptionalDouble.of(below.getY() + belowShape.max(Direction.Axis.Y));
    }
 }
