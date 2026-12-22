@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:signs",
+    "#minecraft:wool"
+  ],
+  "result": {
+    "count": 1,
+    "id": "civilized:sheep_farm"
+  }
+}

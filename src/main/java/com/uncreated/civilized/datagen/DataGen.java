@@ -15,6 +15,7 @@ public class DataGen {
    public static void gatherData(GatherDataEvent.Client event) {
       event.createProvider(CivilizedItemModelProvider::new);
       event.createProvider(CivilizedDataMapProvider::new);
+      event.createProvider(CivilizedRecipeProvider.Runner::new);
       event.createDatapackRegistryObjects(
             new RegistrySetBuilder().add(MerchantTypes.REGISTRY_KEY, CivilizedMerchantTypeProvider::bootstrap));
    }

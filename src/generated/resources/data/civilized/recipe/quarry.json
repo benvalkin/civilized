@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:signs",
+    "minecraft:cobblestone"
+  ],
+  "result": {
+    "count": 1,
+    "id": "civilized:quarry"
+  }
+}

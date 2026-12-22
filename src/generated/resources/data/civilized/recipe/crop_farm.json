@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:signs",
+    "#minecraft:hoes"
+  ],
+  "result": {
+    "count": 1,
+    "id": "civilized:crop_farm"
+  }
+}
