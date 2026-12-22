@@ -12,6 +12,7 @@ import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.inactive.visitor.ServerRecurringVisitorStore;
 import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
+import com.uncreated.civilized.entity.data.VillagerHunger;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
 
@@ -85,12 +86,13 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
 
    @Override
    public void serverTick(ServerLevel level, long gameTime) {
-      if (isTimeToDepart(level.getDayTime())) {
+      boolean isTooHungryToStay = canDepart() && villager.getHunger().hunger() < VillagerHunger.VERY_HUNGRY_THRESHOLD;
+      if (isTooHungryToStay || isTimeToDepart(level.getDayTime())) {
          // also withdrawn when they check into an inn, so that it can be sent again saying where to find them
          WillingToJoinNotification.withdrawNotification(villager.getInfo());
          willingToJoin = false;
 
-         if (!tryCheckIntoInn(level))
+         if (isTooHungryToStay || !tryCheckIntoInn(level))
             departSettlement(level);
          return;
       }
@@ -150,6 +152,12 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       hospitalityChanged();
    }
 
+   public boolean canBuyFood() {
+      // low tier visitors (e.g. beggars) and non-recruitable visitors (e.g. merchants) cannot buy food
+      ImpressionRequirement tier = villager.getInfo().getNpcRole().recruitTier();
+      return tier == ImpressionRequirement.MID || tier == ImpressionRequirement.HIGH;
+   }
+
    private boolean tryCheckIntoInn(ServerLevel level) {
       boolean alreadyStaying = villager.getInfo().getHomeBuildingId() != null;
       UUID visitingSettlementId = villager.getInfo().getVisitingSettlementId();
@@ -160,8 +168,12 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       return inn.isPresent() && inn.get().tryCheckIn(level, villager);
    }
 
+   private boolean canDepart() {
+      return departAt != NO_DEPARTURE && !departurePaused;
+   }
+
    private boolean isTimeToDepart(long dayTime) {
-      if (departAt == NO_DEPARTURE || departurePaused)
+      if (!canDepart())
          return false;
 
       // the second check catches the clock being set back (e.g. with /time set), which would otherwise leave the

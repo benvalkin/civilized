@@ -83,6 +83,11 @@ public class EatFood extends StatefulBehaviour {
    }
 
    private void tryFetchFood(CivilizedVillager villager) {
+
+      Optional<VisitorBehaviour> visitor = VisitorBehaviour.tryGet(villager);
+      if (visitor.isPresent() && !visitor.get().canBuyFood())
+         return; // some visitors cannot buy food
+
       // visitors eat at the settlement they're visiting
       UUID settlementId = villager.getInfo().getOwnOrHostSettlementId();
       if (settlementId == null)
