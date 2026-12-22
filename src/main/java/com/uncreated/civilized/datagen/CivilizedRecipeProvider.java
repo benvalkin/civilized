@@ -69,8 +69,8 @@ public class CivilizedRecipeProvider extends RecipeProvider {
       buildingDeed(BuildingTypes.LEATHERWORKER_HOUSE, item(Items.LEATHER));
       buildingDeed(BuildingTypes.WEAVER_HOUSE, item(Items.LOOM));
       buildingDeed(BuildingTypes.FLETCHER_HOUSE, item(Items.FLETCHING_TABLE));
-      buildingDeed(BuildingTypes.CARTOGRAPHER_HOUSE, item(Items.CARTOGRAPHY_TABLE));
-      buildingDeed(BuildingTypes.ARTIST_HOUSE, item(Items.PAINTING));
+//      buildingDeed(BuildingTypes.CARTOGRAPHER_HOUSE, item(Items.CARTOGRAPHY_TABLE));
+//      buildingDeed(BuildingTypes.ARTIST_HOUSE, item(Items.PAINTING));
 
       // worksites
       worksiteDeed(BuildingTypes.CROP_FARM, tag(ItemTags.HOES));
