@@ -10,11 +10,9 @@ import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
-import com.uncreated.civilized.core.settlement.festival.Festival;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.BehaviourStates;
 import com.uncreated.civilized.entity.behaviour.VisitBuilding;
-
 import net.minecraft.server.level.ServerLevel;
 
 public class GoToTownSquare extends VisitBuilding {
@@ -32,7 +30,7 @@ public class GoToTownSquare extends VisitBuilding {
    }
 
    public static Optional<Building> findTownSquare(CivilizedVillager villager) {
-      UUID settlementId = Festival.findHostSettlementId(villager.getInfo());
+      UUID settlementId = villager.getInfo().getOwnOrHostSettlementId();
       if (settlementId == null)
          return Optional.empty();
 
