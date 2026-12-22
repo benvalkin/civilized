@@ -9,11 +9,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
-
 import javax.annotation.Nullable;
 
 import org.jetbrains.annotations.NotNull;
-
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
@@ -38,7 +36,6 @@ import com.uncreated.civilized.entity.behaviour.StatefulBehaviour;
 import com.uncreated.civilized.entity.behaviour.StatefulBehaviourControl;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.util.ContainerHelper;
-
 import lombok.Getter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -145,7 +142,10 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
    protected boolean checkExtraStartConditions(ServerLevel level, CivilizedVillager villager) {
 
       VillagerInfo info = villager.getInfo();
-      Optional<LoadedSettlement> loadedSettlement = LoadedSettlements.checkLoaded(info.getSettlementId());
+      // we use the villager's own settlement OR host settlement ID to support visitors running WorkTaskBehaviours
+      // (mainly supported so that they can fetch food from their host settlement's buildings)
+      Optional<LoadedSettlement> loadedSettlement =
+            LoadedSettlements.checkLoaded(villager.getInfo().getOwnOrHostSettlementId());
       if (loadedSettlement.isEmpty()) {
          return false;
       }
@@ -251,7 +251,7 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
    protected void start(ServerLevel level, CivilizedVillager villager, long gameTime) {
       super.start(level, villager, gameTime);
    }
-   
+
    protected void gainWorkXp(CivilizedVillager villager, int xp) {
       if (workBuilding != null)
          villager.getSkillTraining().gainWorkXp(xp, workBuilding.getBuilding());

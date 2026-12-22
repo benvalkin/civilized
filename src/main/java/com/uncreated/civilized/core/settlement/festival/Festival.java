@@ -86,15 +86,9 @@ public final class Festival { // todo: clean up annoying static methods
       return CurrencyItem.amountTranslation(cost(state)).withColor(Colors.COIN);
    }
 
-   public static @Nullable UUID findHostSettlementId(VillagerInfo villager) {
-      if (villager.getSettlementId() != null)
-         return villager.getSettlementId();
-
-      return villager.getVisitingSettlementId();
-   }
 
    public static Phase currentPhaseFor(VillagerInfo villager, SettlementsStore settlements, long dayTime) {
-      UUID settlementId = findHostSettlementId(villager);
+      UUID settlementId = villager.getOwnOrHostSettlementId();
       if (settlementId == null)
          return Phase.NONE;
 

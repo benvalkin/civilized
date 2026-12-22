@@ -4,9 +4,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
-
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
@@ -16,11 +16,12 @@ import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.entity.CivilizedVillager;
+import com.uncreated.civilized.entity.VisitorBehaviour;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.entity.data.mood.VillagerMood;
+import com.uncreated.civilized.item.CurrencyItem;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
-
 import lombok.extern.log4j.Log4j2;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -56,7 +57,7 @@ public class EatFood extends StatefulBehaviour {
                1,
                CivilizedVillager::getLogisticsInventory);
 
-   private static @NotNull Comparator<ItemStack> bestFoodFirst() {
+   public static @NotNull Comparator<ItemStack> bestFoodFirst() {
       return (i1, i2) -> -compareFood(i1, i2);
    }
 
@@ -82,7 +83,12 @@ public class EatFood extends StatefulBehaviour {
    }
 
    private void tryFetchFood(CivilizedVillager villager) {
-      Set<Building> buildings = ServerBuildingsStore.INSTANCE.findForSettlement(villager.getInfo().getSettlementId());
+      // visitors eat at the settlement they're visiting
+      UUID settlementId = villager.getInfo().getOwnOrHostSettlementId();
+      if (settlementId == null)
+         return;
+
+      Set<Building> buildings = ServerBuildingsStore.INSTANCE.findForSettlement(settlementId);
 
       List<LoadedBuilding> foodSources =
             buildings.stream()
@@ -119,8 +125,10 @@ public class EatFood extends StatefulBehaviour {
       getStateMachine().queueActionOnce(this.getState());
    }
 
-   private static boolean isViableFood(ItemStack i) {
-      return i.is(Tags.Items.FOODS) && !i.is(Tags.Items.FOODS_RAW_FISH) && !i.is(Tags.Items.FOODS_RAW_MEAT);
+   public static boolean isViableFood(ItemStack itemStack) {
+      // some items tagged as food can't be eaten from the hand, e.g. cake
+      return itemStack.has(DataComponents.FOOD) && itemStack.is(Tags.Items.FOODS)
+            && !itemStack.is(Tags.Items.FOODS_RAW_FISH) && !itemStack.is(Tags.Items.FOODS_RAW_MEAT);
    }
 
    private static int findSlotOfMostSatiatingFood(SimpleContainer inventory) {
@@ -243,7 +251,22 @@ public class EatFood extends StatefulBehaviour {
       if (foodProperties != null) {
          villager.getHunger().eat(foodProperties);
          rememberMeal(villager.getMood(), foodProperties);
+
+         boolean isVisitor = VisitorBehaviour.tryGet(villager).isPresent();
+         if (isVisitor)
+            payForMeal(level, villager, foodProperties);
       }
+   }
+
+   private void payForMeal(ServerLevel level, CivilizedVillager villager, FoodProperties foodProperties) {
+      Optional<LoadedBuilding> enclosingBuilding =
+            ServerBuildingsStore.INSTANCE.findEnclosingBuilding(villager.getOnPos(), level)
+                  .flatMap(LoadedBuildings::checkLoaded);
+      if (enclosingBuilding.isEmpty())
+         return;
+
+      int foodCurrencyCost = Math.round((foodProperties.nutrition() + foodProperties.saturation()) / 4f);
+      CurrencyItem.credit(enclosingBuilding.get().chests(), foodCurrencyCost);
    }
 
    private void rememberMeal(VillagerMood mood, FoodProperties food) {

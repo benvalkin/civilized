@@ -397,6 +397,13 @@ public class VillagerInfo {
             .translatable("villager.social_class.default." + socialClass + "." + gender.toString().toLowerCase());
    }
 
+   public @Nullable UUID getOwnOrHostSettlementId() {
+      if (getSettlementId() != null)
+         return getSettlementId();
+
+      return getVisitingSettlementId();
+   }
+
    public static List<String> PLACEHOLDER_FIRST_NAMES_MALE =
          List.of(
                "James",

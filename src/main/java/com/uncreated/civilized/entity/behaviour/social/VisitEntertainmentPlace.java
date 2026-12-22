@@ -12,7 +12,6 @@ import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
-import com.uncreated.civilized.core.settlement.festival.Festival;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -21,7 +20,6 @@ import com.uncreated.civilized.entity.behaviour.VisitBuilding;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.entity.data.mood.VillagerMood;
 import com.uncreated.civilized.entity.equipment.VillagerEquipment;
-
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.ShufflingList;
 import net.minecraft.world.phys.AABB;
@@ -62,7 +60,7 @@ public class VisitEntertainmentPlace extends VisitBuilding {
    @Override
    protected List<Building> chooseBuildings(ServerLevel level, CivilizedVillager villager) {
       // visitors don't belong to a settlement, but can still visit the one they're staying at
-      UUID settlementId = Festival.findHostSettlementId(villager.getInfo());
+      UUID settlementId = villager.getInfo().getOwnOrHostSettlementId();
       if (settlementId == null)
          return List.of();
 
