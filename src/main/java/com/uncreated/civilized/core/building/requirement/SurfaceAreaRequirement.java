@@ -95,8 +95,7 @@ public class SurfaceAreaRequirement implements IBuildingRequirement {
                "menu.building.management.requirements.surface_area.early_validation_message.too_small",
                buildingType.translation(),
                Component.literal("%1$sx%1$s".formatted(decimalFormatter.format(minAreaSqr)))
-                     .withColor(Colors.VALIDATION_PARTIAL_SUCCESS),
-               SurfaceAreaRequirement.this.minArea);
+                     .withColor(Colors.VALIDATION_PARTIAL_SUCCESS));
       }
 
       public MutableComponent getTooLargeMessage(BuildingType buildingType) {
@@ -105,8 +104,7 @@ public class SurfaceAreaRequirement implements IBuildingRequirement {
                "menu.building.management.requirements.surface_area.early_validation_message.too_large",
                buildingType.translation(),
                Component.literal("%1$sx%1$s".formatted(decimalFormatter.format(maxAreaSqr)))
-                     .withColor(Colors.VALIDATION_PARTIAL_SUCCESS),
-               SurfaceAreaRequirement.this.minArea);
+                     .withColor(Colors.VALIDATION_PARTIAL_SUCCESS));
       }
 
       @Override
