@@ -70,8 +70,8 @@ public class SurfaceAreaRequirement implements IBuildingRequirement {
          return Component
                .translatable(
                      "menu.building.management.requirements.surface_area.description",
-                     "%.1s²".formatted(decimalFormatter.format(minAreaSqr)),
-                     "%.1s²".formatted(decimalFormatter.format(maxAreaSqr)),
+                       "%1$sx%1$s".formatted(decimalFormatter.format(minAreaSqr)),
+                       "%1$sx%1$s".formatted(decimalFormatter.format(maxAreaSqr)),
                      SurfaceAreaRequirement.this.minArea)
                .withColor(Colors.MENU_TEXT_DARK);
       }

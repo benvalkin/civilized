@@ -205,7 +205,7 @@
   "menu.building.management.requirements.none": "None",
   "menu.building.management.requirements.space.description": "Space: %s/%s",
   "menu.building.management.requirements.space.tooltip": "This building level needs at least %s roof blocks with enough space to move around inside.",
-  "menu.building.management.requirements.surface_area.description": "Surface Area: %s - %s",
+  "menu.building.management.requirements.surface_area.description": "Area: %s - %s",
   "menu.building.management.requirements.surface_area.tooltip": "This building requires bounds of at least %s blocks and at most %s blocks. Currently, it has an equivalent surface area of %s blocks.",
   "menu.building.management.requirements.surface_area.early_validation_message.too_small": "Area too small. Minimum %s area: %s blocks.",
   "menu.building.management.requirements.surface_area.early_validation_message.too_large": "Area too large. Maximum %s area: %s blocks.",

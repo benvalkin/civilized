@@ -9,8 +9,10 @@ import javax.annotation.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.requirement.SurfaceAreaRequirement;
+import com.uncreated.civilized.core.building.requirement.registry.BuildingRequirements;
 import com.uncreated.civilized.item.BuildingDeedItem;
 import com.uncreated.civilized.item.events.EquipmentChange;
 import com.uncreated.civilized.item.events.PlayerChangedEquipment;
@@ -71,11 +73,7 @@ public final class BuildingBoundsDragTool {
     * Handles the player right-clicking while dragging bounds: first click places first corner, second places second
     * corner other, third click confirms bounds placement if clicked pos is inside the box. Shift + Right-click cancels.
     */
-   public static InteractionResult handleUse(
-         Player player,
-         Level level,
-         @Nullable SurfaceAreaRequirement surfaceAreaRequirement,
-         IBoundsDragListener listener) {
+   public static InteractionResult handleUse(Player player, Level level, IBoundsDragListener listener) {
       HitResult hitResult = Minecraft.getInstance().hitResult;
       @Nullable
       BlockPos clickedBlockPos = null;
@@ -107,7 +105,7 @@ public final class BuildingBoundsDragTool {
          return InteractionResult.PASS;
 
       if (!isBusyDragging()) {
-         startDraggingBounds(clickedAir, surfaceAreaRequirement);
+         startDraggingBounds(clickedAir);
          player.displayClientMessage(
                Component.translatable("message.building.placement.help.placed_origin")
                      .withColor(Colors.VALIDATION_PARTIAL_SUCCESS),
@@ -126,11 +124,10 @@ public final class BuildingBoundsDragTool {
       return InteractionResult.PASS;
    }
 
-   public static void startDraggingBounds(BlockPos origin, @Nullable SurfaceAreaRequirement surfaceAreaRequirement) {
+   public static void startDraggingBounds(BlockPos origin) {
       BuildingBoundsDragTool.origin = adjustOrigin(origin);
       BuildingBoundsDragTool.candidateDestination = null;
       BuildingBoundsDragTool.finalDestination = null;
-      BuildingBoundsDragTool.surfaceAreaRequirement = surfaceAreaRequirement;
    }
 
    public static void completeDragging(BlockPos destination) {
@@ -145,6 +142,7 @@ public final class BuildingBoundsDragTool {
       player = Minecraft.getInstance().player;
       showDraggedBounds = false;
       currentItem = null;
+      surfaceAreaRequirement = null;
 
       if (origin == null || finalDestination == null)
          return;
@@ -153,13 +151,18 @@ public final class BuildingBoundsDragTool {
       origin = null;
       candidateDestination = null;
       finalDestination = null;
-      surfaceAreaRequirement = null;
    }
 
    public static void loadAndShowDraggedBounds(ItemStack buildingDeed) {
       player = Minecraft.getInstance().player;
       showDraggedBounds = true;
       currentItem = buildingDeed;
+
+      if (buildingDeed.getItem() instanceof BuildingDeedItem deedItem)
+         surfaceAreaRequirement =
+               BuildingRequirements
+                     .checkSurfaceAreaRequirement(deedItem.getBuildingType(), Building.FIRST_UPGRADE_LEVEL)
+                     .orElse(null);
 
       @Nullable
       SavedDraggedBounds saved = savedDraggedBounds.remove(buildingDeed);

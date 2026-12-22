@@ -1,14 +1,10 @@
 package com.uncreated.civilized.client;
 
-import javax.annotation.Nullable;
-
 import com.uncreated.civilized.client.renderer.BuildingBoundsDragTool;
 import com.uncreated.civilized.client.renderer.BuildingDetectionTool;
 import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.placement.BuildingPlacement;
-import com.uncreated.civilized.core.building.requirement.SurfaceAreaRequirement;
-import com.uncreated.civilized.core.building.requirement.registry.BuildingRequirements;
 import com.uncreated.civilized.networking.packets.RequestEstablishBuilding;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionResult;
@@ -34,11 +30,7 @@ public final class BuildingDeedClientHandler {
       if (buildingType.detectionType().autoDetected())
          return BuildingDetectionTool.handleUse(player, buildingType);
 
-      @Nullable
-      SurfaceAreaRequirement surfaceAreaRequirement =
-            BuildingRequirements.checkSurfaceAreaRequirement(buildingType, 1).orElse(null);
-
-      return BuildingBoundsDragTool.handleUse(player, level, surfaceAreaRequirement, new BuildingBoundsDragTool.IBoundsDragListener() {
+      return BuildingBoundsDragTool.handleUse(player, level, new BuildingBoundsDragTool.IBoundsDragListener() {
          @Override
          public void onSecondCornerPlaced(BuildingBounds bounds) {
             PacketDistributor.sendToServer(
