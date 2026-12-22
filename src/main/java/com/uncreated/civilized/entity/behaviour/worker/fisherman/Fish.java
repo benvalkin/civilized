@@ -6,6 +6,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 
 import com.google.common.collect.Lists;
+import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
@@ -45,6 +46,8 @@ public class Fish extends WorkTaskBehaviour {
    private static final int ORDER_EXPIRY_TICKS = 12000;
    /** How far the villager will cast its line from wherever it is standing. */
    private static final int CAST_RANGE = 8;
+   /** How far outside the fishing spot to look for the shore, if the fishing spot itself is all open water. */
+   private static final int SHORE_SEARCH_DISTANCE = 6;
 
    /** Shortest and longest wait between casting the line and catching something. Faster at higher skill. */
    private int minCatchTicks;
@@ -69,7 +72,7 @@ public class Fish extends WorkTaskBehaviour {
          return false;
 
       // the line needs somewhere to land, even though the building requirements already asked for a body of water
-      List<BlockPos> waterBlocks = findWaterSurfaceBlocks(level);
+      List<BlockPos> waterBlocks = findWaterSurfaceBlocks(level, getWorksite().getBuilding().getBounds());
       if (waterBlocks.isEmpty())
          return false;
 
@@ -96,7 +99,10 @@ public class Fish extends WorkTaskBehaviour {
       resolveMissingItemNotification();
 
       // fishing from dry land looks a lot better than wading in, but a spot that is all water still gets fished from
-      fishingStand = findFishingStand(level, villager, waterBlocks).orElse(getWorksite().getBuilding().getBlockPos());
+      fishingStand =
+            findFishingStand(level, villager, waterBlocks)
+                  .or(() -> findFishingStand(level, villager, findWaterSurfaceBlocks(level, boundsWithNearbyShore())))
+                  .orElse(getWorksite().getBuilding().getBlockPos());
 
       return true;
    }
@@ -154,7 +160,7 @@ public class Fish extends WorkTaskBehaviour {
    }
 
    private void castLine(ServerLevel level, CivilizedVillager villager, long tickTime) {
-      List<BlockPos> waterBlocks = findWaterSurfaceBlocks(level);
+      List<BlockPos> waterBlocks = findWaterSurfaceBlocks(level, getWorksite().getBuilding().getBounds());
       if (waterBlocks.isEmpty()) {
          doStop(level, villager, tickTime);
          return;
@@ -200,10 +206,18 @@ public class Fish extends WorkTaskBehaviour {
       level.playSound(null, castTarget, SoundEvents.FISHING_BOBBER_RETRIEVE, villager.getSoundSource(), 1.0F, 1.0F);
    }
 
-   private List<BlockPos> findWaterSurfaceBlocks(ServerLevel level) {
+   private BuildingBounds boundsWithNearbyShore() {
+      BuildingBounds bounds = getWorksite().getBuilding().getBounds();
+      return new BuildingBounds(
+            bounds.getCenter(),
+            bounds.getLowerCorner().offset(-SHORE_SEARCH_DISTANCE, 0, -SHORE_SEARCH_DISTANCE),
+            bounds.getUpperCorner().offset(SHORE_SEARCH_DISTANCE, 0, SHORE_SEARCH_DISTANCE));
+   }
+
+   private List<BlockPos> findWaterSurfaceBlocks(ServerLevel level, BuildingBounds bounds) {
       List<BlockPos> waterBlocks = Lists.newArrayList();
 
-      getWorksite().getBuilding().getBounds().traverseBlocksWithin(traversal -> {
+      bounds.traverseBlocksWithin(traversal -> {
          BlockPos pos = traversal.getCurrentBlockPos();
          if (isWaterSurface(level, pos))
             waterBlocks.add(pos.immutable());

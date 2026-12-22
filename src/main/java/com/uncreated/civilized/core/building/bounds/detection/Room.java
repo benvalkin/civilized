@@ -25,6 +25,7 @@ public final class Room {
    private boolean enclosed;
    private boolean originObstructed;
    private boolean tooLarge;
+   private boolean tooSmall;
    private Set<BlockPos> passableBlocks;
    private Set<RoomDoor> doors;
    private Set<BlockPos> validFloorBlocks;
@@ -39,6 +40,7 @@ public final class Room {
       this.enclosed = true;
       this.originObstructed = false;
       this.tooLarge = false;
+      this.tooSmall = false;
       this.passableBlocks = new LinkedHashSet<>();
       this.doors = new LinkedHashSet<>();
       this.validFloorBlocks = new LinkedHashSet<>();

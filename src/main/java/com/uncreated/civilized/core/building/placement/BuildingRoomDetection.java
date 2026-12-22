@@ -11,6 +11,7 @@ import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.bounds.detection.BoundsDetectionResult;
 import com.uncreated.civilized.core.building.bounds.detection.BuildingDetectionType;
 import com.uncreated.civilized.core.building.bounds.detection.Room;
+import com.uncreated.civilized.core.building.bounds.detection.WaterDetector;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.core.BlockPos;
@@ -91,6 +92,14 @@ public final class BuildingRoomDetection {
 
    private static Result detectWater(BoundsDetectionResult result) {
       Room water = result.mainRoom();
+
+      if (water.tooSmall())
+         return reject(
+               "message.building.placement.detection.water.too_small",
+               null,
+               WaterDetector.WATER_PATCH_SIZE,
+               WaterDetector.WATER_PATCH_SIZE,
+               WaterDetector.WATER_PATCH_DEPTH);
 
       if (water.passableBlocks().isEmpty())
          return reject("message.building.placement.detection.water.not_found", null);

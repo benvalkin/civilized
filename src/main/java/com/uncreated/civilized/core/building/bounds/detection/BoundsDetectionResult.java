@@ -14,12 +14,19 @@ import net.minecraft.core.BlockPos;
 public class BoundsDetectionResult {
    private final List<Room> rooms;
    private final Room mainRoom;
+   /** How far the bounds go past the rooms' passable blocks, to include the walls, floor and roof around them. */
+   private final int wallThickness;
 
    boolean anyEnclosed;
 
    public BoundsDetectionResult(List<Room> rooms, Room mainRoom) {
+      this(rooms, mainRoom, 1);
+   }
+
+   public BoundsDetectionResult(List<Room> rooms, Room mainRoom, int wallThickness) {
       this.rooms = rooms;
       this.mainRoom = mainRoom;
+      this.wallThickness = wallThickness;
    }
 
    public List<Room> enclosedRooms() {
@@ -49,7 +56,7 @@ public class BoundsDetectionResult {
 
       return new BuildingBounds(
             mainRoom.origin(),
-            new BlockPos(minX - 1, minY - 1, minZ - 1),
-            new BlockPos(maxX + 1, maxY + 1, maxZ + 1));
+            new BlockPos(minX - wallThickness, minY - wallThickness, minZ - wallThickness),
+            new BlockPos(maxX + wallThickness, maxY + wallThickness, maxZ + wallThickness));
    }
 }

@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.BuildingTypes;
+import com.uncreated.civilized.core.building.bounds.detection.WaterDetector;
 import com.uncreated.civilized.core.building.requirement.CurrencyRequirement;
 import com.uncreated.civilized.core.building.requirement.EnclosedRoomRequirement;
 import com.uncreated.civilized.core.building.requirement.FishingSiteWaterRequirement;
@@ -216,7 +217,10 @@ public class BuildingRequirements {
          registerRequirements(
                registry,
                BuildingRequirementList.forBuilding(BuildingTypes.FISHING_SPOT, 1)
-                     .add(new FishingSiteWaterRequirement(5, 5, 4))
+                     .add(new FishingSiteWaterRequirement(
+                                 WaterDetector.WATER_PATCH_SIZE,
+                                 WaterDetector.WATER_PATCH_SIZE,
+                                 WaterDetector.WATER_PATCH_DEPTH))
                      .add(new SignsPresentRequirement(1, false))
                      .create());
 

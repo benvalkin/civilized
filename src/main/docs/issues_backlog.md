@@ -4,10 +4,6 @@
    * Perhaps they can buy food from food vendors? This relies on food vendors retaining some food, which they do not
      currently. Maybe they can purchase food from the storehouse?
 4. Traders need to be able to buy and sell more items, especially the type of items that the village produces
-6. Building bounds for remaining worksites (mine, quarry, fishing site, crop farm)
-   * It would make sense for these worksites to have fixed bounds. We need to think about the best way to support
-     possibly auto-calculated bounds for Fishing Sites, Mines, and Crop Farms. Possibly we can still use the enclosed
-     pen check (not for Fishing Sites)?
 8. Merge in soldier patrols from the separate git branch
 
 ### Medium Priority
