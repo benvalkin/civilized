@@ -1,18 +1,23 @@
 package com.uncreated.civilized.core.building.requirement;
 
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
+
+import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.ui.style.Colors;
-
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.phys.AABB;
 
 public class SurfaceAreaRequirement implements IBuildingRequirement {
 
-   public static final double VALID_WALL_HEIGHT = 3;
-   public static final float PERCENTAGE_VALID_SOLID_WALL = 0.6f;
-   private final int requiredArea;
+   private final int minArea;
+   private final int maxArea;
 
-   public SurfaceAreaRequirement(int requiredArea) {
-      this.requiredArea = requiredArea;
+   public SurfaceAreaRequirement(int minArea, int maxArea) {
+      this.minArea = minArea;
+      this.maxArea = maxArea;
    }
 
    @Override
@@ -26,46 +31,92 @@ public class SurfaceAreaRequirement implements IBuildingRequirement {
    }
 
    public Result getResult(BuildingBounds bounds) {
+      return getResult(bounds.getEncapsulatingAABB());
+   }
 
-      int x1 = bounds.getUpperCorner().getX();
-      int x2 = bounds.getLowerCorner().getX();
-      int z1 = bounds.getUpperCorner().getZ();
-      int z2 = bounds.getLowerCorner().getZ();
-
-      // add 1 to each rectangle side because bounds include both corners. Measuring sides by subtracting coordinates
-      // misses one block that's actually still in the bounds
-      int area = (x1 - x2 + 1) * (z1 - z2 + 1);
-      return new Result(area, requiredArea);
+   public Result getResult(AABB bounds) {
+      double area = bounds.getXsize() * bounds.getZsize();
+      return new Result(area, minArea, maxArea);
    }
 
    public class Result implements IBuildingRequirementResult {
-      private final int actualArea;
-      private final int allowedArea;
+      private final double actualArea;
+      private final int minArea;
+      private final int maxArea;
 
-      private Result(int actualArea, int allowedFaults) {
+      private Result(double actualArea, int minArea, int maxArea) {
          this.actualArea = actualArea;
-         this.allowedArea = allowedFaults;
+         this.minArea = minArea;
+         this.maxArea = maxArea;
       }
 
       @Override
       public boolean isSatisfied() {
-         return actualArea >= allowedArea;
+         return actualArea >= minArea && actualArea <= maxArea;
+      }
+
+      public boolean tooSmall() {
+         return actualArea < minArea;
+      }
+
+      public boolean tooLarge() {
+         return actualArea > maxArea;
       }
 
       @Override
       public Component getDescription() {
-         int numberToDisplay = Math.clamp(actualArea, 0, requiredArea);
+         double minAreaSqr = Math.sqrt(minArea);
+         double maxAreaSqr = Math.sqrt(maxArea);
          return Component
                .translatable(
                      "menu.building.management.requirements.surface_area.description",
-                     numberToDisplay,
-                     requiredArea)
+                     "%.1s²".formatted(decimalFormatter.format(minAreaSqr)),
+                     "%.1s²".formatted(decimalFormatter.format(maxAreaSqr)),
+                     SurfaceAreaRequirement.this.minArea)
                .withColor(Colors.MENU_TEXT_DARK);
       }
 
       @Override
       public Component getTooltipDescription() {
-         return Component.translatable("menu.building.management.requirements.surface_area.tooltip", requiredArea);
+         double minAreaSqr = Math.sqrt(minArea);
+         double maxAreaSqr = Math.sqrt(maxArea);
+         double actualAreaSqr = Math.sqrt(actualArea);
+         return Component.translatable(
+               "menu.building.management.requirements.surface_area.tooltip",
+               "%1$sx%1$s".formatted(decimalFormatter.format(minAreaSqr)),
+               "%1$sx%1$s".formatted(decimalFormatter.format(maxAreaSqr)),
+               "%1$sx%1$s".formatted(decimalFormatter.format(actualAreaSqr)),
+               SurfaceAreaRequirement.this.minArea);
+      }
+
+      public MutableComponent getTooSmallMessage(BuildingType buildingType) {
+         double minAreaSqr = Math.sqrt(minArea);
+         return Component.translatable(
+               "menu.building.management.requirements.surface_area.early_validation_message.too_small",
+               buildingType.translation(),
+               Component.literal("%1$sx%1$s".formatted(decimalFormatter.format(minAreaSqr)))
+                     .withColor(Colors.VALIDATION_PARTIAL_SUCCESS),
+               SurfaceAreaRequirement.this.minArea);
+      }
+
+      public MutableComponent getTooLargeMessage(BuildingType buildingType) {
+         double maxAreaSqr = Math.sqrt(maxArea);
+         return Component.translatable(
+               "menu.building.management.requirements.surface_area.early_validation_message.too_large",
+               buildingType.translation(),
+               Component.literal("%1$sx%1$s".formatted(decimalFormatter.format(maxAreaSqr)))
+                     .withColor(Colors.VALIDATION_PARTIAL_SUCCESS),
+               SurfaceAreaRequirement.this.minArea);
+      }
+
+      @Override
+      public boolean hideIfSatisfied() {
+         return true;
+      }
+
+      private static final DecimalFormat decimalFormatter = new DecimalFormat("#.#");
+      static {
+         decimalFormatter.setRoundingMode(RoundingMode.HALF_UP); // Standard rounding (e.g., 2.35 -> 2.4)
       }
    }
 }

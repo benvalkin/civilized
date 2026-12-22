@@ -3,7 +3,6 @@ package com.uncreated.civilized.core.building.placement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
 import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.building.Building;
@@ -12,6 +11,8 @@ import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.bounds.detection.Room;
+import com.uncreated.civilized.core.building.requirement.SurfaceAreaRequirement;
+import com.uncreated.civilized.core.building.requirement.registry.BuildingRequirements;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.settlement.SettlementBounds;
@@ -19,7 +20,6 @@ import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermis
 import com.uncreated.civilized.core.settlement.util.SettlementUtil;
 import com.uncreated.civilized.item.BuildingDeedItem;
 import com.uncreated.civilized.ui.style.Colors;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -86,6 +86,18 @@ public class ServerPlacementChecks {
          }
          }
       }
+      }
+
+      // validate the surface area requirement early
+      Optional<SurfaceAreaRequirement> surfaceAreaRequirement =
+            BuildingRequirements.checkSurfaceAreaRequirement(buildingType, 1);
+      if (surfaceAreaRequirement.isPresent()) {
+         SurfaceAreaRequirement.Result surfaceAreaResult = surfaceAreaRequirement.get().getResult(bounds);
+         if (surfaceAreaResult.tooSmall()) {
+            return failure(surfaceAreaResult.getTooSmallMessage(buildingType).withColor(Colors.VALIDATION_ERROR));
+         } else if (surfaceAreaResult.tooLarge()) {
+            return failure(surfaceAreaResult.getTooLargeMessage(buildingType).withColor(Colors.VALIDATION_ERROR));
+         }
       }
 
       Optional<PlacementResult.Failure> boundsFailure = checkBounds(level, bounds, null);
@@ -256,7 +268,10 @@ public class ServerPlacementChecks {
    }
 
    private static PlacementResult.Failure failure(String translationKey, Object... args) {
-      return new PlacementResult.Failure(
-            Component.translatable(translationKey, args).withColor(Colors.VALIDATION_ERROR));
+      return failure(Component.translatable(translationKey, args).withColor(Colors.VALIDATION_ERROR));
+   }
+
+   private static PlacementResult.Failure failure(Component component) {
+      return new PlacementResult.Failure(component);
    }
 }

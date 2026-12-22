@@ -5,17 +5,16 @@ import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-
 import javax.annotation.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
+import com.uncreated.civilized.core.building.requirement.SurfaceAreaRequirement;
 import com.uncreated.civilized.item.BuildingDeedItem;
 import com.uncreated.civilized.item.events.EquipmentChange;
 import com.uncreated.civilized.item.events.PlayerChangedEquipment;
 import com.uncreated.civilized.ui.style.Colors;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -42,10 +41,13 @@ public final class BuildingBoundsDragTool {
 
    public static final int DRAG_LOWER_BOUND = 4;
    public static final int DRAG_HEIGHT_BOUND = 14;
+   public static final int BOX_COLOR_VALID = 0x69cfff;
+   public static final int BOX_COLOR_INVALID = Colors.VALIDATION_ERROR;
    private static @Nullable ItemStack currentItem;
    private static @Nullable BlockPos origin;
    private static @Nullable BlockPos candidateDestination;
    private static @Nullable BlockPos finalDestination;
+   private static @Nullable SurfaceAreaRequirement surfaceAreaRequirement;
    private static @Nullable Player player;
 
    private static boolean showDraggedBounds;
@@ -69,7 +71,11 @@ public final class BuildingBoundsDragTool {
     * Handles the player right-clicking while dragging bounds: first click places first corner, second places second
     * corner other, third click confirms bounds placement if clicked pos is inside the box. Shift + Right-click cancels.
     */
-   public static InteractionResult handleUse(Player player, Level level, IBoundsDragListener listener) {
+   public static InteractionResult handleUse(
+         Player player,
+         Level level,
+         @Nullable SurfaceAreaRequirement surfaceAreaRequirement,
+         IBoundsDragListener listener) {
       HitResult hitResult = Minecraft.getInstance().hitResult;
       @Nullable
       BlockPos clickedBlockPos = null;
@@ -101,7 +107,7 @@ public final class BuildingBoundsDragTool {
          return InteractionResult.PASS;
 
       if (!isBusyDragging()) {
-         startDraggingBounds(clickedAir);
+         startDraggingBounds(clickedAir, surfaceAreaRequirement);
          player.displayClientMessage(
                Component.translatable("message.building.placement.help.placed_origin")
                      .withColor(Colors.VALIDATION_PARTIAL_SUCCESS),
@@ -120,10 +126,11 @@ public final class BuildingBoundsDragTool {
       return InteractionResult.PASS;
    }
 
-   public static void startDraggingBounds(BlockPos origin) {
+   public static void startDraggingBounds(BlockPos origin, @Nullable SurfaceAreaRequirement surfaceAreaRequirement) {
       BuildingBoundsDragTool.origin = adjustOrigin(origin);
       BuildingBoundsDragTool.candidateDestination = null;
       BuildingBoundsDragTool.finalDestination = null;
+      BuildingBoundsDragTool.surfaceAreaRequirement = surfaceAreaRequirement;
    }
 
    public static void completeDragging(BlockPos destination) {
@@ -146,6 +153,7 @@ public final class BuildingBoundsDragTool {
       origin = null;
       candidateDestination = null;
       finalDestination = null;
+      surfaceAreaRequirement = null;
    }
 
    public static void loadAndShowDraggedBounds(ItemStack buildingDeed) {
@@ -276,7 +284,14 @@ public final class BuildingBoundsDragTool {
          Vec3 camera = event.getCamera().getPosition();
          VertexConsumer consumer = Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(RenderType.lines());
 
-         drawRenderBoundingBox(poseStack, consumer, camera, origin, destination);
+         AABB aabb = AABB.encapsulatingFullBlocks(origin, destination);
+         int color;
+         if (surfaceAreaRequirement != null && !surfaceAreaRequirement.getResult(aabb).isSatisfied())
+            color = BOX_COLOR_INVALID;
+         else
+            color = BOX_COLOR_VALID;
+
+         drawRenderBoundingBox(poseStack, consumer, camera, origin, destination, color);
       }
    }
 
@@ -300,7 +315,11 @@ public final class BuildingBoundsDragTool {
          VertexConsumer consumer,
          Vec3 camera,
          BlockPos pos1,
-         BlockPos pos2) {
-      BuildingBoundsVisualizer.drawBox(poseStack, consumer, camera, pos1, pos2, 0.67F, 0.85F, 0.96F);
+         BlockPos pos2,
+         int hexColor) {
+      float r = ((hexColor >> 16) & 0xFF) / 255.0f;
+      float g = ((hexColor >> 8) & 0xFF) / 255.0f;
+      float b = (hexColor & 0xFF) / 255.0f;
+      BuildingBoundsVisualizer.drawBox(poseStack, consumer, camera, pos1, pos2, r, g, b);
    }
 }

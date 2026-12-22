@@ -13,6 +13,7 @@ import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.requirement.CurrencyRequirement;
 import com.uncreated.civilized.core.building.requirement.EnclosedRoomRequirement;
 import com.uncreated.civilized.core.building.requirement.FishingSiteWaterRequirement;
+import com.uncreated.civilized.core.building.requirement.IBuildingRequirement;
 import com.uncreated.civilized.core.building.requirement.PopulationRequirement;
 import com.uncreated.civilized.core.building.requirement.SpaceRequirement;
 import com.uncreated.civilized.core.building.requirement.SurfaceAreaRequirement;
@@ -25,7 +26,6 @@ import com.uncreated.civilized.core.building.requirement.blockcount.specific.Cra
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.FurnacesPresentRequirement;
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.SignsPresentRequirement;
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.SmokersPresentRequirement;
-
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -93,7 +93,7 @@ public class BuildingRequirements {
          registerRequirements(
                registry,
                BuildingRequirementList.forBuilding(BuildingTypes.TOWN_SQUARE, 1)
-                     .add(new SurfaceAreaRequirement(64))
+                     .add(new SurfaceAreaRequirement(16 * 16, 32 * 32))
                      .add(new SignsPresentRequirement(1, false))
                      .create());
 
@@ -182,21 +182,21 @@ public class BuildingRequirements {
          registerRequirements(
                registry,
                BuildingRequirementList.forBuilding(BuildingTypes.CROP_FARM, 1)
-                     .add(new SurfaceAreaRequirement(40))
+                     .add(new SurfaceAreaRequirement(6 * 6, 10 * 10))
                      .add(new SignsPresentRequirement(1, false))
                      .create());
 
          registerRequirements(
                registry,
                BuildingRequirementList.forBuilding(BuildingTypes.GROVE, 1)
-                     .add(new SurfaceAreaRequirement(80))
+                     .add(new SurfaceAreaRequirement(6 * 6, 10 * 10))
                      .add(new SignsPresentRequirement(1, false))
                      .create());
 
          registerRequirements(
                registry,
                BuildingRequirementList.forBuilding(BuildingTypes.COW_FARM, 1)
-                     .add(new SurfaceAreaRequirement(64))
+                     .add(new SurfaceAreaRequirement(6 * 6, 10 * 10))
                      .add(new SignsPresentRequirement(1, false))
                      .create());
 
@@ -223,14 +223,14 @@ public class BuildingRequirements {
          registerRequirements(
                registry,
                BuildingRequirementList.forBuilding(BuildingTypes.MINE, 1)
-                     .add(new SurfaceAreaRequirement(9))
+                     .add(new SurfaceAreaRequirement(6 * 6, 8 * 8))
                      .add(new SignsPresentRequirement(1, false))
                      .create());
 
          registerRequirements(
                registry,
                BuildingRequirementList.forBuilding(BuildingTypes.QUARRY, 1)
-                     .add(new SurfaceAreaRequirement(9))
+                     .add(new SurfaceAreaRequirement(6 * 6, 8 * 8))
                      .add(new SignsPresentRequirement(1, false))
                      .create());
       });
@@ -396,5 +396,22 @@ public class BuildingRequirements {
    public static BuildingRequirementList getBuildingRequirements(BuildingType buildingType, int upgradeLevel) {
       return find(buildingType, upgradeLevel)
             .orElseGet(() -> BuildingRequirementList.forBuilding(buildingType, upgradeLevel, null).create());
+   }
+
+   public static Optional<SurfaceAreaRequirement> checkSurfaceAreaRequirement(
+         BuildingType buildingType,
+         int buildingLevel) {
+
+      Optional<BuildingRequirementList> requirements = BuildingRequirements.find(buildingType, buildingLevel);
+      if (requirements.isEmpty())
+         return Optional.empty();
+
+      for (IBuildingRequirement requirement : requirements.get()) {
+         if (requirement instanceof SurfaceAreaRequirement surfaceAreaRequirement) {
+            return Optional.of(surfaceAreaRequirement);
+         }
+      }
+
+      return Optional.empty();
    }
 }
