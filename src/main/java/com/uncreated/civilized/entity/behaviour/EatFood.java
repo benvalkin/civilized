@@ -157,6 +157,13 @@ public class EatFood extends StatefulBehaviour {
       if (food1 == null && food2 == null)
          return 0; // both items are not food - don't bother with extra checks
 
+      // foods that are also drinks (e.g. honey bottles) are less preferred over other regular food items - this is
+      // mostly to stop villagers eating raw honey if they have other options
+      if (item1.is(Tags.Items.DRINKS) && !item2.is(Tags.Items.DRINKS))
+         return -1;
+      else if (!item1.is(Tags.Items.DRINKS) && item2.is(Tags.Items.DRINKS))
+         return 1;
+
       int nutrition1 = food1 != null ? food1.nutrition() : -1;
       int nutrition2 = food2 != null ? food2.nutrition() : -1;
 
