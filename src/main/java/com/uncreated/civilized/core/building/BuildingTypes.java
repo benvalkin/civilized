@@ -436,7 +436,7 @@ public class BuildingTypes {
          declare(
                BuildingType.builder(createResourceKey("fishing_spot"))
                      .isWorksite(true)
-                     .detectionType(BuildingDetectionType.MANUAL_DRAG)
+                     .detectionType(BuildingDetectionType.WATER)
                      .occupation(() -> VillagerOccupations.FISHERMAN)
                      .build());
    public static BuildingType MINE =

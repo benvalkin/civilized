@@ -38,6 +38,7 @@ public final class BuildingRoomDetection {
       return switch (detectionType) {
       case ROOMS -> detectRooms(buildingType, result);
       case PEN -> detectPen(result);
+      case WATER -> detectWater(result);
       case MANUAL_DRAG ->
          throw new IllegalArgumentException(buildingType + " does not support automatic bounds detection.");
       };
@@ -86,6 +87,15 @@ public final class BuildingRoomDetection {
          return reject("message.building.placement.detection.pen.not_enclosed", pen.leak());
 
       return new Detected(result.createBounds(List.of(pen)), List.of(pen));
+   }
+
+   private static Result detectWater(BoundsDetectionResult result) {
+      Room water = result.mainRoom();
+
+      if (water.passableBlocks().isEmpty())
+         return reject("message.building.placement.detection.water.not_found", null);
+
+      return new Detected(result.createBounds(List.of(water)), List.of(water));
    }
 
    private static boolean requiresEnclosure(BuildingType buildingType) {

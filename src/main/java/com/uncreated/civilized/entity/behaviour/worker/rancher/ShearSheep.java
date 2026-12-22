@@ -222,7 +222,7 @@ public class ShearSheep extends WorkTaskBehaviour {
    private List<Sheep> getShearableSheep(ServerLevel level) {
       return level.getEntitiesOfClass(
             Sheep.class,
-            getWorksite().getBuilding().getBounds().getEncapsulatingAABB(),
+            getWorksite().getBuilding().getBounds().getInteriorAABB(),
             Sheep::readyForShearing);
    }
 }

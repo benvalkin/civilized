@@ -79,8 +79,23 @@ public class BuildingBounds {
             upperCorner.offset(SIGN_MARGIN, 0, SIGN_MARGIN));
    }
 
+   /**
+    * @returns {@code true} if this @{@link BuildingBounds} significantly overlaps with the specified
+    *          other @{@link BuildingBounds}. Building bounds are allowed to overlap by 1 block to allow for two
+    *          buildings or pens to have shared walls. So, if the two buildings overlap but by only 1 block,
+    *          {@code true} will still be returned}.
+    */
    public boolean isOverlapping(BuildingBounds other) {
-      return encapsulatingAABB.intersects(other.getEncapsulatingAABB());
+      // shrinking both by half a block removes 1 block from the actual intersected bounds
+      return encapsulatingAABB.deflate(0.5).intersects(other.getEncapsulatingAABB().deflate(0.5));
+   }
+
+   /**
+    * The same as {@link #getEncapsulatingAABB()}, but deflated by 0.5 blocks. Useful for bounds checks when a
+    * neighboring building may have a shared wall (i.e. it's actual bounds overlap by 1 block).
+    */
+   public AABB getInteriorAABB() {
+      return encapsulatingAABB.deflate(0.5, 0, 0.5);
    }
 
    public int getDirectionBound(Direction direction) {

@@ -108,7 +108,7 @@ public class SlaughterAnimals<T extends Animal> extends WorkTaskBehaviour {
          List<ItemEntity> droppedItems =
                level.getEntitiesOfClass(
                      ItemEntity.class,
-                     getWorksite().getBuilding().getBounds().getEncapsulatingAABB());
+                     getWorksite().getBuilding().getBounds().getInteriorAABB());
          droppedItems.forEach(i -> {
             villager.getWorkOutputInventory().addItem(i.getItem());
             i.remove(Entity.RemovalReason.KILLED);
@@ -125,7 +125,7 @@ public class SlaughterAnimals<T extends Animal> extends WorkTaskBehaviour {
 
       return level.getEntitiesOfClass(
             Animal.class,
-            getWorksite().getBuilding().getBounds().getEncapsulatingAABB(),
+            getWorksite().getBuilding().getBounds().getInteriorAABB(),
             a -> !a.isBaby() && animalFarmMobType.isInstance(a) && !a.isInLove());
    }
 }

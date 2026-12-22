@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
+import com.uncreated.civilized.core.building.bounds.detection.BuildingDetectionType;
 import com.uncreated.civilized.core.building.placement.BuildingPlacement;
 import com.uncreated.civilized.item.BuildingDeedItem;
 import com.uncreated.civilized.networking.packets.BuildingDetected;
@@ -36,10 +37,7 @@ public final class BuildingDetectionTool {
    private static final Duration PROBLEM_HIGHLIGHT_DURATION = Duration.ofSeconds(10);
    private static final int PREVIEW_BOUNDS_COLOUR = 0xABD9F5;
 
-   private record Preview(
-         BuildingType buildingType,
-         BlockPos start,
-         BuildingBounds bounds,
+   private record Preview(BuildingType buildingType, BlockPos start, BuildingBounds bounds,
          List<VisualizeBoundsInstruction.Marker> markers) {
    }
 
@@ -57,7 +55,14 @@ public final class BuildingDetectionTool {
          return InteractionResult.SUCCESS;
       }
 
-      if (!(Minecraft.getInstance().hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK)
+      HitResult hitResult;
+      if (buildingType.detectionType() == BuildingDetectionType.WATER)
+         // raycasting through water normally goes straight through to whatever is behind it
+         hitResult = player.pick(player.blockInteractionRange(), 1, true);
+      else
+         hitResult = Minecraft.getInstance().hitResult;
+
+      if (!(hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK)
          return InteractionResult.PASS;
 
       BlockPos clicked = hit.getBlockPos();

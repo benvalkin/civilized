@@ -181,7 +181,7 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
    protected List<Animal> getBreedableAnimals(ServerLevel level, Class<? extends Animal> animalFarmMobType) {
       return level.getEntitiesOfClass(
             Animal.class,
-            getWorksite().getBuilding().getBounds().getEncapsulatingAABB(),
+            getWorksite().getBuilding().getBounds().getInteriorAABB(),
             a -> animalFarmMobType.isInstance(a) && !a.isBaby() && !a.isInLove() && a.canFallInLove()
                   && a.getAge() == 0);
    }
@@ -189,7 +189,7 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
    protected List<Animal> getTotalAnimals(ServerLevel level, Class<? extends Animal> animalFarmMobType) {
       return level.getEntitiesOfClass(
             Animal.class,
-            getWorksite().getBuilding().getBounds().getEncapsulatingAABB(),
+            getWorksite().getBuilding().getBounds().getInteriorAABB(),
             animalFarmMobType::isInstance);
    }
 

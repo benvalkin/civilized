@@ -1,6 +1,7 @@
 package com.uncreated.civilized.commands;
 
 import static com.uncreated.civilized.core.building.bounds.detection.BuildingDetectionType.PEN;
+import static com.uncreated.civilized.core.building.bounds.detection.BuildingDetectionType.WATER;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,7 +64,8 @@ public class DetectRooms {
       if (player == null)
          throw ERROR_NOT_PLAYER.create();
 
-      HitResult hit = player.pick(LOOK_DISTANCE, 1.0F, false);
+      boolean shouldHitFluids = type == WATER;
+      HitResult hit = player.pick(LOOK_DISTANCE, 1.0F, shouldHitFluids);
       if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK)
          throw ERROR_NOT_LOOKING_AT_BLOCK.create();
 
@@ -90,8 +92,9 @@ public class DetectRooms {
       // the client draws what was found, for a while
       PacketDistributor.sendToPlayer(
             player,
-            new VisualizeBoundsInstruction(VisualizeBoundsInstruction.allMarkerTypes(rooms, type), Optional.ofNullable(bounds)));
-
+            new VisualizeBoundsInstruction(
+                  VisualizeBoundsInstruction.allMarkerTypes(rooms, type),
+                  Optional.ofNullable(bounds)));
 
       sendSummary(source, start, rooms, result.mainRoom(), bounds, tookMs, type);
       return rooms.size();

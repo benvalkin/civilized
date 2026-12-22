@@ -5,7 +5,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 public enum BuildingDetectionType {
-   ROOMS(BoundsDetector::new), PEN(PenDetector::new), MANUAL_DRAG(null);
+   ROOMS(BoundsDetector::new), PEN(PenDetector::new), WATER(WaterDetector::new), MANUAL_DRAG(null);
 
    private final @Nullable Supplier<BoundsDetector> detector;
 

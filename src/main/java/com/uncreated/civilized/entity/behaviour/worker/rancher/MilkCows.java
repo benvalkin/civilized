@@ -187,7 +187,7 @@ public class MilkCows extends WorkTaskBehaviour {
       long today = level.getDayTime() / 24000;
       return level.getEntitiesOfClass(
             Cow.class,
-            getWorksite().getBuilding().getBounds().getEncapsulatingAABB(),
+            getWorksite().getBuilding().getBounds().getInteriorAABB(),
             cow -> !cow.isBaby() && cow.getData(DataAttachments.LAST_MILKED_DAY) < today);
    }
 }
