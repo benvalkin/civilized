@@ -66,7 +66,7 @@ public class TradeItem {
    }
 
    public int buyPrice() {
-      return Math.round(sellPrice() * MarketValue.BUY_PRICE_MULTIPLIER);
+      return Math.round(baseBuyPrice() * qualityMultiplier * damagedMultiplier);
    }
 
    @Getter
