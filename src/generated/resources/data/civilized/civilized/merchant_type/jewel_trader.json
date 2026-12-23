@@ -47,6 +47,26 @@
     {
       "items": "minecraft:diamond",
       "stock": 1
+    },
+    {
+      "items": "minecraft:raw_gold",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 8,
+        "min_inclusive": 2
+      },
+      "weight": 2
+    },
+    {
+      "items": [
+        "minecraft:compass",
+        "minecraft:map"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      }
     }
   ],
   "starting_currency": {

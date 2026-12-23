@@ -1,6 +1,5 @@
-// 1.21.4	2026-12-22T02:14:38.512515	Civilized recipes
+// 1.21.4	2026-12-23T02:17:57.85123	Civilized recipes
 84b854dbef2a8faef5a543af5cc21561f01f9b4f data/civilized/advancement/recipes/misc/armorer_house.json
-0430a33d41641d9474000a19037731adc54081e2 data/civilized/advancement/recipes/misc/artist_house.json
 f80b7b0d9f7265726850b19ad295fcf47767be7d data/civilized/advancement/recipes/misc/baker_house.json
 78767704ff6b66cb27d2c359c0e1fff2b82d4c60 data/civilized/advancement/recipes/misc/barracks.json
 dffb6e312909377d42d90911c618264956057a42 data/civilized/advancement/recipes/misc/bee_farm.json
@@ -8,7 +7,6 @@ ca52dcc7f5056d3c312caaff7ca9c08568bdb170 data/civilized/advancement/recipes/misc
 f75dc37f6137d6959df728a63abcb2ebe350980d data/civilized/advancement/recipes/misc/blacksmith_house.json
 1525e793b73e7e99fc2cb2d35f9988906a07510c data/civilized/advancement/recipes/misc/butcher_house.json
 2d51c49c33beb053c5286c4c9e236948b19f32f4 data/civilized/advancement/recipes/misc/carpenter_house.json
-cc58066c7e41e635c807497e7ef9d72dc4a9f03e data/civilized/advancement/recipes/misc/cartographer_house.json
 60abde8d1c61ae891b057c2756dc9f67259d7fda data/civilized/advancement/recipes/misc/chicken_farm.json
 c24801308a81716e625468a15da471a5b48e7103 data/civilized/advancement/recipes/misc/church.json
 45a00dc843f43a5756ddf247d0d5f01725cb227c data/civilized/advancement/recipes/misc/cow_farm.json
@@ -40,7 +38,6 @@ c7a5290c725b206b167245daca3c81abf8121630 data/civilized/advancement/recipes/misc
 65b2ebd0ff0b298f4b624b3cf57ba6aca5b9ad76 data/civilized/advancement/recipes/misc/weaver_house.json
 96f3be5a6b5beb34877bca601506a51553ac82e5 data/civilized/advancement/recipes/misc/woodcutter_house.json
 d334da894820793e02c87f5e515d8e59b8a07976 data/civilized/recipe/armorer_house.json
-9fcc9b4183e22f0aab0f98da94e3a44a459fd703 data/civilized/recipe/artist_house.json
 269772abed5973dbf613299cc3517690fb179e85 data/civilized/recipe/baker_house.json
 052507a51fa956958c2fa13845e6b824f48a8db4 data/civilized/recipe/barracks.json
 0d6c3a70ebb88605d87dec84305f7936fedd38e4 data/civilized/recipe/bee_farm.json
@@ -48,7 +45,6 @@ e6815592c681487a6f6dfac395687829ffc2ae58 data/civilized/recipe/beekeeper_house.j
 06954094c709685a512e21773a23626f5985386b data/civilized/recipe/blacksmith_house.json
 542e21bd468eda0cd144ac3b54977baf772720a4 data/civilized/recipe/butcher_house.json
 e530677cff3a2fcbd46fc1bf525fcb43b9a55742 data/civilized/recipe/carpenter_house.json
-2813dc0b8dac9b4a9593d30c8f97a0e14bbab539 data/civilized/recipe/cartographer_house.json
 bd3f391f7202877abb03006fe4cb4d5936cd782c data/civilized/recipe/chicken_farm.json
 0c0aa80ab4379e7bb7e39f39fc330f05e6cb0412 data/civilized/recipe/church.json
 e5160312e7b9507b25aca86855dfa71d7192dc32 data/civilized/recipe/cow_farm.json
