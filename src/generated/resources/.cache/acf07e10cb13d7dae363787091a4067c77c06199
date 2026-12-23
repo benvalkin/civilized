@@ -1,4 +1,4 @@
-// 1.21.4	2026-12-23T02:17:57.85123	Civilized recipes
+// 1.21.4	2026-12-23T11:08:54.736351	Civilized recipes
 84b854dbef2a8faef5a543af5cc21561f01f9b4f data/civilized/advancement/recipes/misc/armorer_house.json
 f80b7b0d9f7265726850b19ad295fcf47767be7d data/civilized/advancement/recipes/misc/baker_house.json
 78767704ff6b66cb27d2c359c0e1fff2b82d4c60 data/civilized/advancement/recipes/misc/barracks.json
@@ -20,7 +20,6 @@ fad39a885d33c448092d59d6807c993abac67499 data/civilized/advancement/recipes/misc
 12f5929b9ee800115009b0e3eec1a4ad4d607e5c data/civilized/advancement/recipes/misc/inn.json
 038c448778799d2ab8408219eb8784f8c14e9113 data/civilized/advancement/recipes/misc/leatherworker_house.json
 8a8b03d7cd6426f626bd72b4df89ddd20ed2261b data/civilized/advancement/recipes/misc/mason_house.json
-e3ff5b488782fb710127b5457e1a2f1275b5439a data/civilized/advancement/recipes/misc/military_house.json
 cf89edc0ca14cc6dfedc536abfda2d69b24cb332 data/civilized/advancement/recipes/misc/mine.json
 7c280b5bbcaf75636ef478ad58e31cc51b6bdfce data/civilized/advancement/recipes/misc/miner_house.json
 c9ee04991170d28b8e7cfe8f712166be31c274e3 data/civilized/advancement/recipes/misc/pig_farm.json
@@ -58,12 +57,11 @@ d4530bb56e717310a6b6e651d8534a1a82ebdab9 data/civilized/recipe/grove.json
 0bf14ffdc2080f15134a9e22fc39789c6b4638f0 data/civilized/recipe/inn.json
 c80ffc49aa1276f5a1ba7bbf2f40e44dde37572d data/civilized/recipe/leatherworker_house.json
 85177d491df0efe0426d267496f7dcafe36e31d9 data/civilized/recipe/mason_house.json
-6c82e78768f5c1f90d6c22cfc10960ed71614834 data/civilized/recipe/military_house.json
 901bb869be721266774ac8aba7d11d9740d3d9a5 data/civilized/recipe/mine.json
 ade4e78b5b735ddb5d721e1692936df8fd1e0ca5 data/civilized/recipe/miner_house.json
 de82e281dfabffdfe7e11a420d9867d61f010a27 data/civilized/recipe/pig_farm.json
 e381acf6ba635e32e54584d0526f06d245b669d8 data/civilized/recipe/quarry.json
-45f102e90b361039f6d9e856797167a8b5f9450a data/civilized/recipe/rancher_house.json
+0c6d4def3c3dcad2f8a3d1cf51009bdddc07b401 data/civilized/recipe/rancher_house.json
 b8138915258eddbe910d5cb60d76bddc68df5857 data/civilized/recipe/sheep_farm.json
 4510ee000aedfd0ca542b2f3ce2c3b3318cc9eb3 data/civilized/recipe/stonecutter_house.json
 d168e235e17c5fc4d551af1613656c7e047d20c5 data/civilized/recipe/storehouse.json

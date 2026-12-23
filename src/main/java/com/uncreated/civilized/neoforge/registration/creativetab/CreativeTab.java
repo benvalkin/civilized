@@ -2,8 +2,15 @@ package com.uncreated.civilized.neoforge.registration.creativetab;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
-import com.uncreated.civilized.neoforge.registration.ItemRegistry;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
 
+import org.jetbrains.annotations.NotNull;
+import com.uncreated.civilized.core.building.BuildingType;
+import com.uncreated.civilized.core.building.BuildingTypes;
+import com.uncreated.civilized.neoforge.registration.ItemRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -30,12 +37,47 @@ public class CreativeTab {
                      .withTabsBefore(CreativeModeTabs.COMBAT)
                      .icon(() -> ItemRegistry.SETTLEMENT_MANDATE.get().getDefaultInstance())
                      .displayItems((parameters, output) -> {
-                        output.accept(ItemRegistry.SETTLEMENT_MANDATE.get());
+                        // output.accept(ItemRegistry.SETTLEMENT_MANDATE.get());
                         output.accept(ItemRegistry.COIN.get());
                         output.accept(ItemRegistry.COIN_STACK.get());
-                        for (DeferredItem<Item> buildingDeed : ItemRegistry.BUILDING_DEEDS.values()) {
+
+                        for (DeferredItem<Item> buildingDeed : orderedBuildingDeedItems()) {
                            output.accept(buildingDeed.get());
                         }
                      })
                      .build());
+
+   private static @NotNull List<DeferredItem<Item>> orderedBuildingDeedItems() {
+
+      List<DeferredItem<Item>> result = new ArrayList<>(ItemRegistry.BUILDING_DEEDS.size());
+      result.add(ItemRegistry.BUILDING_DEEDS.get(BuildingTypes.TOWN_HALL));
+      result.add(ItemRegistry.BUILDING_DEEDS.get(BuildingTypes.TOWN_SQUARE));
+      result.add(ItemRegistry.BUILDING_DEEDS.get(BuildingTypes.STOREHOUSE));
+      result.add(ItemRegistry.BUILDING_DEEDS.get(BuildingTypes.TAVERN));
+      result.add(ItemRegistry.BUILDING_DEEDS.get(BuildingTypes.INN));
+      result.add(ItemRegistry.BUILDING_DEEDS.get(BuildingTypes.CHURCH));
+      result.add(ItemRegistry.BUILDING_DEEDS.get(BuildingTypes.GUARD_POST));
+      result.add(ItemRegistry.BUILDING_DEEDS.get(BuildingTypes.BARRACKS));
+
+      Set<BuildingType> excluded =
+            Set.of(BuildingTypes.MILITARY_HOUSE, BuildingTypes.CARTOGRAPHER_HOUSE, BuildingTypes.ARTIST_HOUSE);
+
+      List<DeferredItem<Item>> remaining =
+            BuildingTypes.all()
+                  .stream()
+                  .filter(b -> !excluded.contains(b))
+                  .sorted(Comparator.comparingInt(b -> !b.isWorksite() ? -1 : 0))
+                  .map(ItemRegistry.BUILDING_DEEDS::get)
+                  .toList();
+
+      for (DeferredItem<Item> item : remaining) {
+         if (result.contains(item))
+            continue;
+
+         result.add(item);
+      }
+
+      return result;
+   }
+
 }

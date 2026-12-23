@@ -48,14 +48,14 @@ public class CivilizedRecipeProvider extends RecipeProvider {
       // military
       buildingDeed(BuildingTypes.GUARD_POST, item(Items.SHIELD));
       buildingDeed(BuildingTypes.BARRACKS, tag(ItemTags.SWORDS));
-      buildingDeed(BuildingTypes.MILITARY_HOUSE, item(Items.IRON_HELMET));
+//      buildingDeed(BuildingTypes.MILITARY_HOUSE, item(Items.IRON_HELMET));
 
       // worker houses
       buildingDeed(BuildingTypes.FARMER_HOUSE, tag(ItemTags.HOES));
       buildingDeed(BuildingTypes.WOODCUTTER_HOUSE, tag(ItemTags.AXES));
       buildingDeed(BuildingTypes.MINER_HOUSE, tag(ItemTags.PICKAXES));
       buildingDeed(BuildingTypes.STONECUTTER_HOUSE, item(Items.STONECUTTER));
-      buildingDeed(BuildingTypes.RANCHER_HOUSE, item(Items.LEAD));
+      buildingDeed(BuildingTypes.RANCHER_HOUSE, item(Items.BEEF));
       buildingDeed(BuildingTypes.FISHERMAN_HOUSE, item(Items.FISHING_ROD));
       buildingDeed(BuildingTypes.BEEKEEPER_HOUSE, item(Items.HONEY_BOTTLE));
       buildingDeed(BuildingTypes.BAKER_HOUSE, item(Items.BREAD));
@@ -69,6 +69,7 @@ public class CivilizedRecipeProvider extends RecipeProvider {
       buildingDeed(BuildingTypes.LEATHERWORKER_HOUSE, item(Items.LEATHER));
       buildingDeed(BuildingTypes.WEAVER_HOUSE, item(Items.LOOM));
       buildingDeed(BuildingTypes.FLETCHER_HOUSE, item(Items.FLETCHING_TABLE));
+
 //      buildingDeed(BuildingTypes.CARTOGRAPHER_HOUSE, item(Items.CARTOGRAPHY_TABLE));
 //      buildingDeed(BuildingTypes.ARTIST_HOUSE, item(Items.PAINTING));
 
