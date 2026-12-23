@@ -106,8 +106,8 @@ public class VisitEntertainmentPlace extends VisitBuilding {
    private void rememberVisit(VillagerMood mood, BuildingType buildingType) {
       // checked first, since a tavern is also a food vendor
       if (buildingType.is(BuildingTypes.TAVERN)) {
+         // the tavern's own memory starts by itself while the villager is inside
          mood.removeMemory(MoodModifiers.Memory.VISITED_TOWN);
-         mood.addMemory(MoodModifiers.Memory.ENJOYED_TAVERN);
          return;
       }
 

@@ -49,11 +49,15 @@ public class BuildingLevelPerksTooltips {
    }
 
    public static Component descriptionL1TavernPerks() {
-      return tavernPerks();
+      return tavernPerks(1);
    }
 
    public static Component descriptionL2TavernPerks() {
-      return tavernPerks().append("\n\n").append(workerHousePerks(2));
+      return tavernPerks(2).append("\n\n").append(workerHousePerks(2));
+   }
+
+   public static Component descriptionL3TavernPerks() {
+      return tavernPerks(3).append("\n\n").append(workerHousePerks(3));
    }
 
    private static MutableComponent workerHousePerks(int level) {
@@ -73,10 +77,10 @@ public class BuildingLevelPerksTooltips {
                   Colors.VALIDATION_PARTIAL_SUCCESS));
    }
 
-   private static MutableComponent tavernPerks() {
+   private static MutableComponent tavernPerks(int level) {
       return lines(
-            perk("attractiveness", "+" + SettlementAttractiveness.TAVERN, Colors.VALIDATION_PARTIAL_SUCCESS),
-            perk("entertainment_mood", "+" + MoodModifiers.Memory.ENJOYED_TAVERN.value()));
+            perk("entertainment_mood", "+" + MoodModifiers.Memory.ENJOYED_TAVERN.moodFromTavernLevel(level)),
+            perk("attractiveness", "+" + SettlementAttractiveness.TAVERN, Colors.VALIDATION_PARTIAL_SUCCESS));
    }
 
    /** Joins the components into one, each on its own line. */

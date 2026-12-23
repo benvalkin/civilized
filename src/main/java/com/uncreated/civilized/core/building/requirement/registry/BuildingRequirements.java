@@ -115,9 +115,33 @@ public class BuildingRequirements {
                      .forBuilding(BuildingTypes.TAVERN, 1, BuildingLevelPerksTooltips::descriptionL1TavernPerks)
                      .add(new SpaceRequirement(50))
                      .add(new EnclosedRoomRequirement())
-                     .add(new ChestsPresentRequirement(2, false))
+                     .add(new ChestsPresentRequirement(1, false))
                      .add(new BedsPresentRequirement(1, false))
                      .add(new SignsPresentRequirement(1, false))
+                     .create());
+
+         registerRequirements(
+               registry,
+               BuildingRequirementList
+                     .forBuilding(BuildingTypes.TAVERN, 2, BuildingLevelPerksTooltips::descriptionL2TavernPerks)
+                     .add(new SpaceRequirement(80))
+                     .add(new EnclosedRoomRequirement())
+                     .add(new ChestsPresentRequirement(1, false))
+                     .add(new BedsPresentRequirement(2, false))
+                     .add(new SignsPresentRequirement(1, false))
+                     .add(new CurrencyRequirement(300))
+                     .create());
+
+         registerRequirements(
+               registry,
+               BuildingRequirementList
+                     .forBuilding(BuildingTypes.TAVERN, 3, BuildingLevelPerksTooltips::descriptionL3TavernPerks)
+                     .add(new SpaceRequirement(120))
+                     .add(new EnclosedRoomRequirement())
+                     .add(new ChestsPresentRequirement(1, false))
+                     .add(new BedsPresentRequirement(2, false))
+                     .add(new SignsPresentRequirement(1, false))
+                     .add(new CurrencyRequirement(600))
                      .create());
 
          registerBarracks(registry);
@@ -288,7 +312,7 @@ public class BuildingRequirements {
             registry,
             BuildingRequirementList
                   .forBuilding(BuildingTypes.TOWN_HALL, 1, BuildingLevelPerksTooltips::descriptionL1TownHallPerks)
-                  .add(new SpaceRequirement(40))
+                  .add(new SpaceRequirement(50))
                   .add(new EnclosedRoomRequirement())
                   .add(new ChestsPresentRequirement(2, false))
                   .add(new SignsPresentRequirement(1, false))
@@ -298,7 +322,7 @@ public class BuildingRequirements {
             registry,
             BuildingRequirementList
                   .forBuilding(BuildingTypes.TOWN_HALL, 2, BuildingLevelPerksTooltips::descriptionL2TownHallPerks)
-                  .add(new SpaceRequirement(60))
+                  .add(new SpaceRequirement(100))
                   .add(new EnclosedRoomRequirement())
                   .add(new ChestsPresentRequirement(2, false))
                   .add(new SignsPresentRequirement(1, false))
@@ -310,7 +334,7 @@ public class BuildingRequirements {
             registry,
             BuildingRequirementList
                   .forBuilding(BuildingTypes.TOWN_HALL, 3, BuildingLevelPerksTooltips::descriptionL3TownHallPerks)
-                  .add(new SpaceRequirement(80))
+                  .add(new SpaceRequirement(150))
                   .add(new EnclosedRoomRequirement())
                   .add(new ChestsPresentRequirement(2, false))
                   .add(new SignsPresentRequirement(1, false))
