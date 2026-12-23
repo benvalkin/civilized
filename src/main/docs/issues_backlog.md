@@ -18,6 +18,3 @@
      later on.
 
 ### Low priority
-
-1. Patch sapling growth so that they don't grow if a villager is too close (to prevent leaves growing over and trapping
-   the lumberjack)
