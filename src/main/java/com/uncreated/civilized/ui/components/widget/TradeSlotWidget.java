@@ -116,14 +116,9 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
          return;
 
       graphics.renderItem(tradeItem.item(), getX(), getY());
-      if (tradeItem.quantityPerTrade() > 1) {
-         graphics.renderItemDecorations(
-               parentScreen.getFont(),
-               tradeItem.item(),
-               getX(),
-               getY(),
-               String.valueOf(tradeItem.quantityPerTrade()));
-      }
+
+      String quantity = tradeItem.quantityPerTrade() > 1 ? String.valueOf(tradeItem.quantityPerTrade()) : null;
+      graphics.renderItemDecorations(parentScreen.getFont(), tradeItem.item(), getX(), getY(), quantity);
 
       if (!isAvailable)
          graphics.fill(

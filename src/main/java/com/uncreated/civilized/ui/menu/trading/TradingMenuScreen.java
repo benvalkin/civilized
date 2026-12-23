@@ -104,7 +104,7 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
          if (sellStack.isPresent()) {
             sequence++;
             ItemStack itemStack = sellStack.get();
-            PacketDistributor.sendToServer(new SellItem(sequence, itemStack.copy(), slot));
+            PacketDistributor.sendToServer(new SellItem(sequence, itemStack.copy()));
          }
       }
    }

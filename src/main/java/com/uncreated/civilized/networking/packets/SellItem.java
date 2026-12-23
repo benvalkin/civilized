@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SellItem(int sequence, ItemStack item, int slot) implements CustomPacketPayload {
+public record SellItem(int sequence, ItemStack item) implements CustomPacketPayload {
 
    public static final Type<SellItem> TYPE =
          new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sell_item"));
@@ -27,8 +27,6 @@ public record SellItem(int sequence, ItemStack item, int slot) implements Custom
                SellItem::sequence,
                ItemStack.STREAM_CODEC,
                SellItem::item,
-               ByteBufCodecs.VAR_INT,
-               SellItem::slot,
                SellItem::new);
 
    @Override
@@ -70,14 +68,18 @@ public record SellItem(int sequence, ItemStack item, int slot) implements Custom
       vendorCurrency.availableCurrency(sold.newVendorAvailableCurrency());
 
       int slot;
+      int newQuantity;
       if (sold.newVariantSlotRequired()) {
          TradeItem newTradeItem = tradeItem.createCustomerSellVariant(toSell);
          tradingMenu.addNewVendorTradeItem(newTradeItem);
          slot = tradingMenu.getTradeItems().indexOf(newTradeItem);
-      } else
+         newQuantity = newTradeItem.stock();
+      } else {
          slot = tradingMenu.getTradeItems().indexOf(tradeItem);
+         newQuantity = tradeItem.stock();
+      }
 
-      context.reply(new TradeSlotUpdated(packet.sequence, slot, tradeItem.stock(), vendorCurrency.availableCurrency()));
+      context.reply(new TradeSlotUpdated(packet.sequence, slot, newQuantity, vendorCurrency.availableCurrency()));
 
       // todo: drop loose coins
    }
