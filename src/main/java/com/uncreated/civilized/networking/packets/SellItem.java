@@ -58,7 +58,7 @@ public record SellItem(int sequence, ItemStack item, int slot) implements Custom
 
       CurrencyStock vendorCurrency = tradingMenu.getVendorCurrency();
       TradeQuote quote =
-            tradeItem.adjustIfOddOrNotAffordable(vendorCurrency.availableCurrency(), TradeDirection.SELL, quantity);
+            tradeItem.getQuote(packet.item, vendorCurrency.availableCurrency(), TradeDirection.SELL, quantity);
 
       if (quote.quanity() <= 0)
          return;
@@ -67,6 +67,10 @@ public record SellItem(int sequence, ItemStack item, int slot) implements Custom
       tradingMenu.takeCustomerItems(packet.item, quote.quanity());
       ItemStack toSell = packet.item.copyWithCount(quote.quanity());
       ItemTraded sold = tradeItem.sellToVendor(toSell, tradingMenu.getCustomer(), vendorCurrency.availableCurrency());
+
+      if (sold.newVariantSlotRequired()) {
+         tradingMenu.addNewVendorTradeItem(tradeItem.createCustomerSellVariant(sold.itemStack()));
+      }
 
       vendorCurrency.availableCurrency(sold.newVendorAvailableCurrency());
       // todo: drop loose coins

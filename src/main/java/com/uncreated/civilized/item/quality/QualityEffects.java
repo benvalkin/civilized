@@ -55,6 +55,24 @@ public final class QualityEffects {
       };
    }
 
+   public static float getMarketValueMultiplier(ItemQuality quality) {
+      return switch (quality) {
+      case AWFUL -> 0.4f;
+      case POOR -> 0.75f;
+      case NORMAL -> 1;
+      case GOOD -> 1.3f;
+      case EXCELLENT -> 1.7f;
+      case MASTERWORK -> 2.5f;
+      case LEGENDARY -> 5;
+      };
+   }
+
+   public static float getDamagedItemMarketValueMultiplier(ItemStack itemStack) {
+      int currentDamage = itemStack.getDamageValue();
+      int maxDamage = itemStack.getMaxDamage();
+      return 1 - currentDamage / (float) maxDamage;
+   }
+
    private static double statBonus(ItemQuality quality) {
       return switch (quality) {
       case AWFUL -> -0.3;

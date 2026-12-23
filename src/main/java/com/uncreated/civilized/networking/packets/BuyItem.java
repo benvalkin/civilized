@@ -59,7 +59,7 @@ public record BuyItem(int sequence, int slot, int quantity) implements CustomPac
 
       Container buyer = tradingMenu.getCustomer();
 
-      TradeQuote tradeQuote = tradeItem.adjustIfOddOrNotAffordable(buyer, TradeDirection.BUY, quantity);
+      TradeQuote tradeQuote = tradeItem.getQuote(tradeItem.item(), buyer, TradeDirection.BUY, quantity);
       CurrencyStock vendorCurrency = tradingMenu.getVendorCurrency();
       ItemTraded bought = tradeItem.buyFromVendor(tradeQuote.quanity(), buyer, vendorCurrency.availableCurrency());
 

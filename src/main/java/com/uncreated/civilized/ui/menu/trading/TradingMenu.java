@@ -171,4 +171,9 @@ public class TradingMenu extends AbstractContainerMenu {
       }
       return Optional.of(strictlySimilarItem.copyWithCount(customerStock));
    }
+
+   public void addNewVendorTradeItem(TradeItem newTradeItem) {
+      tradeItems.add(newTradeItem);
+      // todo: send RefreshVendorTradePacket to client
+   }
 }

@@ -5,7 +5,8 @@ import java.util.List;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.uncreated.civilized.item.CurrencyItem;
-
+import com.uncreated.civilized.item.quality.ItemQuality;
+import com.uncreated.civilized.item.quality.QualityEffects;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,13 +48,17 @@ public class TradeItem {
    private final ItemStack item;
    @Getter(AccessLevel.PRIVATE)
    private final int price;
+   @Getter(AccessLevel.PRIVATE)
+   private final float qualityMultiplier;
+   @Getter(AccessLevel.PRIVATE)
+   private final float damagedMultiplier;
 
    public int sellPrice() {
-      return price;
+      return Math.round(price * qualityMultiplier * damagedMultiplier);
    }
 
    public int buyPrice() {
-      return Math.round(price * MarketValue.BUY_PRICE_MULTIPLIER);
+      return Math.round(sellPrice() * MarketValue.BUY_PRICE_MULTIPLIER);
    }
 
    @Getter
@@ -78,6 +83,8 @@ public class TradeItem {
       this.price = price;
       this.stock = stock;
       this.quantityPerTrade = quantityPerTrade;
+      this.qualityMultiplier = QualityEffects.getMarketValueMultiplier(ItemQuality.of(item));
+      this.damagedMultiplier = QualityEffects.getDamagedItemMarketValueMultiplier(item);
    }
 
    public TradeItem(ItemStack item, int price, int stock) {
@@ -97,40 +104,50 @@ public class TradeItem {
       // the vendor can only sell whole trades of what it has in stock
       int trades = wholeTrades(Math.min(maxDesiredQuantity, stock));
       if (trades <= 0)
-         return new ItemTraded(ItemStack.EMPTY, vendorAvailableCurrency, 0);
+         return new ItemTraded(ItemStack.EMPTY, vendorAvailableCurrency, 0, false);
 
       int quantity = trades * quantityPerTrade;
       int valueOfTrades = trades * buyPrice();
       stock -= quantity;
       vendorAvailableCurrency += CurrencyItem.debit(List.of(buyer), valueOfTrades);
 
-      return new ItemTraded(item.copyWithCount(quantity), vendorAvailableCurrency, 0);
+      return new ItemTraded(item.copyWithCount(quantity), vendorAvailableCurrency, 0, false);
    }
 
    /**
     * Sells as many whole trades of the stack as the vendor can afford. Whatever isn't sold, including any items that
     * don't make up a whole trade, is handed back.
     */
-   public ItemTraded sellToVendor(ItemStack itemStack, Container seller, int vendorAvailableCurrency) {
+   public ItemTraded sellToVendor(ItemStack tradedItem, Container seller, int vendorAvailableCurrency) {
 
-      TradeQuote quote = adjustIfOddOrNotAffordable(vendorAvailableCurrency, TradeDirection.SELL, itemStack.getCount());
+      TradeQuote quote = getQuote(tradedItem, vendorAvailableCurrency, TradeDirection.SELL, tradedItem.getCount());
       int quantitySold = quote.quanity();
       if (quantitySold <= 0)
-         return new ItemTraded(itemStack, vendorAvailableCurrency, 0);
+         return new ItemTraded(tradedItem, vendorAvailableCurrency, 0, false);
 
-      stock += quantitySold;
+      boolean vendorAcquiredNewItemVariant = false;
+      if (ItemStack.isSameItemSameComponents(tradedItem, this.item)) {
+         stock += quantitySold;
+      } else {
+         vendorAcquiredNewItemVariant = true;
+      }
+
       vendorAvailableCurrency -= quote.totalCurrencyCost();
       int valueOfCoinsFailedToTransfer = CurrencyItem.credit(List.of(seller), quote.totalCurrencyCost());
 
-      ItemStack remainderNotSold = itemStack.copyWithCount(itemStack.getCount() - quantitySold);
-      return new ItemTraded(remainderNotSold, vendorAvailableCurrency, valueOfCoinsFailedToTransfer);
+      ItemStack remainderNotSold = tradedItem.copyWithCount(tradedItem.getCount() - quantitySold);
+      return new ItemTraded(
+            remainderNotSold,
+            vendorAvailableCurrency,
+            valueOfCoinsFailedToTransfer,
+            vendorAcquiredNewItemVariant);
    }
 
-   public TradeQuote adjustIfOddOrNotAffordable(Container buyer, TradeDirection direction, int quantity) {
-      return adjustIfOddOrNotAffordable(CurrencyItem.countCurrency(buyer), direction, quantity);
+   public TradeQuote getQuote(ItemStack tradedItem, Container buyer, TradeDirection direction, int quantity) {
+      return getQuote(tradedItem, CurrencyItem.countCurrency(buyer), direction, quantity);
    }
 
-   public TradeQuote adjustIfOddOrNotAffordable(int availableCurrency, TradeDirection direction, int quantity) {
+   public TradeQuote getQuote(ItemStack tradedItem, int availableCurrency, TradeDirection direction, int quantity) {
       int requestedTrades = wholeTrades(quantity);
       if (requestedTrades <= 0)
          return new TradeQuote(0, 0, true);
@@ -143,6 +160,10 @@ public class TradeItem {
          affordableTrades = requestedTrades;
       else
          affordableTrades = Math.clamp(availableCurrency / price, 0, requestedTrades);
+
+      float qualityMultiplier = QualityEffects.getMarketValueMultiplier(ItemQuality.of(tradedItem));
+      float damagedMultiplier = QualityEffects.getDamagedItemMarketValueMultiplier(tradedItem);
+      price = Math.round(price * qualityMultiplier * damagedMultiplier);
 
       return new TradeQuote(
             affordableTrades * quantityPerTrade,
