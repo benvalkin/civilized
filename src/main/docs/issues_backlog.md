@@ -8,7 +8,6 @@
    returning visitors, visitors ready to join, etc. We may need a lighter-weight toast of some kind, I was thinking
    maybe a top-left white text message + audio cue (we could have different audio cues for different things), kind of
    like Rimworld
-3. Food vendors should import food for residents to eat (or possibly maintain)
 4. Standardize movement speed
    * we need to standardize (i.e. introduce constants for) movement speeds.
      * stroll
