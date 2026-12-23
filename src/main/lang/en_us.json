@@ -103,7 +103,7 @@
   "civilized.building.mine.description": "A designated mining site.\n\nMiners dig for ores deep below this spot.\n\nThe ground itself is left untouched (miners do not dig tunnels).",
   "civilized.building.miner_house.description": "Houses a §fMiner§7.\n\nMiners mine for ores at a mine.\nSkilled miners work faster, and are able to mine deeper.",
   "civilized.building.pig_farm.description": "An animal pen for pigs.\n\nA rancher will breed and slaughter pigs here.\nSkilled ranchers are able to breed and maintain more animals at once.",
-  "civilized.building.quarry.description": "A designated quarry site.\n\nStonecutters will mine stone from the shallow ground below this spot.\nThe ground itself is left untouched.",
+  "civilized.building.quarry.description": "A designated quarry site.\n\nStonecutters will mine stone from the shallow ground below this spot.\nStonecutters can also gather sand, gravel and clay. The ground itself is left untouched.",
   "civilized.building.rancher_house.description": "Houses a §fRancher§7.\n\nRanchers tend to animals inside designated animal pens.\nRanchers may be assigned to Cattle, Chicken, Sheep and Hog farms.",
   "civilized.building.sheep_farm.description": "An animal pen for sheep.\n\nA rancher will breed, slaughter and shear sheep here.\nSkilled ranchers are able to breed and maintain more animals at once.",
   "civilized.building.stonecutter_house.description": "Houses a §fStonecutter§7.\n\nStonecutters gather stone at a Quarry.\nSkilled stonecutters gather stone faster.",

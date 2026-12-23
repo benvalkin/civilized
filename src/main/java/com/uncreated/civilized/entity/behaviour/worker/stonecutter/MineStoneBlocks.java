@@ -158,11 +158,11 @@ public class MineStoneBlocks extends WorkTaskBehaviour {
                   villager.getRandom().nextInt(minY, maxY + 1),
                   villager.getRandom().nextInt(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ() + 1));
 
-      if (isStoneBlock(level, sample))
+      if (isQuarryBlock(level, sample))
          mineBlock(sample, villager, level);
    }
 
-   private boolean isStoneBlock(ServerLevel level, BlockPos pos) {
+   private boolean isQuarryBlock(ServerLevel level, BlockPos pos) {
       BlockState state = level.getBlockState(pos);
 
       // ores, storage blocks and obsidian could potentially be picked up by the following checks, so we ignore them
@@ -172,6 +172,9 @@ public class MineStoneBlocks extends WorkTaskBehaviour {
 
       if (state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(STONES))
          return true;
+
+      if (state.is(SANDS) || state.is(GRAVELS) || state.is(Blocks.CLAY) || state.is(Blocks.MUD))
+         return true; // dirt is not mined due it being too common
 
       return state.instrument() == NoteBlockInstrument.BASEDRUM && state.is(BlockTags.MINEABLE_WITH_PICKAXE)
             && state.isCollisionShapeFullBlock(level, pos);

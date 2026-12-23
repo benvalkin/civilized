@@ -2,7 +2,6 @@
 
 8. Merge in soldier patrols from the separate git branch
 9. Missing building deed icons (3 are missing)
-10. Stonecutter should be able to mine sand, clay and other blocks liek that
 
 ### Medium Priority
 
