@@ -1,7 +1,5 @@
 ### High priority
 
-9. Missing building deed icons (3 are missing)
-
 ### Medium Priority
 
 2. Toasts: The achievement-like toasts are a little bulky to look at, especially for less important notifications - e.g.
