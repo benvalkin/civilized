@@ -1,6 +1,5 @@
 ### High priority
 
-8. Merge in soldier patrols from the separate git branch
 9. Missing building deed icons (3 are missing)
 
 ### Medium Priority
