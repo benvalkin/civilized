@@ -188,6 +188,37 @@ public class CivilizedMerchantTypeProvider {
                         offerOneOf(items(Items.ARMOR_STAND), 1, UniformInt.of(1, 2)))));
 
       context.register(
+            MerchantTypes.key("arms_merchant"),
+            new MerchantType(
+                  5,
+                  UniformInt.of(9, 12),
+                  UniformInt.of(300, 600),
+                  List.of(
+                        // merchants only buy the types of items they offer, so armour is always offered as a whole set
+                        offerAllOf(
+                              items(
+                                    Items.IRON_HELMET,
+                                    Items.IRON_CHESTPLATE,
+                                    Items.IRON_LEGGINGS,
+                                    Items.IRON_BOOTS),
+                              8,
+                              UniformInt.of(1, 2)),
+                        offerAllOf(
+                              items(
+                                    Items.LEATHER_HELMET,
+                                    Items.LEATHER_CHESTPLATE,
+                                    Items.LEATHER_LEGGINGS,
+                                    Items.LEATHER_BOOTS),
+                              4,
+                              UniformInt.of(1, 2)),
+                        offerOneOf(items(Items.IRON_SWORD), 10, UniformInt.of(1, 3)),
+                        offerAllOf(items(Items.STONE_SWORD, Items.STONE_AXE), 3, UniformInt.of(1, 4)),
+                        offerOneOf(items(Items.SHIELD), 4, UniformInt.of(1, 3)),
+                        offerOneOf(items(Items.BOW), 4, UniformInt.of(1, 3)),
+                        offerOneOf(items(Items.ARROW), 4, UniformInt.of(16, 48)),
+                        offerOneOf(items(Items.CROSSBOW), 3, UniformInt.of(1, 2)))));
+
+      context.register(
             MerchantTypes.key("jewel_trader"),
             new MerchantType(
                   3,

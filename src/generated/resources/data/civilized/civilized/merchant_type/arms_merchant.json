@@ -1,0 +1,103 @@
+{
+  "offers": [
+    {
+      "items": [
+        "minecraft:iron_helmet",
+        "minecraft:iron_chestplate",
+        "minecraft:iron_leggings",
+        "minecraft:iron_boots"
+      ],
+      "select": "all_of",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      },
+      "weight": 12
+    },
+    {
+      "items": [
+        "minecraft:leather_helmet",
+        "minecraft:leather_chestplate",
+        "minecraft:leather_leggings",
+        "minecraft:leather_boots"
+      ],
+      "select": "all_of",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      },
+      "weight": 2
+    },
+    {
+      "items": "minecraft:iron_sword",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 3,
+        "min_inclusive": 1
+      },
+      "weight": 10
+    },
+    {
+      "items": [
+        "minecraft:stone_sword",
+        "minecraft:stone_axe"
+      ],
+      "select": "all_of",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 4,
+        "min_inclusive": 1
+      },
+      "weight": 3
+    },
+    {
+      "items": "minecraft:shield",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 3,
+        "min_inclusive": 1
+      },
+      "weight": 4
+    },
+    {
+      "items": "minecraft:bow",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 3,
+        "min_inclusive": 1
+      },
+      "weight": 4
+    },
+    {
+      "items": "minecraft:arrow",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 48,
+        "min_inclusive": 16
+      },
+      "weight": 4
+    },
+    {
+      "items": "minecraft:crossbow",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      },
+      "weight": 3
+    }
+  ],
+  "starting_currency": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 600,
+    "min_inclusive": 300
+  },
+  "trade_count": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 12,
+    "min_inclusive": 9
+  },
+  "weight": 5
+}
