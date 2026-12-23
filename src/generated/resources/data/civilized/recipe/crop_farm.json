@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "#minecraft:signs",
-    "#minecraft:hoes"
+    "minecraft:wooden_hoe"
   ],
   "result": {
     "count": 1,

@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "P": "minecraft:paper",
-    "X": "#minecraft:hoes"
+    "X": "minecraft:wooden_hoe"
   },
   "pattern": [
     "PPP",

@@ -37,59 +37,59 @@ public class CivilizedRecipeProvider extends RecipeProvider {
    @Override
    protected void buildRecipes() {
       // settlement buildings
-      buildingDeed(BuildingTypes.TOWN_HALL, item(Items.BELL));
-      buildingDeed(BuildingTypes.INN, tag(ItemTags.BEDS));
-      buildingDeed(BuildingTypes.TOWN_SQUARE, item(Items.LANTERN));
-      buildingDeed(BuildingTypes.STOREHOUSE, item(Items.CHEST));
-      buildingDeed(BuildingTypes.CHURCH, item(Items.LECTERN));
-      buildingDeed(BuildingTypes.TOWN_HOUSE, tag(ItemTags.WOODEN_DOORS));
-      buildingDeed(BuildingTypes.TAVERN, item(Items.BARREL));
+      paperDeed(BuildingTypes.TOWN_HALL, item(Items.BELL));
+      paperDeed(BuildingTypes.INN, tag(ItemTags.BEDS));
+      signDeed(BuildingTypes.TOWN_SQUARE, item(Items.LANTERN));
+      paperDeed(BuildingTypes.STOREHOUSE, item(Items.CHEST));
+      paperDeed(BuildingTypes.CHURCH, item(Items.LECTERN));
+      paperDeed(BuildingTypes.TOWN_HOUSE, tag(ItemTags.WOODEN_DOORS));
+      paperDeed(BuildingTypes.TAVERN, item(Items.BARREL));
 
       // military
-      buildingDeed(BuildingTypes.GUARD_POST, item(Items.SHIELD));
-      buildingDeed(BuildingTypes.BARRACKS, tag(ItemTags.SWORDS));
-//      buildingDeed(BuildingTypes.MILITARY_HOUSE, item(Items.IRON_HELMET));
+      paperDeed(BuildingTypes.GUARD_POST, item(Items.SHIELD));
+      paperDeed(BuildingTypes.BARRACKS, item(Items.IRON_HELMET));
+      // buildingDeed(BuildingTypes.MILITARY_HOUSE, item(Items.IRON_HELMET));
 
       // worker houses
-      buildingDeed(BuildingTypes.FARMER_HOUSE, tag(ItemTags.HOES));
-      buildingDeed(BuildingTypes.WOODCUTTER_HOUSE, tag(ItemTags.AXES));
-      buildingDeed(BuildingTypes.MINER_HOUSE, tag(ItemTags.PICKAXES));
-      buildingDeed(BuildingTypes.STONECUTTER_HOUSE, item(Items.STONECUTTER));
-      buildingDeed(BuildingTypes.RANCHER_HOUSE, item(Items.BEEF));
-      buildingDeed(BuildingTypes.FISHERMAN_HOUSE, item(Items.FISHING_ROD));
-      buildingDeed(BuildingTypes.BEEKEEPER_HOUSE, item(Items.HONEY_BOTTLE));
-      buildingDeed(BuildingTypes.BAKER_HOUSE, item(Items.BREAD));
-      buildingDeed(BuildingTypes.BUTCHER_HOUSE, item(Items.SMOKER));
-      buildingDeed(BuildingTypes.BLACKSMITH_HOUSE, item(Items.IRON_INGOT));
-      buildingDeed(BuildingTypes.MASON_HOUSE, item(Items.STONE_BRICKS));
-      buildingDeed(BuildingTypes.CARPENTER_HOUSE, item(Items.CRAFTING_TABLE));
-      buildingDeed(BuildingTypes.TOOLSMITH_HOUSE, item(Items.SMITHING_TABLE));
-      buildingDeed(BuildingTypes.WEAPONSMITH_HOUSE, item(Items.GRINDSTONE));
-      buildingDeed(BuildingTypes.ARMORER_HOUSE, item(Items.BLAST_FURNACE));
-      buildingDeed(BuildingTypes.LEATHERWORKER_HOUSE, item(Items.LEATHER));
-      buildingDeed(BuildingTypes.WEAVER_HOUSE, item(Items.LOOM));
-      buildingDeed(BuildingTypes.FLETCHER_HOUSE, item(Items.FLETCHING_TABLE));
+      paperDeed(BuildingTypes.FARMER_HOUSE, item(Items.WOODEN_HOE));
+      paperDeed(BuildingTypes.WOODCUTTER_HOUSE, item(Items.WOODEN_AXE));
+      paperDeed(BuildingTypes.MINER_HOUSE, item(Items.WOODEN_PICKAXE));
+      paperDeed(BuildingTypes.STONECUTTER_HOUSE, item(Items.STONECUTTER));
+      paperDeed(BuildingTypes.RANCHER_HOUSE, item(Items.LEAD));
+      paperDeed(BuildingTypes.FISHERMAN_HOUSE, item(Items.FISHING_ROD));
+      paperDeed(BuildingTypes.BEEKEEPER_HOUSE, item(Items.HONEY_BOTTLE));
+      paperDeed(BuildingTypes.BAKER_HOUSE, item(Items.BREAD));
+      paperDeed(BuildingTypes.BUTCHER_HOUSE, item(Items.SMOKER));
+      paperDeed(BuildingTypes.BLACKSMITH_HOUSE, item(Items.IRON_INGOT));
+      paperDeed(BuildingTypes.MASON_HOUSE, item(Items.STONE_BRICKS));
+      paperDeed(BuildingTypes.CARPENTER_HOUSE, item(Items.CRAFTING_TABLE));
+      paperDeed(BuildingTypes.TOOLSMITH_HOUSE, item(Items.IRON_SHOVEL));
+      paperDeed(BuildingTypes.WEAPONSMITH_HOUSE, item(Items.IRON_SWORD));
+      paperDeed(BuildingTypes.ARMORER_HOUSE, item(Items.IRON_CHESTPLATE));
+      paperDeed(BuildingTypes.LEATHERWORKER_HOUSE, item(Items.LEATHER));
+      paperDeed(BuildingTypes.WEAVER_HOUSE, item(Items.LOOM));
+      paperDeed(BuildingTypes.FLETCHER_HOUSE, item(Items.FLETCHING_TABLE));
 
-//      buildingDeed(BuildingTypes.CARTOGRAPHER_HOUSE, item(Items.CARTOGRAPHY_TABLE));
-//      buildingDeed(BuildingTypes.ARTIST_HOUSE, item(Items.PAINTING));
+      // buildingDeed(BuildingTypes.CARTOGRAPHER_HOUSE, item(Items.CARTOGRAPHY_TABLE));
+      // buildingDeed(BuildingTypes.ARTIST_HOUSE, item(Items.PAINTING));
 
       // worksites
-      worksiteDeed(BuildingTypes.CROP_FARM, tag(ItemTags.HOES));
-      worksiteDeed(BuildingTypes.COW_FARM, item(Items.WHEAT));
-      worksiteDeed(BuildingTypes.SHEEP_FARM, tag(ItemTags.WOOL));
-      worksiteDeed(BuildingTypes.PIG_FARM, item(Items.CARROT));
-      worksiteDeed(BuildingTypes.CHICKEN_FARM, item(Items.WHEAT_SEEDS));
-      worksiteDeed(BuildingTypes.BEE_FARM, item(Items.BEEHIVE));
-      worksiteDeed(BuildingTypes.FISHING_SPOT, item(Items.FISHING_ROD));
-      worksiteDeed(BuildingTypes.MINE, tag(ItemTags.PICKAXES));
-      worksiteDeed(BuildingTypes.QUARRY, item(Items.COBBLESTONE));
-      worksiteDeed(BuildingTypes.GROVE, tag(ItemTags.SAPLINGS));
+      signDeed(BuildingTypes.CROP_FARM, item(Items.WOODEN_HOE));;
+      signDeed(BuildingTypes.COW_FARM, item(Items.WHEAT));
+      signDeed(BuildingTypes.SHEEP_FARM, tag(ItemTags.WOOL));
+      signDeed(BuildingTypes.PIG_FARM, item(Items.CARROT));
+      signDeed(BuildingTypes.CHICKEN_FARM, item(Items.WHEAT_SEEDS));
+      signDeed(BuildingTypes.BEE_FARM, item(Items.HONEYCOMB));
+      signDeed(BuildingTypes.FISHING_SPOT, tag(ItemTags.FISHES));
+      signDeed(BuildingTypes.MINE, item(Items.IRON_ORE));
+      signDeed(BuildingTypes.QUARRY, item(Items.COBBLESTONE));
+      signDeed(BuildingTypes.GROVE, tag(ItemTags.SAPLINGS));
 
       checkEveryBuildingHasADeedRecipe();
    }
 
    /** A ring of 8 paper surrounding a building-representative item. */
-   private void buildingDeed(BuildingType buildingType, Ingredient centerItem) {
+   private void paperDeed(BuildingType buildingType, Ingredient centerItem) {
       shaped(RecipeCategory.MISC, deed(buildingType)).pattern("PPP")
             .pattern("PXP")
             .pattern("PPP")
@@ -100,7 +100,7 @@ public class CivilizedRecipeProvider extends RecipeProvider {
    }
 
    /** Any sign + a building-representative item (shapeless). */
-   private void worksiteDeed(BuildingType buildingType, Ingredient worksiteItem) {
+   private void signDeed(BuildingType buildingType, Ingredient worksiteItem) {
       shapeless(RecipeCategory.MISC, deed(buildingType)).requires(tag(ItemTags.SIGNS))
             .requires(worksiteItem)
             .unlockedBy("has_sign", has(ItemTags.SIGNS))

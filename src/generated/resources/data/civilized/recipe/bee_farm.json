@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "#minecraft:signs",
-    "minecraft:beehive"
+    "minecraft:honeycomb"
   ],
   "result": {
     "count": 1,

@@ -1,14 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "P": "minecraft:paper",
-    "X": "minecraft:lantern"
-  },
-  "pattern": [
-    "PPP",
-    "PXP",
-    "PPP"
+  "ingredients": [
+    "#minecraft:signs",
+    "minecraft:lantern"
   ],
   "result": {
     "count": 1,

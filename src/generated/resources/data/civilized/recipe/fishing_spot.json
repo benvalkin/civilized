@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "#minecraft:signs",
-    "minecraft:fishing_rod"
+    "#minecraft:fishes"
   ],
   "result": {
     "count": 1,

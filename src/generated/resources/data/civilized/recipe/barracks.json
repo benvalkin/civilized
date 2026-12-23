@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "P": "minecraft:paper",
-    "X": "#minecraft:swords"
+    "X": "minecraft:iron_helmet"
   },
   "pattern": [
     "PPP",

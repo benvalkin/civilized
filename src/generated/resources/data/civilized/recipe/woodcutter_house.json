@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "P": "minecraft:paper",
-    "X": "#minecraft:axes"
+    "X": "minecraft:wooden_axe"
   },
   "pattern": [
     "PPP",

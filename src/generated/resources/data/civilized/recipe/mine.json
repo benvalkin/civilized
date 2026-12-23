@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "#minecraft:signs",
-    "#minecraft:pickaxes"
+    "minecraft:iron_ore"
   ],
   "result": {
     "count": 1,
