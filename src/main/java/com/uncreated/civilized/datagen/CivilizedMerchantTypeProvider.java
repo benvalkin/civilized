@@ -35,7 +35,9 @@ public class CivilizedMerchantTypeProvider {
                         offerOneOf(items(Items.BAKED_POTATO), 2, UniformInt.of(4, 12)),
                         offerOneOf(items(Items.APPLE), 3, UniformInt.of(4, 16)),
                         offerOneOf(items(Items.SUGAR_CANE), 2, UniformInt.of(4, 16)),
-                        offerOneOf(items(Items.EGG), 2, UniformInt.of(8, 16)))));
+                        offerOneOf(items(Items.EGG), 2, UniformInt.of(8, 16)),
+                        offerOneOf(items(Items.COD, Items.SALMON), 3, UniformInt.of(4, 12)),
+                        offerOneOf(items(Items.HONEY_BOTTLE), 2, UniformInt.of(2, 8)))));
 
       context.register(
             MerchantTypes.key("trapper"),
@@ -54,7 +56,17 @@ public class CivilizedMerchantTypeProvider {
                                     Items.COOKED_CHICKEN,
                                     Items.COOKED_MUTTON),
                               3,
-                              UniformInt.of(4, 12)))));
+                              UniformInt.of(4, 12)),
+                        offerOneOf(items(Items.ARROW), 3, UniformInt.of(16, 48)),
+                        offerOneOf(items(Items.BOW), 2, UniformInt.of(1, 3)),
+                        offerOneOf(
+                              items(
+                                    Items.LEATHER_HELMET,
+                                    Items.LEATHER_CHESTPLATE,
+                                    Items.LEATHER_LEGGINGS,
+                                    Items.LEATHER_BOOTS),
+                              2,
+                              UniformInt.of(1, 2)))));
 
       context.register(
             MerchantTypes.key("lumber_merchant"),
@@ -66,7 +78,9 @@ public class CivilizedMerchantTypeProvider {
                         offerOneOf(itemTags.getOrThrow(ItemTags.LOGS), 5, UniformInt.of(16, 64)),
                         offerOneOf(itemTags.getOrThrow(ItemTags.PLANKS), 3, UniformInt.of(16, 32)),
                         offerOneOf(items(Items.STICK), 2, UniformInt.of(8, 16)),
-                        offerOneOf(items(Items.CHARCOAL), 2, UniformInt.of(8, 16)))));
+                        offerOneOf(items(Items.CHARCOAL), 2, UniformInt.of(8, 16)),
+                        offerOneOf(items(Items.CHEST, Items.BARREL), 2, UniformInt.of(2, 6)),
+                        offerOneOf(items(Items.STONE_AXE, Items.IRON_AXE), 2, UniformInt.of(1, 2)))));
 
       context.register(
             MerchantTypes.key("mason"),
@@ -78,7 +92,14 @@ public class CivilizedMerchantTypeProvider {
                         offerOneOf(items(Items.COBBLESTONE), 5, UniformInt.of(16, 32)),
                         offerOneOf(items(Items.STONE), 3, UniformInt.of(16, 32)),
                         offerOneOf(items(Items.BRICKS), 2, UniformInt.of(8, 32)),
-                        offerOneOf(items(Items.GLASS), 2, UniformInt.of(8, 32)))));
+                        offerOneOf(items(Items.GLASS), 2, UniformInt.of(8, 32)),
+                        offerOneOf(items(Items.STONE_BRICKS), 3, UniformInt.of(8, 32)),
+                        offerOneOf(
+                              items(Items.POLISHED_ANDESITE, Items.POLISHED_DIORITE, Items.POLISHED_GRANITE),
+                              2,
+                              UniformInt.of(8, 32)),
+                        offerOneOf(items(Items.FLOWER_POT), 1, UniformInt.of(2, 8)),
+                        offerOneOf(items(Items.STONE_PICKAXE, Items.IRON_PICKAXE), 2, UniformInt.of(1, 2)))));
 
       context.register(
             MerchantTypes.key("bulk_goods"),
@@ -97,7 +118,16 @@ public class CivilizedMerchantTypeProvider {
                         offerOneOf(itemTags.getOrThrow(Tags.Items.DYES), 3, UniformInt.of(4, 32)),
                         offerOneOf(items(Items.PAPER), 3, UniformInt.of(8, 24)),
                         offerOneOf(items(Items.GOLD_INGOT), 2, UniformInt.of(4, 32)),
-                        offerOneOf(items(Items.BOOK), 2, UniformInt.of(1, 4)))));
+                        offerOneOf(items(Items.BOOK), 2, UniformInt.of(1, 4)),
+                        offerOneOf(itemTags.getOrThrow(ItemTags.WOOL_CARPETS), 2, UniformInt.of(8, 24)),
+                        offerOneOf(itemTags.getOrThrow(ItemTags.CANDLES), 2, UniformInt.of(2, 12)),
+                        offerOneOf(items(Items.HONEYCOMB), 2, UniformInt.of(4, 12)),
+                        offerOneOf(
+                              items(Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE),
+                              3,
+                              UniformInt.of(1, 3)),
+                        offerOneOf(items(Items.SHEARS, Items.FISHING_ROD), 2, UniformInt.of(1, 2)),
+                        offerOneOf(items(Items.PAINTING), 1, UniformInt.of(1, 3)))));
 
       context.register(
             MerchantTypes.key("jewel_trader"),
@@ -111,7 +141,9 @@ public class CivilizedMerchantTypeProvider {
                         offerOneOf(items(Items.LAPIS_LAZULI), 2, UniformInt.of(8, 24)),
                         offerOneOf(items(Items.EMERALD), 2, UniformInt.of(1, 8)),
                         offerOneOf(items(Items.GLOWSTONE), 1, UniformInt.of(1, 24)),
-                        offerOneOf(items(Items.DIAMOND), 1, ConstantInt.of(1)))));
+                        offerOneOf(items(Items.DIAMOND), 1, ConstantInt.of(1)),
+                        offerOneOf(items(Items.RAW_GOLD), 2, UniformInt.of(2, 8)),
+                        offerOneOf(items(Items.COMPASS, Items.MAP), 1, UniformInt.of(1, 2)))));
    }
 
    private static MerchantType.Offer offerOneOf(HolderSet<Item> items, int weight, IntProvider stock) {

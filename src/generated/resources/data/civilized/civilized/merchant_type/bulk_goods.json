@@ -98,6 +98,67 @@
         "min_inclusive": 1
       },
       "weight": 2
+    },
+    {
+      "items": "#minecraft:wool_carpets",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 24,
+        "min_inclusive": 8
+      },
+      "weight": 2
+    },
+    {
+      "items": "#minecraft:candles",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 12,
+        "min_inclusive": 2
+      },
+      "weight": 2
+    },
+    {
+      "items": "minecraft:honeycomb",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 12,
+        "min_inclusive": 4
+      },
+      "weight": 2
+    },
+    {
+      "items": [
+        "minecraft:iron_pickaxe",
+        "minecraft:iron_axe",
+        "minecraft:iron_shovel",
+        "minecraft:iron_hoe"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 3,
+        "min_inclusive": 1
+      },
+      "weight": 3
+    },
+    {
+      "items": [
+        "minecraft:shears",
+        "minecraft:fishing_rod"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      },
+      "weight": 2
+    },
+    {
+      "items": "minecraft:painting",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 3,
+        "min_inclusive": 1
+      }
     }
   ],
   "starting_currency": {

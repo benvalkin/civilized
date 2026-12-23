@@ -35,6 +35,48 @@
         "min_inclusive": 8
       },
       "weight": 2
+    },
+    {
+      "items": "minecraft:stone_bricks",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 32,
+        "min_inclusive": 8
+      },
+      "weight": 3
+    },
+    {
+      "items": [
+        "minecraft:polished_andesite",
+        "minecraft:polished_diorite",
+        "minecraft:polished_granite"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 32,
+        "min_inclusive": 8
+      },
+      "weight": 2
+    },
+    {
+      "items": "minecraft:flower_pot",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 8,
+        "min_inclusive": 2
+      }
+    },
+    {
+      "items": [
+        "minecraft:stone_pickaxe",
+        "minecraft:iron_pickaxe"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      },
+      "weight": 2
     }
   ],
   "starting_currency": {
