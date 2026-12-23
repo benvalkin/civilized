@@ -71,8 +71,6 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
       this.inventoryLabelY = this.imageHeight - 107;
    }
 
-   private int sequence = 0;
-
    private void getOnClicked(TradeSlotWidget tradeSlotWidget) {
 
       // avoid using Minecraft.getInstance.getWindow bc it doesn't check right shift
@@ -97,14 +95,12 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
          quantity = tradeItem.item().getMaxStackSize();
 
       if (tradeDirection == TradeDirection.BUY) {
-         sequence++;
-         PacketDistributor.sendToServer(new BuyItem(sequence, slot, Math.min(quantity, tradeItem.stock())));
+         PacketDistributor.sendToServer(new BuyItem(slot, Math.min(quantity, tradeItem.stock())));
       } else if (tradeDirection == TradeDirection.SELL) {
          Optional<ItemStack> sellStack = menu.createSellStack(tradeItem.item(), quantity);
          if (sellStack.isPresent()) {
-            sequence++;
             ItemStack itemStack = sellStack.get();
-            PacketDistributor.sendToServer(new SellItem(sequence, itemStack.copy()));
+            PacketDistributor.sendToServer(new SellItem(itemStack.copy()));
          }
       }
    }
@@ -288,10 +284,7 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
 
    }
 
-   public void receiveTradeSlotUpdated(int sequence, int slot, int newStock, int newAvailableVendorCurrency) {
-
-      if (sequence != this.sequence)
-         return;
+   public void receiveTradeSlotUpdated(int slot, int newStock, int newAvailableVendorCurrency) {
 
       // not looked up from the slot widgets, since those are in a different order when selling
       TradeItem tradeItem = menu.lookUpSlot(slot);

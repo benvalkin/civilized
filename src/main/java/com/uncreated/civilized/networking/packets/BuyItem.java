@@ -17,15 +17,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record BuyItem(int sequence, int slot, int quantity) implements CustomPacketPayload {
+public record BuyItem(int slot, int quantity) implements CustomPacketPayload {
 
    public static final Type<BuyItem> TYPE =
          new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "buy_item"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, BuyItem> STREAM_CODEC =
          StreamCodec.composite(
-               ByteBufCodecs.VAR_INT,
-               BuyItem::sequence,
                ByteBufCodecs.VAR_INT,
                BuyItem::slot,
                ByteBufCodecs.VAR_INT,
@@ -68,7 +66,6 @@ public record BuyItem(int sequence, int slot, int quantity) implements CustomPac
       tradingMenu.getCustomer().placeItemBackInInventory(bought.itemStack());
       // todo: drop loose coins
 
-      context.reply(
-            new TradeSlotUpdated(packet.sequence, packet.slot, tradeItem.stock(), vendorCurrency.availableCurrency()));
+      context.reply(new TradeSlotUpdated(packet.slot, tradeItem.stock(), vendorCurrency.availableCurrency()));
    }
 }

@@ -110,11 +110,7 @@ public final class ClientPacketHandlers {
 
    public static void receiveTradeSlotUpdated(TradeSlotUpdated packet, IPayloadContext context) {
       if (Minecraft.getInstance().screen instanceof TradingMenuScreen screen)
-         screen.receiveTradeSlotUpdated(
-               packet.sequence(),
-               packet.slot(),
-               packet.newStock(),
-               packet.newAvailableVendorCurrency());
+         screen.receiveTradeSlotUpdated(packet.slot(), packet.newStock(), packet.newAvailableVendorCurrency());
    }
 
    public static void receiveVendorTradeAdded(VendorTradeAdded packet, IPayloadContext context) {
