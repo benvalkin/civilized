@@ -86,7 +86,8 @@ public class SettlementDefenseHighCommand implements ICombatCommand {
             // closest enemy
             hostiles.keySet()
                   .stream()
-                  .min(Comparator.comparingDouble(e -> villager.position().distanceToSqr(e.position())));
+                  .filter(e -> villager.distanceToSqr(e) < 64 * 64)
+                  .min(Comparator.comparingDouble(villager::distanceToSqr));
 
       if (enemy.isEmpty())
          return Optional.empty();
