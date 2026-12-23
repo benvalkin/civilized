@@ -4,6 +4,7 @@ import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.uncreated.civilized.core.trading.TradeDirection;
 import com.uncreated.civilized.core.trading.TradeItem;
@@ -96,8 +97,12 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
          sequence++;
          PacketDistributor.sendToServer(new BuyItem(sequence, slot, Math.min(quantity, tradeItem.stock())));
       } else if (tradeDirection == TradeDirection.SELL) {
-         sequence++;
-         PacketDistributor.sendToServer(new SellItem(sequence, slot, quantity));
+         Optional<ItemStack> sellStack = menu.createSellStack(tradeItem.item(), quantity);
+         if (sellStack.isPresent()) {
+            sequence++;
+            ItemStack itemStack = sellStack.get();
+            PacketDistributor.sendToServer(new SellItem(sequence, itemStack.copy(), quantity));
+         }
       }
    }
 
@@ -155,6 +160,9 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
          if (tradeDirection == TradeDirection.SELL) {
             List<ItemStack> customerVariants = menu.findCustomerVariants(tradeItem.item());
             if (!customerVariants.isEmpty()) {
+               // when selling items, we create a separate slot for every possible matching variant (e.g. pickaxe with
+               // low durability or different quality) so that the player can sell matching items that are slightly
+               // different to the actual trade item (most useful for selling high-quality items for extra)
                for (ItemStack customerVariant : customerVariants) {
 
                   if (currentSlot >= maxSlots)

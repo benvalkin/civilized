@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SellItem(int sequence, int slot, int quantity) implements CustomPacketPayload {
+public record SellItem(int sequence, ItemStack item, int slot) implements CustomPacketPayload {
 
    public static final Type<SellItem> TYPE =
          new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sell_item"));
@@ -26,10 +26,10 @@ public record SellItem(int sequence, int slot, int quantity) implements CustomPa
          StreamCodec.composite(
                ByteBufCodecs.VAR_INT,
                SellItem::sequence,
+               ItemStack.STREAM_CODEC,
+               SellItem::item,
                ByteBufCodecs.VAR_INT,
                SellItem::slot,
-               ByteBufCodecs.VAR_INT,
-               SellItem::quantity,
                SellItem::new);
 
    @Override
@@ -42,18 +42,19 @@ public record SellItem(int sequence, int slot, int quantity) implements CustomPa
       if (!(context.player().containerMenu instanceof TradingMenu tradingMenu))
          return;
 
-      TradeItem tradeItem = tradingMenu.lookUpSlot(packet.slot);
+      if (packet.item.isEmpty())
+         return;
+
+      TradeItem tradeItem = tradingMenu.lookUpSlot(packet.item);
       if (tradeItem == null)
          return;
 
       if (tradeItem.item().isEmpty())
          return;
 
-      if (packet.quantity <= 0)
-         return; // vibe check client
-
-      // items are sold straight from the inventory, rounded down to whole trades the vendor can afford
-      int quantity = Math.min(packet.quantity, tradingMenu.countCustomerItems(tradeItem.item()));
+      // how much of the requested sell item the customer actually has in their inventory, rounded down to
+      // whole trades the vendor can afford
+      int quantity = Math.min(packet.item.getCount(), tradingMenu.countCustomerItems(packet.item));
 
       CurrencyStock vendorCurrency = tradingMenu.getVendorCurrency();
       TradeQuote quote =
@@ -63,8 +64,8 @@ public record SellItem(int sequence, int slot, int quantity) implements CustomPa
          return;
 
       // taken before the coins are paid, so that the freed up space can hold them
-      tradingMenu.takeCustomerItems(tradeItem.item(), quote.quanity());
-      ItemStack toSell = tradeItem.item().copyWithCount(quote.quanity());
+      tradingMenu.takeCustomerItems(packet.item, quote.quanity());
+      ItemStack toSell = packet.item.copyWithCount(quote.quanity());
       ItemTraded sold = tradeItem.sellToVendor(toSell, tradingMenu.getCustomer(), vendorCurrency.availableCurrency());
 
       vendorCurrency.availableCurrency(sold.newVendorAvailableCurrency());
