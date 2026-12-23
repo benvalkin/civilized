@@ -2,6 +2,7 @@ package com.uncreated.civilized.ui.menu.trading;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -89,6 +90,11 @@ public class TradingMenu extends AbstractContainerMenu {
       return null;
    }
 
+   public @Nullable TradeItem lookUpSlot(ItemStack matchingItem) {
+      Optional<TradeItem> tradeItem = tradeItems.stream().filter(t -> t.item().is(matchingItem.getItem())).findFirst();
+      return tradeItem.orElse(null);
+   }
+
    /** Only the main inventory is counted. Worn armour and the offhand item are never sold. */
    public int countCustomerItems(ItemStack item) {
       int count = 0;
@@ -135,9 +141,34 @@ public class TradingMenu extends AbstractContainerMenu {
    public List<ItemStack> findCustomerVariants(ItemStack similarItem) {
       List<ItemStack> variants = new ArrayList<>();
       for (ItemStack stack : customer.items) {
-         if (stack.is(similarItem.getItem()) && variants.stream().noneMatch(v -> ItemStack.isSameItemSameComponents(v, stack)))
+         if (stack.is(similarItem.getItem())
+               && variants.stream().noneMatch(v -> ItemStack.isSameItemSameComponents(v, stack)))
             variants.add(stack.copyWithCount(1));
       }
       return variants;
+   }
+
+   public Optional<ItemStack> createSellStack(ItemStack strictlySimilarItem, int quantity) {
+      int customerStock = 0;
+      for (ItemStack stack : customer.items) {
+         if (ItemStack.isSameItemSameComponents(stack, strictlySimilarItem))
+            customerStock += stack.getCount();
+      }
+
+      if (customerStock > quantity)
+         customerStock = quantity;
+
+      if (customerStock > strictlySimilarItem.getMaxStackSize())
+         // max stack size should be being checked before this method call, but it's useful to do it here too
+         customerStock = strictlySimilarItem.getMaxStackSize();
+
+      if (customerStock == 0)
+         return Optional.empty();
+
+      for (ItemStack stack : customer.items) {
+         if (stack.is(strictlySimilarItem.getItem()))
+            return Optional.of(stack.copy());
+      }
+      return Optional.of(strictlySimilarItem.copyWithCount(customerStock));
    }
 }
