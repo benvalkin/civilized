@@ -27,6 +27,7 @@ import com.uncreated.civilized.entity.behaviour.worker.rancher.BreedAnimals;
 import com.uncreated.civilized.entity.behaviour.worker.rancher.MilkCows;
 import com.uncreated.civilized.entity.behaviour.worker.rancher.ShearSheep;
 import com.uncreated.civilized.entity.behaviour.worker.rancher.SlaughterAnimals;
+import com.uncreated.civilized.entity.behaviour.worker.soldier.PatrolSettlement;
 import com.uncreated.civilized.entity.behaviour.worker.soldier.SoldierWorkBehaviourControl;
 import com.uncreated.civilized.entity.behaviour.worker.soldier.SuitUp;
 import com.uncreated.civilized.entity.behaviour.worker.stonecutter.MineStoneBlocks;
@@ -240,12 +241,14 @@ public class WorkActivities {
                               new CheckLogisticsOpportunities(),
                               new TakeItemsToInventory(),
                               new DropOffItemsAtBuilding(),
+                              new PatrolSettlement(),
                               new MonitorWorksite(4, 3, 0.25f, true),
                               new IdleStrollAroundSettlement(5, 3, 0.25f)),
                         ImmutableList.of(
                               WorkStates.CHECKING_FOR_NEW_EQUIPMENT,
                               WorkStates.SUIT_UP,
-                              WorkStates.CHECK_LOGISTICS_OPPORTUNITIES),
+                              WorkStates.CHECK_LOGISTICS_OPPORTUNITIES,
+                              WorkStates.PATROL_SETTLEMENT),
                         ImmutableList.of(WorkStates.MONITOR_WORKSITE, BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT))));
    }
 }

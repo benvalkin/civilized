@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.logistics.LogisticsManager;
 import com.uncreated.civilized.core.settlement.Settlement;
+import com.uncreated.civilized.core.settlement.defense.patrol.PatrolRouteMap;
 import com.uncreated.civilized.core.settlement.defense.SettlementDefenseHighCommand;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
 import com.uncreated.civilized.core.settlement.family.BirthOrganiser;
@@ -24,6 +25,9 @@ public class SettlementBehaviour {
 
    @Getter
    private final SettlementDefenseHighCommand defenseHighCommand;
+
+   @Getter
+   private final PatrolRouteMap patrolRoutes;
 
    @Getter
    private final TaxCollector taxCollector;
@@ -48,6 +52,7 @@ public class SettlementBehaviour {
       this.entity = entity;
       logisticsManager = new LogisticsManager();
       defenseHighCommand = new SettlementDefenseHighCommand(entity);
+      patrolRoutes = new PatrolRouteMap(entity);
       taxCollector = new TaxCollector(entity);
       festivalOrganiser = new FestivalOrganiser(entity);
       birthOrganiser = new BirthOrganiser(entity);

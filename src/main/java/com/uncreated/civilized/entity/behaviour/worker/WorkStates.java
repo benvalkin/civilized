@@ -29,4 +29,5 @@ public class WorkStates {
    public static BehaviourState DROPPING_OFF_ITEMS_AT_BUILDING = new BehaviourState("dropping_off_items_at_building");
    public static BehaviourState CHECKING_FOR_NEW_EQUIPMENT = new BehaviourState("checking_for_new_equipment");
    public static BehaviourState SUIT_UP = new BehaviourState("suit_up");
+   public static BehaviourState PATROL_SETTLEMENT = new BehaviourState("patrol_settlement");
 }

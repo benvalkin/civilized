@@ -672,6 +672,7 @@
   "villager.behaviour.hosting_guests.description": "Hosting guests",
   "villager.behaviour.entertaining_guests.description": "Entertaining guests",
   "villager.behaviour.monitor_worksite.description": "Keeping an eye on things",
+  "villager.behaviour.patrol_settlement.description": "Patrolling",
   "villager.behaviour.none.description": "",
   "villager.behaviour.planting_crops.description": "Planting crops",
   "villager.behaviour.replant_saplings.description": "Planting saplings",
