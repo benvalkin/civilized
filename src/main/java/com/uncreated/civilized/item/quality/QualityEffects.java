@@ -68,8 +68,12 @@ public final class QualityEffects {
    }
 
    public static float getDamagedItemMarketValueMultiplier(ItemStack itemStack) {
+
       int currentDamage = itemStack.getDamageValue();
       int maxDamage = itemStack.getMaxDamage();
+      if (maxDamage == 0)
+         return 1;
+
       return 1 - currentDamage / (float) maxDamage;
    }
 

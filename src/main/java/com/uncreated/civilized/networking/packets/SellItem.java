@@ -8,7 +8,6 @@ import com.uncreated.civilized.core.trading.TradeDirection;
 import com.uncreated.civilized.core.trading.TradeItem;
 import com.uncreated.civilized.core.trading.TradeQuote;
 import com.uncreated.civilized.ui.menu.trading.TradingMenu;
-
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -68,14 +67,18 @@ public record SellItem(int sequence, ItemStack item, int slot) implements Custom
       ItemStack toSell = packet.item.copyWithCount(quote.quanity());
       ItemTraded sold = tradeItem.sellToVendor(toSell, tradingMenu.getCustomer(), vendorCurrency.availableCurrency());
 
-      if (sold.newVariantSlotRequired()) {
-         tradingMenu.addNewVendorTradeItem(tradeItem.createCustomerSellVariant(sold.itemStack()));
-      }
-
       vendorCurrency.availableCurrency(sold.newVendorAvailableCurrency());
-      // todo: drop loose coins
 
-      context.reply(
-            new TradeSlotUpdated(packet.sequence, packet.slot, tradeItem.stock(), vendorCurrency.availableCurrency()));
+      int slot;
+      if (sold.newVariantSlotRequired()) {
+         TradeItem newTradeItem = tradeItem.createCustomerSellVariant(toSell);
+         tradingMenu.addNewVendorTradeItem(newTradeItem);
+         slot = tradingMenu.getTradeItems().indexOf(newTradeItem);
+      } else
+         slot = tradingMenu.getTradeItems().indexOf(tradeItem);
+
+      context.reply(new TradeSlotUpdated(packet.sequence, slot, tradeItem.stock(), vendorCurrency.availableCurrency()));
+
+      // todo: drop loose coins
    }
 }

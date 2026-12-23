@@ -53,8 +53,16 @@ public class TradeItem {
    @Getter(AccessLevel.PRIVATE)
    private final float damagedMultiplier;
 
+   public int baseSellPrice() {
+      return price;
+   }
+
+   public int baseBuyPrice() {
+      return Math.round(price * MarketValue.BUY_PRICE_MULTIPLIER);
+   }
+
    public int sellPrice() {
-      return Math.round(price * qualityMultiplier * damagedMultiplier);
+      return Math.round(baseSellPrice() * qualityMultiplier * damagedMultiplier);
    }
 
    public int buyPrice() {
@@ -152,7 +160,10 @@ public class TradeItem {
       if (requestedTrades <= 0)
          return new TradeQuote(0, 0, true);
 
-      int price = direction == TradeDirection.BUY ? buyPrice() : sellPrice();
+      int price = direction == TradeDirection.BUY ? baseBuyPrice() : baseSellPrice();
+      float qualityMultiplier = QualityEffects.getMarketValueMultiplier(ItemQuality.of(tradedItem));
+      float damagedMultiplier = QualityEffects.getDamagedItemMarketValueMultiplier(tradedItem);
+      price = Math.round(price * qualityMultiplier * damagedMultiplier);
 
       // free trades are always affordable (would otherwise divide by zero)
       int affordableTrades;
@@ -160,11 +171,6 @@ public class TradeItem {
          affordableTrades = requestedTrades;
       else
          affordableTrades = Math.clamp(availableCurrency / price, 0, requestedTrades);
-
-      float qualityMultiplier = QualityEffects.getMarketValueMultiplier(ItemQuality.of(tradedItem));
-      float damagedMultiplier = QualityEffects.getDamagedItemMarketValueMultiplier(tradedItem);
-      price = Math.round(price * qualityMultiplier * damagedMultiplier);
-
       return new TradeQuote(
             affordableTrades * quantityPerTrade,
             affordableTrades * price,

@@ -51,6 +51,7 @@ import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
 import com.uncreated.civilized.networking.packets.StartFestival;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
 import com.uncreated.civilized.networking.packets.UpgradeBuilding;
+import com.uncreated.civilized.networking.packets.VendorTradeAdded;
 import com.uncreated.civilized.networking.packets.VisitorImpressionStatesResponse;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
@@ -233,6 +234,11 @@ public class PacketRegistry {
             TradeSlotUpdated.TYPE,
             TradeSlotUpdated.STREAM_CODEC,
             invokeClientPacketHandler(() -> ClientPacketHandlers::receiveTradeSlotUpdated));
+
+      registrar.playToClient(
+            VendorTradeAdded.TYPE,
+            VendorTradeAdded.STREAM_CODEC,
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveVendorTradeAdded));
 
       registrar.playToServer(
             RequestSettlementLoadouts.TYPE,

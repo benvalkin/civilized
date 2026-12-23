@@ -15,6 +15,7 @@ import com.uncreated.civilized.networking.packets.ProductionBillPreview;
 import com.uncreated.civilized.networking.packets.RequirementsChecked;
 import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
+import com.uncreated.civilized.networking.packets.VendorTradeAdded;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import com.uncreated.civilized.networking.packets.VisitorImpressionStatesResponse;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
@@ -114,6 +115,11 @@ public final class ClientPacketHandlers {
                packet.slot(),
                packet.newStock(),
                packet.newAvailableVendorCurrency());
+   }
+
+   public static void receiveVendorTradeAdded(VendorTradeAdded packet, IPayloadContext context) {
+      if (Minecraft.getInstance().screen instanceof TradingMenuScreen screen)
+         screen.receiveVendorTradeAdded(packet.tradeItem());
    }
 
    public static void receiveListSettlementLoadouts(ListSettlementLoadouts packet, IPayloadContext context) {

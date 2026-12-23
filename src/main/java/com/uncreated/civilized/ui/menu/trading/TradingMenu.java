@@ -5,20 +5,21 @@ import java.util.List;
 import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
-
 import com.uncreated.civilized.core.trading.CurrencyStock;
 import com.uncreated.civilized.core.trading.TradeItem;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.neoforge.registration.gui.GuiRegistry;
-
+import com.uncreated.civilized.networking.packets.VendorTradeAdded;
 import lombok.Getter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class TradingMenu extends AbstractContainerMenu {
 
@@ -90,9 +91,16 @@ public class TradingMenu extends AbstractContainerMenu {
       return null;
    }
 
+   /** Prefers the trade for exactly this variant of the item, and otherwise finds one for any other variant of it. */
    public @Nullable TradeItem lookUpSlot(ItemStack matchingItem) {
-      Optional<TradeItem> tradeItem = tradeItems.stream().filter(t -> t.item().is(matchingItem.getItem())).findFirst();
-      return tradeItem.orElse(null);
+      TradeItem otherVariant = null;
+      for (TradeItem tradeItem : tradeItems) {
+         if (ItemStack.isSameItemSameComponents(tradeItem.item(), matchingItem))
+            return tradeItem;
+         if (otherVariant == null && tradeItem.item().is(matchingItem.getItem()))
+            otherVariant = tradeItem;
+      }
+      return otherVariant;
    }
 
    /** Only the main inventory is counted. Worn armour and the offhand item are never sold. */
@@ -165,15 +173,12 @@ public class TradingMenu extends AbstractContainerMenu {
       if (customerStock == 0)
          return Optional.empty();
 
-      for (ItemStack stack : customer.items) {
-         if (stack.is(strictlySimilarItem.getItem()))
-            return Optional.of(stack.copy());
-      }
       return Optional.of(strictlySimilarItem.copyWithCount(customerStock));
    }
 
    public void addNewVendorTradeItem(TradeItem newTradeItem) {
       tradeItems.add(newTradeItem);
-      // todo: send RefreshVendorTradePacket to client
+      if (customer.player instanceof ServerPlayer serverPlayer)
+         PacketDistributor.sendToPlayer(serverPlayer, new VendorTradeAdded(newTradeItem));
    }
 }

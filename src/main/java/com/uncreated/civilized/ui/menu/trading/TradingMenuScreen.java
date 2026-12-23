@@ -3,8 +3,10 @@ package com.uncreated.civilized.ui.menu.trading;
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import com.uncreated.civilized.core.trading.TradeDirection;
 import com.uncreated.civilized.core.trading.TradeItem;
@@ -31,6 +33,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -101,7 +104,7 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
          if (sellStack.isPresent()) {
             sequence++;
             ItemStack itemStack = sellStack.get();
-            PacketDistributor.sendToServer(new SellItem(sequence, itemStack.copy(), quantity));
+            PacketDistributor.sendToServer(new SellItem(sequence, itemStack.copy(), slot));
          }
       }
    }
@@ -152,12 +155,17 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
 
       int maxSlots = rows * TRADE_SLOT_COLUMNS;
       int currentSlot = 0;
+      Set<Item> itemsListedForSale = new HashSet<>();
 
       for (TradeItem tradeItem : tradeItems) {
          if (currentSlot >= maxSlots)
             break;
 
          if (tradeDirection == TradeDirection.SELL) {
+            // the vendor may have duplicate listed items, so we should not list duplicates
+            if (!itemsListedForSale.add(tradeItem.item().getItem()))
+               continue;
+
             List<ItemStack> customerVariants = menu.findCustomerVariants(tradeItem.item());
             if (!customerVariants.isEmpty()) {
                // when selling items, we create a separate slot for every possible matching variant (e.g. pickaxe with
@@ -285,12 +293,18 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
       if (sequence != this.sequence)
          return;
 
-      if (slot < 0 || slot >= tradeSlots.size())
-         return;
-
-      TradeItem tradeItem = tradeSlots.get(slot).getTradeItem();
+      // not looked up from the slot widgets, since those are in a different order when selling
+      TradeItem tradeItem = menu.lookUpSlot(slot);
       if (tradeItem != null)
          tradeItem.stock(newStock);
       menu.getVendorCurrency().availableCurrency(newAvailableVendorCurrency);
+   }
+
+   public void receiveVendorTradeAdded(TradeItem newTradeItem) {
+      menu.getTradeItems().add(newTradeItem);
+
+      // do not rebuild the slots if the player is still selling (it may mess up the slot order)
+      if (tradeDirection == TradeDirection.BUY)
+         rebuildTradeSlots();
    }
 }

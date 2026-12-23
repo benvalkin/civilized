@@ -27,7 +27,7 @@ public class OpenTradingMenu {
    private static int open(CommandSourceStack source) throws CommandSyntaxException {
       // fails with the usual "only players may use this" message when run from the console
 
-      int availableVendorCurrency = 200;
+      int availableVendorCurrency = 500;
 
       List<TradeItem> tradeItems = new ArrayList<>();
       // placeholder slots
