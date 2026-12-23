@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.uncreated.civilized.entity.CivilizedVillager;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import lombok.experimental.Accessors;
 import net.minecraft.nbt.CompoundTag;
@@ -211,6 +212,7 @@ public class VillagerMood {
 
    private int recalculateTargetMood(long currentDayTime) {
 
+      tryStartIntervalCheckMemories(currentDayTime);
       int aggregateMoodFromConditions = tickActiveConditions(currentDayTime);
       int aggregateMoodFromMemories = tickActiveMemories(currentDayTime);
 
@@ -229,6 +231,14 @@ public class VillagerMood {
       }
 
       return activeConditionalModifiers.values().stream().mapToInt(ActiveMoodModifier::value).sum();
+   }
+
+   private void tryStartIntervalCheckMemories(long currentDayTime) {
+      for (IIntervalCheckMemory intervalCheckMemory : MoodModifiers.Memory.INTERVAL_CHECK_MEMORIES) {
+         Optional<ActiveMemoryMoodModifier> activeModifier = intervalCheckMemory.tryStart(villager, currentDayTime);
+         if (activeModifier.isPresent())
+            addMemory(activeModifier.get());
+      }
    }
 
    private int tickActiveMemories(long currentDayTime) {

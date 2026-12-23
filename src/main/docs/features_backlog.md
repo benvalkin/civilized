@@ -75,8 +75,3 @@
      random skill (that has at least 1 relevant professional in the village), and they just go and follow that villager
      around while they work.
      * They have a 50% chance to go and watch a skill they've already started learning (non-zero XP)
-10. Item tooltips (especially for buildings)
-    * Each item added by the mod needs a tooltip explaining what it does, and it should also list any modifiers added by
-      the building (e.g. "+5 visitor impression"). For buildings
-      deeds, the tooltip supplier should probably live in the corresponding BuildingType (this will also make it
-      reusable elsewhere)

@@ -14,6 +14,8 @@ import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMood
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.InjuredMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedTavernFactoryMemory;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -77,8 +79,14 @@ public class MoodModifiers {
 
       private static final List<MemoryMoodModifierFactory> ALL = new ArrayList<>();
 
+      public static final List<IIntervalCheckMemory> INTERVAL_CHECK_MEMORIES = new ArrayList<>();
+
       private static <T extends MemoryMoodModifierFactory> T register(T memory) {
          ALL.add(memory);
+
+         if (memory instanceof IIntervalCheckMemory intervalCheckMemory)
+            INTERVAL_CHECK_MEMORIES.add(intervalCheckMemory);
+
          return memory;
       }
 
@@ -108,11 +116,11 @@ public class MoodModifiers {
                         0.5f));
       public static final MemoryMoodModifierFactory ENJOYED_TAVERN =
             register(
-                  new MemoryMoodModifierFactory(
+                  new VisitedTavernFactoryMemory(
                         "enjoyed_tavern",
                         8,
-                        Component.translatable("villager.mood.modifier.enjoyed_tavern"),
-                        Component.translatable("villager.mood.modifier.enjoyed_tavern.description"),
+                        Component.translatable("villager.mood.modifier.enjoyed_tavern.decent"),
+                        Component.translatable("villager.mood.modifier.enjoyed_tavern.decent.description"),
                         0.5f));
 
       public static final MemoryMoodModifierFactory ENTERTAINED_BY_TAVERN_KEEPER =
