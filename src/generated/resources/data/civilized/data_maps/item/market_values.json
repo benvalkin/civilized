@@ -1,10 +1,29 @@
 {
   "values": {
+    "#c:concretes": {
+      "value": 1
+    },
     "#c:dyes": {
       "value": 1
     },
+    "#c:glazed_terracottas": {
+      "value": 3
+    },
+    "#minecraft:banners": {
+      "value": 8
+    },
+    "#minecraft:beds": {
+      "value": 6
+    },
     "#minecraft:candles": {
       "value": 6
+    },
+    "#minecraft:fence_gates": {
+      "value": 3
+    },
+    "#minecraft:leaves": {
+      "per": 2,
+      "value": 1
     },
     "#minecraft:logs": {
       "value": 2
@@ -13,20 +32,62 @@
       "per": 2,
       "value": 1
     },
+    "#minecraft:saplings": {
+      "value": 1
+    },
+    "#minecraft:terracotta": {
+      "value": 2
+    },
+    "#minecraft:wooden_doors": {
+      "value": 1
+    },
+    "#minecraft:wooden_fences": {
+      "value": 1
+    },
+    "#minecraft:wooden_slabs": {
+      "per": 3,
+      "value": 1
+    },
+    "#minecraft:wooden_stairs": {
+      "value": 1
+    },
+    "#minecraft:wooden_trapdoors": {
+      "value": 2
+    },
     "#minecraft:wool": {
       "value": 1
     },
     "#minecraft:wool_carpets": {
       "value": 1
     },
+    "minecraft:allium": {
+      "value": 1
+    },
+    "minecraft:amethyst_shard": {
+      "value": 4
+    },
+    "minecraft:andesite": {
+      "per": 4,
+      "value": 1
+    },
     "minecraft:apple": {
       "value": 2
+    },
+    "minecraft:armor_stand": {
+      "value": 3
     },
     "minecraft:arrow": {
       "value": 1
     },
+    "minecraft:azure_bluet": {
+      "value": 1
+    },
     "minecraft:baked_potato": {
       "value": 2
+    },
+    "minecraft:bamboo": {
+      "per": 4,
+      "value": 1
     },
     "minecraft:barrel": {
       "value": 5
@@ -38,27 +99,86 @@
       "per": 3,
       "value": 2
     },
+    "minecraft:beetroot_seeds": {
+      "per": 4,
+      "value": 1
+    },
+    "minecraft:beetroot_soup": {
+      "value": 6
+    },
+    "minecraft:black_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
     "minecraft:blaze_powder": {
       "value": 35
     },
     "minecraft:blaze_rod": {
       "value": 70
     },
+    "minecraft:blue_orchid": {
+      "value": 1
+    },
+    "minecraft:blue_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:bone": {
+      "value": 2
+    },
+    "minecraft:bone_meal": {
+      "value": 1
+    },
     "minecraft:book": {
-      "value": 8
+      "value": 14
+    },
+    "minecraft:bookshelf": {
+      "value": 50
     },
     "minecraft:bow": {
       "value": 6
     },
+    "minecraft:bowl": {
+      "per": 2,
+      "value": 1
+    },
     "minecraft:bread": {
       "value": 4
+    },
+    "minecraft:brewing_stand": {
+      "value": 90
     },
     "minecraft:bricks": {
       "value": 1
     },
+    "minecraft:brown_mushroom": {
+      "value": 1
+    },
+    "minecraft:brown_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:bucket": {
+      "value": 45
+    },
+    "minecraft:cactus": {
+      "value": 1
+    },
+    "minecraft:cake": {
+      "value": 20
+    },
+    "minecraft:campfire": {
+      "value": 11
+    },
     "minecraft:carrot": {
       "per": 3,
       "value": 2
+    },
+    "minecraft:cauldron": {
+      "value": 105
+    },
+    "minecraft:chain": {
+      "value": 18
     },
     "minecraft:charcoal": {
       "value": 2
@@ -69,12 +189,30 @@
     "minecraft:chicken": {
       "value": 2
     },
+    "minecraft:chiseled_stone_bricks": {
+      "per": 2,
+      "value": 1
+    },
+    "minecraft:clay_ball": {
+      "per": 3,
+      "value": 1
+    },
+    "minecraft:clock": {
+      "value": 120
+    },
     "minecraft:coal": {
       "value": 2
+    },
+    "minecraft:cobbled_deepslate": {
+      "per": 4,
+      "value": 1
     },
     "minecraft:cobblestone": {
       "per": 4,
       "value": 1
+    },
+    "minecraft:cocoa_beans": {
+      "value": 2
     },
     "minecraft:cod": {
       "value": 3
@@ -103,11 +241,45 @@
     "minecraft:cooked_salmon": {
       "value": 8
     },
+    "minecraft:cookie": {
+      "value": 1
+    },
     "minecraft:copper_ingot": {
       "value": 2
     },
+    "minecraft:cornflower": {
+      "value": 1
+    },
+    "minecraft:crafting_table": {
+      "value": 3
+    },
     "minecraft:crossbow": {
       "value": 27
+    },
+    "minecraft:cut_red_sandstone": {
+      "value": 2
+    },
+    "minecraft:cut_sandstone": {
+      "value": 2
+    },
+    "minecraft:cyan_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:dandelion": {
+      "value": 1
+    },
+    "minecraft:deepslate": {
+      "per": 2,
+      "value": 1
+    },
+    "minecraft:deepslate_bricks": {
+      "per": 2,
+      "value": 1
+    },
+    "minecraft:deepslate_tiles": {
+      "per": 2,
+      "value": 1
     },
     "minecraft:diamond": {
       "value": 160
@@ -139,6 +311,14 @@
     "minecraft:diamond_sword": {
       "value": 400
     },
+    "minecraft:diorite": {
+      "per": 4,
+      "value": 1
+    },
+    "minecraft:dried_kelp": {
+      "per": 2,
+      "value": 1
+    },
     "minecraft:egg": {
       "value": 1
     },
@@ -147,6 +327,9 @@
     },
     "minecraft:feather": {
       "value": 1
+    },
+    "minecraft:fermented_spider_eye": {
+      "value": 8
     },
     "minecraft:fishing_rod": {
       "value": 4
@@ -157,20 +340,45 @@
     "minecraft:flower_pot": {
       "value": 2
     },
+    "minecraft:furnace": {
+      "value": 3
+    },
+    "minecraft:ghast_tear": {
+      "value": 60
+    },
     "minecraft:glass": {
       "value": 1
+    },
+    "minecraft:glass_bottle": {
+      "value": 1
+    },
+    "minecraft:glass_pane": {
+      "per": 2,
+      "value": 1
+    },
+    "minecraft:glistering_melon_slice": {
+      "value": 28
     },
     "minecraft:glowstone": {
       "value": 3
     },
+    "minecraft:glowstone_dust": {
+      "value": 1
+    },
     "minecraft:gold_ingot": {
       "value": 24
+    },
+    "minecraft:golden_apple": {
+      "value": 240
     },
     "minecraft:golden_axe": {
       "value": 90
     },
     "minecraft:golden_boots": {
       "value": 120
+    },
+    "minecraft:golden_carrot": {
+      "value": 28
     },
     "minecraft:golden_chestplate": {
       "value": 240
@@ -193,14 +401,42 @@
     "minecraft:golden_sword": {
       "value": 60
     },
+    "minecraft:granite": {
+      "per": 4,
+      "value": 1
+    },
+    "minecraft:gravel": {
+      "per": 4,
+      "value": 1
+    },
+    "minecraft:gray_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:green_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:gunpowder": {
+      "value": 5
+    },
+    "minecraft:hay_block": {
+      "value": 10
+    },
     "minecraft:honey_bottle": {
-      "value": 6
+      "value": 10
     },
     "minecraft:honeycomb": {
       "value": 4
     },
+    "minecraft:ink_sac": {
+      "value": 2
+    },
     "minecraft:iron_axe": {
       "value": 45
+    },
+    "minecraft:iron_bars": {
+      "value": 6
     },
     "minecraft:iron_boots": {
       "value": 60
@@ -220,6 +456,10 @@
     "minecraft:iron_leggings": {
       "value": 105
     },
+    "minecraft:iron_nugget": {
+      "per": 3,
+      "value": 4
+    },
     "minecraft:iron_pickaxe": {
       "value": 45
     },
@@ -229,8 +469,24 @@
     "minecraft:iron_sword": {
       "value": 30
     },
+    "minecraft:item_frame": {
+      "value": 12
+    },
+    "minecraft:kelp": {
+      "per": 3,
+      "value": 1
+    },
+    "minecraft:ladder": {
+      "value": 1
+    },
+    "minecraft:lantern": {
+      "value": 13
+    },
     "minecraft:lapis_lazuli": {
       "value": 2
+    },
+    "minecraft:lead": {
+      "value": 6
     },
     "minecraft:leather": {
       "value": 8
@@ -247,25 +503,108 @@
     "minecraft:leather_leggings": {
       "value": 70
     },
+    "minecraft:light_blue_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:light_gray_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:lilac": {
+      "value": 2
+    },
+    "minecraft:lily_of_the_valley": {
+      "value": 1
+    },
+    "minecraft:lime_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:magenta_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
     "minecraft:magma_cream": {
-      "value": 35
+      "value": 45
     },
     "minecraft:map": {
       "value": 70
     },
+    "minecraft:melon": {
+      "value": 3
+    },
+    "minecraft:melon_seeds": {
+      "per": 4,
+      "value": 1
+    },
+    "minecraft:melon_slice": {
+      "per": 3,
+      "value": 1
+    },
+    "minecraft:milk_bucket": {
+      "value": 48
+    },
+    "minecraft:moss_block": {
+      "value": 1
+    },
+    "minecraft:mossy_cobblestone": {
+      "per": 2,
+      "value": 1
+    },
+    "minecraft:mossy_stone_bricks": {
+      "value": 1
+    },
+    "minecraft:mushroom_stew": {
+      "value": 4
+    },
     "minecraft:mutton": {
       "value": 2
     },
+    "minecraft:name_tag": {
+      "value": 40
+    },
     "minecraft:nether_wart": {
       "value": 5
+    },
+    "minecraft:obsidian": {
+      "value": 8
+    },
+    "minecraft:orange_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:orange_tulip": {
+      "value": 1
+    },
+    "minecraft:oxeye_daisy": {
+      "value": 1
     },
     "minecraft:painting": {
       "value": 5
     },
     "minecraft:paper": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:peony": {
+      "value": 2
+    },
+    "minecraft:phantom_membrane": {
+      "value": 20
+    },
+    "minecraft:pink_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:pink_tulip": {
       "value": 1
     },
     "minecraft:polished_andesite": {
+      "per": 2,
+      "value": 1
+    },
+    "minecraft:polished_deepslate": {
       "per": 2,
       "value": 1
     },
@@ -277,12 +616,44 @@
       "per": 2,
       "value": 1
     },
+    "minecraft:poppy": {
+      "value": 1
+    },
     "minecraft:porkchop": {
       "value": 4
     },
     "minecraft:potato": {
       "per": 3,
       "value": 2
+    },
+    "minecraft:pufferfish": {
+      "value": 8
+    },
+    "minecraft:pumpkin": {
+      "value": 3
+    },
+    "minecraft:pumpkin_pie": {
+      "value": 8
+    },
+    "minecraft:pumpkin_seeds": {
+      "per": 4,
+      "value": 1
+    },
+    "minecraft:purple_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:quartz": {
+      "value": 3
+    },
+    "minecraft:quartz_block": {
+      "value": 14
+    },
+    "minecraft:quartz_bricks": {
+      "value": 14
+    },
+    "minecraft:quartz_pillar": {
+      "value": 14
     },
     "minecraft:rabbit": {
       "value": 2
@@ -305,11 +676,41 @@
     "minecraft:raw_iron": {
       "value": 8
     },
+    "minecraft:red_mushroom": {
+      "value": 1
+    },
+    "minecraft:red_sand": {
+      "per": 2,
+      "value": 1
+    },
+    "minecraft:red_sandstone": {
+      "value": 2
+    },
+    "minecraft:red_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:red_tulip": {
+      "value": 1
+    },
     "minecraft:redstone": {
       "value": 1
     },
+    "minecraft:rose_bush": {
+      "value": 2
+    },
+    "minecraft:saddle": {
+      "value": 60
+    },
     "minecraft:salmon": {
       "value": 4
+    },
+    "minecraft:sand": {
+      "per": 2,
+      "value": 1
+    },
+    "minecraft:sandstone": {
+      "value": 2
     },
     "minecraft:shears": {
       "value": 30
@@ -319,6 +720,21 @@
     },
     "minecraft:slime_ball": {
       "value": 5
+    },
+    "minecraft:smooth_red_sandstone": {
+      "value": 3
+    },
+    "minecraft:smooth_sandstone": {
+      "value": 3
+    },
+    "minecraft:smooth_stone": {
+      "value": 1
+    },
+    "minecraft:soul_sand": {
+      "value": 1
+    },
+    "minecraft:spider_eye": {
+      "value": 4
     },
     "minecraft:stick": {
       "per": 4,
@@ -351,9 +767,17 @@
       "value": 1
     },
     "minecraft:sugar": {
-      "value": 5
+      "per": 2,
+      "value": 3
     },
     "minecraft:sugar_cane": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:sunflower": {
+      "value": 2
+    },
+    "minecraft:sweet_berries": {
       "per": 2,
       "value": 1
     },
@@ -361,8 +785,33 @@
       "per": 2,
       "value": 1
     },
+    "minecraft:tropical_fish": {
+      "value": 5
+    },
+    "minecraft:vine": {
+      "per": 2,
+      "value": 1
+    },
     "minecraft:wheat": {
       "value": 1
+    },
+    "minecraft:wheat_seeds": {
+      "per": 4,
+      "value": 1
+    },
+    "minecraft:white_stained_glass": {
+      "per": 2,
+      "value": 3
+    },
+    "minecraft:white_tulip": {
+      "value": 1
+    },
+    "minecraft:writable_book": {
+      "value": 22
+    },
+    "minecraft:yellow_stained_glass": {
+      "per": 2,
+      "value": 3
     }
   }
 }

@@ -1,0 +1,129 @@
+{
+  "offers": [
+    {
+      "items": "#minecraft:beds",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 3,
+        "min_inclusive": 1
+      },
+      "weight": 4
+    },
+    {
+      "items": "minecraft:lantern",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 8,
+        "min_inclusive": 2
+      },
+      "weight": 4
+    },
+    {
+      "items": [
+        "minecraft:dandelion",
+        "minecraft:poppy",
+        "minecraft:blue_orchid",
+        "minecraft:allium",
+        "minecraft:azure_bluet",
+        "minecraft:red_tulip",
+        "minecraft:orange_tulip",
+        "minecraft:white_tulip",
+        "minecraft:pink_tulip",
+        "minecraft:oxeye_daisy",
+        "minecraft:cornflower",
+        "minecraft:lily_of_the_valley"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 24,
+        "min_inclusive": 8
+      },
+      "weight": 4
+    },
+    {
+      "items": "#minecraft:wool_carpets",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 24,
+        "min_inclusive": 8
+      },
+      "weight": 3
+    },
+    {
+      "items": "#minecraft:candles",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 16,
+        "min_inclusive": 4
+      },
+      "weight": 3
+    },
+    {
+      "items": "minecraft:flower_pot",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 8,
+        "min_inclusive": 2
+      },
+      "weight": 3
+    },
+    {
+      "items": [
+        "minecraft:painting",
+        "minecraft:item_frame"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 4,
+        "min_inclusive": 1
+      },
+      "weight": 3
+    },
+    {
+      "items": "#minecraft:banners",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 4,
+        "min_inclusive": 1
+      },
+      "weight": 2
+    },
+    {
+      "items": "minecraft:bookshelf",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 4,
+        "min_inclusive": 1
+      },
+      "weight": 2
+    },
+    {
+      "items": "#c:glazed_terracottas",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 24,
+        "min_inclusive": 8
+      },
+      "weight": 2
+    },
+    {
+      "items": "minecraft:armor_stand",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      }
+    }
+  ],
+  "starting_currency": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 300,
+    "min_inclusive": 100
+  },
+  "trade_count": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 7,
+    "min_inclusive": 4
+  },
+  "weight": 5
+}

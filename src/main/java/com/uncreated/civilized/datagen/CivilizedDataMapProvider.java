@@ -1,20 +1,40 @@
 package com.uncreated.civilized.datagen;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import com.uncreated.civilized.core.trading.MarketValue;
 import com.uncreated.civilized.neoforge.registration.DataMapRegistry;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.DataMapProvider;
 
 public class CivilizedDataMapProvider extends DataMapProvider {
+
+   /** The minecraft:small_flowers tag also has rare flowers like the wither rose, so common ones are listed here. */
+   static final List<Item> SMALL_FLOWERS =
+         List.of(
+               Items.DANDELION,
+               Items.POPPY,
+               Items.BLUE_ORCHID,
+               Items.ALLIUM,
+               Items.AZURE_BLUET,
+               Items.RED_TULIP,
+               Items.ORANGE_TULIP,
+               Items.WHITE_TULIP,
+               Items.PINK_TULIP,
+               Items.OXEYE_DAISY,
+               Items.CORNFLOWER,
+               Items.LILY_OF_THE_VALLEY);
 
    public CivilizedDataMapProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider) {
       super(packOutput, lookupProvider);
@@ -38,6 +58,70 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Items.POLISHED_ANDESITE, 1, 2);
       values.add(Items.POLISHED_DIORITE, 1, 2);
       values.add(Items.POLISHED_GRANITE, 1, 2);
+      values.add(Items.CHISELED_STONE_BRICKS, 1, 2);
+      values.add(Items.MOSSY_STONE_BRICKS, 1);
+      values.add(Items.MOSSY_COBBLESTONE, 1, 2);
+      values.add(Items.SMOOTH_STONE, 1);
+      values.add(Items.ANDESITE, 1, 4);
+      values.add(Items.DIORITE, 1, 4);
+      values.add(Items.GRANITE, 1, 4);
+      values.add(Items.DEEPSLATE, 1, 2);
+      values.add(Items.COBBLED_DEEPSLATE, 1, 4);
+      values.add(Items.POLISHED_DEEPSLATE, 1, 2);
+      values.add(Items.DEEPSLATE_BRICKS, 1, 2);
+      values.add(Items.DEEPSLATE_TILES, 1, 2);
+      values.add(Items.GRAVEL, 1, 4);
+      values.add(Items.CLAY_BALL, 1, 3);
+      values.add(Items.SAND, 1, 2);
+      values.add(Items.SANDSTONE, 2);
+      values.add(Items.CUT_SANDSTONE, 2);
+      values.add(Items.SMOOTH_SANDSTONE, 3);
+      values.add(Items.RED_SAND, 1, 2);
+      values.add(Items.RED_SANDSTONE, 2);
+      values.add(Items.CUT_RED_SANDSTONE, 2);
+      values.add(Items.SMOOTH_RED_SANDSTONE, 3);
+      values.add(ItemTags.TERRACOTTA, 2);
+      values.add(Tags.Items.GLAZED_TERRACOTTAS, 3);
+      values.add(Tags.Items.CONCRETES, 1);
+      values.add(Items.GLASS_PANE, 1, 2);
+      for (DyeColor colour : DyeColor.values())
+         values.add(stainedGlass(colour), 3, 2);
+      values.add(ItemTags.WOODEN_STAIRS, 1);
+      values.add(ItemTags.WOODEN_SLABS, 1, 3);
+      values.add(ItemTags.WOODEN_FENCES, 1);
+      values.add(ItemTags.FENCE_GATES, 3);
+      values.add(ItemTags.WOODEN_DOORS, 1);
+      values.add(ItemTags.WOODEN_TRAPDOORS, 2);
+      values.add(Items.LADDER, 1);
+      values.add(Items.IRON_BARS, 6);
+      values.add(Items.CHAIN, 18);
+      values.add(Items.QUARTZ_BLOCK, 14);
+      values.add(Items.QUARTZ_BRICKS, 14);
+      values.add(Items.QUARTZ_PILLAR, 14);
+      values.add(Items.OBSIDIAN, 8);
+
+      // plants and decoration
+      for (Item flower : SMALL_FLOWERS)
+         values.add(flower, 1);
+      values.add(Items.SUNFLOWER, 2);
+      values.add(Items.LILAC, 2);
+      values.add(Items.ROSE_BUSH, 2);
+      values.add(Items.PEONY, 2);
+      values.add(ItemTags.SAPLINGS, 1);
+      values.add(ItemTags.LEAVES, 1, 2);
+      values.add(Items.VINE, 1, 2);
+      values.add(Items.MOSS_BLOCK, 1);
+      values.add(Items.CACTUS, 1);
+      values.add(Items.BAMBOO, 1, 4);
+      values.add(Items.CRAFTING_TABLE, 3);
+      values.add(Items.FURNACE, 3);
+      values.add(ItemTags.BEDS, 6);
+      values.add(ItemTags.BANNERS, 8);
+      values.add(Items.LANTERN, 13);
+      values.add(Items.CAMPFIRE, 11);
+      values.add(Items.ITEM_FRAME, 12);
+      values.add(Items.ARMOR_STAND, 3);
+      values.add(Items.BOOKSHELF, 50);
 
       // crops and food
       values.add(Items.WHEAT, 1);
@@ -66,6 +150,27 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Items.SALMON, 4);
       values.add(Items.COOKED_SALMON, 8);
       values.add(Items.HONEY_BOTTLE, 10);
+      values.add(Items.TROPICAL_FISH, 5);
+      values.add(Items.PUMPKIN, 3);
+      values.add(Items.PUMPKIN_PIE, 8);
+      values.add(Items.MELON, 3);
+      values.add(Items.MELON_SLICE, 1, 3);
+      values.add(Items.COOKIE, 1);
+      values.add(Items.CAKE, 20);
+      values.add(Items.SWEET_BERRIES, 1, 2);
+      values.add(Items.RED_MUSHROOM, 1);
+      values.add(Items.BROWN_MUSHROOM, 1);
+      values.add(Items.MUSHROOM_STEW, 4);
+      values.add(Items.BEETROOT_SOUP, 6);
+      values.add(Items.KELP, 1, 3);
+      values.add(Items.DRIED_KELP, 1, 2);
+      values.add(Items.COCOA_BEANS, 2);
+      values.add(Items.GOLDEN_APPLE, 240);
+      values.add(Items.HAY_BLOCK, 10);
+      values.add(Items.WHEAT_SEEDS, 1, 4);
+      values.add(Items.BEETROOT_SEEDS, 1, 4);
+      values.add(Items.PUMPKIN_SEEDS, 1, 4);
+      values.add(Items.MELON_SEEDS, 1, 4);
 
       // animal products
       values.add(Items.LEATHER, 8);
@@ -74,10 +179,14 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Items.STRING, 1);
       values.add(Items.FEATHER, 1);
       values.add(Items.HONEYCOMB, 4);
+      values.add(Items.BONE, 2);
+      values.add(Items.BONE_MEAL, 1);
+      values.add(Items.INK_SAC, 2);
+      values.add(Items.MILK_BUCKET, 48);
 
       // crafted goods
       values.add(Items.PAPER, 3, 2);
-      values.add(Items.BOOK, 8);
+      values.add(Items.BOOK, 14);
       values.add(Items.SUGAR, 3, 2);
       values.add(Tags.Items.DYES, 1);
       values.add(ItemTags.WOOL_CARPETS, 1);
@@ -88,6 +197,13 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Items.BARREL, 5);
       values.add(Items.COMPASS, 60);
       values.add(Items.MAP, 70);
+      values.add(Items.CLOCK, 120);
+      values.add(Items.WRITABLE_BOOK, 22);
+      values.add(Items.BOWL, 1, 2);
+      values.add(Items.BUCKET, 45);
+      values.add(Items.LEAD, 6);
+      values.add(Items.NAME_TAG, 40);
+      values.add(Items.SADDLE, 60);
 
       // tools and weapons. Metal and leather gear is worth about 25% more than its materials
       values.add(Items.STONE_SWORD, 1);
@@ -143,19 +259,41 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Items.RAW_IRON, 8);
       values.add(Items.RAW_GOLD, 16);
       values.add(Items.COPPER_INGOT, 2);
+      values.add(Items.IRON_NUGGET, 4, 3);
       values.add(Items.IRON_INGOT, 12);
       values.add(Items.GOLD_INGOT, 24);
       values.add(Items.REDSTONE, 1);
       values.add(Items.LAPIS_LAZULI, 2);
       values.add(Items.EMERALD, 60);
       values.add(Items.DIAMOND, 160);
+      values.add(Items.QUARTZ, 3);
+      values.add(Items.AMETHYST_SHARD, 4);
 
+      // brewing. No merchant should stock the ones that players have to progress to find (e.g. in the nether)
       values.add(Items.GLOWSTONE, 3);
       values.add(Items.NETHER_WART, 5);
       values.add(Items.BLAZE_ROD, 70);
       values.add(Items.BLAZE_POWDER, 35);
       values.add(Items.SLIME_BALL, 5);
-      values.add(Items.MAGMA_CREAM, 35);
+      values.add(Items.MAGMA_CREAM, 45);
+      values.add(Items.GLOWSTONE_DUST, 1);
+      values.add(Items.SOUL_SAND, 1);
+      values.add(Items.GLASS_BOTTLE, 1);
+      values.add(Items.SPIDER_EYE, 4);
+      values.add(Items.FERMENTED_SPIDER_EYE, 8);
+      values.add(Items.GUNPOWDER, 5);
+      values.add(Items.PUFFERFISH, 8);
+      values.add(Items.PHANTOM_MEMBRANE, 20);
+      values.add(Items.GOLDEN_CARROT, 28);
+      values.add(Items.GLISTERING_MELON_SLICE, 28);
+      values.add(Items.GHAST_TEAR, 60);
+      values.add(Items.BREWING_STAND, 90);
+      values.add(Items.CAULDRON, 105);
+   }
+
+   private static Item stainedGlass(DyeColor colour) {
+      return BuiltInRegistries.ITEM
+            .getValue(ResourceLocation.withDefaultNamespace(colour.getSerializedName() + "_stained_glass"));
    }
 
    private record MarketValueBuilder(Builder<MarketValue, Item> builder) {

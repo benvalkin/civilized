@@ -1,0 +1,137 @@
+{
+  "offers": [
+    {
+      "items": "minecraft:bread",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 24,
+        "min_inclusive": 8
+      },
+      "weight": 5
+    },
+    {
+      "items": [
+        "minecraft:cooked_beef",
+        "minecraft:cooked_porkchop",
+        "minecraft:cooked_chicken",
+        "minecraft:cooked_mutton"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 16,
+        "min_inclusive": 4
+      },
+      "weight": 5
+    },
+    {
+      "items": [
+        "minecraft:cooked_cod",
+        "minecraft:cooked_salmon"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 16,
+        "min_inclusive": 4
+      },
+      "weight": 4
+    },
+    {
+      "items": "minecraft:pumpkin_pie",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 8,
+        "min_inclusive": 2
+      },
+      "weight": 3
+    },
+    {
+      "items": [
+        "minecraft:mushroom_stew",
+        "minecraft:beetroot_soup",
+        "minecraft:rabbit_stew"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 4,
+        "min_inclusive": 1
+      },
+      "weight": 3
+    },
+    {
+      "items": "minecraft:cookie",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 24,
+        "min_inclusive": 8
+      },
+      "weight": 2
+    },
+    {
+      "items": "minecraft:cake",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      }
+    },
+    {
+      "items": "minecraft:sugar",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 16,
+        "min_inclusive": 4
+      },
+      "weight": 3
+    },
+    {
+      "items": "minecraft:egg",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 16,
+        "min_inclusive": 8
+      },
+      "weight": 3
+    },
+    {
+      "items": "minecraft:honey_bottle",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 8,
+        "min_inclusive": 2
+      },
+      "weight": 2
+    },
+    {
+      "items": [
+        "minecraft:red_mushroom",
+        "minecraft:brown_mushroom"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 12,
+        "min_inclusive": 4
+      },
+      "weight": 2
+    },
+    {
+      "items": "minecraft:cocoa_beans",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 12,
+        "min_inclusive": 4
+      },
+      "weight": 2
+    }
+  ],
+  "starting_currency": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 250,
+    "min_inclusive": 80
+  },
+  "trade_count": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 8,
+    "min_inclusive": 4
+  },
+  "weight": 8
+}

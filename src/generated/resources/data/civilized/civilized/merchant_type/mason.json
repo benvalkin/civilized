@@ -77,6 +77,19 @@
         "min_inclusive": 1
       },
       "weight": 2
+    },
+    {
+      "items": [
+        "minecraft:sand",
+        "minecraft:gravel",
+        "minecraft:clay_ball"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 32,
+        "min_inclusive": 8
+      },
+      "weight": 3
     }
   ],
   "starting_currency": {

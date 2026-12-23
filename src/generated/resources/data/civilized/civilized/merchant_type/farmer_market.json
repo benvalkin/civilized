@@ -87,6 +87,18 @@
         "min_inclusive": 2
       },
       "weight": 2
+    },
+    {
+      "items": [
+        "minecraft:pumpkin",
+        "minecraft:melon"
+      ],
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 12,
+        "min_inclusive": 4
+      },
+      "weight": 2
     }
   ],
   "starting_currency": {

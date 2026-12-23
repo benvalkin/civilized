@@ -1,7 +1,9 @@
-// 1.21.4	2026-12-23T02:17:57.850828	Registries
+// 1.21.4	2026-12-23T03:01:18.969691	Registries
 3452fbb26fd14faa523c0fcf0a9c728e692fd2d1 data/civilized/civilized/merchant_type/bulk_goods.json
-47c42e9a6fa389dadd184b8f638f41954e94b8f8 data/civilized/civilized/merchant_type/farmer_market.json
+7ef5625a0263773fa3fb1322ac9c57543a4ac42d data/civilized/civilized/merchant_type/farmer_market.json
+865ec82d3d3293a90d48b60926244de249f687c8 data/civilized/civilized/merchant_type/foodstuffs.json
+9b77df2efa8e26aaa197a94572d1a68c9607c11f data/civilized/civilized/merchant_type/furnisher.json
 a25daf168db68a6d13b486bb19c468bdd2acbec4 data/civilized/civilized/merchant_type/jewel_trader.json
-d1089886ac315f7c176b3c35766718f0c51e0e7c data/civilized/civilized/merchant_type/lumber_merchant.json
-20935b06bd7b97bcb046138f92aaf06d36bcbba8 data/civilized/civilized/merchant_type/mason.json
+7985a72d9f04809ca51322244467a895be8f4d78 data/civilized/civilized/merchant_type/lumber_merchant.json
+cf5c434dad0c0a8683d22e84566e510476b1dc66 data/civilized/civilized/merchant_type/mason.json
 da9eb4a41d78fdc1650342013ce23383c94efea7 data/civilized/civilized/merchant_type/trapper.json

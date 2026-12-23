@@ -59,6 +59,15 @@
         "min_inclusive": 1
       },
       "weight": 2
+    },
+    {
+      "items": "#minecraft:saplings",
+      "stock": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 12,
+        "min_inclusive": 4
+      },
+      "weight": 2
     }
   ],
   "starting_currency": {
