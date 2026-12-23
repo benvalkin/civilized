@@ -12,10 +12,6 @@
      * walk
      * jog
      * sprint
-5. Enhance tavern mood buff
-   * It should trigger when the villager is standing in a tavern (not just when they go to visit it) and is Idle
-   * It should scale with tavern building upgrade
-   * Should work the same way for Church and Garden
 7. Merchant visitors become scheduled settlement events instead of random visitors
    * I think this means we should also add a SettlementEventScheduler class that behaves like rimworld. It's able to
      schedule events every few days at a carefully controlled interval. Event scheduling will be important for raids
