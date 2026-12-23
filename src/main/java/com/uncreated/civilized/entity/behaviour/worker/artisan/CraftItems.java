@@ -25,13 +25,17 @@ import com.uncreated.civilized.core.notifications.Delay;
 import com.uncreated.civilized.core.notifications.Notification;
 import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
+import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
+import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.Cooldowns;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
+import com.uncreated.civilized.item.quality.ItemQuality;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
+import com.uncreated.civilized.neoforge.registration.attachments.MyDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -195,6 +199,17 @@ public class CraftItems extends WorkTaskBehaviour {
       return MoodEffects.applyMoodMultiplierToWorkTicks(modifiedWorkTicks, villager.getMood().currentMoodLevel());
    }
 
+   private void applyRandomItemQuality(CivilizedVillager villager, ItemStack craftedItem) {
+      VillagerSkill skill = villager.getInfo().getOccupation().relevantSkill();
+      if (skill == null)
+         return;
+
+      int level = villager.getInfo().getSkills().getLevel(skill);
+      ItemQuality quality = SkillEffects.rollItemQuality(level, villager.getRandom());
+      if (quality != ItemQuality.NORMAL) // normal quality is never actually added as a data component to the item
+         craftedItem.set(MyDataComponents.ITEM_QUALITY, quality);
+   }
+
    private boolean itemsCrafted;
 
    @Override
@@ -231,10 +246,13 @@ public class CraftItems extends WorkTaskBehaviour {
             return;
          }
 
-         villager.getWorkOutputInventory().addItem(resultItem);
-         pendingOutput.consumeIngredients(pendingOutput.getConsumableIngredients());
          // tools, weapons and armour take more skill to make than other items
          boolean isTool = resultItem.isDamageableItem();
+         if (isTool)
+            applyRandomItemQuality(villager, resultItem);
+
+         villager.getWorkOutputInventory().addItem(resultItem);
+         pendingOutput.consumeIngredients(pendingOutput.getConsumableIngredients());
          int xp = isTool ? VillagerXpValues.XP_SMITH_TOOL : VillagerXpValues.XP_CRAFT_ITEM;
          gainWorkXp(villager, xp);
 

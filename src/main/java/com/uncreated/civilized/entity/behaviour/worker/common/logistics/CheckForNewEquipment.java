@@ -152,10 +152,9 @@ public class CheckForNewEquipment extends StatefulBehaviour {
          // first in the stock result.
          ItemStack bestEquipment = bestEquipmentStock.totalStock().getItemStacks().getFirst();
 
-         int currentEquipmentScore = allowedSanitized.preferenceIndex(currentEquipment);
-         int bestEquipmentScore = allowedSanitized.preferenceIndex(bestEquipment);
-
-         boolean betterEquipmentAvailable = currentEquipment.isEmpty() || bestEquipmentScore < currentEquipmentScore;
+         boolean betterEquipmentAvailable =
+               currentEquipment.isEmpty()
+                     || allowedSanitized.leftMostPreferred().compare(bestEquipment, currentEquipment) < 0;
 
          if (betterEquipmentAvailable) {
             equipment.moveOutCurrentEquipment(slot);

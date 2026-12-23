@@ -34,6 +34,7 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class CutDownTrees extends WorkTaskBehaviour {
@@ -49,7 +50,7 @@ public class CutDownTrees extends WorkTaskBehaviour {
    private ItemStack handHeld;
 
    private static final ToolRequirement AXE_REQUIREMENT =
-         new ToolRequirement("axe", i -> i.getItem() instanceof AxeItem);
+         new ToolRequirement("axe", i -> i.getItem() instanceof AxeItem, Blocks.OAK_LOG);
 
    public CutDownTrees() {
       super(WorkStates.CUTTING_DOWN_TREES, true, 120 * 20, 30 * 20);

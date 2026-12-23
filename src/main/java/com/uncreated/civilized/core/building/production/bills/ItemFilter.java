@@ -5,6 +5,8 @@ import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
+import com.uncreated.civilized.item.quality.ItemQuality;
+
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -37,8 +39,12 @@ public class ItemFilter {
       };
    }
 
+   /**
+    * Prefers items further left in the filter. If two items are the same, the one with the better {@link ItemQuality}
+    * is preferred.
+    */
    public Comparator<ItemStack> leftMostPreferred() {
-      return Comparator.comparingInt(this::preferenceIndex);
+      return Comparator.comparingInt(this::preferenceIndex).thenComparing(ItemQuality::of, Comparator.reverseOrder());
    }
 
    public int preferenceIndex(ItemStack stack) {
