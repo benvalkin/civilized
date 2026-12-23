@@ -34,6 +34,7 @@ public class OpenTradingMenu {
       tradeItems.add(new TradeItem(new ItemStack(Items.LEATHER), 7, 30));
       tradeItems.add(new TradeItem(new ItemStack(Items.APPLE), 1, 30));
       tradeItems.add(new TradeItem(new ItemStack(Items.EMERALD), 24, 3));
+      tradeItems.add(new TradeItem(new ItemStack(Items.IRON_PICKAXE), 60, 2));
       tradeItems.add(new TradeItem(new ItemStack(Items.COBBLESTONE), 1, 256, 2));
       tradeItems.add(new TradeItem(new ItemStack(Items.PINK_TULIP), 24, 12));
 

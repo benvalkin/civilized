@@ -105,27 +105,9 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
    protected void init() {
       super.init();
 
-      List<TradeItem> tradeItems = menu.getTradeItems();
       tradeSlots = new ArrayList<>();
 
-      // a full grid is always shown, with empty slots after the trades, growing by a row if there are more trades
-      int rows = Math.max(TRADE_SLOT_ROWS, Math.ceilDiv(tradeItems.size(), TRADE_SLOT_COLUMNS));
-
-      int gridWidth = (TRADE_SLOT_COLUMNS - 1) * TRADE_SLOT_SPACING + TradeSlotWidget.SIZE;
-      int gridLeft = (imageWidth - gridWidth) / 2; // relative to the menu
-      gridRight = gridLeft + gridWidth;
-      int gridX = leftPos + gridLeft;
-      int gridY = topPos + CONTENT_MARGIN_Y;
-
-      for (int i = 0; i < rows * TRADE_SLOT_COLUMNS; i++) {
-         int x = gridX + (i % TRADE_SLOT_COLUMNS) * TRADE_SLOT_SPACING;
-         int y = gridY + (i / TRADE_SLOT_COLUMNS) * TRADE_SLOT_SPACING;
-
-         if (i < tradeItems.size())
-            addTradeSlot(new TradeSlotWidget(this, x, y, i, tradeItems.get(i), this::getOnClicked));
-         else
-            addTradeSlot(new EmptyTradeSlotWidget(x, y, i));
-      }
+      rebuildTradeSlots();
 
       addRenderableWidget(
             CycleButton.builder(TradeDirection::translation)
@@ -139,7 +121,76 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
                         TRADE_DIRECTION_BUTTON_WIDTH,
                         TRADE_DIRECTION_BUTTON_HEIGHT,
                         Component.empty(),
-                        (button, direction) -> tradeDirection = direction));
+                        (button, direction) -> {
+                           tradeDirection = direction;
+                           rebuildTradeSlots();
+                        }));
+   }
+
+   private void rebuildTradeSlots() {
+      for (ITradeSlot tradeSlot : tradeSlots) {
+         if (tradeSlot instanceof AbstractWidget widget) {
+            removeWidget(widget);
+         }
+      }
+      List<TradeItem> tradeItems = menu.getTradeItems();
+      tradeSlots.clear();
+
+      // a full grid is always shown, with empty slots after the trades, growing by a row if there are more trades
+      int rows = Math.max(TRADE_SLOT_ROWS, Math.ceilDiv(tradeItems.size(), TRADE_SLOT_COLUMNS));
+
+      int gridWidth = (TRADE_SLOT_COLUMNS - 1) * TRADE_SLOT_SPACING + TradeSlotWidget.SIZE;
+      int gridLeft = (imageWidth - gridWidth) / 2; // relative to the menu
+      gridRight = gridLeft + gridWidth;
+      int gridX = leftPos + gridLeft;
+      int gridY = topPos + CONTENT_MARGIN_Y;
+
+      int maxSlots = rows * TRADE_SLOT_COLUMNS;
+      int currentSlot = 0;
+
+      for (TradeItem tradeItem : tradeItems) {
+         if (currentSlot >= maxSlots)
+            break;
+
+         if (tradeDirection == TradeDirection.SELL) {
+            List<ItemStack> customerVariants = menu.findCustomerVariants(tradeItem.item());
+            if (!customerVariants.isEmpty()) {
+               for (ItemStack customerVariant : customerVariants) {
+
+                  if (currentSlot >= maxSlots)
+                     break;
+
+                  addTradeSlot(tradeItem.createCustomerSellVariant(customerVariant), currentSlot, gridX, gridY);
+                  currentSlot++;
+               }
+            } else {
+               // add a regular trade slot to show what the vendor is buying (customer probably doesn't have anything to
+               // sell if they didn't have any item variants)
+               addTradeSlot(tradeItem, currentSlot, gridX, gridY);
+               currentSlot++;
+            }
+         } else {
+            addTradeSlot(tradeItem, currentSlot, gridX, gridY);
+            currentSlot++;
+         }
+      }
+
+      while (currentSlot < maxSlots) {
+         addEmptyTradeSlot(currentSlot, gridX, gridY);
+         currentSlot++;
+      }
+   }
+
+   private void addTradeSlot(TradeItem tradeItem, int slotIndex, int gridX, int gridY) {
+      int x = gridX + (slotIndex % TRADE_SLOT_COLUMNS) * TRADE_SLOT_SPACING;
+      int y = gridY + (slotIndex / TRADE_SLOT_COLUMNS) * TRADE_SLOT_SPACING;
+      addTradeSlot(new TradeSlotWidget(this, x, y, slotIndex, tradeItem, this::getOnClicked));
+   }
+
+   private void addEmptyTradeSlot(int slotIndex, int gridX, int gridY) {
+      int x = gridX + (slotIndex % TRADE_SLOT_COLUMNS) * TRADE_SLOT_SPACING;
+      int y = gridY + (slotIndex / TRADE_SLOT_COLUMNS) * TRADE_SLOT_SPACING;
+      addTradeSlot(new EmptyTradeSlotWidget(x, y, slotIndex));
    }
 
    private <T extends AbstractWidget & ITradeSlot> void addTradeSlot(T tradeSlot) {

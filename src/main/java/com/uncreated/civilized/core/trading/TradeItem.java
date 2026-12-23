@@ -150,4 +150,8 @@ public class TradeItem {
             affordableTrades < requestedTrades);
    }
 
+   public TradeItem createCustomerSellVariant(ItemStack customerVariant) {
+      return new TradeItem(customerVariant, price, customerVariant.getCount(), quantityPerTrade);
+   }
+
 }

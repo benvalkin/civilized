@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.trading;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -66,7 +67,6 @@ public class TradingMenu extends AbstractContainerMenu {
       this.vendor = vendor;
       this.vendorCurrency = vendorCurrency;
       this.tradeItems = tradeItems;
-
       this.customer = customer;
 
       addStandardInventorySlots(playerInventory, INVENTORY_X, INVENTORY_Y);
@@ -132,4 +132,12 @@ public class TradingMenu extends AbstractContainerMenu {
          vendor.stopSpeakingToPlayer();
    }
 
+   public List<ItemStack> findCustomerVariants(ItemStack similarItem) {
+      List<ItemStack> variants = new ArrayList<>();
+      for (ItemStack stack : customer.items) {
+         if (stack.is(similarItem.getItem()) && variants.stream().noneMatch(v -> ItemStack.isSameItemSameComponents(v, stack)))
+            variants.add(stack.copyWithCount(1));
+      }
+      return variants;
+   }
 }
