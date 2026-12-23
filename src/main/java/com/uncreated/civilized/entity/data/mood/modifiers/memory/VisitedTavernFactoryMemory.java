@@ -41,22 +41,22 @@ public class VisitedTavernFactoryMemory extends MemoryMoodModifierFactory implem
       if (!enclosingBuilding.get().getBuildingType().is(BuildingTypes.TAVERN))
          return Optional.empty();
 
-      if (villager.getBrain().isActive(Activity.IDLE))
+      if (!villager.getBrain().isActive(Activity.IDLE))
          return Optional.empty();
 
       int upgradeLevel = enclosingBuilding.get().getUpgradeLevel();
       return Optional.of(switch (upgradeLevel) {
-         case 2 -> create(
-                 dayTime,
-                 moodFromTavernLevel(upgradeLevel),
-                 Component.translatable("villager.mood.modifier.enjoyed_tavern.great"),
-                 Component.translatable("villager.mood.modifier.enjoyed_tavern.great.description"));
-         case 3 -> create(
-                 dayTime,
-                 moodFromTavernLevel(upgradeLevel),
-                 Component.translatable("villager.mood.modifier.enjoyed_tavern.amazing"),
-                 Component.translatable("villager.mood.modifier.enjoyed_tavern.amazing.description"));
-         default -> create(dayTime);
+      case 2 -> create(
+            dayTime,
+            moodFromTavernLevel(upgradeLevel),
+            Component.translatable("villager.mood.modifier.enjoyed_tavern.great"),
+            Component.translatable("villager.mood.modifier.enjoyed_tavern.great.description"));
+      case 3 -> create(
+            dayTime,
+            moodFromTavernLevel(upgradeLevel),
+            Component.translatable("villager.mood.modifier.enjoyed_tavern.amazing"),
+            Component.translatable("villager.mood.modifier.enjoyed_tavern.amazing.description"));
+      default -> create(dayTime);
       });
    }
 }
