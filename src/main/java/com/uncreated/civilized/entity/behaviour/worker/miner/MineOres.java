@@ -41,6 +41,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
@@ -68,7 +69,7 @@ public class MineOres extends WorkTaskBehaviour {
    public static final int ODDS_OF_MINING_STONE_BLOCK = 8;
 
    private static final ToolRequirement PICKAXE_REQUIREMENT =
-         new ToolRequirement("pickaxe", i -> i.getItem() instanceof PickaxeItem);
+         new ToolRequirement("pickaxe", i -> i.getItem() instanceof PickaxeItem, Blocks.STONE);
 
    public MineOres() {
       super(WorkStates.MINING_ORES, true, 90 * 20, 30 * 20);

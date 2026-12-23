@@ -7,6 +7,7 @@ import com.uncreated.civilized.entity.equipment.CarriedSlotContainer;
 import lombok.Getter;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 public class EquipmentRequirement extends InventoryStockRequirement {
@@ -31,7 +32,10 @@ public class EquipmentRequirement extends InventoryStockRequirement {
    }
 
    public static EquipmentRequirement onlyBestPossibleEquipment(CarriedEquipmentSlot slot, ItemFilter allowed, ItemStack bestEquipmentAvailable) {
-      int bestEquipmentAvailableScore = allowed.preferenceIndex(bestEquipmentAvailable);
-      return new EquipmentRequirement(slot, allowed, i -> allowed.acceptsItem(i) && allowed.preferenceIndex(i) <= bestEquipmentAvailableScore);
+      Comparator<ItemStack> preference = allowed.leftMostPreferred();
+      return new EquipmentRequirement(
+            slot,
+            allowed,
+            i -> allowed.acceptsItem(i) && preference.compare(i, bestEquipmentAvailable) <= 0);
    }
 }

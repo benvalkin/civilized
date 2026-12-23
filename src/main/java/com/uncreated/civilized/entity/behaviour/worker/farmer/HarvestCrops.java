@@ -38,6 +38,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,7 +56,7 @@ public class HarvestCrops extends WorkTaskBehaviour {
    private ItemStack handHeld;
 
    private static final ToolRequirement HOE_REQUIREMENT =
-         new ToolRequirement("hoe", i -> i.getItem() instanceof HoeItem);
+         new ToolRequirement("hoe", i -> i.getItem() instanceof HoeItem, Blocks.HAY_BLOCK);
 
    public HarvestCrops() {
       super(WorkStates.HARVESTING_CROPS, true, 120 * 20, 30 * 20);

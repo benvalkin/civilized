@@ -32,6 +32,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -51,7 +52,7 @@ public class MineStoneBlocks extends WorkTaskBehaviour {
    private ItemStack handHeld;
 
    private static final ToolRequirement PICKAXE_REQUIREMENT =
-         new ToolRequirement("pickaxe", i -> i.getItem() instanceof PickaxeItem);
+         new ToolRequirement("pickaxe", i -> i.getItem() instanceof PickaxeItem, Blocks.STONE);
 
    public MineStoneBlocks() {
       super(WorkStates.MINING_STONE, true, 90 * 20, 30 * 20);

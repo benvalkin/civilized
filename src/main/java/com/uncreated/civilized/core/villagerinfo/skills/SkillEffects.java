@@ -8,6 +8,7 @@ import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 import com.uncreated.civilized.item.quality.ItemQuality;
 import com.uncreated.civilized.item.quality.QualityEffects;
 
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,6 +32,12 @@ public final class SkillEffects {
     * vanilla mining speed quite drastically (e.g. Wood -> x0.33, Gold -> x2)
     */
    private static final double TOOL_MINING_SPEED_EXPONENT = 0.75;
+
+   /**
+    * How far crafted items tend to land from the crafter's average quality on a Gaussian distribution, in quality
+    * levels. About two thirds of rolls land within this distance. Lower values make crafters more consistent.
+    */
+   private static final double ITEM_QUALITY_SPREAD = 0.8;
 
    private SkillEffects() {
    }
@@ -120,6 +127,21 @@ public final class SkillEffects {
    }
 
    /**
+    * Rolls the quality of a newly crafted item. Every level has an average quality represented as a number on scale: 0
+    * is Awful, 2 is Normal and 6 is Legendary. To roll a random quality, we take the specified skill level's average
+    * quality number and add to it a random spread taken from a Gaussian Distribution. This distribution makes it so
+    * that qualities close to the average are quite common and ones further away are much rarer.
+    */
+   public static ItemQuality rollItemQuality(int craftingSkillLevel, RandomSource random) {
+      double averageQuality =
+            fixedDistribution(List.of(0.5, 0.8, 1.1, 1.4, 1.7, 2.0, 2.4, 2.8, 3.2, 3.6, 4.0), craftingSkillLevel);
+      long roll = Math.round(averageQuality + random.nextGaussian() * ITEM_QUALITY_SPREAD);
+
+      ItemQuality[] qualities = ItemQuality.values();
+      return qualities[Math.clamp(roll, 0, qualities.length - 1)];
+   }
+
+   /**
     * Applies the specified tool's mining speed as a work speed multiplier. A better tool speeds increases the
     * villager's work speed on top of their skill, and a worse one slows them down. Mining speed is calculated by
     * applying the specified tool itemStack on a typical example block. If no example block is supplied, the tool's
@@ -134,11 +156,16 @@ public final class SkillEffects {
     *           case which only the tool's quality affect work speed.
     */
    private static int withTool(int unitsPerDay, ItemStack tool, @Nullable BlockState typicalBlock) {
+      double multiplier =
+            Math.pow(getEffectiveToolSpeed(tool, typicalBlock) / BASELINE_TOOL_SPEED, TOOL_MINING_SPEED_EXPONENT);
+      return Math.max(1, (int) Math.round(unitsPerDay * multiplier));
+   }
+
+   /** The tool's mining speed on a typical block, including its quality bonus. See {@link #withTool}. */
+   public static double getEffectiveToolSpeed(ItemStack tool, @Nullable BlockState typicalBlock) {
       float miningSpeed = typicalBlock == null ? BASELINE_TOOL_SPEED : tool.getDestroySpeed(typicalBlock);
       double qualityBonus = QualityEffects.getBlockBreakSpeedBonus(ItemQuality.of(tool));
-      double effectiveSpeed = miningSpeed * (1 + qualityBonus);
-      double multiplier = Math.pow(effectiveSpeed / BASELINE_TOOL_SPEED, TOOL_MINING_SPEED_EXPONENT);
-      return Math.max(1, (int) Math.round(unitsPerDay * multiplier));
+      return miningSpeed * (1 + qualityBonus);
    }
 
    private static int scaled(int baselinePerDay, int level) {
