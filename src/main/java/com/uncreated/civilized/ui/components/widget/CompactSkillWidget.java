@@ -15,8 +15,9 @@ import net.minecraft.network.chat.Component;
 public class CompactSkillWidget extends AbstractWidget {
 
    private static final int ROW_GAP = 1;
-   private static final int BAR_HEIGHT = 2;
-   private static final int LEVEL_BAR_COLOR = 0xffb58e79;
+   private static final int BAR_HEIGHT = 9;
+   private static final int LEVEL_BAR_COLOR = 0x99555555; /* Colors.BUILDING_DARK | (0xAA << 24); */
+   private static final int LEVEL_BAR_TRACK_COLOR = 0x22000000;
 
    private final Font font;
    private final SkillValue skill;
@@ -45,7 +46,7 @@ public class CompactSkillWidget extends AbstractWidget {
       int level = VillagerSkills.currentLevel(totalXp);
 
       renderBars(graphics, level);
-      graphics.drawString(font, levelText(level, capable), getX(), getY(), levelTextColor(level), false);
+      graphics.drawString(font, levelText(level, capable), getX() + 2, getY() + 2, levelTextColor(level), level > 0);
 
       if (isHovered())
          graphics.renderComponentTooltip(font, tooltipFor(totalXp, level, capable), mouseX, mouseY);
@@ -62,17 +63,19 @@ public class CompactSkillWidget extends AbstractWidget {
       if (level <= 0)
          return Colors.TEXT_DARK_EXTRA_MUTED;
 
-      return Colors.TEXT_DARK_MUTED;
+      return Colors.TEXT_LIGHT;
    }
 
    private void renderBars(GuiGraphics graphics, int level) {
       int barStartX = getX();
       int barWidth = getRight() - barStartX;
-      // digits only use the top 7 rows of a line, so the bar can sit just under them
-      int barStartY = getY() + font.lineHeight - 1;
+      // // digits only use the top 7 rows of a line, so the bar can sit just under them
+      // int barStartY = getY() + font.lineHeight - 1;
+      int barStartY = getY() + 1;
       int barBottom = barStartY + BAR_HEIGHT;
       int levelWidth = Math.round(barWidth * (float) level / VillagerSkills.MAX_LEVEL);
 
+      graphics.fill(barStartX, barStartY, getRight(), barBottom, LEVEL_BAR_TRACK_COLOR);
       graphics.fill(barStartX, barStartY, barStartX + levelWidth, barBottom, LEVEL_BAR_COLOR);
    }
 
