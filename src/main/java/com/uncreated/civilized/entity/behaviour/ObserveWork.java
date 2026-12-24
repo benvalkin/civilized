@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
+import net.minecraft.world.entity.ai.behavior.PositionTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.schedule.Activity;
 
@@ -112,7 +113,10 @@ public class ObserveWork extends StatefulBehaviour {
       if (distance > WATCH_DISTANCE)
          return;
 
-      villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(worker, true));
+      Optional<PositionTracker> memory = worker.getBrain().getMemory(MemoryModuleType.LOOK_TARGET);
+      PositionTracker positionTracker = memory.orElseGet(() -> new EntityTracker(worker, true));
+
+      villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, positionTracker);
 
       if (gameTime < nextLearningTime)
          return;
