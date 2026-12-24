@@ -75,7 +75,8 @@ public class CivilizedVillagerActivities {
                   new Flirt(speedModifier, Flirt.BASE_RELATIONSHIP_SUCCESS_ODDS, false),
                   new HostGuests(speedModifier),
                   new EntertainGuests(speedModifier),
-                  new VisitEntertainmentPlace(0.4F)),
+                  new VisitEntertainmentPlace(0.4F),
+                  new ObserveWork(0.45F)),
             ImmutableList.of(
                   WorkStates.OFFLOAD_INVENTORIES_AFTER_WORK,
                   WorkStates.DROPPING_OFF_ITEMS_AT_BUILDING,
@@ -85,7 +86,8 @@ public class CivilizedVillagerActivities {
                   .add(BehaviourStates.HOSTING_GUESTS, 4)
                   .add(BehaviourStates.ENTERTAINING_GUESTS, 4)
                   .add(BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT, 5)
-                  .add(BehaviourStates.VISITING_ENTERTAINMENT, 1));
+                  .add(BehaviourStates.VISITING_ENTERTAINMENT, 1)
+                  .add(BehaviourStates.OBSERVING_WORK, 30));
    }
 
    public static IdleBehaviourControl createStandardVisitorBehaviourControl(float speedModifier) {

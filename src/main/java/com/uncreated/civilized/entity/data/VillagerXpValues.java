@@ -39,4 +39,10 @@ public class VillagerXpValues {
    public static final int XP_CRAFT_ITEM = 20;
    public static final int XP_SMELT_ITEM = 12;
    public static final int XP_SMITH_TOOL = 100;
+
+   // children
+   public static final int OBSERVATION_XP_PER_DAY = 800;
+   public static final float OBSERVATION_XP_PER_TICK =
+           OBSERVATION_XP_PER_DAY / (float) WorkShift.STANDARD_WORKSHIFT_DURATION_TICKS;
+
 }

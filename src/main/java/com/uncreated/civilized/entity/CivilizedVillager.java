@@ -748,9 +748,9 @@ public class CivilizedVillager extends AgeableMob
          SynchedEntityData.defineId(CivilizedVillager.class, EntityDataSerializers.LONG);
 
    public static final EntityDataAccessor<Integer> CURRENT_MOOD =
-           SynchedEntityData.defineId(CivilizedVillager.class, EntityDataSerializers.INT);
+         SynchedEntityData.defineId(CivilizedVillager.class, EntityDataSerializers.INT);
    public static final EntityDataAccessor<Integer> TARGET_MOOD =
-           SynchedEntityData.defineId(CivilizedVillager.class, EntityDataSerializers.INT);
+         SynchedEntityData.defineId(CivilizedVillager.class, EntityDataSerializers.INT);
 
    public void addWorkExhaustion(float times) {
       float toAdd = VillagerHunger.EXHAUSTION_PER_WORK_UNIT * times;
@@ -910,6 +910,15 @@ public class CivilizedVillager extends AgeableMob
    @Override
    public float getAgeScale() {
       return isBaby() ? CHILD_SCALE : 1.0F;
+   }
+
+   @Override
+   protected void updateWalkAnimation(float distanceMoved) {
+      // The default vanilla implementation of this method plays the walking animation 3x faster for babies, which is
+      // too quick for villager children as they have much longer legs than vanilla baby mobs.
+      // We revert this behaviour by overriding this method.
+      float animationSpeed = Math.min(distanceMoved * 4.0F, 1.0F);
+      walkAnimation.update(animationSpeed, 0.4F, 1.0F / getAgeScale());
    }
 
    @Nullable

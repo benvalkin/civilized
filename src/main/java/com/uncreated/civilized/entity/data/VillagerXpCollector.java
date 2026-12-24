@@ -69,6 +69,10 @@ public class VillagerXpCollector {
       gainXp(VillagerSkill.SOCIAL, XP_PER_HOSTED_CONVERSATION);
    }
 
+   public void gainWorkObservationXp(VillagerSkill skill, int ticksObserved) {
+      gainXp(skill, ticksObserved * OBSERVATION_XP_PER_TICK);
+   }
+
    private static float upgradeMultiplier(Building building) {
       return upgradeMultiplier(building.getUpgradeLevel());
    }

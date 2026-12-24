@@ -70,8 +70,3 @@
        bandits
        retreat and despawn.
      * If the bandits take too many casualties (routed or dead), the raid retreats.
-9. Children need a way to learn
-   * Perhaps to start off with, they can just get a ObserveWork behaviour where during the day they go and pick a
-     random skill (that has at least 1 relevant professional in the village), and they just go and follow that villager
-     around while they work.
-     * They have a 50% chance to go and watch a skill they've already started learning (non-zero XP)
