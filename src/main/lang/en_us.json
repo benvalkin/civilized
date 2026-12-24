@@ -672,6 +672,7 @@
   "villager.behaviour.hosting_guests.description": "Hosting guests",
   "villager.behaviour.entertaining_guests.description": "Entertaining guests",
   "villager.behaviour.observing_work.description": "Observing %s",
+  "villager.behaviour.playing_tag.description": "Playing tag",
   "villager.behaviour.monitor_worksite.description": "Keeping an eye on things",
   "villager.behaviour.patrol_settlement.description": "Patrolling",
   "villager.behaviour.none.description": "",

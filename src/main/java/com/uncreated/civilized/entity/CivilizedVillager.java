@@ -167,10 +167,7 @@ public class CivilizedVillager extends AgeableMob
       if (idleBehaviourControl == null || !idleBehaviourControl.isRunningIdleTask())
          return false;
 
-      BehaviourState conversationBehaviourState = switch (conversation.getConversationTopic()) {
-      case GENERAL -> BehaviourStates.SOCIALISING;
-      case FLIRTING -> BehaviourStates.FLIRTING;
-      };
+      BehaviourState conversationBehaviourState = conversation.getConversationBehaviourState();
 
       if (!idleBehaviourControl.hasTask(conversationBehaviourState))
          return false;

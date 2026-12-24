@@ -8,6 +8,7 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.social.EntertainGuests;
 import com.uncreated.civilized.entity.behaviour.social.Flirt;
 import com.uncreated.civilized.entity.behaviour.social.HostGuests;
+import com.uncreated.civilized.entity.behaviour.social.PlayTag;
 import com.uncreated.civilized.entity.behaviour.social.Socialize;
 import com.uncreated.civilized.entity.behaviour.social.VisitEntertainmentPlace;
 import com.uncreated.civilized.entity.behaviour.strike.GoToTownSquare;
@@ -76,7 +77,8 @@ public class CivilizedVillagerActivities {
                   new HostGuests(speedModifier),
                   new EntertainGuests(speedModifier),
                   new VisitEntertainmentPlace(0.4F),
-                  new ObserveWork(0.45F)),
+                  new ObserveWork(0.45F),
+                  new PlayTag(0.35F, 0.5F)),
             ImmutableList.of(
                   WorkStates.OFFLOAD_INVENTORIES_AFTER_WORK,
                   WorkStates.DROPPING_OFF_ITEMS_AT_BUILDING,
@@ -87,7 +89,8 @@ public class CivilizedVillagerActivities {
                   .add(BehaviourStates.ENTERTAINING_GUESTS, 4)
                   .add(BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT, 5)
                   .add(BehaviourStates.VISITING_ENTERTAINMENT, 1)
-                  .add(BehaviourStates.OBSERVING_WORK, 30));
+                  .add(BehaviourStates.OBSERVING_WORK, 30)
+                  .add(BehaviourStates.PLAYING_TAG, 10));
    }
 
    public static IdleBehaviourControl createStandardVisitorBehaviourControl(float speedModifier) {

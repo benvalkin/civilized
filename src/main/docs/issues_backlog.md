@@ -16,11 +16,5 @@
    * I think this means we should also add a SettlementEventScheduler class that behaves like rimworld. It's able to
      schedule events every few days at a carefully controlled interval. Event scheduling will be important for raids
      later on.
-8. Children should play tag
-   * A child invites others to play tag. The instigating child (the chaser) then tries to follow the nearest invited
-     child (runner), who then tries to flee up to 10 blocks away from the chaser at a 90% the chaser's movement speed
-     (so that the chaser eventually catches up). If the chaser gets within 1.5 blocks of any runner, the game ends.
-     Runners will try to walk towards the chaser if they find themselves more than 11 (10 + 1) blocks away from the
-     chaser.
 
 ### Low priority

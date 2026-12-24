@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.uncreated.civilized.entity.CivilizedVillager;
-
+import com.uncreated.civilized.entity.behaviour.BehaviourState;
+import com.uncreated.civilized.entity.behaviour.BehaviourStates;
 import lombok.Getter;
 
 public class Conversation {
@@ -58,4 +59,12 @@ public class Conversation {
    public List<CivilizedVillager> othersThan(CivilizedVillager villager) {
       return members.stream().filter(member -> member != villager).toList();
    }
+
+    public BehaviourState getConversationBehaviourState() {
+        return switch (conversationTopic) {
+           case GENERAL -> BehaviourStates.SOCIALISING;
+           case FLIRTING -> BehaviourStates.FLIRTING;
+           case PLAYING_TAG -> BehaviourStates.PLAYING_TAG;
+        };
+    }
 }
