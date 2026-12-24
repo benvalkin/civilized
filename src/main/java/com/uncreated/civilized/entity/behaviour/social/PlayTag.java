@@ -39,15 +39,17 @@ public class PlayTag extends StatefulBehaviour {
 
    private static final int MAX_GAME_TICKS = 60 * 20;
    private static final Duration COOLDOWN = Duration.ofSeconds(60);
-   private static final double INVITE_RANGE = 20;
+   private static final double INVITE_RANGE = 64;
    private static final int MAX_PLAYERS = 5;
 
    /** Gives the runners a chance to get away first, since they're often standing right next to the chaser. */
    private static final int HEAD_START_TICKS = 3 * 20;
    private static final double TAG_DISTANCE = 1.5;
 
-   private static final float RUNNER_SPEED_FRACTION = 0.9F;
-   /** Runners let the chaser come this close before they run away, and then don't stop until they're at a safe distance. */
+   private static final float RUNNER_SPEED_FRACTION = 0.94F;
+   /**
+    * Runners let the chaser come this close before they run away, and then don't stop until they're at a safe distance.
+    */
    private static final double START_FLEEING_DISTANCE = 7;
    private static final double SAFE_DISTANCE = 10;
    /** Runners further away than this walk back towards the chaser. */
@@ -158,9 +160,7 @@ public class PlayTag extends StatefulBehaviour {
       }
 
       chaser.getBrain()
-            .setMemory(
-                  MemoryModuleType.WALK_TARGET,
-                  new WalkTarget(new EntityTracker(runner, false), chaseSpeed, 0));
+            .setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(runner, false), chaseSpeed, 0));
    }
 
    @Nullable
