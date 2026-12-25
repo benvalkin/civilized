@@ -15,6 +15,7 @@ import com.uncreated.civilized.entity.data.mood.modifiers.conditional.InjuredMoo
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodMemoryFactory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedChurchFactoryMemory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedTavernFactoryMemory;
 import net.minecraft.core.Registry;
@@ -93,12 +94,14 @@ public class MoodModifiers {
 
       public static final MemoryMoodModifierFactory FINE_MEAL =
             register(
-                  new MemoryMoodModifierFactory(
+                  new SimpleMoodMemoryFactory(
                         "fine_meal",
-                        5,
-                        Component.translatable("villager.mood.modifier.fine_meal"),
-                        Component.translatable("villager.mood.modifier.fine_meal.description"),
-                        0.5f));
+                        new CreateMemoryParams(
+                              5,
+                              0.5f,
+                              Component.translatable("villager.mood.modifier.fine_meal"),
+                              Component.translatable("villager.mood.modifier.fine_meal.description"))));
+
       public static final MemoryMoodModifierFactory LAVISH_MEAL =
             register(
                   new MemoryMoodModifierFactory(
@@ -116,13 +119,7 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.visited_town.description"),
                         0.5f));
       public static final VisitedTavernFactoryMemory ENJOYED_TAVERN =
-            register(
-                  new VisitedTavernFactoryMemory(
-                        "enjoyed_tavern",
-                        8,
-                        Component.translatable("villager.mood.modifier.enjoyed_tavern.decent"),
-                        Component.translatable("villager.mood.modifier.enjoyed_tavern.decent.description"),
-                        0.5f));
+                  new VisitedTavernFactoryMemory();
 
       public static final MemoryMoodModifierFactory ENTERTAINED_BY_TAVERN_KEEPER =
             register(

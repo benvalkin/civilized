@@ -7,18 +7,42 @@ import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
+import com.uncreated.civilized.entity.data.mood.CreateMemoryParams;
 import com.uncreated.civilized.entity.data.mood.MemoryMoodModifierFactory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.schedule.Activity;
 
 public class VisitedTavernFactoryMemory extends MemoryMoodModifierFactory implements IIntervalCheckMemory {
-   public VisitedTavernFactoryMemory(
-         String key,
-         int value,
-         Component headline,
-         Component description,
-         float daysToExpire) {
-      super(key, value, headline, description, daysToExpire);
+   public VisitedTavernFactoryMemory() {
+      super("enjoyed_tavern");
+   }
+
+   public ActiveMemoryMoodModifier create(Building tavern, long currentDayTime) {
+
+      int upgradeLevel = tavern.getUpgradeLevel();
+      return switch (upgradeLevel) {
+      case 2 -> create(
+            new CreateMemoryParams(
+                  moodFromTavernLevel(upgradeLevel),
+                  0.5f,
+                  Component.translatable("villager.mood.modifier.enjoyed_tavern.great"),
+                  Component.translatable("villager.mood.modifier.enjoyed_tavern.great.description")),
+            currentDayTime);
+      case 3 -> create(
+            new CreateMemoryParams(
+                  moodFromTavernLevel(upgradeLevel),
+                  0.5f,
+                  Component.translatable("villager.mood.modifier.enjoyed_tavern.amazing"),
+                  Component.translatable("villager.mood.modifier.enjoyed_tavern.amazing.description")),
+            currentDayTime);
+      default -> create(
+            new CreateMemoryParams(
+                  moodFromTavernLevel(upgradeLevel),
+                  0.5f,
+                  Component.translatable("villager.mood.modifier.enjoyed_tavern.decent"),
+                  Component.translatable("villager.mood.modifier.enjoyed_tavern.decent.description")),
+            currentDayTime);
+      };
    }
 
    public int moodFromTavernLevel(int upgradeLevel) {
@@ -26,7 +50,7 @@ public class VisitedTavernFactoryMemory extends MemoryMoodModifierFactory implem
          return 16;
       if (upgradeLevel == 2)
          return 12;
-      return value();
+      return 8;
    }
 
    @Override
@@ -44,19 +68,6 @@ public class VisitedTavernFactoryMemory extends MemoryMoodModifierFactory implem
       if (!villager.getBrain().isActive(Activity.IDLE))
          return Optional.empty();
 
-      int upgradeLevel = enclosingBuilding.get().getUpgradeLevel();
-      return Optional.of(switch (upgradeLevel) {
-      case 2 -> create(
-            dayTime,
-            moodFromTavernLevel(upgradeLevel),
-            Component.translatable("villager.mood.modifier.enjoyed_tavern.great"),
-            Component.translatable("villager.mood.modifier.enjoyed_tavern.great.description"));
-      case 3 -> create(
-            dayTime,
-            moodFromTavernLevel(upgradeLevel),
-            Component.translatable("villager.mood.modifier.enjoyed_tavern.amazing"),
-            Component.translatable("villager.mood.modifier.enjoyed_tavern.amazing.description"));
-      default -> create(dayTime);
-      });
+      return Optional.of(create(enclosingBuilding.get(), dayTime));
    }
 }
