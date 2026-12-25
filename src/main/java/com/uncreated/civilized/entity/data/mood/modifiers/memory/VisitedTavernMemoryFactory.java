@@ -12,8 +12,8 @@ import com.uncreated.civilized.entity.data.mood.MemoryMoodModifierFactory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.schedule.Activity;
 
-public class VisitedTavernFactoryFactory extends MemoryMoodModifierFactory implements IIntervalCheckMemory {
-   public VisitedTavernFactoryFactory() {
+public class VisitedTavernMemoryFactory extends MemoryMoodModifierFactory implements IAutoStartMemory {
+   public VisitedTavernMemoryFactory() {
       super("enjoyed_tavern");
    }
 

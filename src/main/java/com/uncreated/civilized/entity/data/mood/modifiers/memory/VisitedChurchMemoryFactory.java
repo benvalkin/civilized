@@ -13,8 +13,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.schedule.Activity;
 
-public class VisitedChurchFactoryFactory extends MemoryMoodModifierFactory implements IIntervalCheckMemory {
-   public VisitedChurchFactoryFactory() {
+public class VisitedChurchMemoryFactory extends MemoryMoodModifierFactory implements IAutoStartMemory {
+   public VisitedChurchMemoryFactory() {
       super("visited_church");
    }
 

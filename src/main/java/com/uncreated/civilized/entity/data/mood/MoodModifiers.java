@@ -15,10 +15,10 @@ import com.uncreated.civilized.entity.data.mood.modifiers.conditional.InjuredMoo
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.AteMealMemoryFactory;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodFactoryMemory;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedChurchFactoryFactory;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedTavernFactoryFactory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.IAutoStartMemory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodMemoryFactory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedChurchMemoryFactory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedTavernMemoryFactory;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -77,20 +77,20 @@ public class MoodModifiers {
     */
    public static class Memory {
       public static final AteMealMemoryFactory ATE_MEAL = new AteMealMemoryFactory();
-      public static final SimpleMoodFactoryMemory VISITED_TOWN =
-            new SimpleMoodFactoryMemory(
+      public static final SimpleMoodMemoryFactory VISITED_TOWN =
+            new SimpleMoodMemoryFactory(
                   "visited_town",
                   new CreateMemoryParams(
                         3,
                         0.5f,
                         Component.translatable("villager.mood.modifier.visited_town"),
                         Component.translatable("villager.mood.modifier.visited_town.description")));
-      public static final VisitedTavernFactoryFactory ENJOYED_TAVERN = new VisitedTavernFactoryFactory();
+      public static final VisitedTavernMemoryFactory ENJOYED_TAVERN = new VisitedTavernMemoryFactory();
       public static final MemoryMoodModifierFactory ENTERTAINED_BY_TAVERN_KEEPER =
             new MemoryMoodModifierFactory("entertained_by_tavern_keeper");
-      public static final VisitedChurchFactoryFactory VISITED_CHURCH = new VisitedChurchFactoryFactory();
-      public static final SimpleMoodFactoryMemory ATTENDED_FESTIVAL =
-            new SimpleMoodFactoryMemory(
+      public static final VisitedChurchMemoryFactory VISITED_CHURCH = new VisitedChurchMemoryFactory();
+      public static final SimpleMoodMemoryFactory ATTENDED_FESTIVAL =
+            new SimpleMoodMemoryFactory(
                   "attended_festival",
                   new CreateMemoryParams(
                         12,
@@ -98,16 +98,16 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.attended_festival"),
                         Component.translatable("villager.mood.modifier.attended_festival.description")));
       public static final MemoryMoodModifierFactory PAID_TAXES = new MemoryMoodModifierFactory("paid_taxes");
-      public static final SimpleMoodFactoryMemory RECEIVED_CHARITY =
-            new SimpleMoodFactoryMemory(
+      public static final SimpleMoodMemoryFactory RECEIVED_CHARITY =
+            new SimpleMoodMemoryFactory(
                   "received_charity",
                   new CreateMemoryParams(
                         10,
                         1,
                         Component.translatable("villager.mood.modifier.received_charity"),
                         Component.translatable("villager.mood.modifier.received_charity.description")));
-      public static final SimpleMoodFactoryMemory SLEPT_ON_GROUND =
-            new SimpleMoodFactoryMemory(
+      public static final SimpleMoodMemoryFactory SLEPT_ON_GROUND =
+            new SimpleMoodMemoryFactory(
                   "slept_on_ground",
                   new CreateMemoryParams(
                         -8,
@@ -116,6 +116,6 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.slept_on_ground.description")));
 
       /** Memories that start by themselves automatically, checked on an interval loop. */
-      public static final List<IIntervalCheckMemory> INTERVAL_CHECK_MEMORIES = List.of(ENJOYED_TAVERN, VISITED_CHURCH);
+      public static final List<IAutoStartMemory> INTERVAL_CHECK_MEMORIES = List.of(ENJOYED_TAVERN, VISITED_CHURCH);
    }
 }

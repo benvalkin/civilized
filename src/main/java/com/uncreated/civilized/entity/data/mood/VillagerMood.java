@@ -9,8 +9,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.uncreated.civilized.entity.CivilizedVillager;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodFactoryMemory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.IAutoStartMemory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodMemoryFactory;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import lombok.experimental.Accessors;
 import net.minecraft.nbt.CompoundTag;
@@ -77,7 +77,7 @@ public class VillagerMood {
       activeMemoryModifiers.put(memory.key(), memory);
    }
 
-   public void addMemory(SimpleMoodFactoryMemory memory) {
+   public void addMemory(SimpleMoodMemoryFactory memory) {
       addMemory(memory.create(villager.level().getDayTime()));
    }
 
@@ -187,7 +187,7 @@ public class VillagerMood {
    }
 
    private void tryStartIntervalCheckMemories(long currentDayTime) {
-      for (IIntervalCheckMemory intervalCheckMemory : MoodModifiers.Memory.INTERVAL_CHECK_MEMORIES) {
+      for (IAutoStartMemory intervalCheckMemory : MoodModifiers.Memory.INTERVAL_CHECK_MEMORIES) {
          Optional<ActiveMemoryMoodModifier> activeModifier = intervalCheckMemory.tryStart(villager, currentDayTime);
          if (activeModifier.isPresent())
             addMemory(activeModifier.get());

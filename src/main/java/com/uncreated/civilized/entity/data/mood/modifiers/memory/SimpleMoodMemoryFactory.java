@@ -7,11 +7,11 @@ import com.uncreated.civilized.entity.data.mood.MemoryMoodModifierFactory;
 /**
  * For memories that have the same mood value, headline and description every time.
  */
-public class SimpleMoodFactoryMemory extends MemoryMoodModifierFactory {
+public class SimpleMoodMemoryFactory extends MemoryMoodModifierFactory {
 
    private final CreateMemoryParams params;
 
-   public SimpleMoodFactoryMemory(String key, CreateMemoryParams params) {
+   public SimpleMoodMemoryFactory(String key, CreateMemoryParams params) {
       super(key);
       this.params = params;
    }
