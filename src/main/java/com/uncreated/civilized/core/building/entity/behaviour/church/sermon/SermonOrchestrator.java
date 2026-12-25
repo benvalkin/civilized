@@ -1,4 +1,4 @@
-package com.uncreated.civilized.core.building.entity.behaviour.church;
+package com.uncreated.civilized.core.building.entity.behaviour.church.sermon;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.uncreated.civilized.core.building.entity.behaviour.church.sermon.ActiveSermon;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchEventOrchestrator;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchSeating;
+import com.uncreated.civilized.core.building.entity.behaviour.church.NewChurchEvent;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
 import com.uncreated.civilized.core.settlement.festival.Festival;
@@ -19,7 +22,7 @@ import net.minecraft.Util;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.schedule.Activity;
 
-public class SermonOrchestrator {
+public class SermonOrchestrator implements ChurchEventOrchestrator {
 
    // morning service should be before most citizens work starts (morning shift starts at 7am)
    public static final int SERMON_TIME = WorkShift.CLOCK_6AM + 2 * 20;
@@ -40,7 +43,8 @@ public class SermonOrchestrator {
       return 10;
    }
 
-   public Optional<NewSermon> tryStartSermon(ServerLevel level, long gameTime, long dayTime) {
+   @Override
+   public Optional<NewChurchEvent> tryStart(ServerLevel level, long gameTime, long dayTime) {
       long day = dayTime / 24000;
       long todayTime = dayTime % 24000;
       if (todayTime < SERMON_TIME || todayTime >= LATEST_POSSIBLE_SERMON_TIME
@@ -68,11 +72,8 @@ public class SermonOrchestrator {
       List<UUID> invited = candidates.stream().limit(capacity).map(CivilizedVillager::getVillagerId).toList();
 
       ActiveSermon churchEvent = new ActiveSermon(priest.get().getVillagerId(), invited, gameTime);
-      return Optional.of(new NewSermon(churchEvent, seating.get()));
-   }
-
-   public record NewSermon(ActiveSermon event, ChurchSeating seating) {
-
+      churchBehaviour.state().setLastSermonDay(day);
+      return Optional.of(new NewChurchEvent(churchEvent, seating.get()));
    }
 
    /** Idle citizens who haven't been to a sermon recently, in the order they should be invited. */

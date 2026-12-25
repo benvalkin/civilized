@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.sermon.SermonOrchestrator;
 import com.uncreated.civilized.core.building.state.ChurchState;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
@@ -25,11 +26,13 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
 
    private @Nullable ChurchSeating seating;
 
-   private final SermonOrchestrator sermonOrchestrator;
+   private final List<ChurchEventOrchestrator> eventOrchestrators;
 
    public ChurchBehaviour(LoadedBuilding entity) {
       super(entity);
-      this.sermonOrchestrator = new SermonOrchestrator(this);
+      // event orchestrators call try start in the order that they appear in this list, therefore if two events can
+      // start at the same time, the most important one should come first.
+      this.eventOrchestrators = List.of(new SermonOrchestrator(this));
    }
 
    public @Nullable ActiveChurchEvent getActiveEvent() {
@@ -76,16 +79,23 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       if (gameTime % EVENT_UPDATE_INTERVAL_TICKS != 0)
          return;
 
-      if (getActiveEvent() == null) {
-         Optional<SermonOrchestrator.NewSermon> sermon = sermonOrchestrator.tryStartSermon(level, gameTime, dayTime);
-         if (sermon.isPresent()) {
-            state().setLastSermonDay(dayTime / 24000);
-            seating = sermon.get().seating();
-            setActiveEvent(sermon.get().event());
-            ServerBuildingsStore.INSTANCE.setDirty();
-         }
-      } else
+      if (getActiveEvent() == null)
+         tryStartEvent(level, gameTime, dayTime);
+      else
          tickEvent(getActiveEvent(), level, gameTime, dayTime);
+   }
+
+   private void tryStartEvent(ServerLevel level, long gameTime, long dayTime) {
+      for (ChurchEventOrchestrator orchestrator : eventOrchestrators) {
+         Optional<NewChurchEvent> newEvent = orchestrator.tryStart(level, gameTime, dayTime);
+         if (newEvent.isEmpty())
+            continue;
+
+         seating = newEvent.get().seating();
+         setActiveEvent(newEvent.get().event());
+         ServerBuildingsStore.INSTANCE.setDirty();
+         return;
+      }
    }
 
    public Optional<CivilizedVillager> findAvailablePriest() {
