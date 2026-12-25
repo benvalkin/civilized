@@ -25,6 +25,7 @@ import com.uncreated.civilized.core.building.requirement.blockcount.specific.Bla
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.ChestsPresentRequirement;
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.CraftingTablesPresentRequirement;
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.FurnacesPresentRequirement;
+import com.uncreated.civilized.core.building.requirement.blockcount.specific.LecternRequirement;
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.SignsPresentRequirement;
 import com.uncreated.civilized.core.building.requirement.blockcount.specific.SmokersPresentRequirement;
 import net.minecraft.core.Registry;
@@ -101,12 +102,40 @@ public class BuildingRequirements {
          // special residences
          registerRequirements(
                registry,
-               BuildingRequirementList.forBuilding(BuildingTypes.CHURCH, 1)
+               BuildingRequirementList
+                     .forBuilding(BuildingTypes.CHURCH, 1, BuildingLevelPerksTooltips::descriptionL1ChurchPerks)
                      .add(new SpaceRequirement(50))
                      .add(new EnclosedRoomRequirement())
                      .add(new ChestsPresentRequirement(1, false))
                      .add(new BedsPresentRequirement(1, false))
+                     .add(new LecternRequirement(1, false))
                      .add(new SignsPresentRequirement(1, false))
+                     .create());
+
+         registerRequirements(
+               registry,
+               BuildingRequirementList
+                     .forBuilding(BuildingTypes.CHURCH, 2, BuildingLevelPerksTooltips::descriptionL2ChurchPerks)
+                     .add(new SpaceRequirement(80))
+                     .add(new EnclosedRoomRequirement())
+                     .add(new ChestsPresentRequirement(1, false))
+                     .add(new BedsPresentRequirement(2, false))
+                     .add(new LecternRequirement(1, false))
+                     .add(new SignsPresentRequirement(1, false))
+                     .add(new CurrencyRequirement(300))
+                     .create());
+
+         registerRequirements(
+               registry,
+               BuildingRequirementList
+                     .forBuilding(BuildingTypes.CHURCH, 3, BuildingLevelPerksTooltips::descriptionL3ChurchPerks)
+                     .add(new SpaceRequirement(120))
+                     .add(new EnclosedRoomRequirement())
+                     .add(new ChestsPresentRequirement(1, false))
+                     .add(new BedsPresentRequirement(2, false))
+                     .add(new LecternRequirement(1, false))
+                     .add(new SignsPresentRequirement(1, false))
+                     .add(new CurrencyRequirement(600))
                      .create());
 
          registerRequirements(

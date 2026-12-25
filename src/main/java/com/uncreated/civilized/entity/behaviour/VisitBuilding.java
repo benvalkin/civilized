@@ -26,9 +26,9 @@ public abstract class VisitBuilding extends StatefulBehaviour {
    private final Duration cooldownAfterVisit;
    private final Duration cooldownAfterFailedVisit;
 
-   private BlockPos destination;
-   private Building destinationBuilding;
-   private MediumDistanceTravelTask travelHelper;
+   protected BlockPos destination;
+   protected Building destinationBuilding;
+   protected MediumDistanceTravelTask travelHelper;
 
    protected VisitBuilding(
          BehaviourState state,

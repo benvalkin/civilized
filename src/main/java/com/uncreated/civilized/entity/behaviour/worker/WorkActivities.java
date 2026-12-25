@@ -229,6 +229,22 @@ public class WorkActivities {
                         ImmutableList.of(WorkStates.MONITOR_WORKSITE, BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT))));
    }
 
+   public static ImmutableList<Pair<Integer, ? extends BehaviorControl<CivilizedVillager>>> getPriestWorkPackage() {
+      return ImmutableList.of(
+            getMinimalLookBehavior(),
+            Pair.of(
+                  1,
+                  new WorkBehaviourControl(
+                        ImmutableList.of(
+                              new CheckLogisticsOpportunities(),
+                              new TakeItemsToInventory(),
+                              new DropOffItemsAtBuilding(),
+                              new MonitorWorksite(4, 3, 0.25f),
+                              new IdleStrollAroundSettlement(5, 3, 0.25f)),
+                        ImmutableList.of(WorkStates.CHECK_LOGISTICS_OPPORTUNITIES),
+                        ImmutableList.of(WorkStates.MONITOR_WORKSITE, BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT))));
+   }
+
    public static ImmutableList<Pair<Integer, ? extends BehaviorControl<CivilizedVillager>>> getGuardWorkPackage() {
       return ImmutableList.of(
             getMinimalLookBehavior(),

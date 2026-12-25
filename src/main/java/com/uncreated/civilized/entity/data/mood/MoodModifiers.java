@@ -15,6 +15,7 @@ import com.uncreated.civilized.entity.data.mood.modifiers.conditional.InjuredMoo
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedChurchFactoryMemory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedTavernFactoryMemory;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -131,6 +132,14 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper"),
                         Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper.description"),
                         0.5f));
+      public static final VisitedChurchFactoryMemory VISITED_CHURCH =
+            register(
+                  new VisitedChurchFactoryMemory(
+                        "visited_church",
+                        5,
+                        Component.translatable("villager.mood.modifier.visited_church"),
+                        Component.translatable("villager.mood.modifier.visited_church.description"),
+                        1));
       public static final MemoryMoodModifierFactory ATTENDED_FESTIVAL =
             register(
                   new MemoryMoodModifierFactory(

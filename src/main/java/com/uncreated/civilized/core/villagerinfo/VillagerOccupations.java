@@ -285,6 +285,7 @@ public class VillagerOccupations {
          VillagerOccupation.builder(createResourceKey("priest"))
                .homeType(BuildingTypes.CHURCH)
                .worksiteTypes(List.of(BuildingTypes.CHURCH))
+               .workBehaviourPackage(WorkActivities::getPriestWorkPackage)
                .build();
    public static final VillagerOccupation SOLDIER =
          VillagerOccupation.builder(createResourceKey("soldier"))

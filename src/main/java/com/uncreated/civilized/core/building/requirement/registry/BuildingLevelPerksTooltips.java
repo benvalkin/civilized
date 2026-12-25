@@ -60,6 +60,18 @@ public class BuildingLevelPerksTooltips {
       return tavernPerks(3).append("\n\n").append(workerHousePerks(3));
    }
 
+   public static Component descriptionL1ChurchPerks() {
+      return churchPerks(1);
+   }
+
+   public static Component descriptionL2ChurchPerks() {
+      return churchPerks(2).append("\n\n").append(workerHousePerks(2));
+   }
+
+   public static Component descriptionL3ChurchPerks() {
+      return churchPerks(3).append("\n\n").append(workerHousePerks(3));
+   }
+
    private static MutableComponent workerHousePerks(int level) {
       int xpPercent = Math.round((VillagerXpCollector.upgradeMultiplier(level) - 1) * 100);
       return lines(perk("work_xp", "+" + xpPercent + "%"), familyHomePerks(level));
@@ -81,6 +93,12 @@ public class BuildingLevelPerksTooltips {
       return lines(
             perk("entertainment_mood", "+" + MoodModifiers.Memory.ENJOYED_TAVERN.moodFromTavernLevel(level)),
             perk("attractiveness", "+" + SettlementAttractiveness.TAVERN, Colors.VALIDATION_PARTIAL_SUCCESS));
+   }
+
+   private static MutableComponent churchPerks(int level) {
+      return lines(
+            perk("church_visit_mood", "+" + MoodModifiers.Memory.VISITED_CHURCH.moodFromChurchLevel(level)),
+            perk("attractiveness", "+" + SettlementAttractiveness.CHURCH, Colors.VALIDATION_PARTIAL_SUCCESS));
    }
 
    /** Joins the components into one, each on its own line. */

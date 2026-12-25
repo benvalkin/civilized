@@ -10,6 +10,7 @@ import com.uncreated.civilized.entity.behaviour.social.Flirt;
 import com.uncreated.civilized.entity.behaviour.social.HostGuests;
 import com.uncreated.civilized.entity.behaviour.social.PlayTag;
 import com.uncreated.civilized.entity.behaviour.social.Socialize;
+import com.uncreated.civilized.entity.behaviour.social.VisitChurch;
 import com.uncreated.civilized.entity.behaviour.social.VisitEntertainmentPlace;
 import com.uncreated.civilized.entity.behaviour.strike.GoToTownSquare;
 import com.uncreated.civilized.entity.behaviour.strike.StrikeBehaviourControl;
@@ -76,6 +77,7 @@ public class CivilizedVillagerActivities {
                   new Flirt(speedModifier, Flirt.BASE_RELATIONSHIP_SUCCESS_ODDS, false),
                   new HostGuests(speedModifier),
                   new EntertainGuests(speedModifier),
+                  new VisitChurch(0.4F),
                   new VisitEntertainmentPlace(0.4F),
                   new ObserveWork(0.45F),
                   new PlayTag(0.35F, 0.5F)),
@@ -88,6 +90,7 @@ public class CivilizedVillagerActivities {
                   .add(BehaviourStates.HOSTING_GUESTS, 4)
                   .add(BehaviourStates.ENTERTAINING_GUESTS, 4)
                   .add(BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT, 5)
+                  .add(BehaviourStates.VISITING_CHURCH, 1)
                   .add(BehaviourStates.VISITING_ENTERTAINMENT, 1)
                   .add(BehaviourStates.OBSERVING_WORK, 30)
                   .add(BehaviourStates.PLAYING_TAG, 10));
@@ -103,6 +106,7 @@ public class CivilizedVillagerActivities {
                   new IdleStrollAroundSettlement(5, 3, speedModifier),
                   new Flirt(speedModifier, Flirt.BASE_RELATIONSHIP_SUCCESS_ODDS, false),
                   new Socialize(speedModifier),
+                  new VisitChurch(0.4F),
                   new VisitEntertainmentPlace(0.4F)),
             ImmutableList.of(
                   WorkStates.OFFLOAD_INVENTORIES_AFTER_WORK,
@@ -111,6 +115,7 @@ public class CivilizedVillagerActivities {
             new ShufflingList<BehaviourState>().add(BehaviourStates.SOCIALISING, 8)
                   .add(BehaviourStates.FLIRTING, 1)
                   .add(BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT, 3)
+                  .add(BehaviourStates.VISITING_CHURCH, 1)
                   .add(BehaviourStates.VISITING_ENTERTAINMENT, 1));
    }
 
