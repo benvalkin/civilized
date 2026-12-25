@@ -26,6 +26,7 @@ import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.core.villagerinfo.VillagerStore;
 import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
+import com.uncreated.civilized.entity.data.mood.CreateMemoryParams;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.item.CurrencyItem;
 import com.uncreated.civilized.neoforge.registration.ItemRegistry;
@@ -170,11 +171,13 @@ public class TaxCollector {
       String memoryTranslationKey = "villager.mood.modifier.paid_taxes." + taxRate.name().toLowerCase();
       ActiveMemoryMoodModifier memory =
             MoodModifiers.Memory.PAID_TAXES.create(
-                  dayTime,
-                  moodDebuff,
-                  Component.translatable(memoryTranslationKey),
-                  Component.translatable(memoryTranslationKey + ".description"));
-      return Optional.ofNullable(memory);
+                  new CreateMemoryParams(
+                        moodDebuff,
+                        5,
+                        Component.translatable(memoryTranslationKey),
+                        Component.translatable(memoryTranslationKey + ".description")),
+                  dayTime);
+      return Optional.of(memory);
    }
 
    private static void scheduleNextAccrual(SettlementState data, long today) {

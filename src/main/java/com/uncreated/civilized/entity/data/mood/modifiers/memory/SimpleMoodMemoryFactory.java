@@ -4,23 +4,19 @@ import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
 import com.uncreated.civilized.entity.data.mood.CreateMemoryParams;
 import com.uncreated.civilized.entity.data.mood.MemoryMoodModifierFactory;
 
+/**
+ * For memories that have the same mood value, headline and description every time.
+ */
 public class SimpleMoodMemoryFactory extends MemoryMoodModifierFactory {
 
    private final CreateMemoryParams params;
 
-   public SimpleMoodMemoryFactory(
-           String key, CreateMemoryParams params) {
+   public SimpleMoodMemoryFactory(String key, CreateMemoryParams params) {
       super(key);
-       this.params = params;
+      this.params = params;
    }
 
    public ActiveMemoryMoodModifier create(long currentDayTime) {
-      return new ActiveMemoryMoodModifier(
-            key,
-            params.moodValue(),
-            params.headline(),
-            params.description(),
-            currentDayTime,
-            params.daysToExpire());
+      return create(params, currentDayTime);
    }
 }

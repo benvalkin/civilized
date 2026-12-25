@@ -7,19 +7,28 @@ import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
+import com.uncreated.civilized.entity.data.mood.CreateMemoryParams;
 import com.uncreated.civilized.entity.data.mood.MemoryMoodModifierFactory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.schedule.Activity;
 
 public class VisitedChurchFactoryMemory extends MemoryMoodModifierFactory implements IIntervalCheckMemory {
-   public VisitedChurchFactoryMemory(
-         String key,
-         int value,
-         Component headline,
-         Component description,
-         float daysToExpire) {
-      super(key, value, headline, description, daysToExpire);
+   public VisitedChurchFactoryMemory() {
+      super("visited_church");
+   }
+
+   public ActiveMemoryMoodModifier create(Building church, long currentDayTime) {
+      // todo: add support for leveled building name translations: L1 -> "Chapel" L2 -> "Church" L3 -> "Cathedral"
+      MutableComponent buildingName = church.getBuildingType().translation();
+
+      return create(
+            new CreateMemoryParams(
+                  moodFromChurchLevel(church.getUpgradeLevel()),
+                  1,
+                  Component.translatable("villager.mood.modifier.visited_church", buildingName),
+                  Component.translatable("villager.mood.modifier.visited_church.description", buildingName)),
+            currentDayTime);
    }
 
    public int moodFromChurchLevel(int upgradeLevel) {
@@ -27,7 +36,7 @@ public class VisitedChurchFactoryMemory extends MemoryMoodModifierFactory implem
          return 10;
       if (upgradeLevel == 2)
          return 7;
-      return value();
+      return 5;
    }
 
    @Override
@@ -41,14 +50,6 @@ public class VisitedChurchFactoryMemory extends MemoryMoodModifierFactory implem
       if (enclosingBuilding.isEmpty() || !enclosingBuilding.get().getBuildingType().is(BuildingTypes.CHURCH))
          return Optional.empty();
 
-      // todo: add support for leveled building name translations: L1 -> "Chapel" L2 -> "Church" L3 -> "Cathedral"
-      MutableComponent buildingName = enclosingBuilding.get().getBuildingType().translation();
-
-      return Optional.of(
-            create(
-                  dayTime,
-                  moodFromChurchLevel(enclosingBuilding.get().getUpgradeLevel()),
-                  Component.translatable("villager.mood.modifier.visited_church", buildingName),
-                  Component.translatable("villager.mood.modifier.visited_church.description", buildingName)));
+      return Optional.of(create(enclosingBuilding.get(), dayTime));
    }
 }

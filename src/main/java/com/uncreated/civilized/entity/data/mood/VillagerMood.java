@@ -10,14 +10,13 @@ import java.util.Set;
 
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodMemoryFactory;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import lombok.experimental.Accessors;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.RegistryOps;
 
 @Accessors(fluent = true)
@@ -40,11 +39,6 @@ public class VillagerMood {
 
    private static final String FIELD_CURRENT_MOOD = "current_mood";
    private static final String FIELD_MOOD_MEMORIES = "mood_memories";
-   private static final String FIELD_MEMORY_KEY = "key";
-   private static final String FIELD_MEMORY_START_DAY_TIME = "start_day_time";
-   private static final String FIELD_MEMORY_VALUE = "value";
-   private static final String FIELD_MEMORY_HEADLINE = "headline";
-   private static final String FIELD_MEMORY_DESCRIPTION = "description";
 
    public VillagerMood(CivilizedVillager villager) {
       this.villager = villager;
@@ -79,17 +73,12 @@ public class VillagerMood {
     * Adds a new memory for this villager. If the villager already has an active memory with the same key, the old one
     * will be overwritten with a new instance and fresh timer.
     */
-   public void addMemory(MemoryMoodModifierFactory memory) {
-      addMemory(memory, 1);
+   public void addMemory(ActiveMemoryMoodModifier memory) {
+      activeMemoryModifiers.put(memory.key(), memory);
    }
 
-   public void addMemory(MemoryMoodModifierFactory memory, float multiplier) {
-      int value = Math.round(memory.value() * multiplier);
-      activeMemoryModifiers.put(memory.key(), memory.create(villager.level().getDayTime(), value));
-   }
-
-   public void addMemory(ActiveMemoryMoodModifier prebuiltActiveMemory) {
-      activeMemoryModifiers.put(prebuiltActiveMemory.key(), prebuiltActiveMemory);
+   public void addMemory(SimpleMoodMemoryFactory memory) {
+      addMemory(memory.create(villager.level().getDayTime()));
    }
 
    public void removeMemory(MemoryMoodModifierFactory memory) {
@@ -105,18 +94,8 @@ public class VillagerMood {
 
       RegistryOps<Tag> ops = villager.registryAccess().createSerializationContext(NbtOps.INSTANCE);
       ListTag memoriesTag = new ListTag();
-      for (ActiveMemoryMoodModifier activeMemory : activeMemoryModifiers.values()) {
-         CompoundTag memoryTag = new CompoundTag();
-         memoryTag.putString(FIELD_MEMORY_KEY, activeMemory.key());
-         memoryTag.putLong(FIELD_MEMORY_START_DAY_TIME, activeMemory.startDayTime());
-         memoryTag.putInt(FIELD_MEMORY_VALUE, activeMemory.value());
-         // headline and description may have been overridden, so we need to save them
-         ComponentSerialization.CODEC.encodeStart(ops, activeMemory.headline())
-               .ifSuccess(headline -> memoryTag.put(FIELD_MEMORY_HEADLINE, headline));
-         ComponentSerialization.CODEC.encodeStart(ops, activeMemory.description())
-               .ifSuccess(description -> memoryTag.put(FIELD_MEMORY_DESCRIPTION, description));
-         memoriesTag.add(memoryTag);
-      }
+      for (ActiveMemoryMoodModifier activeMemory : activeMemoryModifiers.values())
+         ActiveMemoryMoodModifier.CODEC.encodeStart(ops, activeMemory).ifSuccess(memoriesTag::add);
       tag.put(FIELD_MOOD_MEMORIES, memoriesTag);
    }
 
@@ -130,39 +109,9 @@ public class VillagerMood {
 
       RegistryOps<Tag> ops = villager.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
-      for (Tag element : tag.getList(FIELD_MOOD_MEMORIES, Tag.TAG_COMPOUND)) {
-         CompoundTag memoryTag = (CompoundTag) element;
-         String key = memoryTag.getString(FIELD_MEMORY_KEY);
-
-         MemoryMoodModifierFactory memory =
-               MoodModifiers.Memory.REGISTRY.getValue(MoodModifiers.createResourceKey(key));
-         if (memory == null)
-            continue; // this type of memory no longer exists
-
-         int value;
-         if (memoryTag.contains(FIELD_MEMORY_VALUE))
-            // value may be a custom one which would have been saved to NBT
-            value = memoryTag.getInt(FIELD_MEMORY_VALUE);
-         else
-            // otherwise, just default factory value
-            value = memory.value();
-
-         long startDayTime = memoryTag.getLong(FIELD_MEMORY_START_DAY_TIME);
-
-         Optional<Component> headline = loadComponent(ops, memoryTag, FIELD_MEMORY_HEADLINE);
-         Optional<Component> description = loadComponent(ops, memoryTag, FIELD_MEMORY_DESCRIPTION);
-         if (headline.isPresent() && description.isPresent())
-            activeMemoryModifiers.put(key, memory.create(startDayTime, value, headline.get(), description.get()));
-         else
-            // memories saved without saved headlines and descriptions are loaded with factory defaults
-            activeMemoryModifiers.put(key, memory.create(startDayTime, value));
-      }
-   }
-
-   private static Optional<Component> loadComponent(RegistryOps<Tag> ops, CompoundTag tag, String field) {
-      if (!tag.contains(field))
-         return Optional.empty();
-      return ComponentSerialization.CODEC.parse(ops, tag.get(field)).result();
+      // memories that can't be read (e.g. saved by an older version) are forgotten
+      for (Tag memoryTag : tag.getList(FIELD_MOOD_MEMORIES, Tag.TAG_COMPOUND))
+         ActiveMemoryMoodModifier.CODEC.parse(ops, memoryTag).ifSuccess(this::addMemory);
    }
 
    public void serverTickMood(long gameTime, long dayTime) {

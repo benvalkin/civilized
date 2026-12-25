@@ -688,7 +688,7 @@
   "villager.behaviour.socialising.description": "Chatting",
   "villager.behaviour.striking.description": "On strike",
   "villager.behaviour.taking_items_to_inventory.description": "Fetching supplies",
-  "villager.behaviour.visiting.geeneric.description": "Visiting %s",
+  "villager.behaviour.visiting.generic.description": "Visiting %s",
   "villager.behaviour.visiting_entertainment.description": "Enjoying some time off",
   "villager.mood.level.happy": "Happy",
   "villager.mood.level.content": "Content",

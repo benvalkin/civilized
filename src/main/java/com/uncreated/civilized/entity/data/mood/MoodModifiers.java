@@ -38,7 +38,6 @@ public class MoodModifiers {
    @SubscribeEvent
    private static void registerRegistries(NewRegistryEvent event) {
       event.register(Conditional.REGISTRY);
-      event.register(Memory.REGISTRY);
    }
 
    @SubscribeEvent
@@ -47,9 +46,6 @@ public class MoodModifiers {
             Conditional.REGISTRY_KEY,
             registry -> Conditional.ALL
                   .forEach(modifier -> registry.register(createResourceKey(modifier.key()), modifier)));
-      event.register(
-            Memory.REGISTRY_KEY,
-            registry -> Memory.ALL.forEach(memory -> registry.register(createResourceKey(memory.key()), memory)));
    }
 
    public static class Conditional {
@@ -74,100 +70,66 @@ public class MoodModifiers {
       public static final ConditionalMoodModifier EXPECTATIONS = register(new ExpectationsMoodBuff());
    }
 
+   /**
+    * The kinds of memories villagers can have. These only create memories, and a villager's active memories are saved
+    * in full, so nothing here needs to be registered.
+    */
    public static class Memory {
-      public static final ResourceKey<Registry<MemoryMoodModifierFactory>> REGISTRY_KEY =
-            ResourceKey.createRegistryKey(createResourceKey("memory_mood_modifiers"));
-      public static final Registry<MemoryMoodModifierFactory> REGISTRY = new RegistryBuilder<>(REGISTRY_KEY).create();
-
-      private static final List<MemoryMoodModifierFactory> ALL = new ArrayList<>();
-
-      public static final List<IIntervalCheckMemory> INTERVAL_CHECK_MEMORIES = new ArrayList<>();
-
-      private static <T extends MemoryMoodModifierFactory> T register(T memory) {
-         ALL.add(memory);
-
-         if (memory instanceof IIntervalCheckMemory intervalCheckMemory)
-            INTERVAL_CHECK_MEMORIES.add(intervalCheckMemory);
-
-         return memory;
-      }
-
-      public static final MemoryMoodModifierFactory FINE_MEAL =
-            register(
-                  new SimpleMoodMemoryFactory(
-                        "fine_meal",
-                        new CreateMemoryParams(
-                              5,
-                              0.5f,
-                              Component.translatable("villager.mood.modifier.fine_meal"),
-                              Component.translatable("villager.mood.modifier.fine_meal.description"))));
-
-      public static final MemoryMoodModifierFactory LAVISH_MEAL =
-            register(
-                  new MemoryMoodModifierFactory(
-                        "lavish_meal",
+      public static final SimpleMoodMemoryFactory FINE_MEAL =
+            new SimpleMoodMemoryFactory(
+                  "fine_meal",
+                  new CreateMemoryParams(
+                        5,
+                        0.5f,
+                        Component.translatable("villager.mood.modifier.fine_meal"),
+                        Component.translatable("villager.mood.modifier.fine_meal.description")));
+      public static final SimpleMoodMemoryFactory LAVISH_MEAL =
+            new SimpleMoodMemoryFactory(
+                  "lavish_meal",
+                  new CreateMemoryParams(
                         12,
+                        0.5f,
                         Component.translatable("villager.mood.modifier.lavish_meal"),
-                        Component.translatable("villager.mood.modifier.lavish_meal.description"),
-                        0.5f));
-      public static final MemoryMoodModifierFactory VISITED_TOWN =
-            register(
-                  new MemoryMoodModifierFactory(
-                        "visited_town",
+                        Component.translatable("villager.mood.modifier.lavish_meal.description")));
+      public static final SimpleMoodMemoryFactory VISITED_TOWN =
+            new SimpleMoodMemoryFactory(
+                  "visited_town",
+                  new CreateMemoryParams(
                         3,
+                        0.5f,
                         Component.translatable("villager.mood.modifier.visited_town"),
-                        Component.translatable("villager.mood.modifier.visited_town.description"),
-                        0.5f));
-      public static final VisitedTavernFactoryMemory ENJOYED_TAVERN =
-                  new VisitedTavernFactoryMemory();
-
+                        Component.translatable("villager.mood.modifier.visited_town.description")));
+      public static final VisitedTavernFactoryMemory ENJOYED_TAVERN = new VisitedTavernFactoryMemory();
       public static final MemoryMoodModifierFactory ENTERTAINED_BY_TAVERN_KEEPER =
-            register(
-                  new MemoryMoodModifierFactory(
-                        "entertained_by_tavern_keeper",
-                        5,
-                        Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper"),
-                        Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper.description"),
-                        0.5f));
-      public static final VisitedChurchFactoryMemory VISITED_CHURCH =
-            register(
-                  new VisitedChurchFactoryMemory(
-                        "visited_church",
-                        5,
-                        Component.translatable("villager.mood.modifier.visited_church"),
-                        Component.translatable("villager.mood.modifier.visited_church.description"),
-                        1));
-      public static final MemoryMoodModifierFactory ATTENDED_FESTIVAL =
-            register(
-                  new MemoryMoodModifierFactory(
-                        "attended_festival",
+            new MemoryMoodModifierFactory("entertained_by_tavern_keeper");
+      public static final VisitedChurchFactoryMemory VISITED_CHURCH = new VisitedChurchFactoryMemory();
+      public static final SimpleMoodMemoryFactory ATTENDED_FESTIVAL =
+            new SimpleMoodMemoryFactory(
+                  "attended_festival",
+                  new CreateMemoryParams(
                         12,
+                        3,
                         Component.translatable("villager.mood.modifier.attended_festival"),
-                        Component.translatable("villager.mood.modifier.attended_festival.description"),
-                        3));
-      public static final MemoryMoodModifierFactory PAID_TAXES =
-            register(
-                  new MemoryMoodModifierFactory(
-                        "paid_taxes",
-                        -6,
-                        Component.translatable("villager.mood.modifier.paid_taxes.moderate"),
-                        Component.translatable("villager.mood.modifier.paid_taxes.moderate.description"),
-                        5));
-      public static final MemoryMoodModifierFactory RECEIVED_CHARITY =
-            register(
-                  new MemoryMoodModifierFactory(
-                        "received_charity",
+                        Component.translatable("villager.mood.modifier.attended_festival.description")));
+      public static final MemoryMoodModifierFactory PAID_TAXES = new MemoryMoodModifierFactory("paid_taxes");
+      public static final SimpleMoodMemoryFactory RECEIVED_CHARITY =
+            new SimpleMoodMemoryFactory(
+                  "received_charity",
+                  new CreateMemoryParams(
                         10,
+                        1,
                         Component.translatable("villager.mood.modifier.received_charity"),
-                        Component.translatable("villager.mood.modifier.received_charity.description"),
-                        1));
-      public static final MemoryMoodModifierFactory SLEPT_ON_GROUND =
-            register(
-                  new MemoryMoodModifierFactory(
-                        "slept_on_ground",
+                        Component.translatable("villager.mood.modifier.received_charity.description")));
+      public static final SimpleMoodMemoryFactory SLEPT_ON_GROUND =
+            new SimpleMoodMemoryFactory(
+                  "slept_on_ground",
+                  new CreateMemoryParams(
                         -8,
+                        1,
                         Component.translatable("villager.mood.modifier.slept_on_ground"),
-                        Component.translatable("villager.mood.modifier.slept_on_ground.description"),
-                        1));
+                        Component.translatable("villager.mood.modifier.slept_on_ground.description")));
+
+      /** Memories that start by themselves automatically, checked on an interval loop. */
+      public static final List<IIntervalCheckMemory> INTERVAL_CHECK_MEMORIES = List.of(ENJOYED_TAVERN, VISITED_CHURCH);
    }
 }

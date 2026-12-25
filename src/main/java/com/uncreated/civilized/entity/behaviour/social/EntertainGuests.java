@@ -18,13 +18,17 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.VisitorBehaviour;
 import com.uncreated.civilized.entity.behaviour.BehaviourStates;
 import com.uncreated.civilized.entity.behaviour.Cooldowns;
+import com.uncreated.civilized.entity.data.mood.CreateMemoryParams;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 public class EntertainGuests extends Socialize {
 
    private static final Duration COOLDOWN = Duration.of(30, ChronoUnit.SECONDS);
+
+   private static final int BASE_ENTERTAINED_MOOD = 5;
 
    public EntertainGuests(float speedModifier) {
       super(BehaviourStates.ENTERTAINING_GUESTS, speedModifier, 20 * 20, 40 * 20, 0);
@@ -86,10 +90,16 @@ public class EntertainGuests extends Socialize {
 
       tavernKeeper.getSkillTraining().gainHostingXp();
 
+      int moodValue = Math.round(BASE_ENTERTAINED_MOOD * SkillEffects.getHospitalityMultiplier(socialLevel));
+      CreateMemoryParams params =
+            new CreateMemoryParams(
+                  moodValue,
+                  0.5f,
+                  Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper"),
+                  Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper.description"));
       chatted.getMood()
             .addMemory(
-                  MoodModifiers.Memory.ENTERTAINED_BY_TAVERN_KEEPER,
-                  SkillEffects.getHospitalityMultiplier(socialLevel));
+                  MoodModifiers.Memory.ENTERTAINED_BY_TAVERN_KEEPER.create(params, chatted.level().getDayTime()));
    }
 
    @Override

@@ -65,6 +65,6 @@ public class VisitChurch extends VisitBuilding {
 
    @Override
    public Component description() {
-      return Component.translatable("villager.behaviour.visiting.geeneric.description", destinationBuilding.getBuildingType().translation());
+      return Component.translatable("villager.behaviour.visiting.generic.description", destinationBuilding.getBuildingType().translation());
    }
 }
