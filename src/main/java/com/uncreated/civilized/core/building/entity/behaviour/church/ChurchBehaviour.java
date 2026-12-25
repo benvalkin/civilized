@@ -1,32 +1,20 @@
 package com.uncreated.civilized.core.building.entity.behaviour.church;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
-
 import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
-import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
+import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
 import com.uncreated.civilized.core.building.state.ChurchState;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
-import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
-import com.uncreated.civilized.core.settlement.festival.Festival;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
-import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
-import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 import com.uncreated.civilized.entity.CitizenBehaviour;
 import com.uncreated.civilized.entity.CivilizedVillager;
-import com.uncreated.civilized.entity.data.VillagerXpValues;
-import com.uncreated.civilized.entity.data.mood.MoodModifiers;
-
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.schedule.Activity;
@@ -35,27 +23,21 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
 
    private static final int EVENT_UPDATE_INTERVAL_TICKS = 20;
 
-   // morning service should be before most citizens work starts (morning shift starts at 7am)
-   private static final int SERMON_TIME = WorkShift.CLOCK_6AM + 2 * 20;
-
-   private static final int LATEST_POSSIBLE_SERMON_TIME = WorkShift.CLOCK_7AM;
-
    private @Nullable ChurchSeating seating;
+
+   private final SermonOrchestrator sermonOrchestrator;
 
    public ChurchBehaviour(LoadedBuilding entity) {
       super(entity);
-   }
-
-   public static int maxCongregation(int upgradeLevel) {
-      if (upgradeLevel >= 3)
-         return 24;
-      if (upgradeLevel == 2)
-         return 16;
-      return 10;
+      this.sermonOrchestrator = new SermonOrchestrator(this);
    }
 
    public @Nullable ActiveChurchEvent getActiveEvent() {
       return state().getActiveEvent();
+   }
+
+   public void setActiveEvent(ActiveChurchEvent event) {
+      state().setActiveEvent(event);
    }
 
    /** Where the villager should stand during the active event. */
@@ -80,10 +62,7 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       if (event == null)
          return List.of();
 
-      return LoadedVillagers.matching(event.getAttendeeIds())
-            .stream()
-            .filter(this::isPresentAtChurchEvent)
-            .toList();
+      return LoadedVillagers.matching(event.getAttendeeIds()).stream().filter(this::isPresentAtChurchEvent).toList();
    }
 
    private boolean isPresentAtChurchEvent(CivilizedVillager villager) {
@@ -97,52 +76,19 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       if (gameTime % EVENT_UPDATE_INTERVAL_TICKS != 0)
          return;
 
-      if (getActiveEvent() == null)
-         tryStartSermon(level, gameTime, dayTime);
-      else
+      if (getActiveEvent() == null) {
+         Optional<SermonOrchestrator.NewSermon> sermon = sermonOrchestrator.tryStartSermon(level, gameTime, dayTime);
+         if (sermon.isPresent()) {
+            state().setLastSermonDay(dayTime / 24000);
+            seating = sermon.get().seating();
+            setActiveEvent(sermon.get().event());
+            ServerBuildingsStore.INSTANCE.setDirty();
+         }
+      } else
          tickEvent(getActiveEvent(), level, gameTime, dayTime);
    }
 
-   private void tryStartSermon(ServerLevel level, long gameTime, long dayTime) {
-      long day = dayTime / 24000;
-      long todayTime = dayTime % 24000;
-      if (todayTime < SERMON_TIME || todayTime >= LATEST_POSSIBLE_SERMON_TIME || state().getLastSermonDay() == day)
-         return;
-
-      if (isFestivalUnderway())
-         return;
-
-      Optional<CivilizedVillager> priest = findAvailablePriest();
-      if (priest.isEmpty())
-         return;
-
-      List<CivilizedVillager> candidates = findSermonCandidates(level, priest.get());
-      if (candidates.isEmpty())
-         return;
-
-      Optional<ChurchSeating> seating_ = ChurchSeating.find(getBuilding().getBounds(), level);
-      if (seating_.isEmpty())
-         return;
-
-      seating = seating_.get();
-
-      int capacity = Math.min(maxCongregation(getBuilding().getUpgradeLevel()), seating.seats().size());
-      List<UUID> invited = candidates.stream().limit(capacity).map(CivilizedVillager::getVillagerId).toList();
-
-      ActiveChurchEvent churchEvent =
-            new ActiveChurchEvent(ChurchEventType.SERMON, priest.get().getVillagerId(), invited, gameTime);
-      state().setLastSermonDay(day);
-      state().setActiveEvent(churchEvent);
-      ServerBuildingsStore.INSTANCE.setDirty();
-   }
-
-   private boolean isFestivalUnderway() {
-      return ServerSettlementsStore.INSTANCE.find(getBuilding().getSettlementId())
-            .filter(settlement -> Festival.isUnderway(settlement.getState()))
-            .isPresent();
-   }
-
-   private Optional<CivilizedVillager> findAvailablePriest() {
+   public Optional<CivilizedVillager> findAvailablePriest() {
       List<VillagerInfo> workers = BuildingUtil.getAssignedWorkers(getBuilding(), ServerVillagerStore.INSTANCE);
       for (CivilizedVillager worker : LoadedVillagers.matching(workers)) {
 
@@ -154,36 +100,6 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
             return Optional.of(worker);
       }
       return Optional.empty();
-   }
-
-   /** Idle citizens who haven't been to a sermon recently, in the order they should be invited. */
-   private List<CivilizedVillager> findSermonCandidates(ServerLevel level, CivilizedVillager priest) {
-      List<CivilizedVillager> candidates = new ArrayList<>();
-      for (CivilizedVillager citizen : LoadedVillagers
-            .matching(ServerVillagerStore.INSTANCE.getCitizens(getBuilding().getSettlementId()))) {
-
-         if (citizen.level() != level)
-            continue;
-
-         if (citizen == priest)
-            continue;
-
-         if (!citizen.getBrain().isActive(Activity.IDLE))
-            continue;
-
-         if (citizen.getMood().hasMemory(MoodModifiers.Memory.ATTENDED_SERMON))
-            continue;
-
-         if (citizen.getInfo().getOccupation().is(VillagerOccupations.PRIEST))
-            continue; // other priests don't get invited to attend this sermon
-
-         candidates.add(citizen);
-      }
-
-      Util.shuffle(candidates, level.getRandom());
-      // children only fill the seats that are left over
-      candidates.sort(Comparator.comparing(citizen -> citizen.getInfo().isChild()));
-      return candidates;
    }
 
    private void tickEvent(ActiveChurchEvent event, ServerLevel level, long gameTime, long dayTime) {
@@ -202,7 +118,7 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
 
       // setup seating if not setup yet
       if (seating == null) {
-         seating = ChurchSeating.find(getBuilding().getBounds(), level).orElse(null);
+         seating = event.findSeating(getBuilding(), level).orElse(null);
          if (seating == null) {
             endEvent();
             return;
@@ -214,7 +130,7 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       // check if event is finished
       if (event.isFinished(gameTime)) {
          if (priestIsPresent)
-            awardSermonBenefits(priest.get(), dayTime);
+            event.onEventEnded(this, priest.get(), dayTime);
          endEvent();
          return;
       }
@@ -244,21 +160,13 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
             .ifPresent(citizen -> citizen.setAttendingChurchId(getBuilding().getBuildingId()));
    }
 
-   private void awardSermonBenefits(CivilizedVillager priest, long dayTime) {
-      int socialLevel = priest.getInfo().getSkills().getLevel(VillagerSkill.SOCIAL);
-      for (CivilizedVillager attendee : findPresentAttendees())
-         attendee.getMood().addMemory(MoodModifiers.Memory.ATTENDED_SERMON.create(socialLevel, dayTime));
-
-      priest.getSkillTraining().gainWorkXp(VillagerXpValues.XP_GIVE_SERMON, getBuilding());
-   }
-
    private void endEvent() {
       seating = null;
       state().setActiveEvent(null);
       ServerBuildingsStore.INSTANCE.setDirty();
    }
 
-   private ChurchState state() {
+   public ChurchState state() {
       return (ChurchState) getBuilding().getState();
    }
 }

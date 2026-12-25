@@ -37,7 +37,7 @@ public record ChurchSeating(BlockPos priestSpot, List<BlockPos> seats) {
     * @return a complete {@link ChurchSeating} containing valid church seating spots, or empty if i) the church has no
     *         lectern that a priest can stand at or ii) if no seats can be found.
     */
-   public static Optional<ChurchSeating> find(BuildingBounds church, Level level) {
+   public static Optional<ChurchSeating> findCongregationSeating(BuildingBounds church, Level level) {
       List<BlockEntity> lecterns = new LinkedList<>();
       for (BlockEntity blockEntity : church.getBlockEntitiesInsideBuilding(level, false)) {
          if (blockEntity instanceof LecternBlockEntity lecternBlockEntity) {

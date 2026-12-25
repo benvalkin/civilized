@@ -12,7 +12,7 @@ import net.minecraft.util.StringRepresentable;
 @RequiredArgsConstructor
 public enum ChurchEventType implements StringRepresentable {
 
-   SERMON("sermon", 1000, 1000);
+   SERMON("event", 1000, 1000);
 
    public static final Codec<ChurchEventType> CODEC = StringRepresentable.fromEnum(ChurchEventType::values);
 

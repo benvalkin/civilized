@@ -1,13 +1,16 @@
 package com.uncreated.civilized.core.building.entity.behaviour.church;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.entity.CivilizedVillager;
 import lombok.Getter;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.level.ServerLevel;
 
 @Getter
 public class ActiveChurchEvent {
@@ -73,5 +76,13 @@ public class ActiveChurchEvent {
 
    public boolean isParticipant(UUID villagerId) {
       return isPriest(villagerId) || attendeeIds.contains(villagerId);
+   }
+
+   public Optional<ChurchSeating> findSeating(Building building, ServerLevel level) {
+      return ChurchSeating.findCongregationSeating(building.getBounds(), level);
+   }
+
+   public void onEventEnded(ChurchBehaviour churchBehaviour, CivilizedVillager priest, long dayTime) {
+
    }
 }

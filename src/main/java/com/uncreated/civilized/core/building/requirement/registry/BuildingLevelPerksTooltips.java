@@ -1,6 +1,7 @@
 package com.uncreated.civilized.core.building.requirement.registry;
 
 import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.SermonOrchestrator;
 import com.uncreated.civilized.core.recruitment.SettlementAttractiveness;
 import com.uncreated.civilized.entity.data.VillagerXpCollector;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
@@ -99,7 +100,7 @@ public class BuildingLevelPerksTooltips {
    private static MutableComponent churchPerks(int level) {
       return lines(
             perk("church_visit_mood", "+" + MoodModifiers.Memory.VISITED_CHURCH.moodFromChurchLevel(level)),
-            perk("sermon_capacity", String.valueOf(ChurchBehaviour.maxCongregation(level))),
+            perk("sermon_capacity", String.valueOf(SermonOrchestrator.maxCongregation(level))),
             perk("attractiveness", "+" + SettlementAttractiveness.CHURCH, Colors.VALIDATION_PARTIAL_SUCCESS));
    }
 
