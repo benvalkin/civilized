@@ -122,7 +122,7 @@ public class BuildingTypes {
                      .createState(ChurchState::new)
                      .createBehaviour(ChurchBehaviour::new)
                      .occupation(() -> VillagerOccupations.PRIEST)
-                     .defaultWorkshift(WorkShift.MIDDAY)
+                     .defaultWorkshift(WorkShift.MORNING)
                      .build());
    public static BuildingType TOWN_HOUSE =
          declare(

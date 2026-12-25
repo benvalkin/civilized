@@ -37,9 +37,10 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
 
    private static final int EVENT_UPDATE_INTERVAL_TICKS = 20;
 
-   private static final int SERMON_TIME = WorkShift.CLOCK_4PM;
+   // morning service should be before most citizens work starts (morning shift starts at 7am)
+   private static final int SERMON_TIME = WorkShift.CLOCK_6AM + 2 * 20;
 
-   private static final int LATEST_POSSIBLE_SERMON_TIME = SERMON_TIME + 2000;
+   private static final int LATEST_POSSIBLE_SERMON_TIME = WorkShift.CLOCK_7AM;
 
    private @Nullable ChurchSeating seating;
 
@@ -117,7 +118,7 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       if (priest.isEmpty())
          return;
 
-      List<CivilizedVillager> candidates = findSermonCandidates(level);
+      List<CivilizedVillager> candidates = findSermonCandidates(level, priest.get());
       if (candidates.isEmpty())
          return;
 
@@ -150,19 +151,15 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
          if (!worker.getInfo().getOccupation().is(VillagerOccupations.PRIEST))
             continue;
 
-         if (!worker.getBrain().isActive(Activity.WORK))
-            continue;
-
-         // TODO: I think we may not need to check if the priest is at work here, so that
-         // sermons can potentially start in the morning. it actually may better if the priest works the morning
-         // shift and is able to call villagers away from work in order to council them.
-         return Optional.of(worker);
+         // i.e. not asleep, on strike, routed, etc.
+         if (worker.getBrain().isActive(Activity.IDLE) || worker.getBrain().isActive(Activity.WORK))
+            return Optional.of(worker);
       }
       return Optional.empty();
    }
 
    /** Idle citizens who haven't been to a sermon recently, in the order they should be invited. */
-   private List<CivilizedVillager> findSermonCandidates(ServerLevel level) {
+   private List<CivilizedVillager> findSermonCandidates(ServerLevel level, CivilizedVillager priest) {
       List<CivilizedVillager> candidates = new ArrayList<>();
       for (CivilizedVillager citizen : LoadedVillagers
             .matching(ServerVillagerStore.INSTANCE.getCitizens(getBuilding().getSettlementId()))) {
@@ -170,11 +167,17 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
          if (citizen.level() != level)
             continue;
 
+         if (citizen == priest)
+            continue;
+
          if (!citizen.getBrain().isActive(Activity.IDLE))
             continue;
 
          if (citizen.getMood().hasMemory(MoodModifiers.Memory.ATTENDED_SERMON))
             continue;
+
+         if (citizen.getInfo().getOccupation().is(VillagerOccupations.PRIEST))
+            continue; // other priests don't get invited to attend this sermon
 
          candidates.add(citizen);
       }

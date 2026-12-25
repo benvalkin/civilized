@@ -24,17 +24,14 @@ public record WorkShift(@Nullable String presetId, int workStart, int workEnd, i
 
    public static final int STANDARD_WORKSHIFT_DURATION_TICKS = 8000;
 
+   public static final int CLOCK_6AM = 0;
    public static final int CLOCK_7AM = 1000;
-   public static final int CLOCK_12PM = 6000;
    public static final int CLOCK_2PM = 8000;
    public static final int CLOCK_3PM = 9000;
-   public static final int CLOCK_4PM = 10000;
-   public static final int CLOCK_8PM = 14000;
    public static final int CLOCK_10PM = 16000;
    public static final int CLOCK_6AM_EOD = 24000;
 
    public static final WorkShift MORNING = preset("morning", CLOCK_7AM, CLOCK_3PM, CLOCK_10PM, CLOCK_6AM_EOD);
-   public static final WorkShift MIDDAY = preset("midday", CLOCK_12PM, CLOCK_8PM, CLOCK_10PM, CLOCK_6AM_EOD);
    public static final WorkShift AFTERNOON = preset("afternoon", CLOCK_2PM, CLOCK_10PM, CLOCK_10PM, CLOCK_6AM_EOD);
    public static final WorkShift NIGHT = preset("night", CLOCK_10PM, CLOCK_6AM_EOD, CLOCK_7AM, CLOCK_3PM);
    public static final WorkShift UNEMPLOYED = preset("unemployed", -1, -1, CLOCK_10PM, CLOCK_6AM_EOD);
