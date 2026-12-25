@@ -1,6 +1,6 @@
 package com.uncreated.civilized.core.building.requirement.registry;
 
-import com.uncreated.civilized.core.building.entity.behaviour.ChurchBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
 import com.uncreated.civilized.core.recruitment.SettlementAttractiveness;
 import com.uncreated.civilized.entity.data.VillagerXpCollector;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;

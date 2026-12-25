@@ -2,9 +2,9 @@ package com.uncreated.civilized.entity.behaviour.church;
 
 import java.util.Optional;
 
-import com.uncreated.civilized.core.building.church.ActiveChurchEvent;
-import com.uncreated.civilized.core.building.church.ChurchEventType;
-import com.uncreated.civilized.core.building.entity.behaviour.ChurchBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ActiveChurchEvent;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchEventType;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
 import com.uncreated.civilized.entity.CitizenBehaviour;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.BehaviourState;

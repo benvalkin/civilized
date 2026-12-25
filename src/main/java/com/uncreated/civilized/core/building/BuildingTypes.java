@@ -9,7 +9,7 @@ import java.util.List;
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.building.bounds.detection.BuildingDetectionType;
 import com.uncreated.civilized.core.building.entity.behaviour.ArtisanHouseBehaviour;
-import com.uncreated.civilized.core.building.entity.behaviour.ChurchBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
 import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
 import com.uncreated.civilized.core.building.entity.behaviour.InnBehaviour;
 import com.uncreated.civilized.core.building.production.bills.ProductionTypes;

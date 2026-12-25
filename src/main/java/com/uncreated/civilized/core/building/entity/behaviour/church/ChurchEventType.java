@@ -1,4 +1,4 @@
-package com.uncreated.civilized.core.building.church;
+package com.uncreated.civilized.core.building.entity.behaviour.church;
 
 import com.mojang.serialization.Codec;
 

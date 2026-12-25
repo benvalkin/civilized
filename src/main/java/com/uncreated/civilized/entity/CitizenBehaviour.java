@@ -5,10 +5,10 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
-import com.uncreated.civilized.core.building.church.ActiveChurchEvent;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ActiveChurchEvent;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
-import com.uncreated.civilized.core.building.entity.behaviour.ChurchBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
 
 import lombok.Setter;
 import net.minecraft.nbt.CompoundTag;

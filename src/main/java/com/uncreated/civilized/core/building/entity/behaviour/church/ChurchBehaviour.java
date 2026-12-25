@@ -1,4 +1,4 @@
-package com.uncreated.civilized.core.building.entity.behaviour;
+package com.uncreated.civilized.core.building.entity.behaviour.church;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -9,9 +9,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
-import com.uncreated.civilized.core.building.church.ActiveChurchEvent;
-import com.uncreated.civilized.core.building.church.ChurchEventType;
-import com.uncreated.civilized.core.building.church.ChurchSeating;
+import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.state.ChurchState;
 import com.uncreated.civilized.core.building.util.BuildingUtil;

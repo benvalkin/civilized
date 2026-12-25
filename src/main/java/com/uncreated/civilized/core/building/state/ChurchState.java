@@ -3,7 +3,7 @@ package com.uncreated.civilized.core.building.state;
 import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.building.Building;
-import com.uncreated.civilized.core.building.church.ActiveChurchEvent;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ActiveChurchEvent;
 
 import lombok.Getter;
 import lombok.Setter;

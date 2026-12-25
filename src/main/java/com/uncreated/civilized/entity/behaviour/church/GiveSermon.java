@@ -5,9 +5,9 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
-import com.uncreated.civilized.core.building.church.ActiveChurchEvent;
-import com.uncreated.civilized.core.building.church.ChurchEventType;
-import com.uncreated.civilized.core.building.entity.behaviour.ChurchBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ActiveChurchEvent;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchEventType;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.BehaviourStates;
 
