@@ -67,8 +67,7 @@ public class SermonOrchestrator {
             Math.min(maxCongregation(churchBehaviour.getBuilding().getUpgradeLevel()), seating.get().seats().size());
       List<UUID> invited = candidates.stream().limit(capacity).map(CivilizedVillager::getVillagerId).toList();
 
-      ActiveSermon churchEvent =
-            new ActiveSermon(ChurchEventType.SERMON, priest.get().getVillagerId(), invited, gameTime);
+      ActiveSermon churchEvent = new ActiveSermon(priest.get().getVillagerId(), invited, gameTime);
       return Optional.of(new NewSermon(churchEvent, seating.get()));
    }
 
@@ -76,7 +75,7 @@ public class SermonOrchestrator {
 
    }
 
-   /** Idle citizens who haven't been to a event recently, in the order they should be invited. */
+   /** Idle citizens who haven't been to a sermon recently, in the order they should be invited. */
    private List<CivilizedVillager> findSermonCandidates(ServerLevel level, CivilizedVillager priest) {
       List<CivilizedVillager> candidates = new ArrayList<>();
       for (CivilizedVillager citizen : LoadedVillagers
@@ -95,7 +94,7 @@ public class SermonOrchestrator {
             continue;
 
          if (citizen.getInfo().getOccupation().is(VillagerOccupations.PRIEST))
-            continue; // other priests don't get invited to attend this event
+            continue; // other priests don't get invited to attend this sermon
 
          candidates.add(citizen);
       }

@@ -13,7 +13,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
 
 @Getter
-public class ActiveChurchEvent {
+public abstract class ActiveChurchEvent {
 
    private static final long NOT_BEGUN = -1;
 
@@ -26,7 +26,7 @@ public class ActiveChurchEvent {
                            UUIDUtil.CODEC.listOf().fieldOf("attendee_ids").forGetter(ActiveChurchEvent::getAttendeeIds),
                            Codec.LONG.fieldOf("announced_time").forGetter(ActiveChurchEvent::getAnnouncedTime),
                            Codec.LONG.fieldOf("begin_time").forGetter(ActiveChurchEvent::getBeginTime))
-                     .apply(instance, ActiveChurchEvent::new));
+                     .apply(instance, ActiveChurchEvent::load));
 
    private final ChurchEventType type;
    /** Villager ID of the priest */
@@ -37,7 +37,7 @@ public class ActiveChurchEvent {
    private final long announcedTime;
    private long beginTime;
 
-   private ActiveChurchEvent(
+   protected ActiveChurchEvent(
          ChurchEventType type,
          UUID priestId,
          List<UUID> attendeeIds,
@@ -50,8 +50,17 @@ public class ActiveChurchEvent {
       this.beginTime = beginTime;
    }
 
-   public ActiveChurchEvent(ChurchEventType type, UUID priestId, List<UUID> attendeeIds, long gameTime) {
+   protected ActiveChurchEvent(ChurchEventType type, UUID priestId, List<UUID> attendeeIds, long gameTime) {
       this(type, priestId, attendeeIds, gameTime, NOT_BEGUN);
+   }
+
+   private static ActiveChurchEvent load(
+         ChurchEventType type,
+         UUID priestId,
+         List<UUID> attendeeIds,
+         long announcedTime,
+         long beginTime) {
+      return type.loader().load(priestId, attendeeIds, announcedTime, beginTime);
    }
 
    public void begin(long gameTime) {
@@ -82,7 +91,6 @@ public class ActiveChurchEvent {
       return ChurchSeating.findCongregationSeating(building.getBounds(), level);
    }
 
-   public void onEventEnded(ChurchBehaviour churchBehaviour, CivilizedVillager priest, long dayTime) {
-
-   }
+   /** Called once the event has run its full length with the priest present. Not called if it was cancelled. */
+   public abstract void onEventEnded(ChurchBehaviour churchBehaviour, CivilizedVillager priest, long dayTime);
 }

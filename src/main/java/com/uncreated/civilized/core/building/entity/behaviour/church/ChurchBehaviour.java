@@ -56,7 +56,7 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       return Optional.of(seating.seats().get(seat));
    }
 
-   /** @return who list of all currently loaded villagers who are currently attending this event. */
+   /** @return a list of all currently loaded villagers who are currently attending this event. */
    public List<CivilizedVillager> findPresentAttendees() {
       ActiveChurchEvent event = getActiveEvent();
       if (event == null)

@@ -1,6 +1,10 @@
 package com.uncreated.civilized.core.building.entity.behaviour.church;
 
+import java.util.List;
+import java.util.UUID;
+
 import com.mojang.serialization.Codec;
+import com.uncreated.civilized.core.building.entity.behaviour.church.sermon.ActiveSermon;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +16,7 @@ import net.minecraft.util.StringRepresentable;
 @RequiredArgsConstructor
 public enum ChurchEventType implements StringRepresentable {
 
-   SERMON("event", 1000, 1000);
+   SERMON("sermon", 1000, 1000, ActiveSermon::new);
 
    public static final Codec<ChurchEventType> CODEC = StringRepresentable.fromEnum(ChurchEventType::values);
 
@@ -21,9 +25,16 @@ public enum ChurchEventType implements StringRepresentable {
    private final int gatheringTicks;
    /** How long the event goes on for once it has begun. */
    private final int durationTicks;
+   /** Recreates a saved event as the right kind of {@link ActiveChurchEvent}. */
+   private final Loader loader;
 
    @Override
    public String getSerializedName() {
       return key;
+   }
+
+   @FunctionalInterface
+   public interface Loader {
+      ActiveChurchEvent load(UUID priestId, List<UUID> attendeeIds, long announcedTime, long beginTime);
    }
 }

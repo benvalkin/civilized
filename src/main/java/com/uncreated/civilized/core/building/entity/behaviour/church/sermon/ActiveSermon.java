@@ -12,8 +12,14 @@ import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 
 public class ActiveSermon extends ActiveChurchEvent {
-   public ActiveSermon(ChurchEventType type, UUID priestId, List<UUID> attendeeIds, long gameTime) {
-      super(type, priestId, attendeeIds, gameTime);
+
+   public ActiveSermon(UUID priestId, List<UUID> attendeeIds, long gameTime) {
+      super(ChurchEventType.SERMON, priestId, attendeeIds, gameTime);
+   }
+
+   /** Used when loading a saved sermon. */
+   public ActiveSermon(UUID priestId, List<UUID> attendeeIds, long announcedTime, long beginTime) {
+      super(ChurchEventType.SERMON, priestId, attendeeIds, announcedTime, beginTime);
    }
 
    @Override
