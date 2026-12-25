@@ -10,7 +10,7 @@ import java.util.Set;
 
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodMemoryFactory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodFactoryMemory;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import lombok.experimental.Accessors;
 import net.minecraft.nbt.CompoundTag;
@@ -77,7 +77,7 @@ public class VillagerMood {
       activeMemoryModifiers.put(memory.key(), memory);
    }
 
-   public void addMemory(SimpleMoodMemoryFactory memory) {
+   public void addMemory(SimpleMoodFactoryMemory memory) {
       addMemory(memory.create(villager.level().getDayTime()));
    }
 

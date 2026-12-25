@@ -15,9 +15,9 @@ import com.uncreated.civilized.entity.data.mood.modifiers.conditional.InjuredMoo
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodMemoryFactory;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedChurchFactoryMemory;
-import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedTavernFactoryMemory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodFactoryMemory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedChurchFactoryFactory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedTavernFactoryFactory;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -75,36 +75,36 @@ public class MoodModifiers {
     * in full, so nothing here needs to be registered.
     */
    public static class Memory {
-      public static final SimpleMoodMemoryFactory FINE_MEAL =
-            new SimpleMoodMemoryFactory(
+      public static final SimpleMoodFactoryMemory FINE_MEAL =
+            new SimpleMoodFactoryMemory(
                   "fine_meal",
                   new CreateMemoryParams(
                         5,
                         0.5f,
                         Component.translatable("villager.mood.modifier.fine_meal"),
                         Component.translatable("villager.mood.modifier.fine_meal.description")));
-      public static final SimpleMoodMemoryFactory LAVISH_MEAL =
-            new SimpleMoodMemoryFactory(
+      public static final SimpleMoodFactoryMemory LAVISH_MEAL =
+            new SimpleMoodFactoryMemory(
                   "lavish_meal",
                   new CreateMemoryParams(
                         12,
                         0.5f,
                         Component.translatable("villager.mood.modifier.lavish_meal"),
                         Component.translatable("villager.mood.modifier.lavish_meal.description")));
-      public static final SimpleMoodMemoryFactory VISITED_TOWN =
-            new SimpleMoodMemoryFactory(
+      public static final SimpleMoodFactoryMemory VISITED_TOWN =
+            new SimpleMoodFactoryMemory(
                   "visited_town",
                   new CreateMemoryParams(
                         3,
                         0.5f,
                         Component.translatable("villager.mood.modifier.visited_town"),
                         Component.translatable("villager.mood.modifier.visited_town.description")));
-      public static final VisitedTavernFactoryMemory ENJOYED_TAVERN = new VisitedTavernFactoryMemory();
+      public static final VisitedTavernFactoryFactory ENJOYED_TAVERN = new VisitedTavernFactoryFactory();
       public static final MemoryMoodModifierFactory ENTERTAINED_BY_TAVERN_KEEPER =
             new MemoryMoodModifierFactory("entertained_by_tavern_keeper");
-      public static final VisitedChurchFactoryMemory VISITED_CHURCH = new VisitedChurchFactoryMemory();
-      public static final SimpleMoodMemoryFactory ATTENDED_FESTIVAL =
-            new SimpleMoodMemoryFactory(
+      public static final VisitedChurchFactoryFactory VISITED_CHURCH = new VisitedChurchFactoryFactory();
+      public static final SimpleMoodFactoryMemory ATTENDED_FESTIVAL =
+            new SimpleMoodFactoryMemory(
                   "attended_festival",
                   new CreateMemoryParams(
                         12,
@@ -112,16 +112,16 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.attended_festival"),
                         Component.translatable("villager.mood.modifier.attended_festival.description")));
       public static final MemoryMoodModifierFactory PAID_TAXES = new MemoryMoodModifierFactory("paid_taxes");
-      public static final SimpleMoodMemoryFactory RECEIVED_CHARITY =
-            new SimpleMoodMemoryFactory(
+      public static final SimpleMoodFactoryMemory RECEIVED_CHARITY =
+            new SimpleMoodFactoryMemory(
                   "received_charity",
                   new CreateMemoryParams(
                         10,
                         1,
                         Component.translatable("villager.mood.modifier.received_charity"),
                         Component.translatable("villager.mood.modifier.received_charity.description")));
-      public static final SimpleMoodMemoryFactory SLEPT_ON_GROUND =
-            new SimpleMoodMemoryFactory(
+      public static final SimpleMoodFactoryMemory SLEPT_ON_GROUND =
+            new SimpleMoodFactoryMemory(
                   "slept_on_ground",
                   new CreateMemoryParams(
                         -8,
