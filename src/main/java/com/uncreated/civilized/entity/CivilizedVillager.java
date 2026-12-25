@@ -19,7 +19,6 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.uncreated.civilized.core.StoreOperation;
-import com.uncreated.civilized.core.building.entity.behaviour.ChurchBehaviour;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.defense.CombatTarget;
 import com.uncreated.civilized.core.settlement.defense.ICombatCommand;
@@ -821,9 +820,7 @@ public class CivilizedVillager extends AgeableMob
          return;
       }
 
-      // TODO: another reason not have this method. It's querying the in-memory DB every tick for every villager. The
-      // query loops through a set of buildings so its loosely O(n).
-      if (ChurchBehaviour.findAttendedBy(this).isPresent()) {
+      if (CitizenBehaviour.tryGet(this).flatMap(CitizenBehaviour::findAttendedChurch).isPresent()) {
          getBrain().setActiveActivityIfPossible(AIRegistry.A_ATTENDING_CHURCH.get());
          return;
       }

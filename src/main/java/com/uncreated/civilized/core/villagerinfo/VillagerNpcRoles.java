@@ -21,6 +21,7 @@ import com.uncreated.civilized.core.villagerinfo.skills.factory.MediumSkillFacto
 import com.uncreated.civilized.core.villagerinfo.skills.factory.ProfessionalSoldierSkillFactory;
 import com.uncreated.civilized.core.villagerinfo.skills.factory.ProspectorSkillFactory;
 import com.uncreated.civilized.core.villagerinfo.skills.factory.SocialiteSkillFactory;
+import com.uncreated.civilized.entity.CitizenBehaviour;
 import com.uncreated.civilized.entity.MerchantVisitorBehaviour;
 import com.uncreated.civilized.entity.VisitorBehaviour;
 
@@ -83,7 +84,10 @@ public class VillagerNpcRoles {
    // settlement members
    public static final VillagerNpcRole CITIZEN =
          declare(
-               VillagerNpcRole.builder(createResourceKey("citizen")).dialogue(always(CitizenDialogue.SCRIPT)).build());
+               VillagerNpcRole.builder(createResourceKey("citizen"))
+                     .createRoleBehaviour(CitizenBehaviour::new)
+                     .dialogue(always(CitizenDialogue.SCRIPT))
+                     .build());
    public static final VillagerNpcRole ADVISOR =
          declare(
                VillagerNpcRole.builder(createResourceKey("advisor"))

@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.uncreated.civilized.core.building.church.ActiveChurchEvent;
 import com.uncreated.civilized.core.building.church.ChurchEventType;
 import com.uncreated.civilized.core.building.entity.behaviour.ChurchBehaviour;
+import com.uncreated.civilized.entity.CitizenBehaviour;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.BehaviourState;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
@@ -16,7 +17,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
-/** The villager's goes to a specific spot in the church, and stays there facing someone until the event is over. */
+/** Villager goes to a specific spot in the church, and stays there facing someone until the event is over. */
 public abstract class AttendChurchEvent extends StatefulBehaviour {
 
    private static final int CLOSE_ENOUGH_DISTANCE = 1;
@@ -50,7 +51,8 @@ public abstract class AttendChurchEvent extends StatefulBehaviour {
 
    @Override
    protected boolean checkExtraStartConditions(ServerLevel level, CivilizedVillager villager) {
-      Optional<ChurchBehaviour> attended = ChurchBehaviour.findAttendedBy(villager);
+      Optional<ChurchBehaviour> attended =
+            CitizenBehaviour.tryGet(villager).flatMap(CitizenBehaviour::findAttendedChurch);
       if (attended.isEmpty())
          return false;
 

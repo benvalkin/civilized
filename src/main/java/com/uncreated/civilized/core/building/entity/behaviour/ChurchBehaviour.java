@@ -8,14 +8,11 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
-import com.uncreated.civilized.core.building.Building;
-import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.church.ActiveChurchEvent;
 import com.uncreated.civilized.core.building.church.ChurchEventType;
 import com.uncreated.civilized.core.building.church.ChurchSeating;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
-import com.uncreated.civilized.core.building.entity.LoadedBuildings;
 import com.uncreated.civilized.core.building.state.ChurchState;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
@@ -26,6 +23,7 @@ import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
+import com.uncreated.civilized.entity.CitizenBehaviour;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
@@ -57,30 +55,8 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       return 10;
    }
 
-   // todo: I think we may need to store an "attending church" flag + building ID inside the villager's state. That
-   // would be so much better than checking every building in the settlement to see which building is a church with an
-   // active event containing this villager. This method is also called every tick for every villager.
-   /** The church whose event the villager is currently taking part in, whether as the priest or an attendee. */
-   public static Optional<ChurchBehaviour> findAttendedBy(CivilizedVillager villager) {
-      for (Building building : ServerBuildingsStore.INSTANCE.findForSettlement(villager.getInfo().getSettlementId())) {
-         if (!building.getBuildingType().is(BuildingTypes.CHURCH))
-            continue;
-
-         Optional<LoadedBuilding> church = LoadedBuildings.checkLoaded(building);
-         if (church.isPresent() && church.get().getBehaviour() instanceof ChurchBehaviour behaviour
-               && behaviour.isAttendedBy(villager))
-            return Optional.of(behaviour);
-      }
-      return Optional.empty();
-   }
-
    public @Nullable ActiveChurchEvent getActiveEvent() {
       return state().getActiveEvent();
-   }
-
-   private boolean isAttendedBy(CivilizedVillager villager) {
-      ActiveChurchEvent event = getActiveEvent();
-      return event != null && event.isParticipant(villager.getVillagerId());
    }
 
    /** Where the villager should stand during the active event. */
@@ -197,7 +173,7 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
          if (!citizen.getBrain().isActive(Activity.IDLE))
             continue;
 
-         if (!citizen.getMood().hasMemory(MoodModifiers.Memory.ATTENDED_SERMON))
+         if (citizen.getMood().hasMemory(MoodModifiers.Memory.ATTENDED_SERMON))
             continue;
 
          candidates.add(citizen);
@@ -220,6 +196,8 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
          endEvent();
          return;
       }
+
+      callParticipants(event);
 
       // setup seating if not setup yet
       if (seating == null) {
@@ -252,6 +230,17 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       } else if (isOverdue) {
          endEvent();
       }
+   }
+
+   private void callParticipants(ActiveChurchEvent event) {
+      LoadedVillagers.find(event.getPriestId()).ifPresent(this::callToChurch);
+      for (CivilizedVillager attendee : LoadedVillagers.matching(event.getAttendeeIds()))
+         callToChurch(attendee);
+   }
+
+   private void callToChurch(CivilizedVillager villager) {
+      CitizenBehaviour.tryGet(villager)
+            .ifPresent(citizen -> citizen.setAttendingChurchId(getBuilding().getBuildingId()));
    }
 
    private void awardSermonBenefits(CivilizedVillager priest, long dayTime) {
