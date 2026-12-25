@@ -25,7 +25,7 @@ public class OccupantRowWidget extends AbstractContainerWidget {
 
    private static final int DETAIL_X = 110;
    private static final int DETAIL_GAP = 4;
-   public static final int SKILL_WIDGET_WIDTH = 30;
+   public static final int SKILL_WIDGET_WIDTH = 40;
 
    private final Font font;
    private final VillagerInfo villager;
