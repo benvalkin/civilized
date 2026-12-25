@@ -85,6 +85,10 @@ public class VillagerMood {
       activeMemoryModifiers.remove(memory.key());
    }
 
+   public Optional<ActiveMemoryMoodModifier> findMemory(MemoryMoodModifierFactory memory) {
+      return Optional.ofNullable(activeMemoryModifiers.get(memory.key()));
+   }
+
    public boolean hasMemory(MemoryMoodModifierFactory memory) {
       return activeMemoryModifiers.containsKey(memory.key());
    }

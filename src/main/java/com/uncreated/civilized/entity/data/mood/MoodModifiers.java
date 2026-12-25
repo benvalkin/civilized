@@ -14,6 +14,7 @@ import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMood
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.InjuredMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.AteMealMemoryFactory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.IIntervalCheckMemory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodFactoryMemory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedChurchFactoryFactory;
@@ -75,22 +76,7 @@ public class MoodModifiers {
     * in full, so nothing here needs to be registered.
     */
    public static class Memory {
-      public static final SimpleMoodFactoryMemory FINE_MEAL =
-            new SimpleMoodFactoryMemory(
-                  "fine_meal",
-                  new CreateMemoryParams(
-                        5,
-                        0.5f,
-                        Component.translatable("villager.mood.modifier.fine_meal"),
-                        Component.translatable("villager.mood.modifier.fine_meal.description")));
-      public static final SimpleMoodFactoryMemory LAVISH_MEAL =
-            new SimpleMoodFactoryMemory(
-                  "lavish_meal",
-                  new CreateMemoryParams(
-                        12,
-                        0.5f,
-                        Component.translatable("villager.mood.modifier.lavish_meal"),
-                        Component.translatable("villager.mood.modifier.lavish_meal.description")));
+      public static final AteMealMemoryFactory ATE_MEAL = new AteMealMemoryFactory();
       public static final SimpleMoodFactoryMemory VISITED_TOWN =
             new SimpleMoodFactoryMemory(
                   "visited_town",

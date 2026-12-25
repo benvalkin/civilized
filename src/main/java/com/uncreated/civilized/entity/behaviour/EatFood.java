@@ -18,6 +18,7 @@ import com.uncreated.civilized.core.building.logistics.hauling.requirement.Inven
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.VisitorBehaviour;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
+import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
 import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.entity.data.mood.VillagerMood;
 import com.uncreated.civilized.item.CurrencyItem;
@@ -44,8 +45,6 @@ public class EatFood extends StatefulBehaviour {
 
    private static final String FOOD_RESERVATION_NAME = "food";
    private static final int PARTICLES_PER_BITE = 5;
-   private static final int FINE_MEAL_NUTRITION = 6;
-   private static final int LAVISH_MEAL_NUTRITION = 10;
 
    /** Fetching one item at a time keeps villagers from hoarding food that others in the settlement could eat. */
    private static final InventoryStockRequirement FOOD_REQUIREMENT =
@@ -262,7 +261,7 @@ public class EatFood extends StatefulBehaviour {
 
       if (foodProperties != null) {
          villager.getHunger().eat(foodProperties);
-         rememberMeal(villager.getMood(), foodProperties);
+         rememberMeal(villager.getMood(), foodProperties, level.getDayTime());
 
          boolean isVisitor = VisitorBehaviour.tryGet(villager).isPresent();
          if (isVisitor)
@@ -281,15 +280,17 @@ public class EatFood extends StatefulBehaviour {
       CurrencyItem.credit(enclosingBuilding.get().chests(), foodCurrencyCost);
    }
 
-   private void rememberMeal(VillagerMood mood, FoodProperties food) {
-      if (food.nutrition() >= LAVISH_MEAL_NUTRITION) {
-         mood.removeMemory(MoodModifiers.Memory.FINE_MEAL);
-         mood.addMemory(MoodModifiers.Memory.LAVISH_MEAL);
+   private void rememberMeal(VillagerMood mood, FoodProperties food, long dayTime) {
+      Optional<ActiveMemoryMoodModifier> memory = MoodModifiers.Memory.ATE_MEAL.tryCreate(food.nutrition(), dayTime);
+      if (memory.isEmpty())
          return;
-      }
 
-      if (food.nutrition() >= FINE_MEAL_NUTRITION && !mood.hasMemory(MoodModifiers.Memory.LAVISH_MEAL))
-         mood.addMemory(MoodModifiers.Memory.FINE_MEAL);
+      // a lesser meal doesn't replace the memory of a better one
+      Optional<ActiveMemoryMoodModifier> lastMealMemory = mood.findMemory(MoodModifiers.Memory.ATE_MEAL);
+      if (lastMealMemory.isPresent() && lastMealMemory.get().value() > memory.get().value())
+         return;
+
+      mood.addMemory(memory.get());
    }
 
    private void putAway(ServerLevel level, CivilizedVillager villager, ItemStack item) {
