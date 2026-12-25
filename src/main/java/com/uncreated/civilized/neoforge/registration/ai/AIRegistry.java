@@ -39,6 +39,9 @@ public class AIRegistry {
    public static final Supplier<Activity> A_ATTENDING_FESTIVAL =
          ACTIVITIES.register("attending_festival", () -> new Activity("attending_festival"));
 
+   public static final Supplier<Activity> A_ATTENDING_CHURCH =
+         ACTIVITIES.register("attending_church", () -> new Activity("attending_church"));
+
    public static DeferredRegister<MemoryModuleType<?>> MEMORY_MODULES =
          DeferredRegister.create(BuiltInRegistries.MEMORY_MODULE_TYPE, CIVILIZED_MOD_ID);
 

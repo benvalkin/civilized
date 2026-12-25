@@ -9,9 +9,11 @@ import java.util.List;
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.building.bounds.detection.BuildingDetectionType;
 import com.uncreated.civilized.core.building.entity.behaviour.ArtisanHouseBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.ChurchBehaviour;
 import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
 import com.uncreated.civilized.core.building.entity.behaviour.InnBehaviour;
 import com.uncreated.civilized.core.building.production.bills.ProductionTypes;
+import com.uncreated.civilized.core.building.state.ChurchState;
 import com.uncreated.civilized.core.building.state.CropFarmState;
 import com.uncreated.civilized.core.building.state.GroveState;
 import com.uncreated.civilized.core.building.state.animalfarm.BeeFarmState;
@@ -117,8 +119,10 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("church"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
-                     .createBehaviour(FamilyHomeBehaviour::new)
+                     .createState(ChurchState::new)
+                     .createBehaviour(ChurchBehaviour::new)
                      .occupation(() -> VillagerOccupations.PRIEST)
+                     .defaultWorkshift(WorkShift.MIDDAY)
                      .build());
    public static BuildingType TOWN_HOUSE =
          declare(

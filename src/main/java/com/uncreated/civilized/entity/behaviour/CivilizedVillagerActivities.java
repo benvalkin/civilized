@@ -5,6 +5,8 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.util.Pair;
 import com.uncreated.civilized.core.settlement.festival.Festival;
 import com.uncreated.civilized.entity.CivilizedVillager;
+import com.uncreated.civilized.entity.behaviour.church.AttendSermon;
+import com.uncreated.civilized.entity.behaviour.church.GiveSermon;
 import com.uncreated.civilized.entity.behaviour.social.EntertainGuests;
 import com.uncreated.civilized.entity.behaviour.social.Flirt;
 import com.uncreated.civilized.entity.behaviour.social.HostGuests;
@@ -157,6 +159,18 @@ public class CivilizedVillagerActivities {
                   .add(BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT, 1));
    }
 
+   public static IdleBehaviourControl createChurchBehaviourControl(float speedModifier) {
+      return new IdleBehaviourControl(
+            AIRegistry.A_ATTENDING_CHURCH.get(),
+            ImmutableList.of(
+                  new GiveSermon(0.4F),
+                  new AttendSermon(0.5F),
+                  new IdleStrollAroundSettlement(5, 3, speedModifier)),
+            ImmutableList.of(BehaviourStates.GIVING_SERMON, BehaviourStates.ATTENDING_SERMON),
+            // the fallback for the moment between the event ending and the villager's next activity starting
+            new ShufflingList<BehaviourState>().add(BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT, 1));
+   }
+
    /**
     * A striking villager tries to eat above all else, since hunger is the only mood debuff that the villager can easily
     * remediate on their own. Otherwise, it goes to the town square and mills about there, or strolls around the
@@ -186,6 +200,12 @@ public class CivilizedVillagerActivities {
    public static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super CivilizedVillager>>> getIdlePackage(
          IdleBehaviourControl idleBehaviourControl) {
       return ImmutableList.of(getFullLookBehavior(), Pair.of(1, idleBehaviourControl));
+   }
+
+   public static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super CivilizedVillager>>> getChurchPackage(
+         IdleBehaviourControl churchBehaviourControl) {
+      // no random look behaviour, so that everyone keeps their eyes on whoever they're meant to
+      return ImmutableList.of(Pair.of(1, churchBehaviourControl));
    }
 
    public static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super CivilizedVillager>>> getPanicPackage(

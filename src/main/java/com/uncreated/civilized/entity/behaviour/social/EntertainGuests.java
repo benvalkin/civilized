@@ -90,7 +90,7 @@ public class EntertainGuests extends Socialize {
 
       tavernKeeper.getSkillTraining().gainHostingXp();
 
-      int moodValue = Math.round(BASE_ENTERTAINED_MOOD * SkillEffects.getHospitalityMultiplier(socialLevel));
+      int moodValue = Math.round(BASE_ENTERTAINED_MOOD * SkillEffects.getGeneralSocialSkillMultiplier(socialLevel));
       CreateMemoryParams params =
             new CreateMemoryParams(
                   moodValue,

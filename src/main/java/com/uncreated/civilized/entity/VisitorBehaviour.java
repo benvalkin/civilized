@@ -219,7 +219,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
 
    private void gainHospitality(float baseAmount, VillagerInfo host) {
       int socialLevel = host.getSkills().getLevel(VillagerSkill.SOCIAL);
-      float amount = baseAmount * SkillEffects.getHospitalityMultiplier(socialLevel);
+      float amount = baseAmount * SkillEffects.getGeneralSocialSkillMultiplier(socialLevel);
       hospitality.award(amount, villager.level().getDayTime() / 24000);
       hospitalityChanged();
    }

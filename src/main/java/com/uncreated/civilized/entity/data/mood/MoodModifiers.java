@@ -15,6 +15,7 @@ import com.uncreated.civilized.entity.data.mood.modifiers.conditional.InjuredMoo
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.PartnerMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.UnemployedMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.AteMealMemoryFactory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.AttendedSermonMemoryFactory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.IAutoStartMemory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodMemoryFactory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedChurchMemoryFactory;
@@ -89,6 +90,7 @@ public class MoodModifiers {
       public static final MemoryMoodModifierFactory ENTERTAINED_BY_TAVERN_KEEPER =
             new MemoryMoodModifierFactory("entertained_by_tavern_keeper");
       public static final VisitedChurchMemoryFactory VISITED_CHURCH = new VisitedChurchMemoryFactory();
+      public static final AttendedSermonMemoryFactory ATTENDED_SERMON = new AttendedSermonMemoryFactory();
       public static final SimpleMoodMemoryFactory ATTENDED_FESTIVAL =
             new SimpleMoodMemoryFactory(
                   "attended_festival",

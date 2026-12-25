@@ -17,6 +17,7 @@ public class VillagerXpValues {
    // social
    public static final int XP_PER_FLIRT = 50;
    public static final int XP_PER_HOSTED_CONVERSATION = 25;
+   public static final int XP_GIVE_SERMON = 250;
 
    // miner/stonecutter
    public static final int XP_MINE_STONE = 6;

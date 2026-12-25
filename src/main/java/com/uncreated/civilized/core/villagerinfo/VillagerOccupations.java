@@ -283,6 +283,7 @@ public class VillagerOccupations {
                .build();
    public static final VillagerOccupation PRIEST =
          VillagerOccupation.builder(createResourceKey("priest"))
+               .relevantSkill(VillagerSkill.SOCIAL)
                .homeType(BuildingTypes.CHURCH)
                .worksiteTypes(List.of(BuildingTypes.CHURCH))
                .workBehaviourPackage(WorkActivities::getPriestWorkPackage)

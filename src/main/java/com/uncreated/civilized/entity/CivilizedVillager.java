@@ -14,12 +14,12 @@ import java.util.UUID;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
-
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.uncreated.civilized.core.StoreOperation;
+import com.uncreated.civilized.core.building.entity.behaviour.ChurchBehaviour;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.defense.CombatTarget;
 import com.uncreated.civilized.core.settlement.defense.ICombatCommand;
@@ -42,7 +42,6 @@ import com.uncreated.civilized.core.villagerinfo.skills.SkillEffects;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 import com.uncreated.civilized.entity.behaviour.BehaviourState;
-import com.uncreated.civilized.entity.behaviour.BehaviourStates;
 import com.uncreated.civilized.entity.behaviour.IdleBehaviourControl;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.StatefulBehaviourControl;
@@ -63,7 +62,6 @@ import com.uncreated.civilized.entity.stats.SkinTextureRegistry;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.ui.menu.villager.VillagerMenu;
 import com.uncreated.civilized.ui.menu.villager.VillagerScreenOpener;
-
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
@@ -557,6 +555,11 @@ public class CivilizedVillager extends AgeableMob
       brain.addActivity(
             AIRegistry.A_ATTENDING_FESTIVAL.get(),
             registerStatefulControls(AIRegistry.A_ATTENDING_FESTIVAL.get(), getIdlePackage(festivalBehaviourControl)));
+      brain.addActivity(
+            AIRegistry.A_ATTENDING_CHURCH.get(),
+            registerStatefulControls(
+                  AIRegistry.A_ATTENDING_CHURCH.get(),
+                  getChurchPackage(createChurchBehaviourControl(0.25f))));
       IdleBehaviourControl idleBehaviourControl;
       if (info.getNpcRole().is(VillagerNpcRoles.SUITOR))
          idleBehaviourControl = createStandardVisitorBehaviourControl(0.25f);
@@ -809,10 +812,19 @@ public class CivilizedVillager extends AgeableMob
       }
 
       // festivals can run late, so they keep villagers up past their bedtime
+      // TECHDEBT: this method is also running an unnecessary DB query every tick for every villager. It's less bad
+      // because it's an O(1) settlement map query, but it should be also be fixed in the future
       boolean activeFestival =
             Festival.currentPhaseFor(info, ServerSettlementsStore.INSTANCE, dayTime) == Festival.Phase.CELEBRATING;
       if (activeFestival) {
          getBrain().setActiveActivityIfPossible(AIRegistry.A_ATTENDING_FESTIVAL.get());
+         return;
+      }
+
+      // TODO: another reason not have this method. It's querying the in-memory DB every tick for every villager. The
+      // query loops through a set of buildings so its loosely O(n).
+      if (ChurchBehaviour.findAttendedBy(this).isPresent()) {
+         getBrain().setActiveActivityIfPossible(AIRegistry.A_ATTENDING_CHURCH.get());
          return;
       }
 
@@ -835,6 +847,10 @@ public class CivilizedVillager extends AgeableMob
 
    public boolean isAttendingFestival() {
       return getBrain().isActive(AIRegistry.A_ATTENDING_FESTIVAL.get());
+   }
+
+   public boolean isAttendingChurchEvent() {
+      return getBrain().isActive(AIRegistry.A_ATTENDING_CHURCH.get());
    }
 
    public boolean isSpeakingToPlayer() {

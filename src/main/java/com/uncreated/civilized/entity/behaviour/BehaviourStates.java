@@ -16,4 +16,6 @@ public class BehaviourStates {
    public static final BehaviourState ENTERTAINING_GUESTS = new BehaviourState("entertaining_guests");
    public static final BehaviourState OBSERVING_WORK = new BehaviourState("observing_work");
    public static final BehaviourState PLAYING_TAG = new BehaviourState("playing_tag");
+   public static final BehaviourState GIVING_SERMON = new BehaviourState("giving_sermon");
+   public static final BehaviourState ATTENDING_SERMON = new BehaviourState("attending_sermon");
 }

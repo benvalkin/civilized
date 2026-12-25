@@ -22,7 +22,8 @@ public class ActiveMemoryMoodModifier extends ActiveMoodModifier {
                            ComponentSerialization.CODEC.fieldOf("description")
                                  .forGetter(ActiveMemoryMoodModifier::description),
                            Codec.LONG.fieldOf("start_day_time").forGetter(ActiveMemoryMoodModifier::startDayTime),
-                           Codec.FLOAT.fieldOf("days_to_expire").forGetter(ActiveMemoryMoodModifier::daysToExpire))
+                           Codec.FLOAT.fieldOf(
+                                 "days_to_expire").forGetter(ActiveMemoryMoodModifier::daysToExpire))
                      .apply(instance, ActiveMemoryMoodModifier::new));
 
    private final long startDayTime;
