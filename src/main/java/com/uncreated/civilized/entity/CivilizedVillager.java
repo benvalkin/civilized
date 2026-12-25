@@ -548,7 +548,7 @@ public class CivilizedVillager extends AgeableMob
             registerStatefulControls(AIRegistry.A_STRIKE.get(), getStrikePackage(createStrikeBehaviourControl(0.25f))));
       IdleBehaviourControl festivalBehaviourControl;
       if (info.getNpcRole().is(VillagerNpcRoles.SUITOR))
-         festivalBehaviourControl = createFesstivalVisitorBehaviourControl(0.25f);
+         festivalBehaviourControl = createFestivalVisitorBehaviourControl(0.25f);
       else
          festivalBehaviourControl = createFestivalBehaviourControl(0.25f);
       brain.addActivity(

@@ -141,7 +141,7 @@ public class CivilizedVillagerActivities {
                   .add(BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT, 1));
    }
 
-   public static IdleBehaviourControl createFesstivalVisitorBehaviourControl(float speedModifier) {
+   public static IdleBehaviourControl createFestivalVisitorBehaviourControl(float speedModifier) {
       return new IdleBehaviourControl(
             AIRegistry.A_ATTENDING_FESTIVAL.get(),
             ImmutableList.of(
