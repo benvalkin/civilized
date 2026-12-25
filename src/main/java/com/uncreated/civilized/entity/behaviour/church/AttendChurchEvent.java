@@ -22,8 +22,6 @@ public abstract class AttendChurchEvent extends StatefulBehaviour {
 
    private static final int CLOSE_ENOUGH_DISTANCE = 1;
    private static final double MAX_DISTANCE_FROM_SPOT = 0.35;
-   /** How often villagers check to decide what they should be facing. **/
-   public static final int FACING_UPDATE_INTERVAL_TICKS = 1000;
 
    private final ChurchEventType eventType;
    private final float speedModifier;
@@ -31,7 +29,6 @@ public abstract class AttendChurchEvent extends StatefulBehaviour {
    private ChurchBehaviour church;
    private BlockPos spot;
    private MediumDistanceTravelTask travelHelper;
-   private int randomTickSpread;
 
    protected AttendChurchEvent(BehaviourState state, ChurchEventType eventType, float speedModifier) {
       // longer than any event, which is what really ends this behaviour
@@ -42,7 +39,7 @@ public abstract class AttendChurchEvent extends StatefulBehaviour {
 
    protected abstract boolean hasRole(CivilizedVillager villager, ActiveChurchEvent event);
 
-   /** Decides who this villager should face while standing at its spot inside the church. */
+   /** Decides who this villager should face while standing at its spot inside the church. Called every tick. */
    protected abstract Optional<CivilizedVillager> chooseWhoToFace(
          CivilizedVillager villager,
          ChurchBehaviour church,
@@ -88,7 +85,6 @@ public abstract class AttendChurchEvent extends StatefulBehaviour {
                   CLOSE_ENOUGH_DISTANCE,
                   300,
                   1500);
-      randomTickSpread = villager.getRandom().nextInt(1, FACING_UPDATE_INTERVAL_TICKS);
    }
 
    private static boolean isCloseEnough(CivilizedVillager villager, GlobalPos spot, int closeEnoughDistance) {
@@ -107,11 +103,11 @@ public abstract class AttendChurchEvent extends StatefulBehaviour {
 
       stayOnSpot(villager);
 
-      if ((gameTime + randomTickSpread) % FACING_UPDATE_INTERVAL_TICKS == 0) {
-         Optional<CivilizedVillager> facing = chooseWhoToFace(villager, church, church.getActiveEvent(), gameTime);
-         // the look target memory is ignored when something blocks the view, e.g. for a child standing behind furniture
-         facing.ifPresent(other -> villager.getLookControl().setLookAt(other));
-      }
+      Optional<CivilizedVillager> facing = chooseWhoToFace(villager, church, church.getActiveEvent(), gameTime);
+      // the look control forgets its target after 2 ticks, so it has to be set again every tick. Also note that we do
+      // not set the look target via the LookTarget memory - this is because it has no effect here because it is ignored
+      // when something blocks the view, e.g. for a child standing behind furniture
+      facing.ifPresent(other -> villager.getLookControl().setLookAt(other));
    }
 
    private void stayOnSpot(CivilizedVillager villager) {
