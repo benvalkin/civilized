@@ -94,7 +94,7 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(ItemTags.WOODEN_TRAPDOORS, 2);
       values.add(Items.LADDER, 1);
       values.add(Items.IRON_BARS, 6);
-      values.add(Items.CHAIN, 18);
+      values.add(Items.IRON_CHAIN, 18);
       values.add(Items.QUARTZ_BLOCK, 14);
       values.add(Items.QUARTZ_BRICKS, 14);
       values.add(Items.QUARTZ_PILLAR, 14);

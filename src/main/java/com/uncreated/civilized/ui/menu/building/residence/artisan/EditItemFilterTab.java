@@ -62,9 +62,8 @@ public class EditItemFilterTab extends ABuildingScreenTab {
          items[i] = filter.items().get(i).copy();
 
       modeButton =
-            CycleButton.builder(EditItemFilterTab::modeName)
+            CycleButton.builder(EditItemFilterTab::modeName, mode)
                   .withValues(ItemFilterMode.values())
-                  .withInitialValue(mode)
                   .create(
                         getX() + MODE_BUTTON_X,
                         getY() + MODE_BUTTON_Y,

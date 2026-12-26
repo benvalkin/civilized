@@ -31,6 +31,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -138,7 +139,7 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
       addTabButton(
             x,
             y,
-            new ItemStack(Items.RED_BED),
+            new ItemStack(Items.BED.pick(DyeColor.RED)),
             "family",
             FamilyTab.class,
             () -> new FamilyTab(tabCoords, font, villager));

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -39,7 +40,7 @@ public class ArtistHouseState extends ArtisanHouseState {
                            new ItemStack(Items.STICK),
                            new ItemStack(Items.STICK),
                            new ItemStack(Items.STICK),
-                           new ItemStack(Items.WHITE_WOOL),
+                           new ItemStack(Items.WOOL.pick(DyeColor.WHITE)),
                            new ItemStack(Items.STICK),
                            new ItemStack(Items.STICK),
                            new ItemStack(Items.STICK),
@@ -48,8 +49,10 @@ public class ArtistHouseState extends ArtisanHouseState {
                createDefaultBill(
                      "minecraft:red_wool",
                      ProductionTypes.CRAFTING,
-                     List.of(new ItemStack(Items.WHITE_WOOL), new ItemStack(Items.RED_DYE)),
-                     new ItemStack(Items.RED_WOOL)));
+                     List.of(
+                           new ItemStack(Items.WOOL.pick(DyeColor.WHITE)),
+                           new ItemStack(Items.DYE.pick(DyeColor.RED))),
+                     new ItemStack(Items.WOOL.pick(DyeColor.RED))));
       return List.of();
    }
 

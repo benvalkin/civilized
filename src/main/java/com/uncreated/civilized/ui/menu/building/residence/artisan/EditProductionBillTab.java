@@ -164,9 +164,8 @@ public class EditProductionBillTab extends ABuildingScreenTab {
                   RECIPE_ALLOWED_ICON_SIZE);
 
       strategyButton =
-            CycleButton.builder(ProductionStrategyType::getSimpleDescription)
+            CycleButton.builder(ProductionStrategyType::getSimpleDescription, strategy)
                   .withValues(ProductionStrategyType.values())
-                  .withInitialValue(strategy)
                   .create(
                         getRight() - 130,
                         getY(),

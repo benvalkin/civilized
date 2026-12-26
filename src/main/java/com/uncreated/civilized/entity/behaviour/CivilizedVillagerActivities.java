@@ -24,7 +24,7 @@ import com.uncreated.civilized.entity.behaviour.worker.common.logistics.DropOffI
 import com.uncreated.civilized.entity.behaviour.worker.common.logistics.TakeItemsToInventory;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.neoforge.registration.entity.EntityRegistry;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
@@ -233,7 +233,7 @@ public class CivilizedVillagerActivities {
             new RunOne(
                   ImmutableList.of(
                         Pair.of(SetEntityLookTarget.create(EntityRegistry.CIVILIZED_VILLAGER.get(), 8.0F), 2),
-                        Pair.of(SetEntityLookTarget.create(EntityType.PLAYER, 8.0F), 2),
+                        Pair.of(SetEntityLookTarget.create(EntityTypes.PLAYER, 8.0F), 2),
                         Pair.of(new DoNothing(30, 60), 8))));
    }
 
@@ -242,10 +242,10 @@ public class CivilizedVillagerActivities {
             5,
             new RunOne(
                   ImmutableList.of(
-                        Pair.of(SetEntityLookTarget.create(EntityType.CAT, 8.0F), 8),
+                        Pair.of(SetEntityLookTarget.create(EntityTypes.CAT, 8.0F), 8),
                         Pair.of(SetEntityLookTarget.create(EntityRegistry.CIVILIZED_VILLAGER.get(), 8.0F), 2),
-                        Pair.of(SetEntityLookTarget.create(EntityType.VILLAGER, 8.0F), 2),
-                        Pair.of(SetEntityLookTarget.create(EntityType.PLAYER, 8.0F), 2),
+                        Pair.of(SetEntityLookTarget.create(EntityTypes.VILLAGER, 8.0F), 2),
+                        Pair.of(SetEntityLookTarget.create(EntityTypes.PLAYER, 8.0F), 2),
                         Pair.of(SetEntityLookTarget.create(MobCategory.CREATURE, 8.0F), 1),
                         Pair.of(SetEntityLookTarget.create(MobCategory.WATER_CREATURE, 8.0F), 1),
                         Pair.of(SetEntityLookTarget.create(MobCategory.AXOLOTLS, 8.0F), 1),

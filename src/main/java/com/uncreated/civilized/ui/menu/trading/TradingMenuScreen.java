@@ -111,9 +111,8 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
       rebuildTradeSlots();
 
       addRenderableWidget(
-            CycleButton.builder(TradeDirection::translation)
+            CycleButton.builder(TradeDirection::translation, tradeDirection)
                   .withValues(TradeDirection.values())
-                  .withInitialValue(tradeDirection)
                   .withTooltip(direction -> Tooltip.create(direction.description()))
                   .displayOnlyValue()
                   .create(

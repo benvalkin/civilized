@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,8 +36,8 @@ public class WeaverHouseState extends ArtisanHouseState {
                createDefaultBill(
                      "minecraft:carpet",
                      ProductionTypes.CRAFTING,
-                     Collections.nCopies(2, new ItemStack(Items.WHITE_WOOL)),
-                     new ItemStack(Items.WHITE_CARPET)));
+                     Collections.nCopies(2, new ItemStack(Items.WOOL.pick(DyeColor.WHITE))),
+                     new ItemStack(Items.CARPET.pick(DyeColor.WHITE))));
       return List.of();
    }
 

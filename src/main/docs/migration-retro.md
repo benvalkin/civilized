@@ -125,3 +125,14 @@ of separate numbers.
   `extractRenderState`. Otherwise, they'd cover the item on the player's cursor.
 * Since 1.21.6, we should never call `extractBackground` ourselves, because Minecraft already does. Drawing it twice
   can crash the game, because the background can only be blurred once per frame.
+
+### `CycleButton` api change
+
+* Since 1.21.11, `CycleButton.builder` takes a starting value (`CycleButton.builder(names, value)`) in favour of the old
+  builder method `withInitialValue`.
+
+### Moved registry entries
+
+* Since 26.2, coloured items are grouped by type: `Items.RED_BED` is now `Items.BED.pick(DyeColor.RED)`.
+* Since 26.2, entity types are in `EntityTypes` instead of `EntityType`.
+* `Items.CHAIN` is now `Items.IRON_CHAIN`.

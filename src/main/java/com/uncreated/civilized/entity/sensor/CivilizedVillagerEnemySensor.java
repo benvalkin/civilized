@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.NearestVisibleLivingEntitySensor;
@@ -11,18 +12,18 @@ import net.minecraft.world.entity.ai.sensing.NearestVisibleLivingEntitySensor;
 public class CivilizedVillagerEnemySensor extends NearestVisibleLivingEntitySensor {
    private static final ImmutableMap<EntityType<?>, Float> ACCEPTABLE_DISTANCE_FROM_HOSTILES =
          ImmutableMap.<EntityType<?>, Float> builder()
-               .put(EntityType.DROWNED, 32.0F)
-               .put(EntityType.EVOKER, 32.0F)
-               .put(EntityType.HUSK, 32.0F)
-               .put(EntityType.ILLUSIONER, 32.0F)
-               .put(EntityType.PILLAGER, 32.0F)
-               .put(EntityType.RAVAGER, 32.0F)
-               .put(EntityType.VINDICATOR, 32.0F)
-               .put(EntityType.ZOGLIN, 32.0F)
-               .put(EntityType.ZOMBIE, 32.0F)
-               .put(EntityType.ZOMBIE_VILLAGER, 32.0F)
-               .put(EntityType.SKELETON, 32.0F)
-               .put(EntityType.SPIDER, 32.0F)
+               .put(EntityTypes.DROWNED, 32.0F)
+               .put(EntityTypes.EVOKER, 32.0F)
+               .put(EntityTypes.HUSK, 32.0F)
+               .put(EntityTypes.ILLUSIONER, 32.0F)
+               .put(EntityTypes.PILLAGER, 32.0F)
+               .put(EntityTypes.RAVAGER, 32.0F)
+               .put(EntityTypes.VINDICATOR, 32.0F)
+               .put(EntityTypes.ZOGLIN, 32.0F)
+               .put(EntityTypes.ZOMBIE, 32.0F)
+               .put(EntityTypes.ZOMBIE_VILLAGER, 32.0F)
+               .put(EntityTypes.SKELETON, 32.0F)
+               .put(EntityTypes.SPIDER, 32.0F)
                .build();
 
    protected boolean isMatchingEntity(ServerLevel serverLevel, LivingEntity attacker, LivingEntity target) {
