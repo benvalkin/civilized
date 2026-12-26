@@ -21,6 +21,7 @@ public class CivilizedVillagerRenderState extends HumanoidRenderState {
    public Identifier clothing;
    public boolean sleepingOnFloor;
    public boolean useSlimArmsPlayerModel;
+   public boolean isChild;
    public float health;
    public float maxHealth;
    public boolean tagsVisible;

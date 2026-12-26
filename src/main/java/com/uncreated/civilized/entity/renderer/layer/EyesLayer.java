@@ -5,7 +5,7 @@ import com.uncreated.civilized.entity.renderer.CivilizedVillagerRenderState;
 import com.uncreated.civilized.entity.renderer.CivilizedVillagerRenderer;
 
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 
 public class EyesLayer
@@ -16,9 +16,9 @@ public class EyesLayer
    }
 
    @Override
-   public void render(
+   public void submit(
          PoseStack poseStack,
-         MultiBufferSource bufferSource,
+         SubmitNodeCollector collector,
          int packedLight,
          CivilizedVillagerRenderState renderState,
          float yRot,
@@ -28,9 +28,10 @@ public class EyesLayer
             getParentModel(),
             renderState.eyes,
             poseStack,
-            bufferSource,
+            collector,
             packedLight,
             renderState,
-            0xffffff);
+            0xffffffff,
+            CivilizedVillagerRenderer.EYES_ORDER);
    }
 }

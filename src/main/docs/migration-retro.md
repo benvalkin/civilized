@@ -24,6 +24,7 @@ was 1,510 errors across 318 files.
 | Weighted lists and NeoForge classes        | 37              | 159         | 9             |
 | Villager schedules                         | 10              | 149         | 4             |
 | Recipe and merchant generation             | 6               | 143         | 2             |
+| Villager rendering                         | 41              | 102         | 6             |
 
 ### Java Code Renames and Conversions
 
@@ -253,6 +254,21 @@ of separate numbers.
   didn't need to change.
 * In NeoForge for 26.3, `event.createDatapackRegistryObjects` is replaced by a separate
   `GatherDataRegistryEntriesEvent`, which is now where we add both the recipes and the merchant types.
+
+### Villager rendering
+
+* This section looks like it was quite annoying, but it mostly involved Java API changes relating to the new deferred way Minecraft is doing rendering
+  (introduced in 1.21.9).
+  * Since 1.21.9, `render` is now `submit`, and `MultiBufferSource` is
+    replaced by a `SubmitNodeCollector`, which queues everything up and draws it later.
+    * Models with the same order number can be drawn in any order, so the eyes, clothing and hair layers each have their
+      own order number in `CivilizedVillagerRenderer`.
+    * Text is submitted with `submitText`, which replaced `font.drawInBatch`.
+  * Also since 1.21.9, each armour piece has its own model, grouped in an `ArmorModelSet`. `HumanoidArmorModel` is
+    removed.
+  * Minecraft now positions items held by babies to fit its new baby models. Our children are scaled down adults, so the
+    renderer turns `isBaby` off and uses our own `isChild` instead.
+  * `withFont` takes a `FontDescription` since 1.21.9, and `lightCoordsWithEmission` moved to `LightCoordsUtil` in 26.1.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

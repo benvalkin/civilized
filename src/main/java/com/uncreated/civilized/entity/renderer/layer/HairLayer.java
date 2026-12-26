@@ -7,7 +7,7 @@ import com.uncreated.civilized.entity.renderer.CivilizedVillagerRenderer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 
 // The generic parameters need the proper types you used everywhere else up to this point.
@@ -27,9 +27,9 @@ public class HairLayer
    }
 
    @Override
-   public void render(
+   public void submit(
          PoseStack poseStack,
-         MultiBufferSource bufferSource,
+         SubmitNodeCollector collector,
          int packedLight,
          CivilizedVillagerRenderState renderState,
          float yRot,
@@ -39,9 +39,10 @@ public class HairLayer
             getParentModel(),
             renderState.hair,
             poseStack,
-            bufferSource,
+            collector,
             packedLight,
             renderState,
-            0xffffff);
+            0xffffffff,
+            CivilizedVillagerRenderer.HAIR_ORDER);
    }
 }
