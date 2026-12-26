@@ -32,6 +32,7 @@ was 1,510 errors across 318 files.
 | Building signs                             | 12              | 47          | 3             |
 | Villager brain                             | 19              | 28          | 2             |
 | Villager age and attack reach              | 3               | 25          | 1             |
+| Buttons and small screen fixes             | 10              | 15          | 5             |
 
 ### Java Code Renames and Conversions
 
@@ -359,6 +360,17 @@ The following changes were all introduced in 26.1.
     longer need `refreshSizeForLifeStage` (this method used to be quite cooked)
 * Since 1.21.11, `Mob.getAttackBoundingBox` takes the mob's reach, because items (particularly spears) can now change
   it. The reach of our villagers is unchanged.
+
+### Buttons and small screen fixes
+
+* Since 1.21.11, buttons no longer have a `renderString` method to override. `ImageButtonWithText` draws its own label
+  instead, and `TransparentButton` calls vanilla's `extractDefaultLabel`.
+* NeoForge's `getFGColor()` is now called `getLabelTextColor()`, and its colours already include alpha.
+* Since 1.21.6, `RenderType.guiTexturedOverlay` is removed. Whatever is drawn last is on top, so
+  `RenderPipelines.GUI_TEXTURED` does the same job.
+* Since 1.21.9, `GameProfile` is a record, so `getId()` and `getName()` are now `id()` and `name()`.
+* `EditLoadoutTab` used to close the screen with `Minecraft.screen = null` when saving failed, which never told the
+  server. It now calls `player.closeContainer()`, which also works in 1.21.4.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

@@ -9,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 public class ImageButtonWithText extends Button {
 
@@ -23,8 +22,7 @@ public class ImageButtonWithText extends Button {
                       // when parent screens/widget need to know how tall this button will be when building list views
    }
 
-   @Override
-   public void renderString(GuiGraphicsExtractor guiGraphics, Font font, int color) {
+   private void drawLabel(GuiGraphicsExtractor guiGraphics, Font font, int color) {
 
       // TODO: add wrapText flag - this current setup ignores height set by the builder
 
@@ -59,7 +57,6 @@ public class ImageButtonWithText extends Button {
             this.getWidth(),
             this.getHeight(),
             ARGB.white(this.alpha));
-      int i = this.getFGColor();
-      this.renderString(p_281670_, minecraft.font, i | Mth.ceil(this.alpha * 255.0F) << 24);
+      drawLabel(p_281670_, minecraft.font, ARGB.color(this.alpha, getLabelTextColor()));
    }
 }

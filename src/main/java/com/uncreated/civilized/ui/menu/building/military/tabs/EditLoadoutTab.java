@@ -200,7 +200,7 @@ public class EditLoadoutTab extends ABuildingScreenTab implements ILoadoutListen
       if (result.success())
          goBack(tabHost);
       else
-         Minecraft.getInstance().gui.screen() = null;
+         Minecraft.getInstance().player.closeContainer();
    }
 
    @Override

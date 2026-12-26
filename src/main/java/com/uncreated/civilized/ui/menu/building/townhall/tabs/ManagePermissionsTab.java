@@ -1,6 +1,5 @@
 package com.uncreated.civilized.ui.menu.building.townhall.tabs;
 
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -8,9 +7,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
 import javax.annotation.Nullable;
 
+import com.mojang.authlib.GameProfile;
 import com.uncreated.civilized.core.settlement.permission.AccessLevel;
 import com.uncreated.civilized.core.settlement.permission.PlayerPermission;
 import com.uncreated.civilized.networking.packets.SetSettlementAccessLevel;
@@ -21,13 +20,13 @@ import com.uncreated.civilized.ui.menu.building.ABuildingScreenTab;
 import com.uncreated.civilized.ui.menu.building.widgets.ManagePermissionWidget;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class ManagePermissionsTab extends ABuildingScreenTab {
 
@@ -119,9 +118,9 @@ public class ManagePermissionsTab extends ABuildingScreenTab {
             .getOnlinePlayers()
             .stream()
             .map(PlayerInfo::getProfile)
-            .filter(profile -> !withAccess.contains(profile.getId()))
-            .sorted(Comparator.comparing(profile -> profile.getName(), String.CASE_INSENSITIVE_ORDER))
-            .forEach(profile -> rows.add(new PlayerRow(profile.getId(), profile.getName(), null)));
+            .filter(profile -> !withAccess.contains(profile.id()))
+            .sorted(Comparator.comparing(GameProfile::name, String.CASE_INSENSITIVE_ORDER))
+            .forEach(profile -> rows.add(new PlayerRow(profile.id(), profile.name(), null)));
 
       return rows;
    }

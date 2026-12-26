@@ -13,7 +13,7 @@ import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -65,7 +65,7 @@ public class BuildingRequirementWidget extends AbstractContainerWidget {
       description.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
       guiGraphics.blitSprite(
-            RenderType::guiTexturedOverlay,
+            RenderPipelines.GUI_TEXTURED,
             requirement.isSatisfied() ? CHECKMARK : X,
             getX() + width - iconSize,
             getY(),
