@@ -71,3 +71,14 @@ The following items refer to changed behaviour which could potentially have mech
    `getDayTime()`.
 3. Tooltips are now set for the next frame instead of being drawn straight away, so any that overlap other things are
    worth checking.
+
+### Arm swinging
+
+Since 26.3, `swing` needs a `SwingAnimation` instead of a boolean. To make MC version backportts to pre-26.3, all
+ordinary villager main hand swings now go through `CivilizedVillager.swingMainHand()`, so only that method needs
+changing for a backport. Two exceptions:
+
+* `MeleeAttackTarget` now uses the new vanilla entity method `swingForAttack`, which plays the held weapon's specific
+  attack animation.
+* `updateSwingTime()` was removed from `CivilizedVillager.aiStep()`, as Minecraft now does this itself. Older versions
+  still need it.

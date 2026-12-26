@@ -25,7 +25,6 @@ import com.uncreated.civilized.entity.data.VillagerXpValues;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.animal.Animal;
@@ -169,7 +168,7 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
             return;
          }
 
-         villager.swing(InteractionHand.MAIN_HAND, true);
+         villager.swingMainHand();
          villager.addWorkExhaustion(1);
 
          animal.get().setInLove(null);

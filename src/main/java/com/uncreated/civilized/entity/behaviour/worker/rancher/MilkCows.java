@@ -21,7 +21,6 @@ import com.uncreated.civilized.neoforge.registration.attachments.DataAttachments
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -168,7 +167,7 @@ public class MilkCows extends WorkTaskBehaviour {
    }
 
    private void milk(ServerLevel level, CivilizedVillager villager, Cow cow) {
-      villager.swing(InteractionHand.MAIN_HAND, true);
+      villager.swingMainHand();
       villager.addWorkExhaustion(1);
 
       // swap one empty bucket for a bucket of milk

@@ -41,7 +41,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.Item;
@@ -329,7 +328,7 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
 
       if (pickedUpAnything) {
          villager.playSound(SoundEvents.ITEM_PICKUP, 0.2F, 1.0F);
-         villager.swing(InteractionHand.MAIN_HAND, true);
+         villager.swingMainHand();
          villager.addWorkExhaustion(1);
       }
 

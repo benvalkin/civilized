@@ -27,7 +27,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.item.ItemStack;
@@ -175,7 +174,7 @@ public class Fish extends WorkTaskBehaviour {
       nextCatchTime = tickTime + villager.getRandom().nextInt(minCatchTicks, maxCatchTicks + 1);
 
       villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(castTarget));
-      villager.swing(InteractionHand.MAIN_HAND, true);
+      villager.swingMainHand();
       villager.addWorkExhaustion(1);
       level.playSound(null, castTarget, SoundEvents.FISHING_BOBBER_THROW, villager.getSoundSource(), 1.0F, 1.0F);
    }
@@ -194,7 +193,7 @@ public class Fish extends WorkTaskBehaviour {
       List<ItemStack> caughtItems = lootTable.getRandomItems(lootParams);
 
       level.playSound(null, castTarget, SoundEvents.FISHING_BOBBER_SPLASH, villager.getSoundSource(), 1.0F, 1.0F);
-      villager.swing(InteractionHand.MAIN_HAND, true);
+      villager.swingMainHand();
       villager.addWorkExhaustion(1);
 
       if (caughtItems.isEmpty())

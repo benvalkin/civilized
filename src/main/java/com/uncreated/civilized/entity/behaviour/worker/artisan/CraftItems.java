@@ -39,7 +39,6 @@ import com.uncreated.civilized.neoforge.registration.attachments.MyDataComponent
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -258,7 +257,7 @@ public class CraftItems extends WorkTaskBehaviour {
 
          craftingMachine.consumeToken();
 
-         villager.swing(InteractionHand.MAIN_HAND, true);
+         villager.swingMainHand();
          villager.addWorkExhaustion(1);
          villager.getEquipment().showInMainHand(resultItem.copyWithCount(1));
          villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(workBlock));

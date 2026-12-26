@@ -40,7 +40,6 @@ import com.uncreated.civilized.entity.data.VillagerXpValues;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -388,7 +387,7 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
          startUsageCooldown(gameTime);
       }
 
-      villager.swing(InteractionHand.MAIN_HAND, true);
+      villager.swingMainHand();
       villager.addWorkExhaustion(1);
 
       doStop(level, villager, gameTime);

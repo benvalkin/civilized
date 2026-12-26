@@ -21,7 +21,6 @@ import com.uncreated.civilized.entity.data.VillagerXpValues;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -201,7 +200,7 @@ public class ShearSheep extends WorkTaskBehaviour {
     * scattered on the ground.
     */
    private void shear(ServerLevel level, CivilizedVillager villager, Sheep sheep) {
-      villager.swing(InteractionHand.MAIN_HAND, true);
+      villager.swingMainHand();
       villager.addWorkExhaustion(1);
 
       LootParams lootParams =

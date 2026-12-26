@@ -126,7 +126,7 @@ public class MeleeAttackTarget extends StatefulBehaviour {
 
       if (currentTicks > nextAttack) {
          nextAttack = currentTicks + attackIntervalTicks;
-         villager.swing(InteractionHand.MAIN_HAND, true);
+         villager.swingForAttack(InteractionHand.MAIN_HAND);
          villager.addWorkExhaustion(1);
          villager.doHurtTarget(level, target);
       }

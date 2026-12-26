@@ -23,7 +23,6 @@ import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
@@ -154,7 +153,7 @@ public class PlayTag extends StatefulBehaviour {
          return;
 
       if (chaser.distanceTo(runner) <= TAG_DISTANCE) {
-         chaser.swing(InteractionHand.MAIN_HAND);
+         chaser.swingMainHand();
          doStop(level, chaser, gameTime);
          return;
       }

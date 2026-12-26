@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -666,7 +667,6 @@ public class CivilizedVillager extends AgeableMob
 
    @Override
    public void aiStep() {
-      this.updateSwingTime();
       super.aiStep();
       refreshSizeForLifeStage();
    }
@@ -1125,5 +1125,10 @@ public class CivilizedVillager extends AgeableMob
             info.getLastName(),
             info.getNpcRole(),
             super.toString());
+   }
+
+   public void swingMainHand() {
+      // this method was mainly added to support easier MC version backports
+      swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
    }
 }

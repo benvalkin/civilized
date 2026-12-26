@@ -24,7 +24,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.item.ItemStack;
@@ -142,7 +141,7 @@ public class MineStoneBlocks extends WorkTaskBehaviour {
          }
 
          villager.addWorkExhaustion(0.5f);
-         villager.swing(InteractionHand.MAIN_HAND, true);
+         villager.swingMainHand();
       }
    }
 
