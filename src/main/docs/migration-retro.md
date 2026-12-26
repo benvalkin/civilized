@@ -28,6 +28,7 @@ was 1,510 errors across 318 files.
 | Building outlines and drag tool            | 12              | 90          | 2             |
 | Small one-offs                             | 15              | 75          | 15            |
 | Packets                                    | 10              | 65          | 6             |
+| Villager pathfinding                       | 6               | 59          | 1             |
 
 ### Java Code Renames and Conversions
 
@@ -311,6 +312,15 @@ of separate numbers.
   backport.
 * Also since 26.3, `inventory.placeItemBackInInventory` takes a `Prediction` enum. We use `SERVER_ONLY` whenever the
   server gives the player an item without the client doing it too.
+
+### Villager pathfinding
+
+* 26.1 renamed some of the `PathType` values, e.g. `DAMAGE_FIRE` is now `FIRE` and `DANGER_TRAPDOOR` is now
+  `ON_TOP_OF_TRAPDOOR`.
+  * We used to reference these values because we had completely copy-pasted vanilla `VillagerWalkNodeEvaluator` (rather
+    unnecessarily) so that we could add fence gate pathing support. We have since just called the rest of the super
+    method `super.getPathType()` to avoid being affected by any code changes in the vanilla method. This is how it
+    should be done in future backports.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.
