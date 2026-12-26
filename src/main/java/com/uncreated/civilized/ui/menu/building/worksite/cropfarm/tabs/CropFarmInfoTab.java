@@ -21,7 +21,7 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
@@ -59,10 +59,10 @@ public class CropFarmInfoTab extends ABuildingScreenTab implements IBuildingInfo
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable(
                   "menu.building.worksite.workers.heading",
@@ -74,7 +74,7 @@ public class CropFarmInfoTab extends ABuildingScreenTab implements IBuildingInfo
             false);
 
       if (!workers.isEmpty())
-         graphics.drawString(
+         graphics.text(
                font,
                Component.translatable("menu.building.worksite.crop_farm.tended_plots", tendedPlotCount, plotCount),
                getX(),
@@ -82,9 +82,9 @@ public class CropFarmInfoTab extends ABuildingScreenTab implements IBuildingInfo
                Colors.MENU_TEXT_DARK,
                false);
 
-      chooseCrops.render(graphics, mouseX, mouseY, partialTicks);
+      chooseCrops.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.worksite.crop_farm.allowed_crops.heading"),
             getX(),
@@ -92,7 +92,7 @@ public class CropFarmInfoTab extends ABuildingScreenTab implements IBuildingInfo
             Colors.MENU_TEXT_DARK,
             false);
 
-      itemDisplayWidgets.forEach(i -> i.render(graphics, mouseX, mouseY, partialTicks));
+      itemDisplayWidgets.forEach(i -> i.extractRenderState(graphics, mouseX, mouseY, partialTicks));
    }
 
    @Override

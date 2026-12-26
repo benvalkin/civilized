@@ -12,19 +12,19 @@ import com.uncreated.civilized.ui.menu.villager.VillagerMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record RunDialogueAction(ResourceLocation actionId) implements CustomPacketPayload {
+public record RunDialogueAction(Identifier actionId) implements CustomPacketPayload {
 
    private static final Logger LOGGER = LogUtils.getLogger();
 
    public static final Type<RunDialogueAction> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "run_dialogue_action"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "run_dialogue_action"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, RunDialogueAction> STREAM_CODEC =
-         StreamCodec.composite(ResourceLocation.STREAM_CODEC, RunDialogueAction::actionId, RunDialogueAction::new);
+         StreamCodec.composite(Identifier.STREAM_CODEC, RunDialogueAction::actionId, RunDialogueAction::new);
 
    @Override
    public Type<? extends CustomPacketPayload> type() {

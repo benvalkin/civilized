@@ -52,7 +52,7 @@ public class InnBehaviour extends BuildingBehaviour {
             .setMemory(MemoryModuleType.HOME, new GlobalPos(level.dimension(), getBuilding().getBlockPos()));
       int stayDurationDays = randomStayDurationDays(visitor.getRandom());
       VisitorBehaviour.tryGet(visitor)
-            .ifPresent(behaviour -> behaviour.setDepartAt(chooseDepartureTime(level.getDayTime(), stayDurationDays)));
+            .ifPresent(behaviour -> behaviour.setDepartAt(chooseDepartureTime(level.getOverworldClockTime(), stayDurationDays)));
       ServerVillagerStore.INSTANCE.setDirty();
       ServerVillagerStore.INSTANCE.replicateChange(info, StoreOperation.UPDATE);
 

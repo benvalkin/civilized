@@ -13,7 +13,7 @@ public class ShowPathfindingMetrics {
    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
       dispatcher.register(
             Commands.literal("showpathfindingmetrics")
-                  .requires(source -> source.hasPermission(2))
+                  .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                   .executes(context -> showStats(context.getSource())));
    }
 

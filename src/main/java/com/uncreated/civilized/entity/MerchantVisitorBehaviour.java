@@ -21,7 +21,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 
 public class MerchantVisitorBehaviour extends VisitorBehaviour implements IMerchantBehaviour {
@@ -61,7 +61,7 @@ public class MerchantVisitorBehaviour extends VisitorBehaviour implements IMerch
          return;
 
       if (merchantType != null)
-         compound.putString(FIELD_MERCHANT_TYPE, merchantType.location().toString());
+         compound.putString(FIELD_MERCHANT_TYPE, merchantType.identifier().toString());
       compound.putInt(FIELD_TRADE_AVAILABLE_CURRENCY, availableCurrency.availableCurrency());
 
       TradeItem.CODEC.listOf()
@@ -78,9 +78,9 @@ public class MerchantVisitorBehaviour extends VisitorBehaviour implements IMerch
          merchantType =
                ResourceKey.create(
                      MerchantTypes.REGISTRY_KEY,
-                     ResourceLocation.parse(compound.getString(FIELD_MERCHANT_TYPE)));
+                     Identifier.parse(compound.getStringOr(FIELD_MERCHANT_TYPE, "")));
 
-      if (compound.contains(FIELD_TRADE_ITEMS, Tag.TAG_LIST)) {
+      if (compound.contains(FIELD_TRADE_ITEMS)) {
          stocked = true;
          tradeItems =
                TradeItem.CODEC.listOf()
@@ -91,7 +91,7 @@ public class MerchantVisitorBehaviour extends VisitorBehaviour implements IMerch
       }
 
       if (compound.contains(FIELD_TRADE_AVAILABLE_CURRENCY))
-         availableCurrency = new CurrencyStock(compound.getInt(FIELD_TRADE_AVAILABLE_CURRENCY));
+         availableCurrency = new CurrencyStock(compound.getIntOr(FIELD_TRADE_AVAILABLE_CURRENCY, 0));
    }
 
    @Override

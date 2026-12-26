@@ -78,7 +78,7 @@ public class VillagerMood {
    }
 
    public void addMemory(SimpleMoodMemoryFactory memory) {
-      addMemory(memory.create(villager.level().getDayTime()));
+      addMemory(memory.create(villager.level().getOverworldClockTime()));
    }
 
    public void removeMemory(MemoryMoodModifierFactory memory) {
@@ -107,14 +107,14 @@ public class VillagerMood {
       if (!tag.contains(FIELD_CURRENT_MOOD))
          return;
 
-      villager.getEntityData().set(CivilizedVillager.CURRENT_MOOD, tag.getInt(FIELD_CURRENT_MOOD));
+      villager.getEntityData().set(CivilizedVillager.CURRENT_MOOD, tag.getIntOr(FIELD_CURRENT_MOOD, 0));
 
       activeMemoryModifiers.clear();
 
       RegistryOps<Tag> ops = villager.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
       // memories that can't be read (e.g. saved by an older version) are forgotten
-      for (Tag memoryTag : tag.getList(FIELD_MOOD_MEMORIES, Tag.TAG_COMPOUND))
+      for (Tag memoryTag : tag.getListOrEmpty(FIELD_MOOD_MEMORIES))
          ActiveMemoryMoodModifier.CODEC.parse(ops, memoryTag).ifSuccess(this::addMemory);
    }
 

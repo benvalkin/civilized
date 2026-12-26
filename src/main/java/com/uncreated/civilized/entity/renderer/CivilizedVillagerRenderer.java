@@ -24,7 +24,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -127,7 +127,7 @@ public class CivilizedVillagerRenderer extends
     * Health icons are drawn as they are in vanilla, that's why we have so many different icons - each one is for an
     * overlay of some sort
     */
-   private static final ResourceLocation ICON_FONT = ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icons");
+   private static final Identifier ICON_FONT = Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icons");
    private static final String FOOD_FULL_GLYPH = "\uE000";
    private static final String FOOD_HALF_GLYPH = "\uE001";
    private static final String FOOD_EMPTY_GLYPH = "\uE002";
@@ -241,7 +241,7 @@ public class CivilizedVillagerRenderer extends
    }
 
    @Override
-   public ResourceLocation getTextureLocation(CivilizedVillagerRenderState renderState) {
+   public Identifier getTextureLocation(CivilizedVillagerRenderState renderState) {
       return renderState.skin;
    }
 

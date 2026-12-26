@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.settlement.loadouts;
 
+import net.minecraft.core.UUIDUtil;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -76,8 +77,8 @@ public class ServerLoadoutsStore extends LoadoutsStore {
       ListTag loadouts = new ListTag();
       for (Loadout loadout : this.loadouts.all()) {
          CompoundTag loadoutTag = new CompoundTag();
-         loadoutTag.putUUID(FIELD_LOADOUT_ID, loadout.loadoutId());
-         loadoutTag.putUUID(FIELD_SETTLEMENT_ID, loadout.settlementId());
+         loadoutTag.store(FIELD_LOADOUT_ID, UUIDUtil.CODEC, loadout.loadoutId());
+         loadoutTag.store(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC, loadout.settlementId());
          loadoutTag.putString(FIELD_DISPLAY_NAME, loadout.displayName());
          loadoutTag.put(FIELD_ITEM_FILTERS, loadout.loadoutItems().toNbt(provider));
          loadouts.add(loadoutTag);
@@ -90,15 +91,15 @@ public class ServerLoadoutsStore extends LoadoutsStore {
    private static ServerLoadoutsStore load(CompoundTag tag, HolderLookup.Provider lookupProvider) {
       ServerLoadoutsStore store = new ServerLoadoutsStore();
 
-      for (Tag t : tag.getList(STORAGE_FILE_NAME, Tag.TAG_COMPOUND)) {
+      for (Tag t : tag.getListOrEmpty(STORAGE_FILE_NAME)) {
          if (!(t instanceof CompoundTag settlementTag))
             continue;
 
-         UUID loadoutId = settlementTag.getUUID(FIELD_LOADOUT_ID);
-         UUID settlementId = settlementTag.getUUID(FIELD_SETTLEMENT_ID);
-         String displayName = settlementTag.getString(FIELD_DISPLAY_NAME);
+         UUID loadoutId = settlementTag.read(FIELD_LOADOUT_ID, UUIDUtil.CODEC).orElseThrow();
+         UUID settlementId = settlementTag.read(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC).orElseThrow();
+         String displayName = settlementTag.getStringOr(FIELD_DISPLAY_NAME, "");
          ItemFilters itemFilters =
-               ItemFilters.fromNbt(settlementTag.getList(FIELD_ITEM_FILTERS, Tag.TAG_COMPOUND), lookupProvider);
+               ItemFilters.fromNbt(settlementTag.getListOrEmpty(FIELD_ITEM_FILTERS), lookupProvider);
          Loadout loadout = new Loadout(loadoutId, settlementId, displayName, itemFilters);
          store.loadouts.add(loadout);
       }

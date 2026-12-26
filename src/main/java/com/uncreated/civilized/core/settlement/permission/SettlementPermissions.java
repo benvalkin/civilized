@@ -22,7 +22,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
@@ -160,7 +160,7 @@ public class SettlementPermissions {
          StoreOperation storeOperation) implements CustomPacketPayload {
 
       public static final Type<Packet> SYNC_TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "settlement_permissions_store_sync"));
+            new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "settlement_permissions_store_sync"));
 
       public static final StreamCodec<FriendlyByteBuf, Packet> STREAM_CODEC =
             StreamCodec.composite(

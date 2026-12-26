@@ -13,7 +13,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Answers {@link RequestVisitorImpressionStates}, keyed by villager id.
@@ -22,7 +22,7 @@ public record VisitorImpressionStatesResponse(int requestId, Map<UUID, StatefulI
       implements CustomPacketPayload {
 
    public static final Type<VisitorImpressionStatesResponse> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "visitor_impression_states_response"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "visitor_impression_states_response"));
 
    public static final StreamCodec<FriendlyByteBuf, VisitorImpressionStatesResponse> STREAM_CODEC =
          StreamCodec.composite(

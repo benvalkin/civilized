@@ -1,5 +1,6 @@
 package com.uncreated.civilized.client.toast;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
 
 import com.uncreated.civilized.core.notifications.Severity;
@@ -7,18 +8,17 @@ import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
 public class SettlementNotificationToast implements Toast {
 
-   private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/advancement");
+   private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/advancement");
    private static final int BACKGROUND_WIDTH = 160;
    private static final int BACKGROUND_HEIGHT = 32;
    /** Half of the background, which is drawn as a top and bottom with a plain strip repeated in between. */
@@ -94,19 +94,19 @@ public class SettlementNotificationToast implements Toast {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, long visibilityTime) {
-      renderBackground(graphics);
+   public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long visibilityTime) {
+      extractBackground(graphics);
 
       if (!icon.isEmpty())
-         graphics.renderFakeItem(icon, ICON_X, ICON_Y);
+         graphics.fakeItem(icon, ICON_X, ICON_Y);
 
-      graphics.drawString(font, headline, textX, HEADLINE_Y, severityColor(severity), false);
+      graphics.text(font, headline, textX, HEADLINE_Y, severityColor(severity), false);
       for (int i = 0; i < detailLines.size(); i++)
-         graphics.drawString(font, detailLines.get(i), textX, DETAIL_Y + i * LINE_HEIGHT, DETAIL_COLOR, false);
+         graphics.text(font, detailLines.get(i), textX, DETAIL_Y + i * LINE_HEIGHT, DETAIL_COLOR, false);
    }
 
    /** The top and bottom halves of the background, with its plain middle repeated between them to fill the height. */
-   private void renderBackground(GuiGraphics graphics) {
+   private void extractBackground(GuiGraphicsExtractor graphics) {
       blitBackgroundSlice(graphics, 0, 0, BACKGROUND_HALF);
 
       for (int y = BACKGROUND_HALF; y < height - BACKGROUND_HALF; y += BACKGROUND_HALF)
@@ -115,9 +115,9 @@ public class SettlementNotificationToast implements Toast {
       blitBackgroundSlice(graphics, BACKGROUND_HALF, height - BACKGROUND_HALF, BACKGROUND_HALF);
    }
 
-   private static void blitBackgroundSlice(GuiGraphics graphics, int v, int y, int sliceHeight) {
+   private static void blitBackgroundSlice(GuiGraphicsExtractor graphics, int v, int y, int sliceHeight) {
       graphics.blitSprite(
-            RenderType::guiTextured,
+            RenderPipelines.GUI_TEXTURED,
             BACKGROUND_SPRITE,
             BACKGROUND_WIDTH,
             BACKGROUND_HEIGHT,

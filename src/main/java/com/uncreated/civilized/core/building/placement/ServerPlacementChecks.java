@@ -55,7 +55,7 @@ public class ServerPlacementChecks {
          BuildingType buildingType,
          BuildingPlacement placement,
          boolean confirming) {
-      ServerLevel level = player.serverLevel();
+      ServerLevel level = player.level();
 
       ItemStack deed = player.getMainHandItem();
       if (!(deed.getItem() instanceof BuildingDeedItem deedItem && deedItem.getBuildingType() == buildingType))

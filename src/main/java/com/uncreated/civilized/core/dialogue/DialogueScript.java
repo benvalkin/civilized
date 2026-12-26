@@ -18,7 +18,7 @@ import com.uncreated.civilized.ui.style.Colors;
 import lombok.Getter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * A villager dialogue script consists of named nodes. Each node says a dialogue line (a line can be split into pages)
@@ -238,7 +238,7 @@ public class DialogueScript {
          return this;
       }
 
-      public Builder runOnServer(ResourceLocation serverAction) {
+      public Builder runOnServer(Identifier serverAction) {
          return run(context -> ServerDialogueActions.runOnServer(serverAction));
       }
 

@@ -22,13 +22,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record AssignLoadoutRequest(UUID villagerId, Optional<UUID> loadoutId) implements CustomPacketPayload {
 
    public static final Type<AssignLoadoutRequest> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "assign_loadout_request"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "assign_loadout_request"));
 
    public static final StreamCodec<FriendlyByteBuf, AssignLoadoutRequest> STREAM_CODEC =
          StreamCodec.composite(
@@ -82,6 +82,6 @@ public record AssignLoadoutRequest(UUID villagerId, Optional<UUID> loadoutId) im
    }
 
    private static void failure(IPayloadContext context, String errorMessage) {
-      context.player().displayClientMessage(Component.literal(errorMessage).withColor(Colors.VALIDATION_ERROR), false);
+      context.player().sendSystemMessage(Component.literal(errorMessage).withColor(Colors.VALIDATION_ERROR));
    }
 }

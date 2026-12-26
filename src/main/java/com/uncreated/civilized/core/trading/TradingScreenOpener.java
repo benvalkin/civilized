@@ -24,7 +24,7 @@ public class TradingScreenOpener {
       // Opening the menu done next tick.
       // The reason for this is that closing a menu replaces the player's open menu with their
       // inventory afterwards, which would throw this one away if it was opened while a menu was being closed
-      player.server.execute(() -> openTradingMenu(player, vendor, tradeItems, vendorCurrency));
+      player.level().getServer().execute(() -> openTradingMenu(player, vendor, tradeItems, vendorCurrency));
    }
 
    private static void openTradingMenu(

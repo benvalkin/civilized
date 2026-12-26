@@ -26,7 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 
@@ -45,7 +45,7 @@ public class Building {
                   .buildingId(buffer.readUUID())
                   .settlementId(buffer.readUUID())
                   .placerId(buffer.readUUID())
-                  .buildingType(BuildingTypes.getFromResourceLocation(buffer.readResourceLocation()))
+                  .buildingType(BuildingTypes.getFromResourceLocation(buffer.readIdentifier()))
                   .bounds(BuildingBounds.decode(buffer))
                   .occupantIds(buffer.readCollection(ArrayList::new, b -> b.readUUID()))
                   .upgradeLevel(buffer.readVarInt())
@@ -61,7 +61,7 @@ public class Building {
       buffer.writeUUID(buildingId);
       buffer.writeUUID(settlementId);
       buffer.writeUUID(placerId);
-      buffer.writeResourceLocation(buildingType.resourceLocation());
+      buffer.writeIdentifier(buildingType.resourceLocation());
       bounds.encode(buffer);
       buffer.writeCollection(occupantIds, (buf, o) -> buf.writeUUID(o));
       buffer.writeVarInt(upgradeLevel);
@@ -174,7 +174,7 @@ public class Building {
    public record Packet(Building building, StoreOperation storeOperation) implements CustomPacketPayload {
 
       public static final CustomPacketPayload.Type<Packet> SYNC_TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sync_building"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sync_building"));
 
       public static StreamCodec<RegistryFriendlyByteBuf, Packet> STREAM_CODEC =
             StreamCodec.ofMember(Packet::encode, Packet::decode);

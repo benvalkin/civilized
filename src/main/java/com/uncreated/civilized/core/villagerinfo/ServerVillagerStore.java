@@ -63,7 +63,7 @@ public class ServerVillagerStore extends VillagerStore {
    private static ServerVillagerStore load(CompoundTag tag, HolderLookup.Provider lookupProvider) {
       ServerVillagerStore store = new ServerVillagerStore();
 
-      ListTag list = tag.getList(STORAGE_FILE_NAME, Tag.TAG_COMPOUND);
+      ListTag list = tag.getListOrEmpty(STORAGE_FILE_NAME);
       for (Tag i : list) {
          if (!(i instanceof CompoundTag itemTag)) {
             continue;

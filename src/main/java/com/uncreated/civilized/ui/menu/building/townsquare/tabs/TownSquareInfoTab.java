@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.townsquare.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,12 +19,11 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class TownSquareInfoTab extends ABuildingScreenTab implements IBuildingInfoTab {
 
@@ -65,11 +65,11 @@ public class TownSquareInfoTab extends ABuildingScreenTab implements IBuildingIn
    }
 
    private static long dayTime() {
-      return Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getDayTime();
+      return Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getOverworldClockTime();
    }
 
    private void cloaseAndStartFestival() {
-      PacketDistributor.sendToServer(new StartFestival(context.building().getBuildingId()));
+      ClientPacketDistributor.sendToServer(new StartFestival(context.building().getBuildingId()));
       if (Minecraft.getInstance().player != null)
          Minecraft.getInstance().player.closeContainer();
    }
@@ -79,10 +79,10 @@ public class TownSquareInfoTab extends ABuildingScreenTab implements IBuildingIn
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.town_square.visitors.count", visitorCount),
             getX(),
@@ -90,14 +90,14 @@ public class TownSquareInfoTab extends ABuildingScreenTab implements IBuildingIn
             Colors.MENU_TEXT_DARK,
             false);
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.town_square.festival.heading").withStyle(ChatFormatting.UNDERLINE),
             getX(),
             getY() + FESTIVAL_TOP,
             Colors.MENU_TEXT_DARK,
             false);
-      graphics.drawWordWrap(
+      graphics.textWithWordWrap(
             font,
             festivalStatus(),
             getX(),
@@ -107,7 +107,7 @@ public class TownSquareInfoTab extends ABuildingScreenTab implements IBuildingIn
             false);
 
       updateFestivalButton(); // festival button must be updated every frame
-      festivalButton.render(graphics, mouseX, mouseY, partialTicks);
+      festivalButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    private Component festivalStatus() {

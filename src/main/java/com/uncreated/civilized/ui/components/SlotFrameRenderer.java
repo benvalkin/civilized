@@ -1,8 +1,8 @@
 package com.uncreated.civilized.ui.components;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 /**
  * Draws a vanilla inventory slot background square. Saves GUIs from needing inventory slots painted into their
@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class SlotFrameRenderer {
 
-   private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
+   private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
    private static final int SLOT_SIZE = 18;
 
    private SlotFrameRenderer() {
@@ -25,7 +25,7 @@ public final class SlotFrameRenderer {
     *           the coordinate of the {@link net.minecraft.world.inventory.Slot}. The actual slot frame will be drawn 1
     *           pixel above of this value (the square is one pixel larger on every side).
     **/
-   public static void render(GuiGraphics graphics, int itemX, int itemY) {
-      graphics.blitSprite(RenderType::guiTextured, SLOT_SPRITE, itemX - 1, itemY - 1, SLOT_SIZE, SLOT_SIZE);
+   public static void render(GuiGraphicsExtractor graphics, int itemX, int itemY) {
+      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, itemX - 1, itemY - 1, SLOT_SIZE, SLOT_SIZE);
    }
 }

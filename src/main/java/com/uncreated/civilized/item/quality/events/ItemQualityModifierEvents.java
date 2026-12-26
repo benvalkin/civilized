@@ -7,7 +7,7 @@ import com.uncreated.civilized.neoforge.registration.attachments.MyDataComponent
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -21,13 +21,13 @@ import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 @EventBusSubscriber(modid = CivilizedMod.CIVILIZED_MOD_ID)
 public class ItemQualityModifierEvents {
 
-   private static final ResourceLocation ATTACK_DAMAGE_ID = qualityModifierId("attack_damage");
-   private static final ResourceLocation ARMOR_ID = qualityModifierId("armor");
-   private static final ResourceLocation ARMOR_TOUGHNESS_ID = qualityModifierId("armor_toughness");
-   private static final ResourceLocation BLOCK_BREAK_SPEED_ID = qualityModifierId("block_break_speed");
+   private static final Identifier ATTACK_DAMAGE_ID = qualityModifierId("attack_damage");
+   private static final Identifier ARMOR_ID = qualityModifierId("armor");
+   private static final Identifier ARMOR_TOUGHNESS_ID = qualityModifierId("armor_toughness");
+   private static final Identifier BLOCK_BREAK_SPEED_ID = qualityModifierId("block_break_speed");
 
-   private static ResourceLocation qualityModifierId(String attribute) {
-      return ResourceLocation.fromNamespaceAndPath(CivilizedMod.CIVILIZED_MOD_ID, "quality_" + attribute);
+   private static Identifier qualityModifierId(String attribute) {
+      return Identifier.fromNamespaceAndPath(CivilizedMod.CIVILIZED_MOD_ID, "quality_" + attribute);
    }
 
    @SubscribeEvent
@@ -66,7 +66,7 @@ public class ItemQualityModifierEvents {
    private static void addBonusMultiplier(
          ItemAttributeModifierEvent event,
          ItemAttributeModifiers.Entry entry,
-         ResourceLocation id,
+         Identifier id,
          double bonus) {
       double amount = entry.modifier().amount() * bonus;
       event.addModifier(

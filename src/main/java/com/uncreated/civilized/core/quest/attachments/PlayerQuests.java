@@ -1,5 +1,7 @@
 package com.uncreated.civilized.core.quest.attachments;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.minecraft.core.UUIDUtil;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -99,7 +101,7 @@ public class PlayerQuests implements INBTSerializable<ListTag>, Iterable<Activat
          String id = getQuestIdentifier(questType, vendorId);
          ActivatedQuest activatedQuest = new ActivatedQuest(id, questType, vendorId);
          activatedQuests.put(id, activatedQuest);
-         PacketDistributor.sendToServer(activatedQuest);
+         ClientPacketDistributor.sendToServer(activatedQuest);
       }
    }
 
@@ -110,7 +112,7 @@ public class PlayerQuests implements INBTSerializable<ListTag>, Iterable<Activat
          return;
 
       updateFunction.accept(activatedQuest.get());
-      PacketDistributor.sendToServer(activatedQuest.get());
+      ClientPacketDistributor.sendToServer(activatedQuest.get());
    }
 
    public void completeQuest(QuestType questType, @Nullable UUID vendorId) {
@@ -131,7 +133,7 @@ public class PlayerQuests implements INBTSerializable<ListTag>, Iterable<Activat
       activatedQuest.setLifecycleState(ActivatedQuest.QuestLifecycleState.ENDED);
       activatedQuest.setCompleted(true);
       activatedQuests.put(id, activatedQuest);
-      PacketDistributor.sendToServer(activatedQuest);
+      ClientPacketDistributor.sendToServer(activatedQuest);
    }
 
    public boolean hasActiveQuest(QuestType questType, @Nullable UUID vendorId) {
@@ -173,7 +175,7 @@ public class PlayerQuests implements INBTSerializable<ListTag>, Iterable<Activat
          element.putString(FIELD_QUEST_ID, quest.getId());
          element.putString(FIELD_QUEST_TYPE_ID, quest.getQuestType().getName());
          if (quest.getVendorId() != null)
-            element.putUUID(FIELD_QUEST_VENDOR_ID, quest.getVendorId());
+            element.store(FIELD_QUEST_VENDOR_ID, UUIDUtil.CODEC, quest.getVendorId());
          element.putInt(FIELD_QUEST_POINTS, quest.getPoints());
          element.putString(CIVILIZED_QUEST_LIFECYCLE_STATUS, quest.getLifecycleState().name());
          element.putBoolean(FIELD_QUEST_COMPLETED, quest.isCompleted());
@@ -192,12 +194,12 @@ public class PlayerQuests implements INBTSerializable<ListTag>, Iterable<Activat
 
          ActivatedQuest quest =
                new ActivatedQuest(
-                     elementTag.getString(FIELD_QUEST_ID),
-                     Quests.get(elementTag.getString(FIELD_QUEST_TYPE_ID)),
-                     elementTag.hasUUID(FIELD_QUEST_VENDOR_ID) ? elementTag.getUUID(FIELD_QUEST_VENDOR_ID) : null,
-                     elementTag.getInt(FIELD_QUEST_POINTS),
-                     ActivatedQuest.QuestLifecycleState.valueOf(elementTag.getString(CIVILIZED_QUEST_LIFECYCLE_STATUS)),
-                     elementTag.getBoolean(FIELD_QUEST_COMPLETED));
+                     elementTag.getStringOr(FIELD_QUEST_ID, ""),
+                     Quests.get(elementTag.getStringOr(FIELD_QUEST_TYPE_ID, "")),
+                     elementTag.contains(FIELD_QUEST_VENDOR_ID) ? elementTag.read(FIELD_QUEST_VENDOR_ID, UUIDUtil.CODEC).orElseThrow() : null,
+                     elementTag.getIntOr(FIELD_QUEST_POINTS, 0),
+                     ActivatedQuest.QuestLifecycleState.valueOf(elementTag.getStringOr(CIVILIZED_QUEST_LIFECYCLE_STATUS, "")),
+                     elementTag.getBooleanOr(FIELD_QUEST_COMPLETED, false));
 
          activatedQuests.put(quest.getId(), quest);
       }

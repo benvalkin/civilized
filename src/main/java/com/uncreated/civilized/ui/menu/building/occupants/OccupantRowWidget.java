@@ -10,7 +10,7 @@ import com.uncreated.civilized.ui.components.widget.CompactSkillWidget;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -69,20 +69,20 @@ public class OccupantRowWidget extends AbstractContainerWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       int textY = getY() + (HEIGHT - font.lineHeight) / 2 + 1;
-      graphics.drawString(font, villager.getFullName(), getX(), textY, Colors.MENU_TEXT_DARK, false);
+      graphics.text(font, villager.getFullName(), getX(), textY, Colors.MENU_TEXT_DARK, false);
 
       int detailRight = (skill != null ? skill.getX() : getButtonLeft()) - DETAIL_GAP;
       String job =
             font.plainSubstrByWidth(villager.getTitleTranslation().getString(), detailRight - (getX() + DETAIL_X));
-      graphics.drawString(font, job, getX() + DETAIL_X, textY, Colors.BUILDING_DARK, false);
+      graphics.text(font, job, getX() + DETAIL_X, textY, Colors.BUILDING_DARK, false);
 
       if (skill != null)
-         skill.render(graphics, mouseX, mouseY, partialTick);
+         skill.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
       if (button != null)
-         button.render(graphics, mouseX, mouseY, partialTick);
+         button.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override

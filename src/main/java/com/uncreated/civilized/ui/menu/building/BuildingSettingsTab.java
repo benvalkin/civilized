@@ -11,7 +11,7 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -62,7 +62,7 @@ public class BuildingSettingsTab extends ABuildingScreenTab {
 
    private void onPressDecommissionConfirm(Button button) {
       ClientBuildingStore.INSTANCE.replicateChange(context.building(), StoreOperation.DELETE);
-      Minecraft.getInstance().setScreen(null);
+      Minecraft.getInstance().gui.setScreen(null);
       decommissionRequested = false;
    }
 
@@ -71,13 +71,13 @@ public class BuildingSettingsTab extends ABuildingScreenTab {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 
       if (decommissionRequested) {
 
          MutableComponent titleDecommission =
                Component.translatable("menu.building.settings.option.delete_building").withStyle(ChatFormatting.RED);
-         graphics.drawWordWrap(
+         graphics.textWithWordWrap(
                font,
                titleDecommission,
                getX() + (width - font.width(titleDecommission)) / 2,
@@ -86,7 +86,7 @@ public class BuildingSettingsTab extends ABuildingScreenTab {
                Colors.MENU_TEXT_DARK,
                false);
 
-         graphics.drawWordWrap(
+         graphics.textWithWordWrap(
                font,
                Component.translatable("menu.building.settings.option.delete_building.confirm"),
                getX(),
@@ -94,14 +94,14 @@ public class BuildingSettingsTab extends ABuildingScreenTab {
                width,
                Colors.MENU_TEXT_DARK,
                false);
-         decommissionConfirm.render(graphics, mouseX, mouseY, partialTicks);
-         decommissionCancel.render(graphics, mouseX, mouseY, partialTicks);
+         decommissionConfirm.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+         decommissionCancel.extractRenderState(graphics, mouseX, mouseY, partialTicks);
          return;
       }
 
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
-      autoAssignOccupants.render(graphics, mouseX, mouseY, partialTicks);
-      decommission.render(graphics, mouseX, mouseY, partialTicks);
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+      autoAssignOccupants.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+      decommission.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

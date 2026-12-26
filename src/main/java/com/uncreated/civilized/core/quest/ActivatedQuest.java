@@ -11,7 +11,7 @@ import lombok.Setter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Getter
 public class ActivatedQuest implements CustomPacketPayload {
@@ -76,7 +76,7 @@ public class ActivatedQuest implements CustomPacketPayload {
    }
 
    public static final CustomPacketPayload.Type<ActivatedQuest> TYPE =
-         new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sync_player_quest"));
+         new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sync_player_quest"));
 
    public static final StreamCodec<FriendlyByteBuf, ActivatedQuest> STREAM_CODEC = StreamCodec.of((buffer, quest) -> {
       buffer.writeUtf(quest.getId());

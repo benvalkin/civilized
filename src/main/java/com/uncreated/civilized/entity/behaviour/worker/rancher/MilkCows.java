@@ -26,7 +26,7 @@ import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -177,14 +177,14 @@ public class MilkCows extends WorkTaskBehaviour {
 
       level.playSound(null, cow, SoundEvents.COW_MILK, villager.getSoundSource(), 1.0F, 1.0F);
       level.gameEvent(villager, GameEvent.FLUID_PICKUP, cow.position());
-      long today = level.getDayTime() / 24000;
+      long today = level.getOverworldClockTime() / 24000;
       cow.setData(DataAttachments.LAST_MILKED_DAY, today);
 
       hasMilkedCow = true;
    }
 
    private List<Cow> getMilkableCows(ServerLevel level) {
-      long today = level.getDayTime() / 24000;
+      long today = level.getOverworldClockTime() / 24000;
       return level.getEntitiesOfClass(
             Cow.class,
             getWorksite().getBuilding().getBounds().getInteriorAABB(),

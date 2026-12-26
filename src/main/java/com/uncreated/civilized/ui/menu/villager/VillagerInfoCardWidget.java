@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.villager;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -15,12 +16,11 @@ import com.uncreated.civilized.ui.components.widget.SkillWidget;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 public class VillagerInfoCardWidget extends AbstractWidget {
@@ -36,12 +36,12 @@ public class VillagerInfoCardWidget extends AbstractWidget {
    private static final int SKILLS_SHOWN = 4;
    private static final int SKILL_INDENT = 4;
 
-   private static final ResourceLocation HEART_CONTAINER = ResourceLocation.withDefaultNamespace("hud/heart/container");
-   private static final ResourceLocation HEART_FULL = ResourceLocation.withDefaultNamespace("hud/heart/full");
-   private static final ResourceLocation HEART_HALF = ResourceLocation.withDefaultNamespace("hud/heart/half");
-   private static final ResourceLocation FOOD_EMPTY = ResourceLocation.withDefaultNamespace("hud/food_empty");
-   private static final ResourceLocation FOOD_FULL = ResourceLocation.withDefaultNamespace("hud/food_full");
-   private static final ResourceLocation FOOD_HALF = ResourceLocation.withDefaultNamespace("hud/food_half");
+   private static final Identifier HEART_CONTAINER = Identifier.withDefaultNamespace("hud/heart/container");
+   private static final Identifier HEART_FULL = Identifier.withDefaultNamespace("hud/heart/full");
+   private static final Identifier HEART_HALF = Identifier.withDefaultNamespace("hud/heart/half");
+   private static final Identifier FOOD_EMPTY = Identifier.withDefaultNamespace("hud/food_empty");
+   private static final Identifier FOOD_FULL = Identifier.withDefaultNamespace("hud/food_full");
+   private static final Identifier FOOD_HALF = Identifier.withDefaultNamespace("hud/food_half");
 
    private final Font font;
    private final CivilizedVillager villager;
@@ -106,7 +106,7 @@ public class VillagerInfoCardWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       graphics.fill(getX(), getY(), getRight(), getBottom(), VillagerScreen.PANEL_COLOUR);
 
       VillagerInfo info = villager.getInfo();
@@ -114,16 +114,16 @@ public class VillagerInfoCardWidget extends AbstractWidget {
       int y = getY() + PADDING;
       int centreX = getX() + width / 2;
 
-      graphics.drawCenteredString(font, info.getFirstName(), centreX, y, Colors.TEXT_LIGHT);
+      graphics.centeredText(font, info.getFirstName(), centreX, y, Colors.TEXT_LIGHT);
       y += font.lineHeight;
-      graphics.drawCenteredString(
+      graphics.centeredText(
             font,
             info.getTitleTranslation().copy().withColor(Colors.BUILDING_LIGHT),
             centreX,
             y,
             Colors.TEXT_LIGHT_MUTED);
       y += font.lineHeight + SECTION_GAP;
-      graphics.drawCenteredString(
+      graphics.centeredText(
             font,
             VillagerInfo.getSocialClassTranslation(info.getSocialClass()).copy().withColor(Colors.TEXT_DARK_MUTED),
             centreX,
@@ -136,38 +136,38 @@ public class VillagerInfoCardWidget extends AbstractWidget {
       renderHunger(graphics, x, y);
       y += ICON_SIZE + MOOD_GAP + MoodBarWidget.heightFor(font) + SECTION_GAP;
 
-      moodBar.render(graphics, mouseX, mouseY, partialTick);
+      moodBar.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-      graphics.drawString(font, Component.translatable("menu.villager.skills"), x, y, Colors.TEXT_LIGHT);
-      skillRows.forEach(row -> row.render(graphics, mouseX, mouseY, partialTick));
+      graphics.text(font, Component.translatable("menu.villager.skills"), x, y, Colors.TEXT_LIGHT);
+      skillRows.forEach(row -> row.extractRenderState(graphics, mouseX, mouseY, partialTick));
 
    }
 
-   private void renderHealth(GuiGraphics graphics, int x, int y) {
+   private void renderHealth(GuiGraphicsExtractor graphics, int x, int y) {
       int hearts = Math.min(10, Mth.ceil(villager.getMaxHealth() / 2));
       int health = Mth.ceil(villager.getHealth());
       for (int i = 0; i < hearts; i++) {
          int iconX = x + i * ICON_SPACING;
-         graphics.blitSprite(RenderType::guiTextured, HEART_CONTAINER, iconX, y, ICON_SIZE, ICON_SIZE);
+         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER, iconX, y, ICON_SIZE, ICON_SIZE);
          if (health >= i * 2 + 2)
-            graphics.blitSprite(RenderType::guiTextured, HEART_FULL, iconX, y, ICON_SIZE, ICON_SIZE);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_FULL, iconX, y, ICON_SIZE, ICON_SIZE);
          else if (health == i * 2 + 1)
-            graphics.blitSprite(RenderType::guiTextured, HEART_HALF, iconX, y, ICON_SIZE, ICON_SIZE);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_HALF, iconX, y, ICON_SIZE, ICON_SIZE);
       }
    }
 
-   private void renderHunger(GuiGraphics graphics, int x, int y) {
+   private void renderHunger(GuiGraphicsExtractor graphics, int x, int y) {
       int hunger = villager.getHunger().hunger();
       int icons = VillagerHunger.MAX_HUNGER / 2;
       for (int i = 0; i < icons; i++) {
          // hunger icons are drawn from right to left (like the player's hunger bar) otherwise the half-hunger icon
          // looks like it's flipped.
          int iconX = x + (icons - 1 - i) * ICON_SPACING;
-         graphics.blitSprite(RenderType::guiTextured, FOOD_EMPTY, iconX, y, ICON_SIZE, ICON_SIZE);
+         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_EMPTY, iconX, y, ICON_SIZE, ICON_SIZE);
          if (hunger >= i * 2 + 2)
-            graphics.blitSprite(RenderType::guiTextured, FOOD_FULL, iconX, y, ICON_SIZE, ICON_SIZE);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_FULL, iconX, y, ICON_SIZE, ICON_SIZE);
          else if (hunger == i * 2 + 1)
-            graphics.blitSprite(RenderType::guiTextured, FOOD_HALF, iconX, y, ICON_SIZE, ICON_SIZE);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_HALF, iconX, y, ICON_SIZE, ICON_SIZE);
       }
    }
 

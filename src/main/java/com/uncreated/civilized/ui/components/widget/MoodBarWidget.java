@@ -11,7 +11,7 @@ import com.uncreated.civilized.entity.data.mood.VillagerMood;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -51,7 +51,7 @@ public class MoodBarWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       int currentMood = mood.currentMood();
       MoodLevel currentMoodLevel = mood.currentMoodLevel();
 
@@ -60,12 +60,12 @@ public class MoodBarWidget extends AbstractWidget {
       int barBottom = getY() + barHeight(font);
       graphics.fill(getX(), getY(), getRight(), barBottom, BAR_TRACK_COLOUR);
       graphics.fill(getX(), getY(), moodX(currentMood), barBottom, ARGB.opaque(color));
-      graphics.drawString(font, currentMoodLevel.translation(), getX() + TEXT_INSET, getY() + 2, Colors.TEXT_LIGHT);
+      graphics.text(font, currentMoodLevel.translation(), getX() + TEXT_INSET, getY() + 2, Colors.TEXT_LIGHT);
 
       renderSmallTargetArrow(graphics, moodX(mood.targetMood()), barBottom);
 
       if (isHovered())
-         graphics.renderComponentTooltip(font, buildTooltip(currentMood, currentMoodLevel), mouseX, mouseY);
+         graphics.setComponentTooltipForNextFrame(font, buildTooltip(currentMood, currentMoodLevel), mouseX, mouseY);
    }
 
    public static int colourFor(MoodLevel moodLevel) {
@@ -111,7 +111,7 @@ public class MoodBarWidget extends AbstractWidget {
       return getX() + Math.round(width * (clampedMood - VillagerMood.MIN_MOOD) / moodRange);
    }
 
-   private void renderSmallTargetArrow(GuiGraphics graphics, int targetX, int y) {
+   private void renderSmallTargetArrow(GuiGraphicsExtractor graphics, int targetX, int y) {
       // manually draw an upwards pointing arrow on pixel row at a time :/
       int tipX = Mth.clamp(targetX, getX() + ARROW_HEIGHT - 1, getRight() - ARROW_HEIGHT);
       for (int row = 0; row < ARROW_HEIGHT; row++)

@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.List;
 
 import com.uncreated.civilized.client.renderer.BuildingBoundsDragTool;
@@ -15,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Shows a new building's requirements before the player establishes it. */
 public class EstablishBuildingScreen extends ABoundsConfirmationScreen {
@@ -44,7 +44,7 @@ public class EstablishBuildingScreen extends ABoundsConfirmationScreen {
       ItemStack itemInHand = player.getMainHandItem();
       if (itemInHand.getItem() instanceof BuildingDeedItem buildingDeed
             && buildingDeed.getBuildingType() == buildingType)
-         PacketDistributor.sendToServer(new CreateNewBuilding(buildingType, placement));
+         ClientPacketDistributor.sendToServer(new CreateNewBuilding(buildingType, placement));
 
       BuildingBoundsDragTool.resetDragging();
       BuildingDetectionTool.reset();

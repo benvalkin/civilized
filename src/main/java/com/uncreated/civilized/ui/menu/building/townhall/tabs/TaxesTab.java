@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.townhall.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -23,11 +24,10 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class TaxesTab extends ABuildingScreenTab {
 
@@ -52,14 +52,14 @@ public class TaxesTab extends ABuildingScreenTab {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
       Component subHeading =
             Component.translatable(
                   canManage ? "menu.building.town_hall.taxes.heading"
                         : "menu.building.town_hall.taxes.heading.governors_only");
-      graphics.drawWordWrap(font, subHeading, getX(), getY() + 15, width, Colors.MENU_TEXT_DARK, false);
+      graphics.textWithWordWrap(font, subHeading, getX(), getY() + 15, width, Colors.MENU_TEXT_DARK, false);
 
       TaxPayerBreakdown hoveredBreakdown = null;
 
@@ -71,14 +71,14 @@ public class TaxesTab extends ABuildingScreenTab {
 
          Component classLabel =
                Component.translatable("menu.building.town_hall.taxes.class." + socialClass, breakdown.workers());
-         graphics.drawString(font, classLabel, getX(), textY, Colors.MENU_TEXT_DARK, false);
+         graphics.text(font, classLabel, getX(), textY, Colors.MENU_TEXT_DARK, false);
          if (isTextHovered(mouseX, mouseY, getX(), textY, classLabel))
             hoveredBreakdown = breakdown;
 
-         selectors.get(socialClass - 1).render(graphics, mouseX, mouseY, partialTicks);
+         selectors.get(socialClass - 1).extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
          Component perWorker = CurrencyItem.amountTranslation(getTaxPerWorker(socialClass)).withColor(Colors.COIN_DARK);
-         graphics.drawString(
+         graphics.text(
                font,
                Component.translatable("menu.building.town_hall.taxes.per_worker", perWorker),
                getX() + AMOUNT_X,
@@ -88,7 +88,7 @@ public class TaxesTab extends ABuildingScreenTab {
       }
 
       Component amount = CurrencyItem.amountTranslation(nextCollectionAmount).withColor(Colors.COIN_DARK);
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.town_hall.taxes.next_collection", amount, timeUntilCollection()),
             getX(),
@@ -98,7 +98,7 @@ public class TaxesTab extends ABuildingScreenTab {
 
       // drawn last so that it renders above the selectors
       if (hoveredBreakdown != null)
-         graphics.renderTooltip(font, taxPayerBreakDownTooltip(hoveredBreakdown), mouseX, mouseY);
+         graphics.setTooltipForNextFrame(font, taxPayerBreakDownTooltip(hoveredBreakdown), mouseX, mouseY);
    }
 
    private boolean isTextHovered(int mouseX, int mouseY, int textX, int textY, Component text) {
@@ -175,7 +175,7 @@ public class TaxesTab extends ABuildingScreenTab {
    }
 
    private void requestTaxRate(int socialClass, TaxRate taxRate) {
-      PacketDistributor
+      ClientPacketDistributor
             .sendToServer(new SetSettlementTaxRate(context.settlement().getSettlementId(), socialClass, taxRate));
    }
 
@@ -195,7 +195,7 @@ public class TaxesTab extends ABuildingScreenTab {
             TaxCollector
                   .getNextCollectionAmount(settlement, ClientBuildingStore.INSTANCE, ClientVillagerStore.INSTANCE);
 
-      long today = Minecraft.getInstance().level.getDayTime() / 24000;
+      long today = Minecraft.getInstance().level.getOverworldClockTime() / 24000;
       daysUntilCollection = state.getNextTaxCollectionDay() - today;
 
       Set<VillagerInfo> citizens = ClientVillagerStore.INSTANCE.getCitizens(context.settlement().getSettlementId());

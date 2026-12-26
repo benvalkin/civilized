@@ -102,14 +102,12 @@ public class ActiveWedding extends ActiveChurchEvent {
       if (owner == null)
          return;
 
-      owner.displayClientMessage(
-            Component
+      owner.sendSystemMessage(Component
                   .translatable(
                         "message.notification.villager.got_married",
                         husband.getFirstName(),
                         wife.getFirstName(),
                         husband.getLastName())
-                  .withColor(Colors.LOVE),
-            false);
+                  .withColor(Colors.LOVE));
    }
 }

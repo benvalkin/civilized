@@ -74,20 +74,20 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
    @Override
    public void readAdditionalSaveData(CompoundTag compound) {
       if (compound.contains(FIELD_VISIT_START_TIME))
-         visitStartTime = compound.getLong(FIELD_VISIT_START_TIME);
+         visitStartTime = compound.getLongOr(FIELD_VISIT_START_TIME, 0L);
       if (compound.contains(FIELD_DEPART_AT))
-         departAt = compound.getLong(FIELD_DEPART_AT);
-      willingToJoin = compound.getBoolean(FIELD_WILLING_TO_JOIN);
+         departAt = compound.getLongOr(FIELD_DEPART_AT, 0L);
+      willingToJoin = compound.getBooleanOr(FIELD_WILLING_TO_JOIN, false);
       if (compound.contains(FIELD_HOSPITALITY))
-         hospitality.copyFrom(VisitorHospitality.fromNbt(compound.getCompound(FIELD_HOSPITALITY)));
+         hospitality.copyFrom(VisitorHospitality.fromNbt(compound.getCompoundOrEmpty(FIELD_HOSPITALITY)));
       if (compound.contains(FIELD_NUMBER_OF_VISITS))
-         numberOfVisits = compound.getInt(FIELD_NUMBER_OF_VISITS);
+         numberOfVisits = compound.getIntOr(FIELD_NUMBER_OF_VISITS, 0);
    }
 
    @Override
    public void serverTick(ServerLevel level, long gameTime) {
       boolean isTooHungryToStay = canDepart() && villager.getHunger().hunger() < VillagerHunger.VERY_HUNGRY_THRESHOLD;
-      if (isTooHungryToStay || isTimeToDepart(level.getDayTime())) {
+      if (isTooHungryToStay || isTimeToDepart(level.getOverworldClockTime())) {
          // also withdrawn when they check into an inn, so that it can be sent again saying where to find them
          WillingToJoinNotification.withdrawNotification(villager.getInfo());
          willingToJoin = false;
@@ -114,7 +114,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       if (shouldReturn(info, level.getGameTime())) {
          info.setHomeBuildingId(null);
          info.endRelationship(); // how sad :(
-         ServerRecurringVisitorStore.INSTANCE.remember(info, hospitality, numberOfVisits, level.getDayTime() / 24000);
+         ServerRecurringVisitorStore.INSTANCE.remember(info, hospitality, numberOfVisits, level.getOverworldClockTime() / 24000);
       }
    }
 
@@ -220,7 +220,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
    private void gainHospitality(float baseAmount, VillagerInfo host) {
       int socialLevel = host.getSkills().getLevel(VillagerSkill.SOCIAL);
       float amount = baseAmount * SkillEffects.getGeneralSocialSkillMultiplier(socialLevel);
-      hospitality.award(amount, villager.level().getDayTime() / 24000);
+      hospitality.award(amount, villager.level().getOverworldClockTime() / 24000);
       hospitalityChanged();
    }
 

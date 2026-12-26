@@ -12,14 +12,14 @@ import com.uncreated.civilized.core.settlement.loadouts.ServerLoadoutsStore;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record RequestSettlementLoadouts(int requestId, UUID settlementId) implements CustomPacketPayload {
 
    public static final CustomPacketPayload.Type<RequestSettlementLoadouts> TYPE =
          new CustomPacketPayload.Type<>(
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "request_settlement_loadouts"));
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "request_settlement_loadouts"));
 
    public static final StreamCodec<FriendlyByteBuf, RequestSettlementLoadouts> STREAM_CODEC =
          StreamCodec.ofMember(RequestSettlementLoadouts::encode, RequestSettlementLoadouts::decode);

@@ -6,12 +6,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record TradeSlotUpdated(int slot, int newStock, int newAvailableVendorCurrency) implements CustomPacketPayload {
 
     public static final Type<TradeSlotUpdated> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "trade_slot_updated"));
+            new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "trade_slot_updated"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TradeSlotUpdated> STREAM_CODEC =
             StreamCodec.composite(

@@ -89,7 +89,7 @@ public record WorkShift(@Nullable String presetId, int workStart, int workEnd, i
    public static @NotNull WorkShift fromNbt(CompoundTag recordTag) {
 
       if (recordTag.contains(FIELD_PRESET_ID)) {
-         String presetId = recordTag.getString(FIELD_PRESET_ID);
+         String presetId = recordTag.getStringOr(FIELD_PRESET_ID, "");
          if (PRESETS.containsKey(presetId))
             return PRESETS.get(presetId);
 
@@ -100,10 +100,10 @@ public record WorkShift(@Nullable String presetId, int workStart, int workEnd, i
 
       return new WorkShift(
             null,
-            recordTag.getInt(FIELD_WORK_START),
-            recordTag.getInt(FIELD_WORK_END),
-            recordTag.getInt(FIELD_REST_START),
-            recordTag.getInt(FIELD_REST_END));
+            recordTag.getIntOr(FIELD_WORK_START, 0),
+            recordTag.getIntOr(FIELD_WORK_END, 0),
+            recordTag.getIntOr(FIELD_REST_START, 0),
+            recordTag.getIntOr(FIELD_REST_END, 0));
    }
 
    public @NotNull CompoundTag toNbt() {

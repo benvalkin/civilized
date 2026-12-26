@@ -9,12 +9,12 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class TaxesTabButton extends BuildingTabButton {
 
-   private static final ResourceLocation ICON =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/building_tab_taxes");
+   private static final Identifier ICON =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/building_tab_taxes");
 
    public TaxesTabButton(ITabHost tabHost, int buttonTabIndex, Function<ITabHost, ATab> createTab) {
       super(

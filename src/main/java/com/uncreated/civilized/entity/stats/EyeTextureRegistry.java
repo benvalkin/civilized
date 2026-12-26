@@ -9,20 +9,20 @@ import com.uncreated.civilized.core.villagerinfo.Gender;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 public class EyeTextureRegistry {
 
-   public static final ResourceLocation FALLBACK =
-         ResourceLocation
+   public static final Identifier FALLBACK =
+         Identifier
                .fromNamespaceAndPath(CIVILIZED_MOD_ID, "textures/entity/civilized_villager/eyes/default/male/1.png");
 
    private static final String ROOT_PREFIX = "textures/entity/civilized_villager/eyes";
    public static final String DEFAULT_CULTURE = "default";
 
-   private static final Object2ObjectArrayMap<String, Int2ObjectMap<ResourceLocation>> EYE_TEXTURES =
+   private static final Object2ObjectArrayMap<String, Int2ObjectMap<Identifier>> EYE_TEXTURES =
          Util.make(new Object2ObjectArrayMap<>(), map -> {
             add(map, DEFAULT_CULTURE, "male", "1");
             add(map, DEFAULT_CULTURE, "male", "2");
@@ -45,12 +45,12 @@ public class EyeTextureRegistry {
          });
 
    private static void add(
-         Object2ObjectArrayMap<String, Int2ObjectMap<ResourceLocation>> map,
+         Object2ObjectArrayMap<String, Int2ObjectMap<Identifier>> map,
          String cultureName,
          String gender,
          String textureFileName) {
       String key = getResourceKey(cultureName, gender);
-      Int2ObjectMap<ResourceLocation> selection = map.getOrDefault(key, new Int2ObjectArrayMap<>());
+      Int2ObjectMap<Identifier> selection = map.getOrDefault(key, new Int2ObjectArrayMap<>());
       selection.put(selection.size(), getResourceLocation(key, textureFileName));
       map.put(key, selection);
    }
@@ -59,21 +59,21 @@ public class EyeTextureRegistry {
       return String.format("%s/%s/%s", ROOT_PREFIX, cultureName, gender);
    }
 
-   private static ResourceLocation getResourceLocation(String resourceKey, String textureFileName) {
-      return ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, resourceKey + "/" + textureFileName + ".png");
+   private static Identifier getResourceLocation(String resourceKey, String textureFileName) {
+      return Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, resourceKey + "/" + textureFileName + ".png");
    }
 
-   public static Map.Entry<Integer, ResourceLocation> getRandomEyes(
+   public static Map.Entry<Integer, Identifier> getRandomEyes(
          RandomSource random,
          String cultureName,
          Gender gender) {
       String resourceKey = getResourceKey(cultureName, gender.name().toLowerCase());
-      Int2ObjectMap<ResourceLocation> selection = EYE_TEXTURES.get(resourceKey);
+      Int2ObjectMap<Identifier> selection = EYE_TEXTURES.get(resourceKey);
       if (selection == null)
          return Map.entry(0, FALLBACK);
 
       int index = random.nextInt(selection.size());
-      ResourceLocation result = selection.get(index);
+      Identifier result = selection.get(index);
       if (result == null)
          return Map.entry(index, FALLBACK);
 

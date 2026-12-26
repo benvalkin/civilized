@@ -6,7 +6,7 @@ import com.uncreated.civilized.core.villagerinfo.VillagerOccupation;
 
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class CivilizedVillagerRenderState extends HumanoidRenderState {
 
@@ -15,10 +15,10 @@ public class CivilizedVillagerRenderState extends HumanoidRenderState {
    public Component villagerName;
    public Component title;
    public Component currentActivity;
-   public ResourceLocation skin;
-   public ResourceLocation hair;
-   public ResourceLocation eyes;
-   public ResourceLocation clothing;
+   public Identifier skin;
+   public Identifier hair;
+   public Identifier eyes;
+   public Identifier clothing;
    public boolean sleepingOnFloor;
    public boolean useSlimArmsPlayerModel;
    public float health;

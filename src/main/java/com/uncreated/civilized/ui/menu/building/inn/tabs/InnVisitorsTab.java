@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.inn.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,10 +21,9 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorImpressionStatesListener {
 
@@ -72,10 +72,10 @@ public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorImpres
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
       if (visitors.isEmpty()) {
-         graphics.drawWordWrap(
+         graphics.textWithWordWrap(
                font,
                Component.translatable("menu.building.inn.visitors.count.heading.empty"),
                getX(),
@@ -86,7 +86,7 @@ public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorImpres
          return;
       }
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.inn.visitors.count.heading"),
             getX(),
@@ -97,7 +97,7 @@ public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorImpres
       for (int i = 0; i < visitors.size(); i++) {
 
          VillagerInfo visitor = visitors.get(i);
-         graphics.drawString(
+         graphics.text(
                font,
                Component.literal(visitor.getFullName()),
                getX() + 8,
@@ -107,7 +107,7 @@ public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorImpres
       }
 
       for (CompactImpressionWidget impression : impressions)
-         impression.render(graphics, mouseX, mouseY, partialTicks);
+         impression.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    private int rowY(int index) {
@@ -128,7 +128,7 @@ public class InnVisitorsTab extends ABuildingScreenTab implements IVisitorImpres
       visitors = createVisitorsList();
       // hospitality is only kept on the server, and the settlement's attractiveness may have changed too
       hospitalityRequestId = RequestVisitorImpressionStates.nextRequestId();
-      PacketDistributor
+      ClientPacketDistributor
             .sendToServer(new RequestVisitorImpressionStates(hospitalityRequestId, context.building().getBuildingId()));
    }
 }

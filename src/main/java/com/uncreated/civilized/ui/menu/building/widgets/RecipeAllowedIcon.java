@@ -2,30 +2,30 @@ package com.uncreated.civilized.ui.menu.building.widgets;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.uncreated.civilized.core.building.production.bills.RecipeAllowed;
 
 import lombok.Getter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RecipeAllowedIcon extends AbstractWidget {
 
    // note that blitSprite omits the full path
-   private static final ResourceLocation CHECKMARK =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/checkmark_long");
-   private static final ResourceLocation X = ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/x_long");
+   private static final Identifier CHECKMARK =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/checkmark_long");
+   private static final Identifier X = Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/x_long");
 
    private final int iconSize;
 
    @Getter
    private RecipeAllowed recipeAllowed;
 
-   ResourceLocation imageToDraw;
+   Identifier imageToDraw;
 
    public RecipeAllowedIcon(int x, int y, int iconSize) {
       super(x, y, iconSize, iconSize, Component.literal("Recipe Allowed"));
@@ -54,11 +54,11 @@ public class RecipeAllowedIcon extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
       if (imageToDraw == null)
          return;
 
-      guiGraphics.blitSprite(RenderType::guiTextured, imageToDraw, getX(), getY(), iconSize, iconSize);
+      guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, imageToDraw, getX(), getY(), iconSize, iconSize);
    }
 
    @Override

@@ -2,6 +2,7 @@ package com.uncreated.civilized.ui.components.widget;
 
 import static net.minecraft.client.gui.screens.Screen.getTooltipFromItem;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -9,13 +10,12 @@ import javax.annotation.Nullable;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +40,7 @@ public class ItemDisplayWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
       renderItem(graphics, mouseX, mouseY, partialTicks);
    }
 
@@ -49,7 +49,7 @@ public class ItemDisplayWidget extends AbstractWidget {
 
    }
 
-   protected void renderItem(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+   protected void renderItem(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 
       this.isHovering = isHovering(mouseX, mouseY);
 
@@ -60,7 +60,7 @@ public class ItemDisplayWidget extends AbstractWidget {
       renderHoveredItemTooltip(graphics, mouseX, mouseY);
    }
 
-   private void renderSlot(GuiGraphics guiGraphics, Slot slot) {
+   private void renderSlot(GuiGraphicsExtractor guiGraphics, Slot slot) {
       int x = slot.x;
       int y = slot.y;
       ItemStack itemstack = slot.getItem();
@@ -70,9 +70,9 @@ public class ItemDisplayWidget extends AbstractWidget {
       guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
       boolean missingItemTexture = false;
       if (itemstack.isEmpty() && slot.isActive()) {
-         ResourceLocation resourcelocation = slot.getNoItemIcon();
+         Identifier resourcelocation = slot.getNoItemIcon();
          if (resourcelocation != null) {
-            guiGraphics.blitSprite(RenderType::guiTextured, resourcelocation, x, y, 16, 16);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourcelocation, x, y, 16, 16);
             missingItemTexture = true;
          }
       }
@@ -86,7 +86,7 @@ public class ItemDisplayWidget extends AbstractWidget {
    }
 
    private void renderSlotContents(
-         GuiGraphics guiGraphics,
+         GuiGraphicsExtractor guiGraphics,
          ItemStack itemstack,
          Slot slot,
          @Nullable String countString) {
@@ -94,12 +94,12 @@ public class ItemDisplayWidget extends AbstractWidget {
       int y = slot.y;
       int seed = slot.x + slot.y * this.width;
       if (slot.isFake()) {
-         guiGraphics.renderFakeItem(itemstack, x, y, seed);
+         guiGraphics.fakeItem(itemstack, x, y, seed);
       } else {
-         guiGraphics.renderItem(itemstack, x, y, seed);
+         guiGraphics.item(itemstack, x, y, seed);
       }
 
-      guiGraphics.renderItemDecorations(this.font, itemstack, x, y, countString);
+      guiGraphics.itemDecorations(this.font, itemstack, x, y, countString);
    }
 
    private boolean isHovering(double mouseX, double mouseY) {
@@ -111,10 +111,10 @@ public class ItemDisplayWidget extends AbstractWidget {
             && mouseY < (double) (y + height + 1);
    }
 
-   private void renderHoveredItemTooltip(GuiGraphics guiGraphics, int x, int y) {
+   private void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
       if (this.isHovering && this.slot.hasItem()) {
          ItemStack itemstack = this.slot.getItem();
-         guiGraphics.renderTooltip(
+         guiGraphics.setTooltipForNextFrame(
                this.font,
                this.getTooltipFromContainerItem(itemstack),
                itemstack.getTooltipImage(),

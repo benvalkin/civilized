@@ -108,7 +108,7 @@ public abstract class BuildingStore extends SavedData {
       // This is done using the building-chunk DB store index, and should be much faster on average (max 9 chunk index
       // lookups)
 
-      ChunkPos centerChunk = new ChunkPos(blockPos);
+      ChunkPos centerChunk = ChunkPos.containing(blockPos);
       Set<ChunkPos> neighborChunks =
             ChunkPos.rangeClosed(centerChunk, ENCLOSING_SEARCH_CHUNK_RADIUS).collect(Collectors.toSet());
 
@@ -134,7 +134,7 @@ public abstract class BuildingStore extends SavedData {
       if (enclosing.isPresent())
          return enclosing;
 
-      Stream<ChunkPos> possibleChunks = ChunkPos.rangeClosed(new ChunkPos(signPos), ENCLOSING_SEARCH_CHUNK_RADIUS);
+      Stream<ChunkPos> possibleChunks = ChunkPos.rangeClosed(ChunkPos.containing(signPos), ENCLOSING_SEARCH_CHUNK_RADIUS);
 
       Set<Building> candidates =
             possibleChunks.flatMap(chunk -> buildings.getChunkIndex().getValues(chunk).stream())
@@ -155,7 +155,7 @@ public abstract class BuildingStore extends SavedData {
       // This is done using the building-chunk DB store index, and should be much faster on average (max 9 chunk index
       // lookups)
 
-      ChunkPos centerChunk = new ChunkPos(bounds.getCenter());
+      ChunkPos centerChunk = ChunkPos.containing(bounds.getCenter());
       Set<ChunkPos> neighborChunks =
             ChunkPos.rangeClosed(centerChunk, OVERLAP_SEARCH_CHUNK_RADIUS).collect(Collectors.toSet());
 

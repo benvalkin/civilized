@@ -2,20 +2,20 @@ package com.uncreated.civilized.ui;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.networking.packets.UpdateSettlementInfo;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class SettlementScreen extends Screen {
@@ -51,20 +51,20 @@ public class SettlementScreen extends Screen {
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       // Background is typically rendered first
-      this.renderBackground(graphics, mouseX, mouseY, partialTick);
+      this.extractBackground(graphics, mouseX, mouseY, partialTick);
 
       // Render things here before widgets (background textures)
 
       // Then the widgets if this is a direct child of the Screen
-      super.render(graphics, mouseX, mouseY, partialTick);
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
       // Render things after widgets (tooltips)
    }
 
-   private static final ResourceLocation BACKGROUND_LOCATION =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "textures/gui/container/my_container_screen.png");
+   private static final Identifier BACKGROUND_LOCATION =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "textures/gui/container/my_container_screen.png");
 
    // In some Screen subclass
 
@@ -81,7 +81,7 @@ public class SettlementScreen extends Screen {
       // Reset initial states here
 
       if (!settlement.getDisplayName().equals(editBoxName.getValue())) {
-         PacketDistributor.sendToServer(new UpdateSettlementInfo(settlement.getSettlementId(), editBoxName.getValue()));
+         ClientPacketDistributor.sendToServer(new UpdateSettlementInfo(settlement.getSettlementId(), editBoxName.getValue()));
       }
 
       // Call last in case it interferes with the override
@@ -89,12 +89,12 @@ public class SettlementScreen extends Screen {
    }
 
    private void onClickConfirm(Button button) {
-      Minecraft.getInstance().setScreen(null);
+      Minecraft.getInstance().gui.setScreen(null);
    }
 
    public static void clientReceiveSettlementMenuRsp(final Settlement settlement, final IPayloadContext context) {
       LogUtils.getLogger().info("Received Settlement response: {}", settlement.getSettlementId());
 
-      Minecraft.getInstance().setScreen(new SettlementScreen(Component.literal(settlement.getDisplayName()), settlement));
+      Minecraft.getInstance().gui.setScreen(new SettlementScreen(Component.literal(settlement.getDisplayName()), settlement));
    }
 }

@@ -27,7 +27,7 @@ public abstract class ServerInactiveVillagerStore<V extends InactiveVillagerReco
    }
 
    protected void loadIntl(CompoundTag tag, HolderLookup.Provider registryAccess) {
-      ListTag list = tag.getList(getStorageFileName(), Tag.TAG_COMPOUND);
+      ListTag list = tag.getListOrEmpty(getStorageFileName());
       for (Tag i : list) {
          if (!(i instanceof CompoundTag recordTag)) {
             continue;

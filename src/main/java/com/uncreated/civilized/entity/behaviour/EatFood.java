@@ -261,7 +261,7 @@ public class EatFood extends StatefulBehaviour {
 
       if (foodProperties != null) {
          villager.getHunger().eat(foodProperties);
-         rememberMeal(villager.getMood(), foodProperties, level.getDayTime());
+         rememberMeal(villager.getMood(), foodProperties, level.getOverworldClockTime());
 
          boolean isVisitor = VisitorBehaviour.tryGet(villager).isPresent();
          if (isVisitor)

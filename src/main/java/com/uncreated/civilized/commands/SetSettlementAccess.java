@@ -47,7 +47,7 @@ public class SetSettlementAccess {
       playerArgument.then(Commands.literal(NO_ACCESS).executes(context -> setAccessLevel(context, null)));
 
       LiteralArgumentBuilder<CommandSourceStack> command =
-            Commands.literal("settlementaccess").requires(source -> source.hasPermission(2)).then(playerArgument);
+            Commands.literal("settlementaccess").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(playerArgument);
       dispatcher.register(command);
    }
 
@@ -56,7 +56,7 @@ public class SetSettlementAccess {
       ServerPlayer player = EntityArgument.getPlayer(context, ARGUMENT_PLAYER);
 
       Optional<Settlement> settlement =
-            ServerSettlementsStore.INSTANCE.findEnclosing(player.blockPosition(), player.serverLevel());
+            ServerSettlementsStore.INSTANCE.findEnclosing(player.blockPosition(), player.level());
       if (settlement.isEmpty())
          throw ERROR_NOT_INSIDE_SETTLEMENT.create(player);
 

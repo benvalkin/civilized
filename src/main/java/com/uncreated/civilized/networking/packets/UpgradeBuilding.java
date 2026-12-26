@@ -23,7 +23,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record UpgradeBuilding(UUID buildingId) implements CustomPacketPayload {
 
    public static final CustomPacketPayload.Type<UpgradeBuilding> TYPE =
-         new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "upgrade_building"));
+         new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "upgrade_building"));
 
    public static final StreamCodec<FriendlyByteBuf, UpgradeBuilding> STREAM_CODEC =
          StreamCodec.ofMember(UpgradeBuilding::encode, UpgradeBuilding::decode);
@@ -68,7 +68,7 @@ public record UpgradeBuilding(UUID buildingId) implements CustomPacketPayload {
          return;
       }
 
-      ServerLevel level = player.server.getLevel(building.getDimension());
+      ServerLevel level = player.level().getServer().getLevel(building.getDimension());
       if (level == null)
          return;
 
@@ -90,7 +90,7 @@ public record UpgradeBuilding(UUID buildingId) implements CustomPacketPayload {
       // recheck new requirements
       if (!ServerRequirementChecks.allSatisfied(nextLevelRequirements.get())) {
          if (redetection instanceof BuildingRedetection.Failed(com.uncreated.civilized.core.building.placement.PlacementResult.Failure failure))
-            player.displayClientMessage(failure.reason(), true);
+            player.sendOverlayMessage(failure.reason());
          else
             fail(
                   player,
@@ -114,16 +114,12 @@ public record UpgradeBuilding(UUID buildingId) implements CustomPacketPayload {
             && menu.getBuilding().getBuildingId().equals(building.getBuildingId()))
          player.closeContainer();
 
-      player.displayClientMessage(
-            Component
+      player.sendSystemMessage(Component
                   .translatable("message.building.upgrade.success", building.getBuildingType().translation(), newLevel)
-                  .withColor(Colors.VALIDATION_SUCCESS),
-            false);
+                  .withColor(Colors.VALIDATION_SUCCESS));
    }
 
    private static void fail(ServerPlayer player, String translationKey, Object... args) {
-      player.displayClientMessage(
-            Component.translatable(translationKey, args).withColor(Colors.VALIDATION_ERROR),
-            true);
+      player.sendOverlayMessage(Component.translatable(translationKey, args).withColor(Colors.VALIDATION_ERROR));
    }
 }

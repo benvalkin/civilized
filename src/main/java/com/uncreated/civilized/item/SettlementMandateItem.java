@@ -21,7 +21,7 @@ public class SettlementMandateItem extends Item {
 
    public InteractionResult useOn(UseOnContext context) {
 
-      if (context.getLevel().isClientSide || !(context.getPlayer() instanceof ServerPlayer serverPlayer))
+      if (context.getLevel().isClientSide() || !(context.getPlayer() instanceof ServerPlayer serverPlayer))
          return InteractionResult.PASS;
 
       BlockPos clicked = context.getClickedPos();

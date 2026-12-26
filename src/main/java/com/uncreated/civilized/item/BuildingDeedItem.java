@@ -29,7 +29,7 @@ public class BuildingDeedItem extends Item {
 
    @Override
    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-      if (!level.isClientSide)
+      if (!level.isClientSide())
          return InteractionResult.PASS;
 
       return BuildingDeedClientHandler.use(buildingType, level, player);

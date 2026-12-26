@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.worksite.cropfarm.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,11 +13,10 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class CropsTab extends ABuildingScreenTab {
 
@@ -43,7 +43,7 @@ public class CropsTab extends ABuildingScreenTab {
                      y + SLOTS_Y,
                      () -> cropFarmState().getCropSlot(cropSlot),
                      stack -> cropFarmState().isValidEyeDropperSlotItem(cropSlot, stack),
-                     stack -> PacketDistributor.sendToServer(
+                     stack -> ClientPacketDistributor.sendToServer(
                            new SetEyeDropperSlotItem(context.building().getBuildingId(), cropSlot, stack))));
       }
    }
@@ -58,10 +58,10 @@ public class CropsTab extends ABuildingScreenTab {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      graphics.drawWordWrap(
+      graphics.textWithWordWrap(
             font,
             Component.translatable("menu.building.worksite.crop_farm.allowed_crops.description"),
             getX(),
@@ -70,7 +70,7 @@ public class CropsTab extends ABuildingScreenTab {
             Colors.MENU_TEXT_DARK,
             false);
 
-      cropSlots.forEach(slot -> slot.render(graphics, mouseX, mouseY, partialTicks));
+      cropSlots.forEach(slot -> slot.extractRenderState(graphics, mouseX, mouseY, partialTicks));
    }
 
    @Override

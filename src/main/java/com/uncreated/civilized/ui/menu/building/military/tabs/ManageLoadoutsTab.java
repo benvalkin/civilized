@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.military.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -18,11 +19,10 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class ManageLoadoutsTab extends ABuildingScreenTab implements ILoadoutListener {
 
@@ -59,15 +59,15 @@ public class ManageLoadoutsTab extends ABuildingScreenTab implements ILoadoutLis
                   .size(BUTTON_WIDTH, BUTTON_HEIGHT)
                   .build();
 
-      PacketDistributor.sendToServer(
+      ClientPacketDistributor.sendToServer(
             new RequestSettlementLoadouts(
                   RequestSettlementLoadouts.nextRequestId(),
                   context.settlement().getSettlementId()));
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
       Component status = null;
       if (results == null)
@@ -76,12 +76,12 @@ public class ManageLoadoutsTab extends ABuildingScreenTab implements ILoadoutLis
          status = Component.translatable("menu.building.military.loadouts.empty");
 
       if (status != null)
-         graphics.drawWordWrap(font, status, getX(), getY() + LIST_TOP, width, Colors.MENU_TEXT_DARK, false);
+         graphics.textWithWordWrap(font, status, getX(), getY() + LIST_TOP, width, Colors.MENU_TEXT_DARK, false);
       else if (loadoutList != null)
-         loadoutList.render(graphics, mouseX, mouseY, partialTicks);
+         loadoutList.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      backButton.render(graphics, mouseX, mouseY, partialTicks);
-      newLoadoutButton.render(graphics, mouseX, mouseY, partialTicks);
+      backButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+      newLoadoutButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

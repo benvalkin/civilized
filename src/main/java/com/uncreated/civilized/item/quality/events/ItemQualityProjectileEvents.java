@@ -4,7 +4,7 @@ import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.item.quality.ItemQuality;
 import com.uncreated.civilized.item.quality.QualityEffects;
 
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;

@@ -91,24 +91,24 @@ public class VillagerEquipment {
       currentlyEquipped.clear();
 
       // whatever was shown in the hand is still where it really is, so the saved copy in the hand has to go
-      if (tag.getBoolean(FIELD_SHOWING_IN_MAIN_HAND))
+      if (tag.getBooleanOr(FIELD_SHOWING_IN_MAIN_HAND, false))
          villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
-      CompoundTag carriedTag = tag.getCompound(FIELD_CARRIED);
+      CompoundTag carriedTag = tag.getCompoundOrEmpty(FIELD_CARRIED);
 
       for (CarriedEquipmentSlot slot : CarriedEquipmentSlot.values()) {
          if (!carriedTag.contains(slot.name()))
             continue;
 
-         CompoundTag compound = carriedTag.getCompound(slot.name());
+         CompoundTag compound = carriedTag.getCompoundOrEmpty(slot.name());
          Optional<ItemStack> itemStack = ItemStack.parse(registryAccess, compound);
          itemStack.ifPresent(i -> carriedSlots[slot.ordinal()] = i);
       }
 
-      CompoundTag equippedFromTag = tag.getCompound(FIELD_EQUIPPED_FROM);
-      for (String equipmentSlotName : equippedFromTag.getAllKeys()) {
+      CompoundTag equippedFromTag = tag.getCompoundOrEmpty(FIELD_EQUIPPED_FROM);
+      for (String equipmentSlotName : equippedFromTag.keySet()) {
          Optional<EquipmentSlot> equipmentSlot = parseEquipmentSlot(equipmentSlotName);
-         Optional<CarriedEquipmentSlot> origin = parseCarriedSlot(equippedFromTag.getString(equipmentSlotName));
+         Optional<CarriedEquipmentSlot> origin = parseCarriedSlot(equippedFromTag.getStringOr(equipmentSlotName, ""));
 
          // sanity check that the origin still actually works with its supposed equipment slot
          if (equipmentSlot.isEmpty() || origin.isEmpty())

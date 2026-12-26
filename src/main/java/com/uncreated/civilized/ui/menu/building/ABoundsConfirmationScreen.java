@@ -2,6 +2,7 @@ package com.uncreated.civilized.ui.menu.building;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
 
 import com.uncreated.civilized.core.building.requirement.IBuildingRequirementResult;
@@ -10,21 +11,20 @@ import com.uncreated.civilized.ui.menu.building.widgets.BuildingRequirementsView
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Shows the requirements for bounds a player dragged out, which the server has already checked, and lets them confirm
  * the bounds once every requirement is met. Used when establishing a building.
  */
 public abstract class ABoundsConfirmationScreen extends Screen {
-   private static final ResourceLocation BACKGROUND_TEXTURE =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "textures/gui/building_deed.png");
+   private static final Identifier BACKGROUND_TEXTURE =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "textures/gui/building_deed.png");
 
    private static final int IMAGE_WIDTH = 256;
    private static final int IMAGE_HEIGHT = 256;
@@ -102,7 +102,7 @@ public abstract class ABoundsConfirmationScreen extends Screen {
 
    private void confirm() {
       // closed without onClose(), so that the "closed without confirming" message isn't shown
-      Minecraft.getInstance().setScreen(null);
+      Minecraft.getInstance().gui.setScreen(null);
       onConfirm();
    }
 
@@ -112,13 +112,13 @@ public abstract class ABoundsConfirmationScreen extends Screen {
 
       LocalPlayer player = Minecraft.getInstance().player;
       if (player != null)
-         player.displayClientMessage(closedWithoutConfirmingMessage(), true);
+         player.sendOverlayMessage(closedWithoutConfirmingMessage());
    }
 
    @Override
-   public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       graphics.blit(
-            RenderType::guiTextured,
+            RenderPipelines.GUI_TEXTURED,
             BACKGROUND_TEXTURE,
             (width - IMAGE_WIDTH) / 2,
             (height - IMAGE_HEIGHT) / 2,

@@ -17,7 +17,7 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 
@@ -87,13 +87,13 @@ public abstract class ManageOccupantsTab extends ABuildingScreenTab {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      graphics.drawString(font, getSubHeading(occupants), getX(), getY() + SUB_HEADING_Y, Colors.MENU_TEXT_DARK, false);
+      graphics.text(font, getSubHeading(occupants), getX(), getY() + SUB_HEADING_Y, Colors.MENU_TEXT_DARK, false);
 
       if (occupants.isEmpty())
-         graphics.drawWordWrap(
+         graphics.textWithWordWrap(
                font,
                getEmptyOccupantsMessage(),
                getX(),
@@ -102,7 +102,7 @@ public abstract class ManageOccupantsTab extends ABuildingScreenTab {
                Colors.BUILDING_DARK,
                false);
       else
-         occupantList.render(graphics, mouseX, mouseY, partialTicks);
+         occupantList.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

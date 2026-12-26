@@ -13,14 +13,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record BuyItem(int slot, int quantity) implements CustomPacketPayload {
 
    public static final Type<BuyItem> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "buy_item"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "buy_item"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, BuyItem> STREAM_CODEC =
          StreamCodec.composite(

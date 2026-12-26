@@ -39,18 +39,18 @@ public record PlayerPermission(UUID playerId, String scoreboardName, AccessLevel
 
    public CompoundTag toNbt() {
       CompoundTag tag = new CompoundTag();
-      tag.putUUID(FIELD_PLAYER_ID, playerId);
+      tag.store(FIELD_PLAYER_ID, UUIDUtil.CODEC, playerId);
       tag.putString(FIELD_SCOREBOARD_NAME, scoreboardName);
       tag.putString(FIELD_ACCESS_LEVEL, accessLevel.name());
       return tag;
    }
 
    public static Optional<PlayerPermission> fromNbt(CompoundTag tag) {
-      String accessLevelName = tag.getString(FIELD_ACCESS_LEVEL);
+      String accessLevelName = tag.getStringOr(FIELD_ACCESS_LEVEL, "");
       try {
          AccessLevel accessLevel = AccessLevel.valueOf(accessLevelName);
          return Optional.of(
-               new PlayerPermission(tag.getUUID(FIELD_PLAYER_ID), tag.getString(FIELD_SCOREBOARD_NAME), accessLevel));
+               new PlayerPermission(tag.read(FIELD_PLAYER_ID, UUIDUtil.CODEC).orElseThrow(), tag.getStringOr(FIELD_SCOREBOARD_NAME, ""), accessLevel));
       } catch (IllegalArgumentException ex) {
          LOGGER.warn("Ignoring unknown settlement access level '{}'", accessLevelName);
          return Optional.empty();

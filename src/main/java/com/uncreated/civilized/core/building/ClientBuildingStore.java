@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.building;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,7 +11,6 @@ import com.uncreated.civilized.core.building.events.model.BuildingUpdatedEvent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class ClientBuildingStore extends BuildingStore {
@@ -29,7 +29,7 @@ public class ClientBuildingStore extends BuildingStore {
 
    public void syncToServer() {
       for (Building building : buildings.all()) {
-         PacketDistributor.sendToServer(building.toPacket());
+         ClientPacketDistributor.sendToServer(building.toPacket());
       }
    }
 
@@ -38,7 +38,7 @@ public class ClientBuildingStore extends BuildingStore {
          throw new IllegalArgumentException("Sync store operation " + operation + " not supported on client");
 
       assert buildings.exists(building.getBuildingId());
-      PacketDistributor.sendToServer(building.toPacket(operation));
+      ClientPacketDistributor.sendToServer(building.toPacket(operation));
       NeoForge.EVENT_BUS.post(new BuildingUpdatedEvent(building, true));
       if (operation == StoreOperation.DELETE)
          NeoForge.EVENT_BUS.post(new BuildingDeletedEvent(building, true));

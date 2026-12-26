@@ -139,12 +139,12 @@ public class VisitorHospitality {
 
    public static VisitorHospitality fromNbt(CompoundTag tag) {
       VisitorHospitality hospitality = new VisitorHospitality();
-      hospitality.points = tag.getFloat(FIELD_POINTS);
-      hospitality.gainedToday = tag.getFloat(FIELD_GAINED_TODAY);
-      hospitality.gainedDuringVisit = tag.getFloat(FIELD_GAINED_DURING_VISIT);
-      hospitality.day = tag.getLong(FIELD_DAY);
-      hospitality.welcomed = tag.getBoolean(FIELD_WELCOMED);
-      hospitality.receivedGift = tag.getBoolean(FIELD_RECEIVED_GIFT);
+      hospitality.points = tag.getFloatOr(FIELD_POINTS, 0F);
+      hospitality.gainedToday = tag.getFloatOr(FIELD_GAINED_TODAY, 0F);
+      hospitality.gainedDuringVisit = tag.getFloatOr(FIELD_GAINED_DURING_VISIT, 0F);
+      hospitality.day = tag.getLongOr(FIELD_DAY, 0L);
+      hospitality.welcomed = tag.getBooleanOr(FIELD_WELCOMED, false);
+      hospitality.receivedGift = tag.getBooleanOr(FIELD_RECEIVED_GIFT, false);
       return hospitality;
    }
 }

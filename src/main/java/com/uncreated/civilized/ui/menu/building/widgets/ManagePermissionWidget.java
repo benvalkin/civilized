@@ -10,7 +10,7 @@ import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -106,15 +106,15 @@ public class ManagePermissionWidget extends AbstractContainerWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-      guiGraphics.drawString(
+   protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+      guiGraphics.text(
             font,
             playerName,
             getX() + 8,
             getY() + (height - font.lineHeight) / 2,
             Colors.MENU_TEXT_DARK,
             false);
-      button.render(guiGraphics, mouseX, mouseY, partialTick);
+      button.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
    }
 
    @Override

@@ -99,7 +99,7 @@ public class EntertainGuests extends Socialize {
                   Component.translatable("villager.mood.modifier.entertained_by_tavern_keeper.description"));
       chatted.getMood()
             .addMemory(
-                  MoodModifiers.Memory.ENTERTAINED_BY_TAVERN_KEEPER.create(params, chatted.level().getDayTime()));
+                  MoodModifiers.Memory.ENTERTAINED_BY_TAVERN_KEEPER.create(params, chatted.level().getOverworldClockTime()));
    }
 
    @Override

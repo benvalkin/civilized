@@ -96,11 +96,11 @@ public class VillagerHunger {
       if (!tag.contains(FIELD_HUNGER))
          return;
 
-      villager.getEntityData().set(CivilizedVillager.HUNGER, tag.getInt(FIELD_HUNGER));
-      villager.getEntityData().set(CivilizedVillager.SATURATION, tag.getInt(FIELD_SATURATION));
-      exhaustion = tag.getFloat(FIELD_EXHAUSTION);
-      villager.getEntityData().set(CivilizedVillager.HUNGRY_START_TIME, tag.getLong(FIELD_HUNGRY_START_TIME));
-      ticksSpentStarving = tag.getInt(FIELD_TICKS_SPENT_STARVING);
+      villager.getEntityData().set(CivilizedVillager.HUNGER, tag.getIntOr(FIELD_HUNGER, 0));
+      villager.getEntityData().set(CivilizedVillager.SATURATION, tag.getIntOr(FIELD_SATURATION, 0));
+      exhaustion = tag.getFloatOr(FIELD_EXHAUSTION, 0F);
+      villager.getEntityData().set(CivilizedVillager.HUNGRY_START_TIME, tag.getLongOr(FIELD_HUNGRY_START_TIME, 0L));
+      ticksSpentStarving = tag.getIntOr(FIELD_TICKS_SPENT_STARVING, 0);
    }
 
    public void eat(FoodProperties food) {

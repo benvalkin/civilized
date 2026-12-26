@@ -36,7 +36,7 @@ public class ChurchState extends BuildingState {
                .ifSuccess(event -> activeEvent = event);
       }
       if (compoundTag.contains(FIELD_LAST_SERMON_DAY))
-         lastSermonDay = compoundTag.getLong(FIELD_LAST_SERMON_DAY);
+         lastSermonDay = compoundTag.getLongOr(FIELD_LAST_SERMON_DAY, 0L);
       else
          lastSermonDay = NEVER;
    }

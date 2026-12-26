@@ -52,7 +52,7 @@ public class GroveState extends BuildingState implements IEyeDropperSlotState {
    private void read(CompoundTag compoundTag) {
       String tagKey = FIELD_SAPLING;
       if (compoundTag.contains(tagKey))
-         sapling = ItemStack.parseOptional(building.getRegistryAccess(), compoundTag.getCompound(tagKey));
+         sapling = ItemStack.parseOptional(building.getRegistryAccess(), compoundTag.getCompoundOrEmpty(tagKey));
       else
          sapling = DEFAULT_SAPLING;
    }

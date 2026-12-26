@@ -11,7 +11,7 @@ import com.uncreated.civilized.ui.components.buttons.ModernButton;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -148,7 +148,7 @@ public class DialogueBoxWidget extends AbstractContainerWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       graphics.fill(getX(), getY(), getRight(), getBottom(), VillagerScreen.PANEL_COLOUR);
 
       Component speech =
@@ -157,11 +157,11 @@ public class DialogueBoxWidget extends AbstractContainerWidget {
                         + (staggerDone ? "\"" : ""));
       int y = getY() + PADDING;
       for (FormattedCharSequence line : font.split(speech, width - PADDING * 2)) {
-         graphics.drawString(font, line, getX() + PADDING, y, Colors.TEXT_LIGHT, true);
+         graphics.text(font, line, getX() + PADDING, y, Colors.TEXT_LIGHT, true);
          y += font.lineHeight;
       }
 
-      responseButtons.forEach(button -> button.render(graphics, mouseX, mouseY, partialTick));
+      responseButtons.forEach(button -> button.extractRenderState(graphics, mouseX, mouseY, partialTick));
    }
 
    @Override

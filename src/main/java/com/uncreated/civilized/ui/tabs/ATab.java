@@ -3,7 +3,7 @@ package com.uncreated.civilized.ui.tabs;
 import com.uncreated.civilized.ui.components.IRefreshableUI;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -29,7 +29,7 @@ public abstract class ATab extends AbstractContainerWidget implements IRefreshab
       return false;
    }
 
-   public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 
    }
 

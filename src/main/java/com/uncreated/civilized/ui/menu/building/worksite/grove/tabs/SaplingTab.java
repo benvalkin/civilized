@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.worksite.grove.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.List;
 
 import com.uncreated.civilized.core.building.state.GroveState;
@@ -11,11 +12,10 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class SaplingTab extends ABuildingScreenTab {
 
@@ -34,7 +34,7 @@ public class SaplingTab extends ABuildingScreenTab {
                   getY() + SLOTS_Y,
                   () -> groveState().getSapling(),
                   stack -> groveState().isValidEyeDropperSlotItem(0, stack),
-                  stack -> PacketDistributor
+                  stack -> ClientPacketDistributor
                         .sendToServer(new SetEyeDropperSlotItem(context.building().getBuildingId(), 0, stack)));
    }
 
@@ -48,10 +48,10 @@ public class SaplingTab extends ABuildingScreenTab {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      graphics.drawWordWrap(
+      graphics.textWithWordWrap(
             font,
             Component.translatable("menu.building.worksite.grove.allowed_saplings.description"),
             getX(),
@@ -60,7 +60,7 @@ public class SaplingTab extends ABuildingScreenTab {
             Colors.MENU_TEXT_DARK,
             false);
 
-      saplingSlot.render(graphics, mouseX, mouseY, partialTicks);
+      saplingSlot.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

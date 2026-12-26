@@ -12,7 +12,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -63,7 +63,7 @@ ProductionBill {
    public Optional<RecipeHolder<?>> resolveRecipe(RecipeManager recipeManager) {
 
       ResourceKey<Recipe<?>> recipeKey =
-            ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(minecraftRecipeName));
+            ResourceKey.create(Registries.RECIPE, Identifier.parse(minecraftRecipeName));
 
       return recipeManager.byKey(recipeKey);
    }

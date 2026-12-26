@@ -3,7 +3,7 @@ package com.uncreated.civilized.ui.menu.building.military;
 import com.uncreated.civilized.entity.equipment.CarriedEquipmentSlot;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * How a loadout's slots are laid out and shown, so that the screens showing a soldier's equipment and editing a
@@ -30,7 +30,7 @@ public final class LoadoutSlotLayout {
       };
    }
 
-   public static ResourceLocation watermarkIconFor(CarriedEquipmentSlot slot) {
+   public static Identifier watermarkIconFor(CarriedEquipmentSlot slot) {
       String sprite = switch (slot) {
       case PRIMARY_WEAPON -> "sword";
       case SECONDARY_WEAPON -> "axe";
@@ -41,7 +41,7 @@ public final class LoadoutSlotLayout {
       case FEET -> "boots";
       case TOOL -> "pickaxe";
       };
-      return ResourceLocation.withDefaultNamespace("container/slot/" + sprite);
+      return Identifier.withDefaultNamespace("container/slot/" + sprite);
    }
 
    public static Component nameOf(CarriedEquipmentSlot slot) {

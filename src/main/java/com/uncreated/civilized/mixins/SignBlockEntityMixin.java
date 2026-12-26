@@ -2,6 +2,7 @@ package com.uncreated.civilized.mixins;
 
 import static com.uncreated.civilized.neoforge.registration.attachments.DataAttachments.LinkedBuilding.FIELD_BUILDING_IS_BUILDING;
 
+import net.minecraft.core.UUIDUtil;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -43,7 +44,7 @@ public abstract class SignBlockEntityMixin extends BlockEntity {
 
    @Inject(method = "getUpdateTag", at = @At("TAIL"))
    protected void linkBuildingBeforeSendingClientPacket(CallbackInfoReturnable<CompoundTag> cir) {
-      if (level == null || level.isClientSide)
+      if (level == null || level.isClientSide())
          return;
 
       // on server create update packet
@@ -53,18 +54,18 @@ public abstract class SignBlockEntityMixin extends BlockEntity {
 
       // add extra packet fields to send to client
       CompoundTag tag = cir.getReturnValue();
-      tag.putUUID(FIELD_BUILDING_IS_BUILDING, building.get().getBuildingId());
+      tag.store(FIELD_BUILDING_IS_BUILDING, UUIDUtil.CODEC, building.get().getBuildingId());
    }
 
    @Inject(method = "loadAdditional", at = @At("TAIL"))
    protected void onClientReadUpdateTag(CompoundTag tag, HolderLookup.Provider provider, CallbackInfo ci) {
 
-      if (level == null || !level.isClientSide)
+      if (level == null || !level.isClientSide())
          return;
 
       // on client reading update packet from server
-      if (tag.hasUUID(FIELD_BUILDING_IS_BUILDING)) {
-         UUID buildingId = tag.getUUID(FIELD_BUILDING_IS_BUILDING);
+      if (tag.contains(FIELD_BUILDING_IS_BUILDING)) {
+         UUID buildingId = tag.read(FIELD_BUILDING_IS_BUILDING, UUIDUtil.CODEC).orElseThrow();
          setData(DataAttachments.LINKED_BUILDING, new DataAttachments.LinkedBuilding());
          civilizations$setClientText(buildingId);
       } else if (getData(DataAttachments.LINKED_BUILDING).getBuildingId() != null) {

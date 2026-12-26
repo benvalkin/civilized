@@ -6,7 +6,7 @@ import java.util.List;
 
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.RandomSource;
 
 public abstract class NewVillagerSkillFactory {

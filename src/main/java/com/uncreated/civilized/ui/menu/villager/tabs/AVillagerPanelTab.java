@@ -5,7 +5,7 @@ import com.uncreated.civilized.ui.tabs.ATab;
 import com.uncreated.civilized.ui.tabs.TabCoords;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public abstract class AVillagerPanelTab extends ATab {
 
@@ -16,7 +16,7 @@ public abstract class AVillagerPanelTab extends ATab {
    }
 
    @Override
-   public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       graphics.fill(getX(), getY(), getRight(), getBottom(), VillagerScreen.PANEL_COLOUR);
    }
 }

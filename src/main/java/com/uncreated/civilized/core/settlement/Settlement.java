@@ -26,7 +26,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 @Getter
@@ -119,7 +119,7 @@ public class Settlement {
    public record Packet(Settlement settlement, StoreOperation storeOperation) implements CustomPacketPayload {
 
       public static final CustomPacketPayload.Type<Settlement.Packet> SYNC_TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sync_settlement"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sync_settlement"));
 
       public static StreamCodec<FriendlyByteBuf, Settlement.Packet> STREAM_CODEC =
             StreamCodec.ofMember(Settlement.Packet::encode, Settlement.Packet::decode);

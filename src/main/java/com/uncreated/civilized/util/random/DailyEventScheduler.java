@@ -40,7 +40,7 @@ public class DailyEventScheduler {
 
    public void tick(ServerLevel level, long gameTime, Runnable onEventTriggered) {
 
-      long todayTime = level.getDayTime() % 24000;
+      long todayTime = level.getOverworldClockTime() % 24000;
       if (todayTime >= eventWindowStartTime && todayTime < eventWindowCutoffTime) {
          if (needNewEvents) {
             eventQueue.clear();

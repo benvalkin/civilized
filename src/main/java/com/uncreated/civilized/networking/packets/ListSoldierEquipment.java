@@ -11,13 +11,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 public record ListSoldierEquipment(int requestId, Optional<List<ItemStack>> items) implements CustomPacketPayload {
 
    public static final Type<ListSoldierEquipment> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "list_soldier_equipment"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "list_soldier_equipment"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, ListSoldierEquipment> STREAM_CODEC =
          StreamCodec.composite(

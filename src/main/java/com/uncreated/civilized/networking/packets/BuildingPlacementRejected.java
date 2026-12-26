@@ -13,7 +13,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Tells the client a building can't be placed where the player wanted it + a reason why. The client shows the reason
@@ -35,7 +35,7 @@ public record BuildingPlacementRejected(Component reason, Optional<BlockPos> hig
 
    public static final CustomPacketPayload.Type<BuildingPlacementRejected> TYPE =
          new CustomPacketPayload.Type<>(
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "building_placement_rejected"));
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "building_placement_rejected"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, BuildingPlacementRejected> STREAM_CODEC =
          StreamCodec.composite(

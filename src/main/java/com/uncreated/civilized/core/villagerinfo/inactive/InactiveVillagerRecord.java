@@ -21,7 +21,7 @@ public class InactiveVillagerRecord implements IInactiveVillagerRecord {
    }
 
    public InactiveVillagerRecord(CompoundTag recordTag, HolderLookup.Provider registryAccess) {
-      this.info = VillagerInfo.fromNbt(recordTag.getCompound(FIELD_VILLAGER_INFO), registryAccess);
+      this.info = VillagerInfo.fromNbt(recordTag.getCompoundOrEmpty(FIELD_VILLAGER_INFO), registryAccess);
    }
 
    public final @NotNull CompoundTag toNbt(HolderLookup.Provider registryAccess) {

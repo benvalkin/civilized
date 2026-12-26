@@ -191,7 +191,7 @@ public class ReplantSaplings extends WorkTaskBehaviour {
    }
 
    private boolean isValidPlantingBlock(BlockState blockState) {
-      return blockState.getTags().anyMatch(t -> t.equals(BlockTags.DIRT));
+      return blockState.tags().anyMatch(t -> t.equals(BlockTags.DIRT));
    }
 
    private Optional<ItemStack> getSaplingsInInventory(CivilizedVillager villager) {

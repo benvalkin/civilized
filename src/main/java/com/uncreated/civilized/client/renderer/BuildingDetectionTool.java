@@ -2,6 +2,7 @@ package com.uncreated.civilized.client.renderer;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.time.Duration;
 import java.util.List;
 
@@ -29,7 +30,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = CIVILIZED_MOD_ID)
 public final class BuildingDetectionTool {
@@ -49,9 +49,7 @@ public final class BuildingDetectionTool {
    public static InteractionResult handleUse(Player player, BuildingType buildingType) {
       if (player.isSecondaryUseActive()) {
          reset();
-         player.displayClientMessage(
-               Component.translatable("message.building.placement.help.placement_cancelled"),
-               true);
+         player.sendOverlayMessage(Component.translatable("message.building.placement.help.placement_cancelled"));
          return InteractionResult.SUCCESS;
       }
 
@@ -67,7 +65,7 @@ public final class BuildingDetectionTool {
 
       BlockPos clicked = hit.getBlockPos();
       if (preview != null && preview.buildingType() == buildingType && preview.bounds().contains(clicked)) {
-         PacketDistributor.sendToServer(
+         ClientPacketDistributor.sendToServer(
                new RequestEstablishBuilding(buildingType, new BuildingPlacement.Detected(preview.start()), true));
          return InteractionResult.SUCCESS;
       }
@@ -75,7 +73,7 @@ public final class BuildingDetectionTool {
       // air block above clicked pos - this serves as the building's origin
       BlockPos start = clicked.relative(hit.getDirection());
       BuildingBoundsVisualizer.hide(BuildingBoundsVisualizer.Channel.PLACEMENT_PROBLEM);
-      PacketDistributor
+      ClientPacketDistributor
             .sendToServer(new RequestEstablishBuilding(buildingType, new BuildingPlacement.Detected(start), false));
       return InteractionResult.SUCCESS;
    }
@@ -88,10 +86,8 @@ public final class BuildingDetectionTool {
       if (player == null)
          return;
 
-      player.displayClientMessage(
-            Component.translatable("message.building.placement.help.detected", packet.buildingType().translation())
-                  .withColor(Colors.VALIDATION_PARTIAL_SUCCESS),
-            true);
+      player.sendOverlayMessage(Component.translatable("message.building.placement.help.detected", packet.buildingType().translation())
+                  .withColor(Colors.VALIDATION_PARTIAL_SUCCESS));
    }
 
    /**

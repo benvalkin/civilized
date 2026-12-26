@@ -15,7 +15,7 @@ import com.uncreated.civilized.ui.components.widget.ItemDisplayWidget;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
@@ -109,11 +109,11 @@ public class ProductionBillListViewWidget extends AbstractContainerWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 
       int textX = getX() + 28;
       int textY = getY() + 6;
-      guiGraphics.drawString(
+      guiGraphics.text(
             font,
             ProductionStrategyType.getComplexDescription(productionBill),
             textX,
@@ -124,12 +124,12 @@ public class ProductionBillListViewWidget extends AbstractContainerWidget {
       boolean isOverText = mouseX >= textX && mouseX < deleteButton.getX() && mouseY >= getY()
             && mouseY < getBottom();
       if (waitingReason != null && isOverText)
-         guiGraphics.renderTooltip(font, font.split(waitingReason, 200), mouseX, mouseY);
+         guiGraphics.setTooltipForNextFrame(font, font.split(waitingReason, 200), mouseX, mouseY);
 
-      deleteButton.render(guiGraphics, mouseX, mouseY, partialTick);
-      editButton.render(guiGraphics, mouseX, mouseY, partialTick);
-      enabledButton.render(guiGraphics, mouseX, mouseY, partialTick);
-      itemDisplay.render(guiGraphics, mouseX, mouseY, partialTick);
+      deleteButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+      editButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+      enabledButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+      itemDisplay.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
    }
 
    @Override

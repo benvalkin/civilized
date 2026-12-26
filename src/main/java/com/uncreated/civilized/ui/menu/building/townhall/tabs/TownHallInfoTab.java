@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.townhall.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.List;
 import java.util.Set;
 
@@ -22,12 +23,11 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfoTab {
 
@@ -95,7 +95,7 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
          return;
 
       lastRequestedName = newName;
-      PacketDistributor.sendToServer(new RenameSettlement(settlement.getSettlementId(), newName));
+      ClientPacketDistributor.sendToServer(new RenameSettlement(settlement.getSettlementId(), newName));
    }
 
    @Override
@@ -121,22 +121,22 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
       int nameTextY = getY() + NAME_Y + (NAME_BOX_HEIGHT - font.lineHeight) / 2 + 1;
-      graphics.drawString(font, NAME_LABEL, getX(), nameTextY, Colors.MENU_TEXT_DARK, false);
+      graphics.text(font, NAME_LABEL, getX(), nameTextY, Colors.MENU_TEXT_DARK, false);
       if (nameBox != null)
-         nameBox.render(graphics, mouseX, mouseY, partialTicks);
+         nameBox.extractRenderState(graphics, mouseX, mouseY, partialTicks);
       else
-         graphics.drawString(
+         graphics.text(
                font,
                settlement.displayNameTranslation(),
                getNameBoxX(),
                nameTextY,
                Colors.MENU_TEXT_DARK,
                false);
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.info.town_hall.population.count", population),
             getX() + 8,
@@ -144,7 +144,7 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
             Colors.MENU_TEXT_DARK,
             false);
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.info.town_hall.buildings.count", buildings),
             getX() + 8,
@@ -152,7 +152,7 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
             Colors.MENU_TEXT_DARK,
             false);
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.info.town_hall.worksites.count", worksites),
             getX() + 8,
@@ -160,7 +160,7 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
             Colors.MENU_TEXT_DARK,
             false);
 
-      buildingLevelWidget.render(graphics, mouseX, mouseY, partialTicks);
+      buildingLevelWidget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

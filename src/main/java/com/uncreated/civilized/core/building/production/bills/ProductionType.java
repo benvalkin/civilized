@@ -11,14 +11,14 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeType;
 
 @Getter
 @Accessors(fluent = true)
 public class ProductionType {
 
-   private final ResourceLocation resourceLocation;
+   private final Identifier resourceLocation;
    private final RecipeType<?> recipeType;
    private final Supplier<RecipeProductionMachine<?>> createRecipeProductionMachine;
    private final Supplier<ItemFilters> createDefaultItemFilters;
@@ -30,7 +30,7 @@ public class ProductionType {
    private final IProductionRecipeLookup recipeLookup;
 
    public ProductionType(
-         ResourceLocation resourceLocation,
+         Identifier resourceLocation,
          RecipeType<?> recipeType,
          Supplier<RecipeProductionMachine<?>> createRecipeProductionMachine,
          Supplier<ItemFilters> createDefaultItemFilters,

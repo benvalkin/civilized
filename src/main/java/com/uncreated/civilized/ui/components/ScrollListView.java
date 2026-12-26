@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.components;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,7 +10,7 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -17,15 +18,14 @@ import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ScrollListView<Model, ElementWidget extends AbstractWidget> extends AbstractContainerWidget {
    private static final Logger LOGGER = LogUtils.getLogger();
-   private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("widget/scroller");
-   private static final ResourceLocation SCROLLER_BACKDROP_SPRITE =
-         ResourceLocation.withDefaultNamespace("widget/scroller_background");
+   private static final Identifier SCROLLER_SPRITE = Identifier.withDefaultNamespace("widget/scroller");
+   private static final Identifier SCROLLER_BACKDROP_SPRITE =
+         Identifier.withDefaultNamespace("widget/scroller_background");
    private final ImageButton scrollBar;
    @org.jetbrains.annotations.NotNull
    private final IListViewBuilder<Model, ElementWidget> listViewBuilder;
@@ -105,10 +105,10 @@ public class ScrollListView<Model, ElementWidget extends AbstractWidget> extends
    }
 
    @Override
-   protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 
       for (ElementWidget elementWidget : visibleElementWidgets) {
-         elementWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+         elementWidget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
       }
 
       renderScrollbar(guiGraphics, mouseX, mouseY, partialTick);
@@ -148,7 +148,7 @@ public class ScrollListView<Model, ElementWidget extends AbstractWidget> extends
    @Nullable
    private Integer mouseYStartDragging;
 
-   private void renderScrollbar(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+   private void renderScrollbar(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 
       if (modelData.size() <= maxElementsInView)
          return;
@@ -178,13 +178,13 @@ public class ScrollListView<Model, ElementWidget extends AbstractWidget> extends
          }
       }
       guiGraphics.blitSprite(
-            RenderType::guiTextured,
+            RenderPipelines.GUI_TEXTURED,
             SCROLLER_BACKDROP_SPRITE,
             this.getX() + this.width - SCROLLBAR_WIDTH,
             this.getY(),
             SCROLLBAR_WIDTH,
             this.height);
-      scrollBar.render(guiGraphics, mouseX, mouseY, partialTick);
+      scrollBar.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
    }
 
    private void onPress(Button b) {

@@ -31,7 +31,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -123,9 +123,9 @@ public abstract class ArtisanHouseState extends BuildingState {
       if (!compoundTag.contains(key))
          return;
 
-      CompoundTag billsTag = compoundTag.getCompound(key);
+      CompoundTag billsTag = compoundTag.getCompoundOrEmpty(key);
       List<ProductionBill> productionBills = new ArrayList<>();
-      ListTag list = billsTag.getList("production_bills", ListTag.TAG_COMPOUND);
+      ListTag list = billsTag.getListOrEmpty("production_bills");
       for (Tag tag : list) {
          if (!(tag instanceof CompoundTag bt))
             continue;
@@ -133,7 +133,7 @@ public abstract class ArtisanHouseState extends BuildingState {
          ProductionBill bill =
                new ProductionBill(
                      bt.getString("recipe_name"),
-                     ProductionTypes.getFromResourceLocation(ResourceLocation.parse(bt.getString("production_type"))),
+                     ProductionTypes.getFromResourceLocation(Identifier.parse(bt.getString("production_type"))),
                      ProductionStrategyType.valueOf(bt.getString("production_strategy_type")),
                      bt.getInt("bill_amount"),
                      bt.getBoolean("enabled"),
@@ -152,7 +152,7 @@ public abstract class ArtisanHouseState extends BuildingState {
          ProductionType productionType) {
 
       ItemFilters filters =
-            ItemFilters.fromNbt(billTag.getList("ingredient_filters", Tag.TAG_COMPOUND), registryAccess);
+            ItemFilters.fromNbt(billTag.getListOrEmpty("ingredient_filters"), registryAccess);
 
       // failsafe for in case the saved production bill's number of filters doesn't match the recipe's number of input
       // slots - we simply create default filters when this happens.

@@ -16,7 +16,7 @@ import com.uncreated.civilized.core.building.production.lines.singleitem.cooking
 import net.minecraft.core.Registry;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -33,15 +33,15 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
 @EventBusSubscriber(modid = CivilizedMod.CIVILIZED_MOD_ID)
 public class ProductionTypes {
    private static final ResourceKey<Registry<ProductionType>> PRODUCTION_TYPES_KEY =
-         ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "production_types"));
+         ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "production_types"));
    private static final Registry<ProductionType> PRODUCTION_TYPES_INTERNAL =
          new RegistryBuilder<>(PRODUCTION_TYPES_KEY).create();
 
    public static final DeferredRegister<ProductionType> PRODUCTION_TYPES =
          DeferredRegister.create(PRODUCTION_TYPES_INTERNAL, CIVILIZED_MOD_ID);
 
-   public static ResourceLocation createResourceKey(String villagerOccupationName) {
-      return ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, villagerOccupationName);
+   public static Identifier createResourceKey(String villagerOccupationName) {
+      return Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, villagerOccupationName);
    }
 
    private static void registerProductionType(
@@ -50,7 +50,7 @@ public class ProductionTypes {
       registry.register(productionType.resourceLocation(), productionType);
    }
 
-   public static ProductionType getFromResourceLocation(ResourceLocation resourceLocation) {
+   public static ProductionType getFromResourceLocation(Identifier resourceLocation) {
       return PRODUCTION_TYPES.getRegistry().get().getValue(resourceLocation);
    }
 
@@ -74,7 +74,7 @@ public class ProductionTypes {
     * registered.
     */
    public static final StreamCodec<ByteBuf, ProductionType> STREAM_CODEC =
-         ResourceLocation.STREAM_CODEC.map(ProductionTypes::getFromResourceLocation, ProductionType::resourceLocation);
+         Identifier.STREAM_CODEC.map(ProductionTypes::getFromResourceLocation, ProductionType::resourceLocation);
 
    public static final ProductionType CRAFTING =
          new ProductionType(

@@ -17,7 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record VisualizeBoundsInstruction(List<Marker> markers,
       Optional<BuildingBounds> bounds) implements CustomPacketPayload {
@@ -71,7 +71,7 @@ public record VisualizeBoundsInstruction(List<Marker> markers,
 
    public static final CustomPacketPayload.Type<VisualizeBoundsInstruction> TYPE =
          new CustomPacketPayload.Type<>(
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "show_bounds_detection"));
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "show_bounds_detection"));
 
    public static final StreamCodec<FriendlyByteBuf, VisualizeBoundsInstruction> STREAM_CODEC =
          StreamCodec.ofMember(VisualizeBoundsInstruction::encode, VisualizeBoundsInstruction::decode);

@@ -18,7 +18,7 @@ import com.uncreated.civilized.ui.tabs.ATab;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
@@ -46,10 +46,10 @@ public class AnimalFarmInfoTab extends ABuildingScreenTab implements IBuildingIn
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable(
                   "menu.building.worksite.workers.heading",
@@ -60,7 +60,7 @@ public class AnimalFarmInfoTab extends ABuildingScreenTab implements IBuildingIn
             Colors.MENU_TEXT_DARK,
             false);
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.worksite.animal_farm.allowed_animal_food.heading"),
             getX(),
@@ -68,9 +68,9 @@ public class AnimalFarmInfoTab extends ABuildingScreenTab implements IBuildingIn
             Colors.MENU_TEXT_DARK,
             false);
 
-      itemDisplayWidgets.forEach(i -> i.render(graphics, mouseX, mouseY, partialTicks));
+      itemDisplayWidgets.forEach(i -> i.extractRenderState(graphics, mouseX, mouseY, partialTicks));
 
-      chooseFood.render(graphics, mouseX, mouseY, partialTicks);
+      chooseFood.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

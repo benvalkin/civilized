@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.townhall.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -23,11 +24,10 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class ManagePermissionsTab extends ABuildingScreenTab {
 
@@ -49,19 +49,19 @@ public class ManagePermissionsTab extends ABuildingScreenTab {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
       Component subHeading =
             Component.translatable(
                   canManage ? "menu.building.town_hall.permissions.heading"
                         : "menu.building.town_hall.permissions.heading.governors_only");
-      graphics.drawWordWrap(font, subHeading, getX(), getY() + 15, width, Colors.MENU_TEXT_DARK, false);
+      graphics.textWithWordWrap(font, subHeading, getX(), getY() + 15, width, Colors.MENU_TEXT_DARK, false);
 
-      scrollView.render(graphics, mouseX, mouseY, partialTicks);
+      scrollView.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
       if (error != null)
-         graphics.drawWordWrap(
+         graphics.textWithWordWrap(
                font,
                error,
                getX(),
@@ -77,7 +77,7 @@ public class ManagePermissionsTab extends ABuildingScreenTab {
 
    private void requestAccessLevel(UUID playerId, @Nullable AccessLevel accessLevel) {
       error = null;
-      PacketDistributor.sendToServer(
+      ClientPacketDistributor.sendToServer(
             new SetSettlementAccessLevel(
                   context.settlement().getSettlementId(),
                   playerId,

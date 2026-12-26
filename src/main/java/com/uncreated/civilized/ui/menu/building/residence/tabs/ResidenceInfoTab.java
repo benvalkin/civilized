@@ -19,7 +19,7 @@ import com.uncreated.civilized.ui.menu.building.widgets.BuildingLevelWidget;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 
@@ -44,8 +44,8 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
       int y = getY() + TOP;
       boolean isFamilyHome = context.building().getBuildingType().isFamilyResidence();
@@ -72,21 +72,21 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
          if (socialDevelopmentProgress != null) {
             drawLine(graphics, socialDevelopmentLabel(), y);
             socialDevelopmentProgress.setY(y - 2);
-            socialDevelopmentProgress.render(graphics, mouseX, mouseY, partialTicks);
+            socialDevelopmentProgress.extractRenderState(graphics, mouseX, mouseY, partialTicks);
             y += LINE_HEIGHT;
          }
 
          if (taxBreakdown != null) {
             taxBreakdown.setY(y);
-            taxBreakdown.render(graphics, mouseX, mouseY, partialTicks);
+            taxBreakdown.extractRenderState(graphics, mouseX, mouseY, partialTicks);
          }
       }
 
-      buildingLevelWidget.render(graphics, mouseX, mouseY, partialTicks);
+      buildingLevelWidget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
-   private void drawLine(GuiGraphics graphics, Component text, int y) {
-      graphics.drawString(font, text, getX(), y, Colors.MENU_TEXT_DARK, false);
+   private void drawLine(GuiGraphicsExtractor graphics, Component text, int y) {
+      graphics.text(font, text, getX(), y, Colors.MENU_TEXT_DARK, false);
    }
 
    private static Component socialDevelopmentLabel() {

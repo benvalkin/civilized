@@ -211,7 +211,7 @@ public class ObserveWork extends StatefulBehaviour {
    }
 
    private static boolean isLearningTime(ServerLevel level) {
-      return WorkShift.MORNING.isWorkTime(level.getDayTime() % 24000);
+      return WorkShift.MORNING.isWorkTime(level.getOverworldClockTime() % 24000);
    }
 
    private static boolean isAtWork(CivilizedVillager villager) {

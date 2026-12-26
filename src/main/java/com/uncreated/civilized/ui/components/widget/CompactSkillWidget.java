@@ -7,7 +7,7 @@ import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -39,17 +39,17 @@ public class CompactSkillWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       boolean capable = skill.totalXp().isPresent();
 
       int totalXp = skill.totalXp().orElse(0);
       int level = VillagerSkills.currentLevel(totalXp);
 
       renderBars(graphics, level);
-      graphics.drawString(font, levelText(level, capable), getX() + 2, getY() + 2, levelTextColor(level), false);
+      graphics.text(font, levelText(level, capable), getX() + 2, getY() + 2, levelTextColor(level), false);
 
       if (isHovered())
-         graphics.renderComponentTooltip(font, tooltipFor(totalXp, level, capable), mouseX, mouseY);
+         graphics.setComponentTooltipForNextFrame(font, tooltipFor(totalXp, level, capable), mouseX, mouseY);
    }
 
    private String levelText(int level, boolean capable) {
@@ -66,7 +66,7 @@ public class CompactSkillWidget extends AbstractWidget {
       return Colors.TEXT_DARK_MUTED;
    }
 
-   private void renderBars(GuiGraphics graphics, int level) {
+   private void renderBars(GuiGraphicsExtractor graphics, int level) {
       int barStartX = getX() + 10;
       int barWidth = getRight() - barStartX;
       // // digits only use the top 7 rows of a line, so the bar can sit just under them

@@ -2,6 +2,7 @@ package com.uncreated.civilized.ui.menu.building;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,16 +22,15 @@ import com.uncreated.civilized.ui.tabs.TabController;
 import com.uncreated.civilized.ui.tabs.TabCoords;
 
 import lombok.Getter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
@@ -41,8 +41,8 @@ import net.minecraft.world.inventory.Slot;
 public abstract class ABuildingMenuScreen extends AbstractContainerScreen<BuildingMenu>
       implements ITabHost, IBuildingScreen {
 
-   private static final ResourceLocation MENU_TEXTURE =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "textures/gui/building_menu.png");
+   private static final Identifier MENU_TEXTURE =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "textures/gui/building_menu.png");
 
    private static final int CONTENT_MARGIN_X = 25;
    private static final int CONTENT_MARGIN_Y = 20;
@@ -201,9 +201,9 @@ public abstract class ABuildingMenuScreen extends AbstractContainerScreen<Buildi
    }
 
    @Override
-   protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+   protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
       graphics.blit(
-            RenderType::guiTextured,
+            RenderPipelines.GUI_TEXTURED,
             MENU_TEXTURE,
             leftPos,
             topPos,
@@ -222,19 +222,19 @@ public abstract class ABuildingMenuScreen extends AbstractContainerScreen<Buildi
    }
 
    @Override
-   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+   protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
       // commented out the below line as it might be better for GUI space not to render the the building name at the top
-      // graphics.drawString(font, title, titleLabelX, titleLabelY, Colors.MENU_TEXT_DARK, false);
+      // graphics.text(font, title, titleLabelX, titleLabelY, Colors.MENU_TEXT_DARK, false);
 
       // the inventory heading would otherwise sit on its own above nothing
       if (menu.isPlayerInventoryVisible())
          graphics
-               .drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, Colors.MENU_TEXT_DARK, false);
+               .text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, Colors.MENU_TEXT_DARK, false);
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      super.render(graphics, mouseX, mouseY, partialTick);
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
       if (tabController != null)
          tabController.renderCurrentTabContents(graphics, mouseX, mouseY, partialTick);

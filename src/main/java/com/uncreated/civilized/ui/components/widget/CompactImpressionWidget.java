@@ -3,7 +3,7 @@ package com.uncreated.civilized.ui.components.widget;
 import com.uncreated.civilized.core.recruitment.Impression;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -49,10 +49,10 @@ public class CompactImpressionWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       // right aligned so that the '%' symbol is always in the same place
       int textX = getRight() - font.width(getMessage());
-      graphics.drawString(font, getMessage(), textX, getY(), color, shadow);
+      graphics.text(font, getMessage(), textX, getY(), color, shadow);
    }
 
    private Component tooltipFor(VillagerInfo visitor) {

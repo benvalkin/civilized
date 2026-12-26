@@ -32,7 +32,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -41,19 +41,19 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record CreateNewBuilding(BuildingType buildingType, BuildingPlacement placement) implements CustomPacketPayload {
 
    public static final CustomPacketPayload.Type<CreateNewBuilding> TYPE =
-         new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "create_new_building"));
+         new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "create_new_building"));
 
    public static StreamCodec<FriendlyByteBuf, CreateNewBuilding> STREAM_CODEC =
          StreamCodec.ofMember(CreateNewBuilding::encode, CreateNewBuilding::decode);
 
    public static CreateNewBuilding decode(FriendlyByteBuf buffer) {
       return new CreateNewBuilding(
-            BuildingTypes.getFromResourceLocation(buffer.readResourceLocation()),
+            BuildingTypes.getFromResourceLocation(buffer.readIdentifier()),
             BuildingPlacement.STREAM_CODEC.decode(buffer));
    }
 
    public void encode(FriendlyByteBuf buffer) {
-      buffer.writeResourceLocation(buildingType.resourceLocation());
+      buffer.writeIdentifier(buildingType.resourceLocation());
       BuildingPlacement.STREAM_CODEC.encode(buffer, placement);
    }
 
@@ -65,7 +65,7 @@ public record CreateNewBuilding(BuildingType buildingType, BuildingPlacement pla
    public static void serverReceiveCreateNewBuilding(CreateNewBuilding packet, IPayloadContext context) {
 
       ServerPlayer placer = (ServerPlayer) context.player();
-      ServerLevel serverLevel = placer.serverLevel();
+      ServerLevel serverLevel = placer.level();
 
       // sanity check the bounds placement again. Detected rooms are detected again, in case the building has changed
       PlacementResult placement =
@@ -82,13 +82,11 @@ public record CreateNewBuilding(BuildingType buildingType, BuildingPlacement pla
       List<IBuildingRequirementResult> requirements =
             ServerRequirementChecks.checkEstablish(placer, packet.buildingType(), bounds, nearbySettlement);
       if (!ServerRequirementChecks.allSatisfied(requirements)) {
-         placer.displayClientMessage(
-               Component
+         placer.sendOverlayMessage(Component
                      .translatable(
                            "message.settlement.create_building.failed.requirements_not_met",
                            packet.buildingType().translation())
-                     .withColor(Colors.VALIDATION_ERROR),
-               true);
+                     .withColor(Colors.VALIDATION_ERROR));
          return;
       }
 
@@ -133,12 +131,10 @@ public record CreateNewBuilding(BuildingType buildingType, BuildingPlacement pla
       ServerBuildingsStore.INSTANCE.setDirty();
       ServerBuildingsStore.INSTANCE.replicateChange(building, StoreOperation.ADD_OR_OVERWRITE);
 
-      placer.displayClientMessage(
-            Component
+      placer.sendSystemMessage(Component
                   .translatable(
                         "message.building.placement.validation.success",
                         building.getBuildingType().translation())
-                  .withColor(Colors.VALIDATION_SUCCESS),
-            false);
+                  .withColor(Colors.VALIDATION_SUCCESS));
    }
 }

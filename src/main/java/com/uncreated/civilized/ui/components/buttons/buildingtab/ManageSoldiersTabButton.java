@@ -9,13 +9,13 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ManageSoldiersTabButton extends BuildingTabButton {
 
    // todo: placeholder until soldiers get an icon of their own
-   private static final ResourceLocation ICON =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/building_tab_manage_workers");
+   private static final Identifier ICON =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/building_tab_manage_workers");
 
    public ManageSoldiersTabButton(ITabHost tabHost, int buttonTabIndex, Function<ITabHost, ATab> createTab) {
       super(

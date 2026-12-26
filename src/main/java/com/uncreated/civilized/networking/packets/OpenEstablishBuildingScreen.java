@@ -13,7 +13,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Tells the client to open the screen showing its requirements. If this is sent, the building's dragged bound must have
@@ -24,11 +24,11 @@ public record OpenEstablishBuildingScreen(BuildingType buildingType, BuildingPla
 
    public static final CustomPacketPayload.Type<OpenEstablishBuildingScreen> TYPE =
          new CustomPacketPayload.Type<>(
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "open_establish_building_screen"));
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "open_establish_building_screen"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, OpenEstablishBuildingScreen> STREAM_CODEC =
          StreamCodec.composite(
-               ResourceLocation.STREAM_CODEC
+               Identifier.STREAM_CODEC
                      .map(BuildingTypes::getFromResourceLocation, BuildingType::resourceLocation),
                OpenEstablishBuildingScreen::buildingType,
                BuildingPlacement.STREAM_CODEC.cast(),

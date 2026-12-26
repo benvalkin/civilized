@@ -11,7 +11,7 @@ public class SettlementStoreEvents {
 
    @SubscribeEvent
    public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-      if (!event.getEntity().level().isClientSide && event.getEntity() instanceof ServerPlayer serverPlayer) {
+      if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof ServerPlayer serverPlayer) {
          ServerSettlementsStore.INSTANCE.replicateFullToNewClient(serverPlayer);
          ServerSettlementPermissionStore.INSTANCE.replicateFullToNewClient(serverPlayer);
       }

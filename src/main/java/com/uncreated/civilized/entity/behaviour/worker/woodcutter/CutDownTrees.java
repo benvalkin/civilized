@@ -163,7 +163,7 @@ public class CutDownTrees extends WorkTaskBehaviour {
          villager.addWorkExhaustion(1);
 
          BlockState blockState = level.getBlockState(pos);
-         boolean isLog = blockState.getTags().anyMatch(t -> t.equals(BlockTags.LOGS));
+         boolean isLog = blockState.tags().anyMatch(t -> t.equals(BlockTags.LOGS));
          int requiredToolHits = isLog ? HITS_PER_LOG : HITS_PER_LEAF;
 
          if (toolHits >= requiredToolHits) {
@@ -212,10 +212,10 @@ public class CutDownTrees extends WorkTaskBehaviour {
    }
 
    private boolean isLog(BlockState blockState) {
-      return blockState.getTags().anyMatch(t -> t.equals(BlockTags.LOGS));
+      return blockState.tags().anyMatch(t -> t.equals(BlockTags.LOGS));
    }
 
    private boolean isLeaves(BlockState blockState) {
-      return blockState.getTags().anyMatch(t -> t.equals(BlockTags.LEAVES));
+      return blockState.tags().anyMatch(t -> t.equals(BlockTags.LEAVES));
    }
 }

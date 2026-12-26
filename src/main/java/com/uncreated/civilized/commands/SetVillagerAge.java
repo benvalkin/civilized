@@ -29,7 +29,7 @@ public class SetVillagerAge {
    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
       dispatcher.register(
             Commands.literal("setvillagerage")
-                  .requires(source -> source.hasPermission(2))
+                  .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                   .then(
                         Commands.argument(ARGUMENT_VILLAGER, EntityArgument.entity())
                               .then(
@@ -48,7 +48,7 @@ public class SetVillagerAge {
 
       ServerLevel level = source.getLevel();
       VillagerInfo info = villager.getInfo();
-      info.setBirthDay(level.getDayTime() / 24000 - ageInDays);
+      info.setBirthDay(level.getOverworldClockTime() / 24000 - ageInDays);
 
       boolean becameChild = ageInDays < VillagerInfo.GROW_UP_DAYS && !info.isChild();
       if (becameChild)
@@ -63,7 +63,7 @@ public class SetVillagerAge {
       String outcome;
       if (becameChild)
          outcome = "They're now a child.";
-      else if (info.isOldEnoughToGrowUp(level.getDayTime()))
+      else if (info.isOldEnoughToGrowUp(level.getOverworldClockTime()))
          outcome = "They'll grow up tonight.";
       else
          outcome = info.isChild() ? "They're still a child." : "They're still an adult.";

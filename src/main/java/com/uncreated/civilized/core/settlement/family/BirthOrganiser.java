@@ -228,6 +228,6 @@ public class BirthOrganiser {
    private void announce(ServerLevel level, MutableComponent message) {
       Player owner = level.getPlayerByUUID(settlement().getOwnerId());
       if (owner != null)
-         owner.displayClientMessage(message.withColor(Colors.FAMILY), false);
+         owner.sendSystemMessage(message.withColor(Colors.FAMILY));
    }
 }

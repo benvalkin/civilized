@@ -10,12 +10,12 @@ import com.uncreated.civilized.ui.tabs.ATab;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class SmokingProductionTabButton extends BuildingTabButton {
 
-   private static ResourceLocation ICON =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/building_tab_production_smoking");
+   private static Identifier ICON =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/building_tab_production_smoking");
 
    public SmokingProductionTabButton(ITabHost tabHost, int buttonTabIndex, Function<ITabHost, ATab> createTab) {
       super(tabHost, buttonTabIndex, ICON, Tooltip.create(ProductionTypes.SMOKING.heading()), createTab);

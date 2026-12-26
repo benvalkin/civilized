@@ -17,7 +17,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -33,20 +33,20 @@ public record RequestEstablishBuilding(BuildingType buildingType, BuildingPlacem
 
    public static final CustomPacketPayload.Type<RequestEstablishBuilding> TYPE =
          new CustomPacketPayload.Type<>(
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "request_establish_building"));
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "request_establish_building"));
 
    public static final StreamCodec<FriendlyByteBuf, RequestEstablishBuilding> STREAM_CODEC =
          StreamCodec.ofMember(RequestEstablishBuilding::encode, RequestEstablishBuilding::decode);
 
    public static RequestEstablishBuilding decode(FriendlyByteBuf buffer) {
       return new RequestEstablishBuilding(
-            BuildingTypes.getFromResourceLocation(buffer.readResourceLocation()),
+            BuildingTypes.getFromResourceLocation(buffer.readIdentifier()),
             BuildingPlacement.STREAM_CODEC.decode(buffer),
             buffer.readBoolean());
    }
 
    public void encode(FriendlyByteBuf buffer) {
-      buffer.writeResourceLocation(buildingType.resourceLocation());
+      buffer.writeIdentifier(buildingType.resourceLocation());
       BuildingPlacement.STREAM_CODEC.encode(buffer, placement);
       buffer.writeBoolean(confirming);
    }
@@ -78,10 +78,8 @@ public record RequestEstablishBuilding(BuildingType buildingType, BuildingPlacem
                                  success.bounds(),
                                  VisualizeBoundsInstruction.floorAndDoorMarkers(success.rooms())));
             else
-               player.displayClientMessage(
-                     Component.translatable("message.building.placement.help.placed_destination")
-                           .withColor(Colors.VALIDATION_PARTIAL_SUCCESS),
-                     true);
+               player.sendOverlayMessage(Component.translatable("message.building.placement.help.placed_destination")
+                           .withColor(Colors.VALIDATION_PARTIAL_SUCCESS));
             return;
          }
 

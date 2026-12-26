@@ -20,16 +20,16 @@ import com.uncreated.civilized.core.villagerinfo.VillagerNpcRole;
 import com.uncreated.civilized.core.villagerinfo.VillagerNpcRoles;
 import com.uncreated.civilized.entity.CivilizedVillager;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 
 /**
@@ -56,17 +56,17 @@ public class SummonVisitor {
    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
       dispatcher.register(
             Commands.literal("summonvisitor")
-                  .requires(source -> source.hasPermission(2))
+                  .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                   .executes(context -> summon(context.getSource(), null, null))
                   .then(
-                        Commands.argument("role", ResourceLocationArgument.id())
+                        Commands.argument("role", IdentifierArgument.id())
                               .suggests(
                                     (context, builder) -> SharedSuggestionProvider.suggestResource(
                                           VisitorManager.visitorRoles().stream().map(VillagerNpcRole::resourceLocation),
                                           builder))
                               .executes(context -> summon(context.getSource(), getRole(context), null))
                               .then(
-                                    Commands.argument("merchant_type", ResourceLocationArgument.id())
+                                    Commands.argument("merchant_type", IdentifierArgument.id())
                                           // merchant types aren't synced to clients, so the server has to suggest them
                                           .suggests(
                                                 (context, builder) -> SharedSuggestionProvider.suggestResource(
@@ -79,11 +79,11 @@ public class SummonVisitor {
                                                 context -> summon(
                                                       context.getSource(),
                                                       getRole(context),
-                                                      ResourceLocationArgument.getId(context, "merchant_type"))))));
+                                                      IdentifierArgument.getId(context, "merchant_type"))))));
    }
 
    private static VillagerNpcRole getRole(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-      ResourceLocation roleId = ResourceLocationArgument.getId(context, "role");
+      Identifier roleId = IdentifierArgument.getId(context, "role");
       return VisitorManager.visitorRoles()
             .stream()
             .filter(role -> role.resourceLocation().equals(roleId))
@@ -94,7 +94,7 @@ public class SummonVisitor {
    private static int summon(
          CommandSourceStack source,
          @Nullable VillagerNpcRole role,
-         @Nullable ResourceLocation merchantTypeId)
+         @Nullable Identifier merchantTypeId)
          throws CommandSyntaxException {
 
       ServerLevel level = source.getLevel();
@@ -133,7 +133,7 @@ public class SummonVisitor {
       return LoadedSettlements.checkLoaded(settlement).orElseThrow(ERROR_NOT_LOADED::create);
    }
 
-   private static Holder.Reference<MerchantType> findMerchantType(CommandSourceStack source, ResourceLocation typeId)
+   private static Holder.Reference<MerchantType> findMerchantType(CommandSourceStack source, Identifier typeId)
          throws CommandSyntaxException {
 
       return source.registryAccess()

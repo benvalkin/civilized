@@ -87,7 +87,7 @@ public class Flirt extends Socialize {
       }
 
       Festival.Phase festival =
-            Festival.currentPhaseFor(villager.getInfo(), ServerSettlementsStore.INSTANCE, level.getDayTime());
+            Festival.currentPhaseFor(villager.getInfo(), ServerSettlementsStore.INSTANCE, level.getOverworldClockTime());
       // if there's currently a festival gathering, rather wait until it actually starts
       if (festival == Festival.Phase.GATHERING)
          return false;
@@ -96,7 +96,7 @@ public class Flirt extends Socialize {
    }
 
    private static boolean isPassiveFlirtingDay(ServerLevel level, CivilizedVillager villager) {
-      long day = level.getDayTime() / 24000;
+      long day = level.getOverworldClockTime() / 24000;
       Random todaysRandom = new Random(day * 31 + villager.getUUID().hashCode());
       int todayOdds = todaysRandom.nextInt(PASSIVE_FLIRTING_DAILY_ODDS_MIN, PASSIVE_FLIRTING_DAILY_ODDS_MAX + 1);
       return todaysRandom.nextInt(todayOdds) == 0;
@@ -143,8 +143,8 @@ public class Flirt extends Socialize {
       boolean instigatorIsJoining = instigator.getInfo().getSettlementId() == null;
       boolean villagerIsJoining = villager.getInfo().getSettlementId() == null;
 
-      instigator.getInfo().startRelationship(villager.getVillagerId(), level.getDayTime());
-      villager.getInfo().startRelationship(instigator.getVillagerId(), level.getDayTime());
+      instigator.getInfo().startRelationship(villager.getVillagerId(), level.getOverworldClockTime());
+      villager.getInfo().startRelationship(instigator.getVillagerId(), level.getOverworldClockTime());
       alignSettlementIds(instigator, villager);
       alignSettlementIds(villager, instigator);
       becomeCitizen(instigator);
@@ -179,14 +179,12 @@ public class Flirt extends Socialize {
       if (owner == null)
          return;
 
-      owner.displayClientMessage(
-            Component
+      owner.sendSystemMessage(Component
                   .translatable(
                         "message.notification.villager.started_dating",
                         villager.getInfo().getFirstName(),
                         instigator.getInfo().getFirstName())
-                  .withColor(Colors.LOVE),
-            false);
+                  .withColor(Colors.LOVE));
    }
 
    private static void withdrawWillingToJoinNotification(CivilizedVillager villager) {

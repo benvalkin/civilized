@@ -197,7 +197,7 @@ public class VisitorManager {
       }
       villager.getInfo().setVisitingSettlementId(settlementId());
       VisitorBehaviour.tryGet(villager).ifPresent(visitor -> {
-         visitor.setDepartAt(chooseDepartureTime(level.getDayTime(), villager.getRandom()));
+         visitor.setDepartAt(chooseDepartureTime(level.getOverworldClockTime(), villager.getRandom()));
          visitor.resetPerVisitStats(level.getGameTime());
       });
       ServerVillagerStore.INSTANCE.setDirty();
@@ -220,7 +220,7 @@ public class VisitorManager {
     *         they couldn't spawn in properly.
     */
    private boolean trySpawnReturningVisitor(ServerLevel level) {
-      long today = level.getDayTime() / 24000;
+      long today = level.getOverworldClockTime() / 24000;
       Optional<RecurringVisitorRecord> returning =
             ServerRecurringVisitorStore.INSTANCE.findRandomReturningVisitor(settlementId(), today, level.getRandom());
       if (returning.isEmpty())
@@ -255,7 +255,7 @@ public class VisitorManager {
       }
 
       VisitorBehaviour.tryGet(villager).ifPresent(visitor -> {
-         visitor.setDepartAt(chooseDepartureTime(level.getDayTime(), villager.getRandom()));
+         visitor.setDepartAt(chooseDepartureTime(level.getOverworldClockTime(), villager.getRandom()));
          visitor.restoreFromPreviousVisit(returning.get().getHospitality(), returning.get().getVisits());
          visitor.resetPerVisitStats(level.getGameTime());
          sendReturnedNotification(info, visitor.getNumberOfVisits());

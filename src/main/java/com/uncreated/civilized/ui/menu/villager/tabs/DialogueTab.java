@@ -11,7 +11,7 @@ import com.uncreated.civilized.ui.tabs.ATab;
 import com.uncreated.civilized.ui.tabs.TabCoords;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
 public class DialogueTab extends ATab {
@@ -77,9 +77,9 @@ public class DialogueTab extends ATab {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       if (dialogueBox != null)
-         dialogueBox.render(graphics, mouseX, mouseY, partialTick);
+         dialogueBox.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override

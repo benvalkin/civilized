@@ -1,20 +1,20 @@
 package com.uncreated.civilized.ui.components.widget;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class CarriedSlotIconWidget extends AbstractWidget {
 
    public static final int SIZE = 16;
 
-   private final ResourceLocation sprite;
+   private final Identifier sprite;
 
-   public CarriedSlotIconWidget(int x, int y, ResourceLocation sprite, Component tooltip) {
+   public CarriedSlotIconWidget(int x, int y, Identifier sprite, Component tooltip) {
       super(x, y, SIZE, SIZE, tooltip);
       this.sprite = sprite;
       setTooltip(Tooltip.create(tooltip));
@@ -22,8 +22,8 @@ public class CarriedSlotIconWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      graphics.blitSprite(RenderType::guiTextured, sprite, getX(), getY(), SIZE, SIZE);
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), SIZE, SIZE);
    }
 
    @Override

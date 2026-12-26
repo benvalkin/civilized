@@ -178,7 +178,7 @@ public class NotificationService extends SavedData {
 
    private static NotificationService load(CompoundTag tag, HolderLookup.Provider registries) {
       NotificationService service = new NotificationService();
-      for (Tag t : tag.getList(FIELD_NOTIFICATIONS, Tag.TAG_COMPOUND)) {
+      for (Tag t : tag.getListOrEmpty(FIELD_NOTIFICATIONS)) {
          if (t instanceof CompoundTag pendingTag)
             PendingNotification.fromNbt(pendingTag, registries)
                   .ifPresent(pending -> service.notifications.put(pending.notification().key(), pending));

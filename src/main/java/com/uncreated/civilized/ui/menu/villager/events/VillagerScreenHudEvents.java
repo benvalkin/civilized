@@ -19,7 +19,7 @@ public final class VillagerScreenHudEvents {
 
    @SubscribeEvent
    public static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
-      if (event.getName().equals(VanillaGuiLayers.CROSSHAIR) && Minecraft.getInstance().screen instanceof VillagerScreen)
+      if (event.getName().equals(VanillaGuiLayers.CROSSHAIR) && Minecraft.getInstance().gui.screen() instanceof VillagerScreen)
          event.setCanceled(true);
    }
 }

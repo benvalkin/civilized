@@ -6,7 +6,7 @@ import com.uncreated.civilized.ui.tabs.ATabWithViewableItemSlots;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public abstract class ABuildingScreenTab extends ATabWithViewableItemSlots {
@@ -25,9 +25,9 @@ public abstract class ABuildingScreenTab extends ATabWithViewableItemSlots {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
       int fontStartX = (width - font.width(tabTitle)) / 2;
-      graphics.drawWordWrap(
+      graphics.textWithWordWrap(
             font,
             tabTitle,
             getX() + fontStartX,

@@ -19,7 +19,7 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 
 @Getter
@@ -27,7 +27,7 @@ import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 @Builder(builderMethodName = "internalBuilder")
 public class VillagerOccupation {
 
-   private final ResourceLocation resourceLocation;
+   private final Identifier resourceLocation;
    @Nullable
    private final BuildingType homeType;
    @Builder.Default
@@ -51,7 +51,7 @@ public class VillagerOccupation {
       return workAreaTypes.stream().anyMatch(buildingType::is);
    }
 
-   public static VillagerOccupation.VillagerOccupationBuilder builder(ResourceLocation key) {
+   public static VillagerOccupation.VillagerOccupationBuilder builder(Identifier key) {
       return internalBuilder().resourceLocation(key);
    }
 

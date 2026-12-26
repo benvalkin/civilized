@@ -35,7 +35,7 @@ public class ServerRequirementChecks {
          BuildingBounds bounds,
          @Nullable Settlement settlement) {
 
-      RequirementContext context = ServerRequirementContexts.create(player.serverLevel(), bounds, settlement, player);
+      RequirementContext context = ServerRequirementContexts.create(player.level(), bounds, settlement, player);
       return BuildingRequirements.getBuildingRequirements(buildingType, Building.FIRST_UPGRADE_LEVEL).evaluate(context);
    }
 
@@ -79,9 +79,9 @@ public class ServerRequirementChecks {
 
    private static RequirementContext contextFor(ServerPlayer player, Building building, BuildingBounds bounds) {
       // the building may be in another dimension than the player, e.g. if they're looking at its menu remotely
-      ServerLevel level = player.server.getLevel(building.getDimension());
+      ServerLevel level = player.level().getServer().getLevel(building.getDimension());
       if (level == null)
-         level = player.serverLevel();
+         level = player.level();
 
       Settlement settlement = ServerSettlementsStore.INSTANCE.find(building.getSettlementId()).orElse(null);
       return ServerRequirementContexts.create(level, bounds, settlement, player);

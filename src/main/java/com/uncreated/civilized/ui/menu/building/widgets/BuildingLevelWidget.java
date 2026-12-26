@@ -7,7 +7,7 @@ import com.uncreated.civilized.core.building.requirement.registry.BuildingRequir
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -50,8 +50,8 @@ public class BuildingLevelWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      graphics.drawString(font, getMessage(), getX(), getY(), Colors.MENU_TEXT_DARK, false);
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      graphics.text(font, getMessage(), getX(), getY(), Colors.MENU_TEXT_DARK, false);
    }
 
    @Override

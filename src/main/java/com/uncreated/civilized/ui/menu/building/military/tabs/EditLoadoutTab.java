@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.military.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -24,7 +25,7 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -33,7 +34,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class EditLoadoutTab extends ABuildingScreenTab implements ILoadoutListener {
 
@@ -192,7 +192,7 @@ public class EditLoadoutTab extends ABuildingScreenTab implements ILoadoutListen
          post = Loadout.create(loadout.loadoutId(), settlementId, displayName, items);
       }
 
-      PacketDistributor.sendToServer(new SaveLoadoutRequest(post));
+      ClientPacketDistributor.sendToServer(new SaveLoadoutRequest(post));
    }
 
    @Override
@@ -200,7 +200,7 @@ public class EditLoadoutTab extends ABuildingScreenTab implements ILoadoutListen
       if (result.success())
          goBack(tabHost);
       else
-         Minecraft.getInstance().screen = null;
+         Minecraft.getInstance().gui.screen() = null;
    }
 
    @Override
@@ -209,25 +209,25 @@ public class EditLoadoutTab extends ABuildingScreenTab implements ILoadoutListen
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      slotIcons.forEach(icon -> icon.render(graphics, mouseX, mouseY, partialTicks));
-      itemSlots.forEach(slot -> slot.render(graphics, mouseX, mouseY, partialTicks));
+      slotIcons.forEach(icon -> icon.extractRenderState(graphics, mouseX, mouseY, partialTicks));
+      itemSlots.forEach(slot -> slot.extractRenderState(graphics, mouseX, mouseY, partialTicks));
 
-      graphics.drawString(
+      graphics.text(
             font,
             Component.translatable("menu.building.military.loadout.edit.name"),
             getX(),
             nameBox.getY() + (nameBox.getHeight() - font.lineHeight) / 2 + 1,
             Colors.MENU_TEXT_DARK,
             false);
-      nameBox.render(graphics, mouseX, mouseY, partialTicks);
+      nameBox.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
       // save button is disabled until a name is specified
       saveButton.active = !nameBox.getValue().isBlank();
-      cancelButton.render(graphics, mouseX, mouseY, partialTicks);
-      saveButton.render(graphics, mouseX, mouseY, partialTicks);
+      cancelButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+      saveButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

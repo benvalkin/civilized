@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.components.widget;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -10,15 +11,14 @@ import com.uncreated.civilized.ui.style.Colors;
 
 import lombok.Getter;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ArrowSelectorWidget<T> extends AbstractWidget {
 
@@ -29,9 +29,9 @@ public class ArrowSelectorWidget<T> extends AbstractWidget {
    /** Same sprites as vanilla's buttons to make the widget look like button. */
    private static final WidgetSprites ARROW_SPRITES =
          new WidgetSprites(
-               ResourceLocation.withDefaultNamespace("widget/button"),
-               ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-               ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
+               Identifier.withDefaultNamespace("widget/button"),
+               Identifier.withDefaultNamespace("widget/button_disabled"),
+               Identifier.withDefaultNamespace("widget/button_highlighted"));
 
    private final Font font;
    @Getter
@@ -130,7 +130,7 @@ public class ArrowSelectorWidget<T> extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       boolean canStep = active && values.size() > 1;
       renderArrow(graphics, getX(), "<", canStep, isHovered() && isOverPreviousArrow(mouseX));
       renderArrow(graphics, getRight() - ARROW_WIDTH, ">", canStep, isHovered() && isOverNextArrow(mouseX));
@@ -138,7 +138,7 @@ public class ArrowSelectorWidget<T> extends AbstractWidget {
       int labelLeft = getX() + ARROW_WIDTH + LABEL_PADDING;
       int labelWidth = width - (ARROW_WIDTH + LABEL_PADDING) * 2;
       String label = fitToWidth(getMessage().getString(), labelWidth);
-      graphics.drawString(
+      graphics.text(
             font,
             label,
             labelLeft + (labelWidth - font.width(label)) / 2,
@@ -147,9 +147,9 @@ public class ArrowSelectorWidget<T> extends AbstractWidget {
             false);
    }
 
-   private void renderArrow(GuiGraphics graphics, int x, String arrow, boolean enabled, boolean hovered) {
-      graphics.blitSprite(RenderType::guiTextured, ARROW_SPRITES.get(enabled, hovered), x, getY(), ARROW_WIDTH, height);
-      graphics.drawCenteredString(
+   private void renderArrow(GuiGraphicsExtractor graphics, int x, String arrow, boolean enabled, boolean hovered) {
+      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW_SPRITES.get(enabled, hovered), x, getY(), ARROW_WIDTH, height);
+      graphics.centeredText(
             font,
             arrow,
             x + ARROW_WIDTH / 2,

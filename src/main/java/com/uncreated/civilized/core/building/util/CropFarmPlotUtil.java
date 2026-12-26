@@ -8,7 +8,7 @@ import com.uncreated.civilized.core.building.Building;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 
 public final class CropFarmPlotUtil {
 
@@ -22,7 +22,7 @@ public final class CropFarmPlotUtil {
    public static List<BlockPos> findPlots(Building cropFarm, Level level) {
       List<BlockPos> plots = new ArrayList<>();
       cropFarm.getBounds().traverseBlocksWithinTerminateYChecksIfCanSeeSky(pos -> {
-         if (level.getBlockState(pos).getBlock() instanceof FarmBlock)
+         if (level.getBlockState(pos).getBlock() instanceof FarmlandBlock)
             plots.add(pos.immutable());
       }, level);
 

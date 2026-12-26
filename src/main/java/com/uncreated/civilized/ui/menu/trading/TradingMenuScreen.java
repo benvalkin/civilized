@@ -2,6 +2,8 @@ package com.uncreated.civilized.ui.menu.trading;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -22,25 +24,23 @@ import com.uncreated.civilized.ui.components.widget.TradeSlotWidget;
 import com.uncreated.civilized.ui.style.Colors;
 
 import lombok.Getter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> implements IRefreshableUI {
 
-   private static final ResourceLocation MENU_TEXTURE =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "textures/gui/building_menu.png");
+   private static final Identifier MENU_TEXTURE =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "textures/gui/building_menu.png");
 
    private static final int CONTENT_MARGIN_X = 25;
    private static final int CONTENT_MARGIN_Y = 20;
@@ -95,12 +95,12 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
          quantity = tradeItem.item().getMaxStackSize();
 
       if (tradeDirection == TradeDirection.BUY) {
-         PacketDistributor.sendToServer(new BuyItem(slot, Math.min(quantity, tradeItem.stock())));
+         ClientPacketDistributor.sendToServer(new BuyItem(slot, Math.min(quantity, tradeItem.stock())));
       } else if (tradeDirection == TradeDirection.SELL) {
          Optional<ItemStack> sellStack = menu.createSellStack(tradeItem.item(), quantity);
          if (sellStack.isPresent()) {
             ItemStack itemStack = sellStack.get();
-            PacketDistributor.sendToServer(new SellItem(itemStack.copy()));
+            ClientPacketDistributor.sendToServer(new SellItem(itemStack.copy()));
          }
       }
    }
@@ -211,9 +211,9 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
    }
 
    @Override
-   protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+   protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
       graphics.blit(
-            RenderType::guiTextured,
+            RenderPipelines.GUI_TEXTURED,
             MENU_TEXTURE,
             leftPos,
             topPos,
@@ -232,22 +232,22 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
    }
 
    @Override
-   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-      // graphics.drawString(font, title, titleLabelX, titleLabelY, Colors.MENU_TEXT_DARK, false);
+   protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+      // graphics.text(font, title, titleLabelX, titleLabelY, Colors.MENU_TEXT_DARK, false);
 
       // the inventory heading would otherwise sit on its own above nothing
-      graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, Colors.MENU_TEXT_DARK, false);
+      graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, Colors.MENU_TEXT_DARK, false);
 
       renderVendorCurrency(graphics);
    }
 
-   private void renderVendorCurrency(GuiGraphics graphics) {
+   private void renderVendorCurrency(GuiGraphicsExtractor graphics) {
       String amount = String.valueOf(menu.getVendorCurrency().availableCurrency());
 
-      graphics.renderItem(currencyIcon, vendorCurrencyIconX(), CONTENT_MARGIN_Y);
+      graphics.item(currencyIcon, vendorCurrencyIconX(), CONTENT_MARGIN_Y);
       // centred on the icon
       int textY = CONTENT_MARGIN_Y + (CURRENCY_ICON_SIZE - font.lineHeight) / 2 + 1;
-      graphics.drawString(font, amount, vendorCurrencyAmountX(), textY, Colors.MENU_TEXT_DARK, false);
+      graphics.text(font, amount, vendorCurrencyAmountX(), textY, Colors.MENU_TEXT_DARK, false);
    }
 
    private int vendorCurrencyIconX() {
@@ -266,8 +266,8 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      super.render(graphics, mouseX, mouseY, partialTick);
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
       renderTooltip(graphics, mouseX, mouseY);
 
@@ -275,7 +275,7 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
          Component amount =
                CurrencyItem.amountTranslation(menu.getVendorCurrency().availableCurrency()).withColor(Colors.COIN);
          Component tooltip = Component.translatable("menu.trading.tooltip.vendor_currency", amount);
-         graphics.renderTooltip(font, tooltip, mouseX, mouseY);
+         graphics.setTooltipForNextFrame(font, tooltip, mouseX, mouseY);
       }
    }
 

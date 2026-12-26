@@ -11,7 +11,7 @@ import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -79,8 +79,8 @@ public class BuildingRequirementsView extends AbstractContainerWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      graphics.drawString(
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      graphics.text(
             font,
             getMessage().copy().withStyle(ChatFormatting.UNDERLINE),
             getX(),
@@ -94,11 +94,11 @@ public class BuildingRequirementsView extends AbstractContainerWidget {
       else if (results.isEmpty())
          drawNote(graphics, Component.translatable("menu.building.management.requirements.none"), listY);
       else if (scrollView != null)
-         scrollView.render(graphics, mouseX, mouseY, partialTick);
+         scrollView.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
-   private void drawNote(GuiGraphics graphics, Component note, int y) {
-      graphics.drawString(font, note, getX(), y, Colors.MENU_TEXT_DARK, false);
+   private void drawNote(GuiGraphicsExtractor graphics, Component note, int y) {
+      graphics.text(font, note, getX(), y, Colors.MENU_TEXT_DARK, false);
    }
 
    private ScrollListView<IBuildingRequirementResult, BuildingRequirementWidget> createScrollView(

@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringUtil;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -24,7 +24,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record RenameSettlement(UUID settlementId, String displayName) implements CustomPacketPayload {
 
    public static final Type<RenameSettlement> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "rename_settlement"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "rename_settlement"));
 
    public static final StreamCodec<FriendlyByteBuf, RenameSettlement> STREAM_CODEC =
          StreamCodec.composite(
@@ -49,11 +49,9 @@ public record RenameSettlement(UUID settlementId, String displayName) implements
 
       if (!ServerSettlementPermissionStore.INSTANCE.getOrCreate(packet.settlementId)
             .hasRenameSettlementPermission(sender.getUUID())) {
-         sender.displayClientMessage(
-               Component.translatable(
+         sender.sendOverlayMessage(Component.translatable(
                      "message.settlement.permission.denied.rename",
-                     settlement.get().displayNameTranslation()),
-               true);
+                     settlement.get().displayNameTranslation()));
          return;
       }
 

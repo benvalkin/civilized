@@ -8,7 +8,7 @@ import com.uncreated.civilized.ui.menu.building.military.LoadoutSlotLayout;
 import com.uncreated.civilized.ui.menu.container.TogglableSlot;
 
 import lombok.Getter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -58,7 +58,7 @@ public class EquipmentMenuSlot extends TogglableSlot {
    }
 
    @Override
-   public ResourceLocation getNoItemIcon() {
+   public Identifier getNoItemIcon() {
       return LoadoutSlotLayout.watermarkIconFor(equipmentSlot);
    }
 }

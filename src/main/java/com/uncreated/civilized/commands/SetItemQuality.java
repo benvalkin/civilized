@@ -24,7 +24,7 @@ public class SetItemQuality {
 
    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
       LiteralArgumentBuilder<CommandSourceStack> command =
-            Commands.literal("setitemquality").requires(source -> source.hasPermission(2));
+            Commands.literal("setitemquality").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
       for (ItemQuality quality : ItemQuality.values())
          command.then(

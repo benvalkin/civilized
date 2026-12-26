@@ -8,7 +8,7 @@ import com.uncreated.civilized.entity.data.mood.ActiveMoodModifier;
 import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -38,19 +38,19 @@ public class MoodModifierRowWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 
       updateTimeLeftTooltip(); // 'time left' line needs to manually updated every tick as time progress because that's
                                // how tooltips work
 
       int textY = getY() + (HEIGHT - font.lineHeight) / 2 + 1;
-      graphics.drawString(font, getMessage(), getX() + PADDING_X, textY, Colors.TEXT_LIGHT_MUTED);
+      graphics.text(font, getMessage(), getX() + PADDING_X, textY, Colors.TEXT_LIGHT_MUTED);
 
       String value = String.format("%+d", modifier.value());
 
       int valueColour = modifier.getValueColor();
 
-      graphics.drawString(font, value, getRight() - PADDING_X - font.width(value), textY, valueColour);
+      graphics.text(font, value, getRight() - PADDING_X - font.width(value), textY, valueColour);
    }
 
    private void updateTimeLeftTooltip() {
@@ -75,7 +75,7 @@ public class MoodModifierRowWidget extends AbstractWidget {
       if (modifier.expiresAtDayTime() == ActiveMoodModifier.NO_EXPIRY)
          return null;
 
-      long ticksLeft = Math.max(0, modifier.expiresAtDayTime() - minecraft.level.getDayTime());
+      long ticksLeft = Math.max(0, modifier.expiresAtDayTime() - minecraft.level.getOverworldClockTime());
       if (ticksLeft >= 24000) {
          int days = Math.round((float) ticksLeft / 24000);
          String key = days == 1 ? "menu.villager.mood.time_left.day" : "menu.villager.mood.time_left.days";

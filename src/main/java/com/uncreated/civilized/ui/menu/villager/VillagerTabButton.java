@@ -4,7 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.uncreated.civilized.ui.tabs.ATab;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -49,7 +49,7 @@ public class VillagerTabButton extends AbstractButton {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       int colour;
       if (selected)
          colour = VillagerScreen.PANEL_COLOUR;
@@ -65,7 +65,7 @@ public class VillagerTabButton extends AbstractButton {
 
       int iconX = getX() + (SIZE - 16) / 2;
       int iconY = getY() + (SIZE - 16) / 2;
-      graphics.renderFakeItem(icon, iconX, iconY);
+      graphics.fakeItem(icon, iconX, iconY);
       if (!active) {
          // items are drawn in front of flat fills, so the overlay is moved in front of the item
          graphics.pose().pushPose();

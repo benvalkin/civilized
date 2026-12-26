@@ -61,7 +61,7 @@ public class LoadedBuildings {
    private static Optional<LoadedBuilding> findBuildingAt(BlockPos blockPos, Level level) {
 
       Optional<Building> enclosingBuilding;
-      if (level.isClientSide)
+      if (level.isClientSide())
          enclosingBuilding = ClientBuildingStore.INSTANCE.findEnclosingBuilding(blockPos, level);
       else
          enclosingBuilding = ServerBuildingsStore.INSTANCE.findEnclosingBuilding(blockPos, level);
@@ -75,7 +75,7 @@ public class LoadedBuildings {
                   .serverTickInternal(
                         (ServerLevel) loadedBuilding.getLevel(),
                         loadedBuilding.getLevel().getGameTime(),
-                        loadedBuilding.getLevel().getDayTime());
+                        loadedBuilding.getLevel().getOverworldClockTime());
 
       }
    }

@@ -18,7 +18,7 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.TabCoords;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 
@@ -110,8 +110,8 @@ public class FamilyTab extends AVillagerPanelTab {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      graphics.drawString(
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      graphics.text(
             font,
             Component.translatable("menu.villager.tab.family"),
             getX() + PADDING,
@@ -119,14 +119,14 @@ public class FamilyTab extends AVillagerPanelTab {
             Colors.TEXT_LIGHT);
 
       if (family.isEmpty())
-         graphics.drawString(
+         graphics.text(
                font,
                Component.translatable("menu.villager.family.empty", villager.getInfo().getFirstName()),
                getX() + PADDING,
                listTop(),
                Colors.TEXT_LIGHT_MUTED);
       else if (familyList != null)
-         familyList.render(graphics, mouseX, mouseY, partialTick);
+         familyList.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override

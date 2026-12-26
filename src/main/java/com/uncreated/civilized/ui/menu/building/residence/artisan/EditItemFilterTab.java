@@ -16,7 +16,7 @@ import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -128,9 +128,9 @@ public class EditItemFilterTab extends ABuildingScreenTab {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 
-      graphics.drawWordWrap(
+      graphics.textWithWordWrap(
             font,
             Component.translatable("menu.building.residence.production_bills.edit_item_filter.description"),
             getX(),
@@ -139,7 +139,7 @@ public class EditItemFilterTab extends ABuildingScreenTab {
             Colors.MENU_TEXT_DARK,
             false);
 
-      graphics.drawWordWrap(
+      graphics.textWithWordWrap(
             font,
             modeDescription(mode, recipeSlot),
             modeButton.getRight() + 6,
@@ -148,11 +148,11 @@ public class EditItemFilterTab extends ABuildingScreenTab {
             Colors.MENU_TEXT_DARK,
             false);
 
-      itemSlots.forEach(slot -> slot.render(graphics, mouseX, mouseY, partialTicks));
-      modeButton.render(graphics, mouseX, mouseY, partialTicks);
+      itemSlots.forEach(slot -> slot.extractRenderState(graphics, mouseX, mouseY, partialTicks));
+      modeButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      cancel.render(graphics, mouseX, mouseY, partialTicks);
-      done.render(graphics, mouseX, mouseY, partialTicks);
+      cancel.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+      done.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

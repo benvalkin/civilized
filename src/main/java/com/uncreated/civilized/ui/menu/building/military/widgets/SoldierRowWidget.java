@@ -14,7 +14,7 @@ import com.uncreated.civilized.ui.components.widget.CompactSkillWidget;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -82,10 +82,10 @@ public class SoldierRowWidget extends AbstractContainerWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       int nameY = detailRowY();
       // the skills sit on the details line, so the name can run up to the button
-      graphics.drawString(
+      graphics.text(
             font,
             fitToWidth(soldier.getFullName(), manageButton.getX() - TEXT_GAP - getX()),
             getX(),
@@ -95,22 +95,22 @@ public class SoldierRowWidget extends AbstractContainerWidget {
 
       renderDetails(graphics, nameY + font.lineHeight + LINE_SPACING, skills.getFirst().getX() - TEXT_GAP);
       for (CompactSkillWidget skill : skills)
-         skill.render(graphics, mouseX, mouseY, partialTick);
-      manageButton.render(graphics, mouseX, mouseY, partialTick);
+         skill.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      manageButton.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    private int detailRowY() {
       return getY() + (height - font.lineHeight * 2 - LINE_SPACING) / 2 + 1;
    }
 
-   private void renderDetails(GuiGraphics graphics, int y, int textRight) {
+   private void renderDetails(GuiGraphicsExtractor graphics, int y, int textRight) {
       WorkShift assigned = soldier.getWorkshift();
       String workShift = (assigned != null ? assigned : defaultWorkShift).translation().getString();
       // the post's default is greyed out, so shifts picked for this soldier stand out
       int workShiftColor = assigned != null ? Colors.TEXT_DARK_MUTED : Colors.TEXT_DARK_EXTRA_MUTED;
 
       if (loadoutName != null)
-         graphics.drawString(
+         graphics.text(
                font,
                fitToWidth(loadoutName, DETAIL_COLUMN_WIDTH),
                getX() + 8,
@@ -120,7 +120,7 @@ public class SoldierRowWidget extends AbstractContainerWidget {
 
       int workShiftX = getX() + 78;
       int workShiftWidth = Math.min(DETAIL_COLUMN_WIDTH, textRight - workShiftX);
-      graphics.drawString(font, fitToWidth(workShift, workShiftWidth), workShiftX, y, workShiftColor, false);
+      graphics.text(font, fitToWidth(workShift, workShiftWidth), workShiftX, y, workShiftColor, false);
 
    }
 

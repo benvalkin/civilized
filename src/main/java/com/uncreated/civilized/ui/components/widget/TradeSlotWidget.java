@@ -17,11 +17,11 @@ import com.uncreated.civilized.ui.style.Colors;
 
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -102,7 +102,7 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
    private static final int UNAVAILABLE_OVERLAY_Z = 180;
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 
       SlotFrameRenderer.render(graphics, getX(), getY());
 
@@ -115,10 +115,10 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
       if (tradeItem.item().isEmpty())
          return;
 
-      graphics.renderItem(tradeItem.item(), getX(), getY());
+      graphics.item(tradeItem.item(), getX(), getY());
 
       String quantity = tradeItem.quantityPerTrade() > 1 ? String.valueOf(tradeItem.quantityPerTrade()) : null;
-      graphics.renderItemDecorations(parentScreen.getFont(), tradeItem.item(), getX(), getY(), quantity);
+      graphics.itemDecorations(parentScreen.getFont(), tradeItem.item(), getX(), getY(), quantity);
 
       if (!isAvailable)
          graphics.fill(
@@ -137,7 +137,7 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
    // The item's usual tooltip, followed by price/stock etc.
 
    private void renderTradeTooltip(
-         GuiGraphics graphics,
+         GuiGraphicsExtractor graphics,
          int mouseX,
          int mouseY,
          @Nullable UnavailableReason unavailableReason) {
@@ -160,7 +160,7 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
       }
 
       // drawn like vanilla draws an item's tooltip, so things like bundle contents and custom tooltip styles still show
-      graphics.renderTooltip(
+      graphics.setTooltipForNextFrame(
             parentScreen.getFont(),
             lines,
             item.getTooltipImage(),

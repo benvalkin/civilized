@@ -8,18 +8,18 @@ import java.util.Map;
 
 import com.uncreated.civilized.core.villagerinfo.Gender;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** A collection of clothing textures. Separated by gender. */
 public class ClothingSet {
 
-   private final Map<Gender, List<ResourceLocation>> textures = new EnumMap<>(Gender.class);
+   private final Map<Gender, List<Identifier>> textures = new EnumMap<>(Gender.class);
 
-   void add(Gender gender, ResourceLocation texture) {
+   void add(Gender gender, Identifier texture) {
       textures.computeIfAbsent(gender, g -> new ArrayList<>()).add(texture);
    }
 
-   public List<ResourceLocation> forGender(Gender gender) {
+   public List<Identifier> forGender(Gender gender) {
       return Collections.unmodifiableList(textures.getOrDefault(gender, List.of()));
    }
 }

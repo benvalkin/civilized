@@ -8,7 +8,7 @@ import com.uncreated.civilized.ui.components.SlotFrameRenderer;
 
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -58,7 +58,7 @@ public class EyeDropperSlotWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       ItemStack item = currentItem.get();
 
       SlotFrameRenderer.render(graphics, getX(), getY());
@@ -70,10 +70,10 @@ public class EyeDropperSlotWidget extends AbstractWidget {
          return;
 
       // drawn without a count
-      graphics.renderFakeItem(item, getX(), getY());
+      graphics.fakeItem(item, getX(), getY());
 
       if (isHovered())
-         graphics.renderTooltip(Minecraft.getInstance().font, item, mouseX, mouseY);
+         graphics.setTooltipForNextFrame(Minecraft.getInstance().font, item, mouseX, mouseY);
    }
 
    @Override

@@ -24,7 +24,7 @@ import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedTavernMe
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
@@ -34,8 +34,8 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
 @EventBusSubscriber(modid = CivilizedMod.CIVILIZED_MOD_ID)
 public class MoodModifiers {
 
-   public static ResourceLocation createResourceKey(String modifierKey) {
-      return ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, modifierKey);
+   public static Identifier createResourceKey(String modifierKey) {
+      return Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, modifierKey);
    }
 
    @SubscribeEvent

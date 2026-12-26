@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.military.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -29,12 +30,11 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutListener {
 
@@ -99,7 +99,7 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
                   .build();
 
       equipmentRequestId = RequestSoldierEquipment.nextRequestId();
-      PacketDistributor.sendToServer(new RequestSoldierEquipment(equipmentRequestId, soldier.getVillagerId()));
+      ClientPacketDistributor.sendToServer(new RequestSoldierEquipment(equipmentRequestId, soldier.getVillagerId()));
 
       loadoutSelector =
             new LoadoutSelectorWidget(
@@ -111,7 +111,7 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
                   true,
                   this::assignLoadout);
       loadoutsRequestId = RequestSettlementLoadouts.nextRequestId();
-      PacketDistributor
+      ClientPacketDistributor
             .sendToServer(new RequestSettlementLoadouts(loadoutsRequestId, context.settlement().getSettlementId()));
 
       workShiftChoices = createWorkShiftChoices(soldier);
@@ -141,7 +141,7 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
    }
 
    private void dismiss(ITabHost tabHost, VillagerInfo soldier) {
-      PacketDistributor.sendToServer(new AssignWorkerRequest(soldier.getVillagerId(), Optional.empty()));
+      ClientPacketDistributor.sendToServer(new AssignWorkerRequest(soldier.getVillagerId(), Optional.empty()));
       tabHost.changeTab(new ManageSoldiersTab(tabHost, font, context));
    }
 
@@ -186,7 +186,7 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
    }
 
    private void assignLoadout(LoadoutChoice loadoutChoice) {
-      PacketDistributor.sendToServer(
+      ClientPacketDistributor.sendToServer(
             new AssignLoadoutRequest(soldier.getVillagerId(), loadoutChoice.getLoadout().map(Loadout::loadoutId)));
    }
 
@@ -212,7 +212,7 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
    }
 
    private void assignWorkShift(Optional<WorkShift> workShift) {
-      PacketDistributor.sendToServer(new AssignWorkShiftRequest(soldier.getVillagerId(), workShift));
+      ClientPacketDistributor.sendToServer(new AssignWorkShiftRequest(soldier.getVillagerId(), workShift));
    }
 
    @Override
@@ -225,19 +225,19 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
       renderEquipment(graphics, mouseX, mouseY, partialTicks);
       renderLoadout(graphics, mouseX, mouseY, partialTicks);
       renderWorkShift(graphics, mouseX, mouseY, partialTicks);
 
-      backButton.render(graphics, mouseX, mouseY, partialTicks);
-      dismissButton.render(graphics, mouseX, mouseY, partialTicks);
+      backButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+      dismissButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
-   private void renderEquipment(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      graphics.drawString(
+   private void renderEquipment(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      graphics.text(
             font,
             Component.translatable("menu.building.military.soldier.equipment"),
             getX(),
@@ -248,10 +248,10 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
       for (int i = 0; i < equipmentItems.size(); i++) {
          ItemDisplayWidget item = equipmentItems.get(i);
          if (!item.getDisplayItem().isEmpty())
-            item.render(graphics, mouseX, mouseY, partialTicks);
+            item.extractRenderState(graphics, mouseX, mouseY, partialTicks);
          else {
             CarriedSlotIconWidget watermarkIcon = equipmentIcons.get(i);
-            watermarkIcon.render(graphics, mouseX, mouseY, partialTicks);
+            watermarkIcon.extractRenderState(graphics, mouseX, mouseY, partialTicks);
          }
       }
 
@@ -262,7 +262,7 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
          status = Component.translatable("menu.building.military.soldier.equipment.unavailable");
 
       if (status != null)
-         graphics.drawWordWrap(
+         graphics.textWithWordWrap(
                font,
                status,
                getX(),
@@ -272,8 +272,8 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
                false);
    }
 
-   private void renderLoadout(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      graphics.drawString(
+   private void renderLoadout(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      graphics.text(
             font,
             Component.translatable("menu.building.military.soldier.loadout"),
             getX() + SETTINGS_X,
@@ -281,11 +281,11 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
             Colors.MENU_TEXT_DARK,
             false);
 
-      loadoutSelector.render(graphics, mouseX, mouseY, partialTicks);
+      loadoutSelector.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
-   private void renderWorkShift(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      graphics.drawString(
+   private void renderWorkShift(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      graphics.text(
             font,
             Component.translatable("menu.building.military.soldier.work_shift"),
             getX() + SETTINGS_X,
@@ -293,7 +293,7 @@ public class ManageSoldierTab extends ABuildingScreenTab implements ILoadoutList
             Colors.MENU_TEXT_DARK,
             false);
 
-      workShiftSelector.render(graphics, mouseX, mouseY, partialTicks);
+      workShiftSelector.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

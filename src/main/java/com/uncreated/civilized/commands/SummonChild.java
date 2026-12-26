@@ -40,7 +40,7 @@ public class SummonChild {
    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
       dispatcher.register(
             Commands.literal("summonchild")
-                  .requires(source -> source.hasPermission(2))
+                  .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                   .executes(context -> summonChild(context.getSource(), 0))
                   .then(
                         Commands.argument(ARGUMENT_AGE, IntegerArgumentType.integer(0, VillagerInfo.GROW_UP_DAYS - 1))
@@ -65,7 +65,7 @@ public class SummonChild {
       VillagerInfo mother = findMotherLivingWithPartner(home.get());
       VillagerInfo father = mother == null ? null : ServerVillagerStore.INSTANCE.get(mother.getPartnerId());
 
-      long birthDay = level.getDayTime() / 24000 - ageInDays;
+      long birthDay = level.getOverworldClockTime() / 24000 - ageInDays;
       Optional<CivilizedVillager> child = BirthOrganiser.spawnChild(level, home.get(), mother, father, birthDay);
       if (child.isEmpty())
          throw ERROR_ENTITY_SPAWN_ERROR.create();

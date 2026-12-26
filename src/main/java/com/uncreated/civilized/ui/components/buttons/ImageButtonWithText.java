@@ -1,13 +1,13 @@
 package com.uncreated.civilized.ui.components.buttons;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.uncreated.civilized.ui.StringRenderHelper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
@@ -24,7 +24,7 @@ public class ImageButtonWithText extends Button {
    }
 
    @Override
-   public void renderString(GuiGraphics guiGraphics, Font font, int color) {
+   public void renderString(GuiGraphicsExtractor guiGraphics, Font font, int color) {
 
       // TODO: add wrapText flag - this current setup ignores height set by the builder
 
@@ -49,10 +49,10 @@ public class ImageButtonWithText extends Button {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics p_281670_, int p_282682_, int p_281714_, float p_282542_) {
+   protected void extractContents(GuiGraphicsExtractor p_281670_, int p_282682_, int p_281714_, float p_282542_) {
       Minecraft minecraft = Minecraft.getInstance();
       p_281670_.blitSprite(
-            RenderType::guiTextured,
+            RenderPipelines.GUI_TEXTURED,
             widgetSprites.get(this.active, this.isHoveredOrFocused()),
             this.getX(),
             this.getY(),

@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.occupants;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.Comparator;
 import java.util.List;
 
@@ -16,7 +17,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class ManageWorkAreaWorkersTab extends ManageOccupantsTab {
 
@@ -53,7 +53,7 @@ public class ManageWorkAreaWorkersTab extends ManageOccupantsTab {
       Button assignButton =
             Button.builder(
                   Component.translatable("menu.building.occupants.button.assign.workers"),
-                  button -> PacketDistributor
+                  button -> ClientPacketDistributor
                         .sendToServer(new AssignWorkAreaRequest(villager.getVillagerId(), building.getBuildingId())))
                   .build();
 

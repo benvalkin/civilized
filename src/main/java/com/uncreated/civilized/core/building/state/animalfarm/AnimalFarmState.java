@@ -57,7 +57,7 @@ public abstract class AnimalFarmState extends BuildingState implements IEyeDropp
    private void readItemSlot(int i, CompoundTag compoundTag) {
       String tagKey = FIELD_FOOD_SLOT + i;
       if (compoundTag.contains(tagKey))
-         foodSlots[i] = ItemStack.parseOptional(building.getRegistryAccess(), compoundTag.getCompound(tagKey));
+         foodSlots[i] = ItemStack.parseOptional(building.getRegistryAccess(), compoundTag.getCompoundOrEmpty(tagKey));
       else
          foodSlots[i] = ItemStack.EMPTY;
    }

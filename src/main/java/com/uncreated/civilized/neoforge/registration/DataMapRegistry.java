@@ -5,7 +5,7 @@ import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 import com.uncreated.civilized.core.trading.MarketValue;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
@@ -17,7 +17,7 @@ public class DataMapRegistry {
    public static final DataMapType<Item, MarketValue> MARKET_VALUE =
          DataMapType
                .builder(
-                     ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "market_values"),
+                     Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "market_values"),
                      Registries.ITEM,
                      MarketValue.CODEC)
                // synced so the client can show values, e.g. in tooltips

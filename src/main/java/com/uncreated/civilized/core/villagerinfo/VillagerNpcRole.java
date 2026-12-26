@@ -18,7 +18,7 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 @Getter
@@ -26,7 +26,7 @@ import net.minecraft.util.RandomSource;
 @Builder(builderMethodName = "internalBuilder")
 public class VillagerNpcRole {
 
-   private final ResourceLocation resourceLocation;
+   private final Identifier resourceLocation;
    private final boolean genderedTitle;
    @Builder.Default
    private final Function<CivilizedVillager, VillagerRoleBehaviour> createRoleBehaviour = DefaultRoleBehaviour::new;
@@ -41,7 +41,7 @@ public class VillagerNpcRole {
    @Builder.Default
    private final int startingSocialClass = 1;
 
-   public static VillagerNpcRoleBuilder builder(ResourceLocation key) {
+   public static VillagerNpcRoleBuilder builder(Identifier key) {
       return internalBuilder().resourceLocation(key);
    }
 

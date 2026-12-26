@@ -13,13 +13,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SaveLoadoutRequest(Loadout loadout) implements CustomPacketPayload {
 
    public static final Type<SaveLoadoutRequest> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "save_loadout"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "save_loadout"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, SaveLoadoutRequest> STREAM_CODEC =
          StreamCodec.ofMember(SaveLoadoutRequest::encode, SaveLoadoutRequest::decode);
@@ -74,6 +74,6 @@ public record SaveLoadoutRequest(Loadout loadout) implements CustomPacketPayload
 
    private static void failure(Loadout loadout, IPayloadContext context, String errorMessage) {
       context.reply(new LoadoutSavedResult(loadout, false));
-      context.player().displayClientMessage(Component.literal(errorMessage).withColor(Colors.VALIDATION_ERROR), false);
+      context.player().sendSystemMessage(Component.literal(errorMessage).withColor(Colors.VALIDATION_ERROR));
    }
 }

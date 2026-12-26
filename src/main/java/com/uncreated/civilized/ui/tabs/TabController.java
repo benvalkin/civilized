@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import com.uncreated.civilized.ui.components.IRefreshableUI;
 
 import lombok.Getter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Keeps track of a screen's tabs and which one is showing.
@@ -63,9 +63,9 @@ public class TabController implements IRefreshableUI {
       return currentTab;
    }
 
-   public void renderCurrentTabContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void renderCurrentTabContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       if (currentTab != null)
-         currentTab.render(graphics, mouseX, mouseY, partialTick);
+         currentTab.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override

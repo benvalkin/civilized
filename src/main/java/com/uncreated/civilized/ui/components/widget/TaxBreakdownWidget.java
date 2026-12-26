@@ -11,7 +11,7 @@ import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.item.CurrencyItem;
 import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -81,11 +81,11 @@ public class TaxBreakdownWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      graphics.drawString(font, label(), getX(), getY(), textColor, shadow);
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      graphics.text(font, label(), getX(), getY(), textColor, shadow);
 
       if (isHovered())
-         graphics.renderComponentTooltip(font, buildTooltip(), mouseX, mouseY);
+         graphics.setComponentTooltipForNextFrame(font, buildTooltip(), mouseX, mouseY);
    }
 
    private List<Component> buildTooltip() {

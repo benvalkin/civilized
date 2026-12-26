@@ -20,7 +20,7 @@ public class OpenTradingMenu {
    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
       dispatcher.register(
             Commands.literal("tradingmenu")
-                  .requires(source -> source.hasPermission(2))
+                  .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                   .executes(context -> open(context.getSource())));
    }
 

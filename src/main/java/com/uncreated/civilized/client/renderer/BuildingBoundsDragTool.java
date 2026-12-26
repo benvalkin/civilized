@@ -18,7 +18,7 @@ import com.uncreated.civilized.item.events.EquipmentChange;
 import com.uncreated.civilized.item.events.PlayerChangedEquipment;
 import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -86,9 +86,7 @@ public final class BuildingBoundsDragTool {
 
       if (player.isSecondaryUseActive()) {
          resetDragging();
-         player.displayClientMessage(
-               Component.translatable("message.building.placement.help.placement_cancelled"),
-               true);
+         player.sendOverlayMessage(Component.translatable("message.building.placement.help.placement_cancelled"));
          listener.onCancelled();
          return InteractionResult.SUCCESS;
       }
@@ -106,10 +104,8 @@ public final class BuildingBoundsDragTool {
 
       if (!isBusyDragging()) {
          startDraggingBounds(clickedAir);
-         player.displayClientMessage(
-               Component.translatable("message.building.placement.help.placed_origin")
-                     .withColor(Colors.VALIDATION_PARTIAL_SUCCESS),
-               true);
+         player.sendOverlayMessage(Component.translatable("message.building.placement.help.placed_origin")
+                     .withColor(Colors.VALIDATION_PARTIAL_SUCCESS));
          return InteractionResult.SUCCESS;
       }
 

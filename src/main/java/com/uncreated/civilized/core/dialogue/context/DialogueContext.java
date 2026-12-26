@@ -30,7 +30,7 @@ public class DialogueContext {
       this.player = player;
       this.visitorHospitality = visitorHospitality;
       this.gameTime = player.level().getGameTime();
-      this.dayTime = player.level().getDayTime();
+      this.dayTime = player.level().getOverworldClockTime();
    }
 
    public ItemStack heldItem() {

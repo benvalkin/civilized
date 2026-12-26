@@ -27,7 +27,7 @@ import com.uncreated.civilized.entity.VisitorBehaviour;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -39,7 +39,7 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
 public class VillagerNpcRoles {
 
    private static final ResourceKey<Registry<VillagerNpcRole>> NPC_ROLES_KEY =
-         ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "villager_npc_roles"));
+         ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "villager_npc_roles"));
    private static final Registry<VillagerNpcRole> NPC_ROLES_INTERNAL = new RegistryBuilder<>(NPC_ROLES_KEY).create();
 
    public static final DeferredRegister<VillagerNpcRole> NPC_ROLES =
@@ -56,12 +56,12 @@ public class VillagerNpcRoles {
       return Collections.unmodifiableList(ALL);
    }
 
-   public static ResourceLocation createResourceKey(String roleName) {
-      return ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, roleName);
+   public static Identifier createResourceKey(String roleName) {
+      return Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, roleName);
    }
 
    /** Falls back to {@link #NONE} for roles that no longer exist, e.g. ones a removed addon registered. */
-   public static VillagerNpcRole getFromResourceLocation(ResourceLocation resourceLocation) {
+   public static VillagerNpcRole getFromResourceLocation(Identifier resourceLocation) {
       return Objects.requireNonNullElse(NPC_ROLES.getRegistry().get().getValue(resourceLocation), NONE);
    }
 

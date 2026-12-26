@@ -1,5 +1,6 @@
 package com.uncreated.civilized.client;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import com.uncreated.civilized.client.renderer.BuildingBoundsDragTool;
 import com.uncreated.civilized.client.renderer.BuildingDetectionTool;
 import com.uncreated.civilized.core.building.BuildingType;
@@ -10,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Decides what happens when you use a {@link com.uncreated.civilized.item.BuildingDeedItem}. All of the interact logic
@@ -33,13 +33,13 @@ public final class BuildingDeedClientHandler {
       return BuildingBoundsDragTool.handleUse(player, level, new BuildingBoundsDragTool.IBoundsDragListener() {
          @Override
          public void onSecondCornerPlaced(BuildingBounds bounds) {
-            PacketDistributor.sendToServer(
+            ClientPacketDistributor.sendToServer(
                   new RequestEstablishBuilding(buildingType, new BuildingPlacement.Dragged(bounds), false));
          }
 
          @Override
          public void onBoundsConfirmed(BuildingBounds bounds) {
-            PacketDistributor.sendToServer(
+            ClientPacketDistributor.sendToServer(
                   new RequestEstablishBuilding(buildingType, new BuildingPlacement.Dragged(bounds), true));
          }
       });

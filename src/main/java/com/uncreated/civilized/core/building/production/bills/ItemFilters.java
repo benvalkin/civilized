@@ -80,9 +80,9 @@ public class ItemFilters {
          if (!(tag instanceof CompoundTag itemFilterTag))
             continue;
 
-         ItemFilterMode itemFilterMode = ItemFilterMode.valueOf(itemFilterTag.getString("mode"));
+         ItemFilterMode itemFilterMode = ItemFilterMode.valueOf(itemFilterTag.getStringOr("mode", ""));
          List<ItemStack> filterItems =
-               NbtHelper.readItemList(itemFilterTag.getList("items", Tag.TAG_COMPOUND), registryAccess);
+               NbtHelper.readItemList(itemFilterTag.getListOrEmpty("items"), registryAccess);
          filters.add(new ItemFilter(itemFilterMode, filterItems));
       }
       return new ItemFilters(filters);

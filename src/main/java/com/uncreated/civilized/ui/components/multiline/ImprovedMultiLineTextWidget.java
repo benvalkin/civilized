@@ -2,9 +2,9 @@ package com.uncreated.civilized.ui.components.multiline;
 
 import java.util.OptionalInt;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractStringWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.SingleKeyCache;
@@ -70,7 +70,7 @@ public class ImprovedMultiLineTextWidget extends AbstractStringWidget {
       return this.cache.getValue(this.getFreshCacheKey()).getLineCount() * 9;
    }
 
-   public void renderWidget(GuiGraphics p_282535_, int p_261774_, int p_261640_, float p_261514_) {
+   public void extractWidgetRenderState(GuiGraphicsExtractor p_282535_, int p_261774_, int p_261640_, float p_261514_) {
       ImprovedMultilineLabel multilinelabel = this.cache.getValue(this.getFreshCacheKey());
       int i = this.getX();
       int j = this.getY();

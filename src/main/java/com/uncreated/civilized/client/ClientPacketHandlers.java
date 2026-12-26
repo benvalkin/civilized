@@ -49,12 +49,12 @@ public final class ClientPacketHandlers {
 
    public static void receiveSettlementAccessLevelDenied(SettlementAccessLevelDenied packet, IPayloadContext context) {
       Minecraft minecraft = Minecraft.getInstance();
-      if (minecraft.screen instanceof ABuildingMenuScreen screen
+      if (minecraft.gui.screen() instanceof ABuildingMenuScreen screen
             && screen.getCurrentTab() instanceof ManagePermissionsTab permissionsTab)
          permissionsTab.showError(packet.reason());
       // the player closed the screen or left the tab while the server was answering
       else if (minecraft.player != null)
-         minecraft.player.displayClientMessage(packet.reason(), true);
+         minecraft.player.sendOverlayMessage(packet.reason());
    }
 
    public static void receiveNotificationToast(NotificationToast packet, IPayloadContext context) {
@@ -70,7 +70,7 @@ public final class ClientPacketHandlers {
 
    public static void receiveProductionBillPreview(ProductionBillPreview packet, IPayloadContext context) {
       // the player may have left the edit tab or closed the screen while the server was answering
-      if (Minecraft.getInstance().screen instanceof ABuildingMenuScreen screen
+      if (Minecraft.getInstance().gui.screen() instanceof ABuildingMenuScreen screen
             && screen.getCurrentTab() instanceof EditProductionBillTab editTab)
          editTab.receivePreview(packet.sequence(), packet.resultItem(), packet.recipeAllowed());
    }
@@ -78,7 +78,7 @@ public final class ClientPacketHandlers {
    public static void receiveBuildingPlacementRejected(BuildingPlacementRejected packet, IPayloadContext context) {
       LocalPlayer player = Minecraft.getInstance().player;
       if (player != null)
-         player.displayClientMessage(packet.reason(), true);
+         player.sendOverlayMessage(packet.reason());
 
       BuildingBoundsDragTool.resetDragging();
       BuildingDetectionTool.receiveRejected(packet.highlight().orElse(null));
@@ -99,7 +99,7 @@ public final class ClientPacketHandlers {
 
    public static void receiveRequirementsChecked(RequirementsChecked packet, IPayloadContext context) {
       // this response is intended for both standalone screens and also specialized building menu tabs
-      Screen screen = Minecraft.getInstance().screen;
+      Screen screen = Minecraft.getInstance().gui.screen();
       if (screen instanceof IRequirementsCheckListener listener) {
          listener.receiveRequirementsChecked(packet.requestId(), packet.results());
       } else if (screen instanceof ABuildingMenuScreen buildingScreen
@@ -109,18 +109,18 @@ public final class ClientPacketHandlers {
    }
 
    public static void receiveTradeSlotUpdated(TradeSlotUpdated packet, IPayloadContext context) {
-      if (Minecraft.getInstance().screen instanceof TradingMenuScreen screen)
+      if (Minecraft.getInstance().gui.screen() instanceof TradingMenuScreen screen)
          screen.receiveTradeSlotUpdated(packet.slot(), packet.newStock(), packet.newAvailableVendorCurrency());
    }
 
    public static void receiveVendorTradeAdded(VendorTradeAdded packet, IPayloadContext context) {
-      if (Minecraft.getInstance().screen instanceof TradingMenuScreen screen)
+      if (Minecraft.getInstance().gui.screen() instanceof TradingMenuScreen screen)
          screen.receiveVendorTradeAdded(packet.tradeItem());
    }
 
    public static void receiveListSettlementLoadouts(ListSettlementLoadouts packet, IPayloadContext context) {
       // this response is intended for both standalone screens and also specialized building menu tabs
-      Screen screen = Minecraft.getInstance().screen;
+      Screen screen = Minecraft.getInstance().gui.screen();
       if (screen instanceof ILoadoutListener listener) {
          listener.receiveListLoadouts(packet.requestId(), packet.results());
       } else if (screen instanceof ITabHost tabHost && tabHost.getCurrentTab() instanceof ILoadoutListener listener) {
@@ -130,7 +130,7 @@ public final class ClientPacketHandlers {
 
    public static void receiveListSoldierEquipment(ListSoldierEquipment packet, IPayloadContext context) {
       // the player may have left the soldier's tab or closed the screen while the server was answering
-      if (Minecraft.getInstance().screen instanceof ABuildingMenuScreen screen
+      if (Minecraft.getInstance().gui.screen() instanceof ABuildingMenuScreen screen
             && screen.getCurrentTab() instanceof ManageSoldierTab soldierTab)
          soldierTab.receiveEquipment(packet.requestId(), packet.items().orElse(null));
    }
@@ -143,7 +143,7 @@ public final class ClientPacketHandlers {
       menu.getContext().hospitality().copyFrom(packet.hospitality());
 
       // the impression shown in the mood tab depends on hospitality
-      if (Minecraft.getInstance().screen instanceof VillagerScreen screen
+      if (Minecraft.getInstance().gui.screen() instanceof VillagerScreen screen
             && screen.getCurrentTab() instanceof MoodTab moodTab)
          moodTab.refresh();
    }
@@ -157,20 +157,20 @@ public final class ClientPacketHandlers {
 
       menu.getContext().moodModifiers(packet.modifiers());
 
-      if (Minecraft.getInstance().screen instanceof VillagerScreen screen
+      if (Minecraft.getInstance().gui.screen() instanceof VillagerScreen screen
             && screen.getCurrentTab() instanceof MoodTab moodTab)
          moodTab.refresh();
    }
 
    public static void receiveVisitorImpressionStates(VisitorImpressionStatesResponse packet, IPayloadContext context) {
-      if (Minecraft.getInstance().screen instanceof ITabHost tabHost
+      if (Minecraft.getInstance().gui.screen() instanceof ITabHost tabHost
             && tabHost.getCurrentTab() instanceof IVisitorImpressionStatesListener listener)
          listener.receiveVisitorImpressionStates(packet.requestId(), packet.results());
    }
 
    public static void receiveLoadoutSavedResult(LoadoutSavedResult packet, IPayloadContext context) {
       // this response is intended for both standalone screens and also specialized building menu tabs
-      Screen screen = Minecraft.getInstance().screen;
+      Screen screen = Minecraft.getInstance().gui.screen();
       if (screen instanceof ILoadoutListener listener) {
          listener.receiveLoadoutSavedResult(packet);
       } else if (screen instanceof ITabHost tabHost && tabHost.getCurrentTab() instanceof ILoadoutListener listener) {

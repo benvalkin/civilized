@@ -10,12 +10,12 @@ import com.uncreated.civilized.ui.tabs.ATab;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class SmeltingProductionTabButton extends BuildingTabButton {
 
-   private static ResourceLocation ICON =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/building_tab_production_smelting");
+   private static Identifier ICON =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/building_tab_production_smelting");
 
    public SmeltingProductionTabButton(ITabHost tabHost, int buttonTabIndex, Function<ITabHost, ATab> createTab) {
       super(tabHost, buttonTabIndex, ICON, Tooltip.create(ProductionTypes.SMELTING.heading()), createTab);

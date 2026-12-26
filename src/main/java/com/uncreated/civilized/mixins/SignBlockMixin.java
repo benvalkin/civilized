@@ -41,7 +41,7 @@ public abstract class SignBlockMixin extends BaseEntityBlock implements SimpleWa
          BlockHitResult hit,
          CallbackInfoReturnable<InteractionResult> cir) {
 
-      if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) {
+      if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
          return;
       }
 

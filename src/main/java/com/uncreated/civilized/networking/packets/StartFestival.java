@@ -27,7 +27,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -36,7 +36,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record StartFestival(UUID townSquareId) implements CustomPacketPayload {
 
    public static final CustomPacketPayload.Type<StartFestival> TYPE =
-         new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "start_festival"));
+         new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "start_festival"));
 
    public static final StreamCodec<FriendlyByteBuf, StartFestival> STREAM_CODEC =
          StreamCodec.ofMember(StartFestival::encode, StartFestival::decode);
@@ -75,11 +75,11 @@ public record StartFestival(UUID townSquareId) implements CustomPacketPayload {
          return;
       }
 
-      ServerLevel level = player.server.getLevel(townSquare.get().getDimension());
+      ServerLevel level = player.level().getServer().getLevel(townSquare.get().getDimension());
       if (level == null)
          return;
 
-      long dayTime = level.getDayTime();
+      long dayTime = level.getOverworldClockTime();
       List<Container> coinStorage = ServerRequirementContexts.coinStorage(settlement, player);
       Optional<Component> whyNot =
             Festival.whyCannotStart(settlement.getState(), dayTime, CurrencyItem.countCurrency(coinStorage));
@@ -91,13 +91,11 @@ public record StartFestival(UUID townSquareId) implements CustomPacketPayload {
       CurrencyItem.debit(coinStorage, Festival.cost(settlement.getState()));
       startFestival(settlement, dayTime);
 
-      player.displayClientMessage(
-            Component.translatable("message.festival.started").withColor(Colors.VALIDATION_SUCCESS),
-            false);
+      player.sendSystemMessage(Component.translatable("message.festival.started").withColor(Colors.VALIDATION_SUCCESS));
    }
 
    private static void fail(ServerPlayer player, Component reason) {
-      player.displayClientMessage(reason.copy().withColor(Colors.VALIDATION_ERROR), true);
+      player.sendOverlayMessage(reason.copy().withColor(Colors.VALIDATION_ERROR));
    }
 
    private static void startFestival(Settlement settlement, long dayTime) {

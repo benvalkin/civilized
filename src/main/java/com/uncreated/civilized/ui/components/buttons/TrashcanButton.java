@@ -2,29 +2,29 @@ package com.uncreated.civilized.ui.components.buttons;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class TrashcanButton extends Button {
 
    protected static final WidgetSprites SPRITES =
          new WidgetSprites(
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan"),
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_disabled"),
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_highlighted"));
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan"),
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_disabled"),
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_highlighted"));
 
    protected static final WidgetSprites SPRITES_CONFIRM =
          new WidgetSprites(
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_confirm"),
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_disabled"),
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_confirm_highlighted"));
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_confirm"),
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_disabled"),
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "widget/button_trashcan_confirm_highlighted"));
 
    private final Consumer<TrashcanButton> onDeleteConfirmed;
 
@@ -51,14 +51,14 @@ public class TrashcanButton extends Button {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-      ResourceLocation resourcelocation;
+   protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+      Identifier resourcelocation;
       if (pressedOnce) {
          resourcelocation = SPRITES_CONFIRM.get(this.isActive(), this.isHoveredOrFocused());
       } else {
          resourcelocation = SPRITES.get(this.isActive(), this.isHoveredOrFocused());
       }
       guiGraphics
-            .blitSprite(RenderType::guiTextured, resourcelocation, this.getX(), this.getY(), this.width, this.height);
+            .blitSprite(RenderPipelines.GUI_TEXTURED, resourcelocation, this.getX(), this.getY(), this.width, this.height);
    }
 }

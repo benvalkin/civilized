@@ -17,7 +17,7 @@ import com.uncreated.civilized.core.building.requirement.ServerRequirementChecks
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -35,7 +35,7 @@ public record CheckUpgradeRequirements(int requestId, UUID buildingId) implement
 
    public static final CustomPacketPayload.Type<CheckUpgradeRequirements> TYPE =
          new CustomPacketPayload.Type<>(
-               ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "check_upgrade_requirements"));
+               Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "check_upgrade_requirements"));
 
    public static final StreamCodec<FriendlyByteBuf, CheckUpgradeRequirements> STREAM_CODEC =
          StreamCodec.ofMember(CheckUpgradeRequirements::encode, CheckUpgradeRequirements::decode);
@@ -76,7 +76,7 @@ public record CheckUpgradeRequirements(int requestId, UUID buildingId) implement
    }
 
    private static Optional<List<IBuildingRequirementResult>> checkUpgrade(ServerPlayer player, Building building) {
-      ServerLevel level = player.server.getLevel(building.getDimension());
+      ServerLevel level = player.level().getServer().getLevel(building.getDimension());
       BuildingBounds bounds =
             level != null ? BuildingRedetection.currentBounds(level, building) : building.getBounds();
       return ServerRequirementChecks.checkUpgradeToNextLevel(player, building, bounds);

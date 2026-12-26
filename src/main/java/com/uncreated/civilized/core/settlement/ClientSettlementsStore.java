@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.settlement;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -9,7 +10,6 @@ import com.uncreated.civilized.core.settlement.events.SettlementUpdatedEvent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class ClientSettlementsStore extends SettlementsStore {
@@ -31,7 +31,7 @@ public class ClientSettlementsStore extends SettlementsStore {
          throw new IllegalArgumentException("Sync store operation " + operation + " not supported on client");
 
       assert settlements.exists(settlement.getSettlementId());
-      PacketDistributor.sendToServer(settlement.toPacket());
+      ClientPacketDistributor.sendToServer(settlement.toPacket());
       NeoForge.EVENT_BUS.post(new SettlementUpdatedEvent(settlement, true));
    }
 

@@ -66,15 +66,15 @@ public class PendingNotification {
    }
 
    public static Optional<PendingNotification> fromNbt(CompoundTag tag, HolderLookup.Provider registries) {
-      return Notification.fromNbt(tag.getCompound(FIELD_NOTIFICATION), registries)
+      return Notification.fromNbt(tag.getCompoundOrEmpty(FIELD_NOTIFICATION), registries)
             .map(
                   notification -> new PendingNotification(
                         notification,
                         OffsetDateTime.ofInstant(
-                              Instant.ofEpochMilli(tag.getLong(FIELD_CREATED_EPOCH_MILLIS)),
+                              Instant.ofEpochMilli(tag.getLongOr(FIELD_CREATED_EPOCH_MILLIS, 0L)),
                               ZoneId.systemDefault()),
-                        tag.getLong(FIELD_CREATED_GAME_TIME),
-                        tag.getBoolean(FIELD_DELIVERED),
-                        tag.getBoolean(FIELD_RESOLVED)));
+                        tag.getLongOr(FIELD_CREATED_GAME_TIME, 0L),
+                        tag.getBooleanOr(FIELD_DELIVERED, false),
+                        tag.getBooleanOr(FIELD_RESOLVED, false)));
    }
 }

@@ -6,7 +6,7 @@ import com.uncreated.civilized.core.trading.TradeItem;
 import com.uncreated.civilized.ui.components.SlotFrameRenderer;
 
 import lombok.Getter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -30,7 +30,7 @@ public class EmptyTradeSlotWidget extends AbstractWidget implements ITradeSlot {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       SlotFrameRenderer.render(graphics, getX(), getY());
    }
 

@@ -22,7 +22,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
@@ -46,7 +46,7 @@ public record SaveProductionBill(UUID buildingId, ProductionType productionType,
    private static final int MAX_AMOUNT = 999;
 
    public static final Type<SaveProductionBill> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "save_production_bill"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "save_production_bill"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, SaveProductionBill> STREAM_CODEC =
          StreamCodec.of((buffer, packet) -> packet.encode(buffer), SaveProductionBill::decode);
@@ -104,7 +104,7 @@ public record SaveProductionBill(UUID buildingId, ProductionType productionType,
       ItemFilters ingredientFilters = ProductionBillEditValidation.sanitized(packet.ingredientFilters);
 
       ArtisanHouseState.RecipeEvaluation evaluation =
-            artisanHouseState.serverEvaluateRecipe(packet.productionType, inputs, serverPlayer.serverLevel());
+            artisanHouseState.serverEvaluateRecipe(packet.productionType, inputs, serverPlayer.level());
       if (evaluation.recipeAllowed() != RecipeAllowed.ALLOWED)
          return;
 
@@ -113,7 +113,7 @@ public record SaveProductionBill(UUID buildingId, ProductionType productionType,
 
       ProductionBill bill =
             new ProductionBill(
-                  recipe.recipe().id().location().toString(),
+                  recipe.recipe().id().identifier().toString(),
                   packet.productionType,
                   packet.strategy,
                   amount,

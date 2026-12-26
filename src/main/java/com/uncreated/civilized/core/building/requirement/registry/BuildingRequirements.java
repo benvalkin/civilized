@@ -31,7 +31,7 @@ import com.uncreated.civilized.core.building.requirement.blockcount.specific.Smo
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -44,7 +44,7 @@ public class BuildingRequirements {
 
    private static final ResourceKey<Registry<BuildingRequirementList>> BUILDING_REQUIREMENTS_KEY =
          ResourceKey
-               .createRegistryKey(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "building_requirements"));
+               .createRegistryKey(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "building_requirements"));
    private static final Registry<BuildingRequirementList> BUILDING_REQUIREMENTS_INTERNAL =
          new RegistryBuilder<>(BUILDING_REQUIREMENTS_KEY).create();
 
@@ -438,15 +438,15 @@ public class BuildingRequirements {
       registerRequirements(registry, builder.create());
    }
 
-   private static ResourceLocation getResourceKey(BuildingType buildingType, int upgradeLevel) {
-      return ResourceLocation
+   private static Identifier getResourceKey(BuildingType buildingType, int upgradeLevel) {
+      return Identifier
             .fromNamespaceAndPath(CIVILIZED_MOD_ID, buildingType.name().toLowerCase() + "_" + upgradeLevel);
    }
 
    private static BuildingRequirementList registerRequirements(
          RegisterEvent.RegisterHelper<BuildingRequirementList> registerHelper,
          BuildingRequirementList requirementList) {
-      ResourceLocation resourceKey =
+      Identifier resourceKey =
             getResourceKey(requirementList.getBuildingType(), requirementList.getUpgradeLevel());
       registerHelper.register(resourceKey, requirementList);
       return requirementList;

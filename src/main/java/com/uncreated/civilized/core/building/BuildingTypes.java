@@ -39,12 +39,12 @@ import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.entity.animal.Chicken;
-import net.minecraft.world.entity.animal.Cow;
-import net.minecraft.world.entity.animal.Pig;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -56,7 +56,7 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
 public class BuildingTypes {
 
    private static final ResourceKey<Registry<BuildingType>> BUILDING_TYPES_KEY =
-         ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "building_types"));
+         ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "building_types"));
    private static final Registry<BuildingType> BUILDING_TYPES_INTERNAL =
          new RegistryBuilder<>(BUILDING_TYPES_KEY).create();
 
@@ -74,8 +74,8 @@ public class BuildingTypes {
       return Collections.unmodifiableList(ALL);
    }
 
-   public static ResourceLocation createResourceKey(String buildingTypeName) {
-      return ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, buildingTypeName);
+   public static Identifier createResourceKey(String buildingTypeName) {
+      return Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, buildingTypeName);
    }
 
    private static void registerBuildingType(
@@ -84,7 +84,7 @@ public class BuildingTypes {
       registry.register(buildingType.resourceLocation(), buildingType);
    }
 
-   public static BuildingType getFromResourceLocation(ResourceLocation resourceLocation) {
+   public static BuildingType getFromResourceLocation(Identifier resourceLocation) {
       return BuildingTypes.BUILDING_TYPES.getRegistry().get().getValue(resourceLocation);
    }
 

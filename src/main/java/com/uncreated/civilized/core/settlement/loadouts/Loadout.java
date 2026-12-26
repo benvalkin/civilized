@@ -23,7 +23,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
@@ -143,7 +143,7 @@ public class Loadout {
    public record Packet(Loadout loadout, StoreOperation storeOperation) implements CustomPacketPayload {
 
       public static final Type<Packet> SYNC_TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "loadout_sync"));
+            new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "loadout_sync"));
 
       public static final StreamCodec<RegistryFriendlyByteBuf, Packet> STREAM_CODEC =
             StreamCodec.composite(

@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.villager.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.List;
 
 import com.uncreated.civilized.core.settlement.loadouts.Loadout;
@@ -14,10 +15,9 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.TabCoords;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 
 public class SoldierEquipmentTab extends AVillagerPanelTab implements ILoadoutListener {
@@ -48,7 +48,7 @@ public class SoldierEquipmentTab extends AVillagerPanelTab implements ILoadoutLi
                   this::assignLoadout);
 
       loadoutsRequestId = RequestSettlementLoadouts.nextRequestId();
-      PacketDistributor
+      ClientPacketDistributor
             .sendToServer(new RequestSettlementLoadouts(loadoutsRequestId, villager.getInfo().getSettlementId()));
    }
 
@@ -70,7 +70,7 @@ public class SoldierEquipmentTab extends AVillagerPanelTab implements ILoadoutLi
    }
 
    private void assignLoadout(LoadoutChoice loadout) {
-      PacketDistributor.sendToServer(
+      ClientPacketDistributor.sendToServer(
             new AssignLoadoutRequest(villager.getInfo().getVillagerId(), loadout.getLoadout().map(Loadout::loadoutId)));
    }
 
@@ -80,8 +80,8 @@ public class SoldierEquipmentTab extends AVillagerPanelTab implements ILoadoutLi
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      graphics.drawString(
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      graphics.text(
             font,
             Component.translatable("menu.villager.tab.equipment"),
             columnX,
@@ -89,8 +89,8 @@ public class SoldierEquipmentTab extends AVillagerPanelTab implements ILoadoutLi
             Colors.TEXT_LIGHT);
 
       int labelY = getY() + LOADOUT_Y + (LoadoutSelectorWidget.SELECTOR_HEIGHT - font.lineHeight) / 2 + 1;
-      graphics.drawString(font, loadoutLabel(), columnX, labelY, Colors.TEXT_LIGHT_MUTED);
-      loadoutSelector.render(graphics, mouseX, mouseY, partialTick);
+      graphics.text(font, loadoutLabel(), columnX, labelY, Colors.TEXT_LIGHT_MUTED);
+      loadoutSelector.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override

@@ -57,22 +57,22 @@ public class SettlementState {
    public static SettlementState fromNbt(CompoundTag tag) {
       SettlementState data = new SettlementState();
       if (tag.contains(FIELD_NEXT_TAX_ACCRUAL_DAY))
-         data.nextTaxAccrualDay = tag.getLong(FIELD_NEXT_TAX_ACCRUAL_DAY);
+         data.nextTaxAccrualDay = tag.getLongOr(FIELD_NEXT_TAX_ACCRUAL_DAY, 0L);
       if (tag.contains(FIELD_NEXT_TAX_COLLECTION_DAY))
-         data.nextTaxCollectionDay = tag.getLong(FIELD_NEXT_TAX_COLLECTION_DAY);
+         data.nextTaxCollectionDay = tag.getLongOr(FIELD_NEXT_TAX_COLLECTION_DAY, 0L);
       if (tag.contains(FIELD_TOTAL_ACCRUED_TAX))
-         data.totalAccruedTax = tag.getInt(FIELD_TOTAL_ACCRUED_TAX);
+         data.totalAccruedTax = tag.getIntOr(FIELD_TOTAL_ACCRUED_TAX, 0);
       if (tag.contains(FIELD_LAST_FESTIVAL_TIME))
-         data.lastFestivalDay = tag.getLong(FIELD_LAST_FESTIVAL_TIME);
+         data.lastFestivalDay = tag.getLongOr(FIELD_LAST_FESTIVAL_TIME, 0L);
       if (tag.contains(FIELD_FESTIVALS_HELD_COUNT))
-         data.festivalsHeldCount = tag.getInt(FIELD_FESTIVALS_HELD_COUNT);
+         data.festivalsHeldCount = tag.getIntOr(FIELD_FESTIVALS_HELD_COUNT, 0);
       if (tag.contains(FIELD_FESTIVAL_START_TIME))
-         data.festivalStartTime = tag.getLong(FIELD_FESTIVAL_START_TIME);
-      CompoundTag taxRatesTag = tag.getCompound(FIELD_TAX_RATES);
+         data.festivalStartTime = tag.getLongOr(FIELD_FESTIVAL_START_TIME, 0L);
+      CompoundTag taxRatesTag = tag.getCompoundOrEmpty(FIELD_TAX_RATES);
       for (int socialClass = 1; socialClass <= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL; socialClass++) {
          String key = String.valueOf(socialClass);
          if (taxRatesTag.contains(key))
-            data.setTaxRate(socialClass, TaxRate.valueOf(taxRatesTag.getString(key)));
+            data.setTaxRate(socialClass, TaxRate.valueOf(taxRatesTag.getStringOr(key, "")));
       }
       return data;
    }

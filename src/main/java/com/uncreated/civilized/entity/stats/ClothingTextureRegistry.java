@@ -15,7 +15,7 @@ import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.villagerinfo.Gender;
 import com.uncreated.civilized.entity.stats.cultures.CommonClothingSets;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.RandomSource;
 
@@ -33,8 +33,8 @@ public class ClothingTextureRegistry {
    public static final String DEFAULT_CULTURE = "default";
    public static final String DEFAULT_CLOTHING_SET = CommonClothingSets.PEASANT;
 
-   public static final ResourceLocation FALLBACK =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, ROOT + "/default/peasant/male/1.png");
+   public static final Identifier FALLBACK =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, ROOT + "/default/peasant/male/1.png");
 
    private static Map<String, Culture> cultures = Map.of();
 
@@ -42,15 +42,15 @@ public class ClothingTextureRegistry {
       Map<String, Culture> found = new HashMap<>();
 
       // sorted, so that every client lists the textures in the same order, and picks the same one for a villager
-      List<ResourceLocation> textures =
+      List<Identifier> textures =
             resources.listResources(ROOT, location -> location.getPath().endsWith(".png"))
                   .keySet()
                   .stream()
                   .filter(location -> location.getNamespace().equals(CIVILIZED_MOD_ID))
-                  .sorted(Comparator.comparing(ResourceLocation::getPath))
+                  .sorted(Comparator.comparing(Identifier::getPath))
                   .toList();
 
-      for (ResourceLocation texture : textures) {
+      for (Identifier texture : textures) {
          // <culture>/<clothingSet>/<gender>/<file>.png
          String[] parts = texture.getPath().substring(ROOT.length() + 1).split("/");
          if (parts.length != 4) {
@@ -89,7 +89,7 @@ public class ClothingTextureRegistry {
     * A random outfit from any of the allowed clothing sets. Every outfit is equally likely, so sets with more outfits
     * are picked more often.
     */
-   public static ResourceLocation getRandomClothingTexture(
+   public static Identifier getRandomClothingTexture(
          RandomSource random,
          String cultureName,
          List<String> allowedClothingSets,
@@ -100,7 +100,7 @@ public class ClothingTextureRegistry {
       if (culture.isEmpty())
          return FALLBACK;
 
-      List<ResourceLocation> options = new ArrayList<>();
+      List<Identifier> options = new ArrayList<>();
       for (String clothingSet : allowedClothingSets)
          culture.get().clothingSets().find(clothingSet).ifPresent(set -> options.addAll(set.forGender(gender)));
 

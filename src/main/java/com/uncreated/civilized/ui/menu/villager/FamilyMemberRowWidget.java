@@ -4,7 +4,7 @@ import com.uncreated.civilized.ui.menu.villager.tabs.FamilyMember;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -32,18 +32,18 @@ public class FamilyMemberRowWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       int textY = getY() + (HEIGHT - font.lineHeight) / 2 + 1;
-      graphics.drawString(font, member.relationTranslation(), getX(), textY, Colors.TEXT_LIGHT_MUTED);
+      graphics.text(font, member.relationTranslation(), getX(), textY, Colors.TEXT_LIGHT_MUTED);
 
       Component title = member.info().getTitleTranslation();
       int titleX = getRight() - font.width(title);
-      graphics.drawString(font, title, titleX, textY, Colors.BUILDING_LIGHT);
+      graphics.text(font, title, titleX, textY, Colors.BUILDING_LIGHT);
 
       // long names are cut short
       int nameX = getX() + NAME_X;
       String name = font.plainSubstrByWidth(member.info().getFullName(), titleX - TITLE_GAP - nameX);
-      graphics.drawString(font, name, nameX, textY, Colors.TEXT_LIGHT);
+      graphics.text(font, name, nameX, textY, Colors.TEXT_LIGHT);
    }
 
    @Override

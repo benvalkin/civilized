@@ -8,11 +8,11 @@ import net.minecraft.world.level.ChunkPos;
 public class ChunkIndex<V> extends SetIndex<ChunkPos, V> {
 
     public void add(BlockPos blockPos, V obj) {
-        super.add(new ChunkPos(blockPos), obj);
+        super.add(ChunkPos.containing(blockPos), obj);
     }
 
     public void remove(BlockPos blockPos, V obj) {
-        super.remove(new ChunkPos(blockPos), obj);
+        super.remove(ChunkPos.containing(blockPos), obj);
     }
 
     @Override

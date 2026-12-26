@@ -11,13 +11,13 @@ import com.uncreated.civilized.core.settlement.loadouts.ServerLoadoutsStore;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record LoadoutSavedResult(Loadout loadout, boolean success) implements CustomPacketPayload {
 
    public static final Type<LoadoutSavedResult> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "loadout_saved_result"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "loadout_saved_result"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, LoadoutSavedResult> STREAM_CODEC =
          StreamCodec.ofMember(LoadoutSavedResult::encode, LoadoutSavedResult::decode);

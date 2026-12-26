@@ -42,7 +42,7 @@ public class DetectRooms {
    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
       LiteralArgumentBuilder<CommandSourceStack> command =
             Commands.literal("detectrooms")
-                  .requires(source -> source.hasPermission(2))
+                  .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                   .executes(context -> detect(context.getSource(), BuildingDetectionType.ROOMS))
                   .then(Commands.literal("clear").executes(context -> clear(context.getSource())));
 
@@ -71,7 +71,7 @@ public class DetectRooms {
 
       // the block in front of the face that was looked at, e.g. the air above the floor
       BlockPos start = blockHit.getBlockPos().relative(blockHit.getDirection());
-      ServerLevel level = player.serverLevel();
+      ServerLevel level = player.level();
 
       long startedAt = System.nanoTime();
       BoundsDetector detector = type.createDetector();

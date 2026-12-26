@@ -29,7 +29,7 @@ import com.uncreated.civilized.entity.data.VillagerXpValues;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -61,7 +61,7 @@ public class MineOres extends WorkTaskBehaviour {
 
    /** Ores from any mod */
    private static final TagKey<Block> ORES =
-         TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
+         TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
    /** The most blocks a vein search can search through. Prevents searches from taking too long. */
    private static final int MAX_VEIN_SIZE = 64;
    private static final long REMINE_COOLDOWN_TICKS = 20 * 60 * 10;

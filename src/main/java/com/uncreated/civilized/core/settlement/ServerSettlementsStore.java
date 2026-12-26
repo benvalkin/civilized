@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.settlement;
 
+import net.minecraft.core.UUIDUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -15,7 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -50,9 +51,9 @@ public class ServerSettlementsStore extends SettlementsStore {
       ListTag tags = new ListTag();
       for (Settlement settlement : settlements.all()) {
          CompoundTag item = new CompoundTag();
-         item.putUUID(Settlement.FIELD_SETTLEMENT_ID, settlement.getSettlementId());
-         item.putString(Settlement.FIELD_DIMENSION, settlement.getDimension().location().toString());
-         item.putUUID(Settlement.FIELD_OWNER_ID, settlement.getOwnerId());
+         item.store(Settlement.FIELD_SETTLEMENT_ID, UUIDUtil.CODEC, settlement.getSettlementId());
+         item.putString(Settlement.FIELD_DIMENSION, settlement.getDimension().identifier().toString());
+         item.store(Settlement.FIELD_OWNER_ID, UUIDUtil.CODEC, settlement.getOwnerId());
          item.putString(Settlement.FIELD_DISPLAY_NAME, settlement.getDisplayName());
          item.putInt(Settlement.FIELD_SETTLEMENT_LEVEL, settlement.settlementLevel.getLevel());
          item.putLong(Settlement.FIELD_ORIGIN_POS, settlement.getBounds().getOrigin().asLong());
@@ -61,7 +62,7 @@ public class ServerSettlementsStore extends SettlementsStore {
          ListTag citizenIds = new ListTag();
          for (UUID citizenId : settlement.getCitizenIds()) {
             CompoundTag citizenTag = new CompoundTag();
-            citizenTag.putUUID(Settlement.FIELD_LIST_ITEM_CITIZEN_ID, citizenId);
+            citizenTag.store(Settlement.FIELD_LIST_ITEM_CITIZEN_ID, UUIDUtil.CODEC, citizenId);
             citizenIds.add(citizenTag);
          }
          item.put(Settlement.FIELD_LIST_CITIZENS, citizenIds);
@@ -77,34 +78,34 @@ public class ServerSettlementsStore extends SettlementsStore {
    private static ServerSettlementsStore load(CompoundTag tag, HolderLookup.Provider lookupProvider) {
       ServerSettlementsStore store = new ServerSettlementsStore();
 
-      ListTag list = tag.getList(STORAGE_FILE_NAME, Tag.TAG_COMPOUND);
+      ListTag list = tag.getListOrEmpty(STORAGE_FILE_NAME);
       for (Tag t : list) {
          if (!(t instanceof CompoundTag itemTag)) {
             continue;
          }
          Settlement.SettlementBuilder builder =
-               new Settlement.SettlementBuilder().settlementId(itemTag.getUUID(Settlement.FIELD_SETTLEMENT_ID))
+               new Settlement.SettlementBuilder().settlementId(itemTag.read(Settlement.FIELD_SETTLEMENT_ID, UUIDUtil.CODEC).orElseThrow())
                      .dimension(loadDimension(itemTag))
-                     .ownerId(itemTag.getUUID(Settlement.FIELD_OWNER_ID))
-                     .displayName(itemTag.getString(Settlement.FIELD_DISPLAY_NAME))
-                     .settlementLevel(SettlementLevel.valueOf(itemTag.getInt(Settlement.FIELD_SETTLEMENT_LEVEL)))
+                     .ownerId(itemTag.read(Settlement.FIELD_OWNER_ID, UUIDUtil.CODEC).orElseThrow())
+                     .displayName(itemTag.getStringOr(Settlement.FIELD_DISPLAY_NAME, ""))
+                     .settlementLevel(SettlementLevel.valueOf(itemTag.getIntOr(Settlement.FIELD_SETTLEMENT_LEVEL, 0)))
                      .bounds(
                            new SettlementBounds(
-                                 BlockPos.of(itemTag.getLong(Settlement.FIELD_ORIGIN_POS)),
-                                 BlockPos.of(itemTag.getLong(Settlement.FIELD_LOWER_CORNER_POS)),
-                                 BlockPos.of(itemTag.getLong(Settlement.FIELD_UPPER_CORNER_POS))));
+                                 BlockPos.of(itemTag.getLongOr(Settlement.FIELD_ORIGIN_POS, 0L)),
+                                 BlockPos.of(itemTag.getLongOr(Settlement.FIELD_LOWER_CORNER_POS, 0L)),
+                                 BlockPos.of(itemTag.getLongOr(Settlement.FIELD_UPPER_CORNER_POS, 0L))));
 
-         ListTag citizenIdsTag = itemTag.getList(Settlement.FIELD_LIST_CITIZENS, Tag.TAG_COMPOUND);
+         ListTag citizenIdsTag = itemTag.getListOrEmpty(Settlement.FIELD_LIST_CITIZENS);
          List<UUID> citizenIds = new ArrayList<>();
          for (Tag c : citizenIdsTag) {
             if (!(c instanceof CompoundTag cc))
                continue;
 
-            citizenIds.add(cc.getUUID(Settlement.FIELD_LIST_ITEM_CITIZEN_ID));
+            citizenIds.add(cc.read(Settlement.FIELD_LIST_ITEM_CITIZEN_ID, UUIDUtil.CODEC).orElseThrow());
          }
 
          builder.citizenIds(citizenIds);
-         builder.state(SettlementState.fromNbt(itemTag.getCompound(Settlement.FIELD_ADDITIONAL_DATA)));
+         builder.state(SettlementState.fromNbt(itemTag.getCompoundOrEmpty(Settlement.FIELD_ADDITIONAL_DATA)));
          Settlement settlement = builder.build();
          store.settlements.add(settlement);
       }
@@ -119,7 +120,7 @@ public class ServerSettlementsStore extends SettlementsStore {
 
       return ResourceKey.create(
             Registries.DIMENSION,
-            ResourceLocation.parse(itemTag.getString(Settlement.FIELD_DIMENSION)));
+            Identifier.parse(itemTag.getStringOr(Settlement.FIELD_DIMENSION, "")));
    }
 
    public void replicateChange(Settlement settlement, StoreOperation operation) {

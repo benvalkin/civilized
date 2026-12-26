@@ -14,7 +14,7 @@ import com.uncreated.civilized.entity.equipment.CarriedEquipmentSlot;
 import com.uncreated.civilized.entity.equipment.VillagerEquipment;
 
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -69,8 +69,8 @@ public class MeleeAttackTarget extends StatefulBehaviour {
       applyMeleeSkill(villager);
    }
 
-   private static final ResourceLocation MELEE_SKILL_DAMAGE_ID =
-         ResourceLocation.fromNamespaceAndPath(CivilizedMod.CIVILIZED_MOD_ID, "melee_skill_damage");
+   private static final Identifier MELEE_SKILL_DAMAGE_ID =
+         Identifier.fromNamespaceAndPath(CivilizedMod.CIVILIZED_MOD_ID, "melee_skill_damage");
 
    private void applyMeleeSkill(CivilizedVillager villager) {
       int meleeLevel = villager.getInfo().getSkills().getLevel(VillagerSkill.MELEE);

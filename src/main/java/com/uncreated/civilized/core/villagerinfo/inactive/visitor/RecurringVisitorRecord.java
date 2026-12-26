@@ -26,9 +26,9 @@ public class RecurringVisitorRecord extends InactiveVillagerRecord {
 
    public RecurringVisitorRecord(CompoundTag recordTag, HolderLookup.Provider registryAccess) {
       super(recordTag, registryAccess);
-      departedDay = recordTag.getLong(FIELD_DEPARTED_DAY);
-      hospitality = VisitorHospitality.fromNbt(recordTag.getCompound(FIELD_HOSPITALITY));
-      visits = recordTag.getInt(FIELD_VISITS);
+      departedDay = recordTag.getLongOr(FIELD_DEPARTED_DAY, 0L);
+      hospitality = VisitorHospitality.fromNbt(recordTag.getCompoundOrEmpty(FIELD_HOSPITALITY));
+      visits = recordTag.getIntOr(FIELD_VISITS, 0);
    }
 
    @Override

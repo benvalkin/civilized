@@ -19,8 +19,8 @@ public class PersonalInfo {
    }
 
    public void loadFromNbt(CompoundTag tag) {
-      tag.getString(FIELD_CULTURE_NAME);
-      tag.getInt(FIELD_SKIN_TEXTURE);
+      tag.getStringOr(FIELD_CULTURE_NAME, "");
+      tag.getIntOr(FIELD_SKIN_TEXTURE, 0);
    }
 
    public void saveToNbt(CompoundTag tag) {

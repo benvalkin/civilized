@@ -7,12 +7,12 @@ import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record UpdateSettlementInfo(UUID settlementId, String displayName) implements CustomPacketPayload {
 
    public static final Type<UpdateSettlementInfo> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "update_settlement_info"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "update_settlement_info"));
 
    public static StreamCodec<FriendlyByteBuf, UpdateSettlementInfo> CODEC =
          StreamCodec.ofMember(UpdateSettlementInfo::encode, UpdateSettlementInfo::decode);

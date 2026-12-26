@@ -37,7 +37,7 @@ public class VillagerSkills {
       for (VillagerSkill value : VillagerSkill.values()) {
          String skillName = value.name().toLowerCase();
          if (tag.contains(skillName))
-            skillXp[value.ordinal()] = tag.getInt(skillName);
+            skillXp[value.ordinal()] = tag.getIntOr(skillName, 0);
          else
             skillXp[value.ordinal()] = 0;
       }

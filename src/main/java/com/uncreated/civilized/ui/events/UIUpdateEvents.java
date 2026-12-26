@@ -22,7 +22,7 @@ public class UIUpdateEvents {
       if (!event.isClientside())
          return;
 
-      if (Minecraft.getInstance().screen instanceof VillagerScreen villagerScreen) {
+      if (Minecraft.getInstance().gui.screen() instanceof VillagerScreen villagerScreen) {
          UUID viewedVillagerId = villagerScreen.getMenu().getVillager().getInfo().getVillagerId();
          if (viewedVillagerId.equals(event.getVillagerInfo().getVillagerId()))
             villagerScreen.refresh();
@@ -30,7 +30,7 @@ public class UIUpdateEvents {
          return;
       }
 
-      if (Minecraft.getInstance().screen instanceof IBuildingScreen buildingScreen) {
+      if (Minecraft.getInstance().gui.screen() instanceof IBuildingScreen buildingScreen) {
          UUID viewedBuildingId = buildingScreen.getContext().building().getBuildingId();
 
          if (viewedBuildingId.equals(event.getVillagerInfo().getHomeBuildingId())
@@ -46,7 +46,7 @@ public class UIUpdateEvents {
       if (!event.isClientside())
          return;
 
-      if (!(Minecraft.getInstance().screen instanceof IBuildingScreen buildingScreen))
+      if (!(Minecraft.getInstance().gui.screen() instanceof IBuildingScreen buildingScreen))
          return;
 
       if (!buildingScreen.getContext().settlement().getSettlementId().equals(event.getPermissions().settlementId()))
@@ -60,7 +60,7 @@ public class UIUpdateEvents {
       if (!event.isClientside())
          return;
 
-      if (!(Minecraft.getInstance().screen instanceof IBuildingScreen buildingScreen))
+      if (!(Minecraft.getInstance().gui.screen() instanceof IBuildingScreen buildingScreen))
          return;
 
       if (!buildingScreen.getContext().settlement().getSettlementId().equals(event.getSettlement().getSettlementId()))
@@ -74,7 +74,7 @@ public class UIUpdateEvents {
       if (!event.isClientside())
          return;
 
-      if (!(Minecraft.getInstance().screen instanceof IBuildingScreen buildingScreen))
+      if (!(Minecraft.getInstance().gui.screen() instanceof IBuildingScreen buildingScreen))
          return;
 
       UUID viewedBuildingId = buildingScreen.getContext().building().getBuildingId();

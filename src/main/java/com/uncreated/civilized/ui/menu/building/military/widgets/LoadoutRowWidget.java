@@ -12,7 +12,7 @@ import com.uncreated.civilized.ui.components.widget.ItemDisplayWidget;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -62,14 +62,14 @@ public class LoadoutRowWidget extends AbstractContainerWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      graphics.drawString(font, loadout.displayName(), getX(), getY(), Colors.MENU_TEXT_DARK, false);
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      graphics.text(font, loadout.displayName(), getX(), getY(), Colors.MENU_TEXT_DARK, false);
 
       for (ItemDisplayWidget previewSlot : previewSlots) {
-         previewSlot.render(graphics, mouseX, mouseY, partialTick);
+         previewSlot.extractRenderState(graphics, mouseX, mouseY, partialTick);
       }
 
-      editButton.render(graphics, mouseX, mouseY, partialTick);
+      editButton.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override

@@ -24,20 +24,18 @@ public class BuildingScreenOpener {
       SettlementPermissions permissions =
             ServerSettlementPermissionStore.INSTANCE.getOrCreate(building.getSettlementId());
       if (!permissions.hasEditBuildingPermission(player.getUUID())) {
-         player.displayClientMessage(
-               Component.translatable(
-                     "message.settlement.permission.denied.edit_building"),
-               true);
+         player.sendOverlayMessage(Component.translatable(
+                     "message.settlement.permission.denied.edit_building"));
          return;
       }
 
       CompoundTag additionalData = new CompoundTag();
-      building.getState().serverAddToBuildingScreenContext(additionalData, player.serverLevel());
+      building.getState().serverAddToBuildingScreenContext(additionalData, player.level());
 
       // Opening the menu done next tick.
       // The reason for this is that closing a menu replaces the player's open menu with their
       // inventory afterwards, which would throw this one away if it was opened while a menu was being closed
-      player.server.execute(() -> openBuildingMenu(player, building, permissions, additionalData));
+      player.level().getServer().execute(() -> openBuildingMenu(player, building, permissions, additionalData));
    }
 
    private static void openBuildingMenu(

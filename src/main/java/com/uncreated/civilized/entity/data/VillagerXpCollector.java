@@ -168,15 +168,13 @@ public class VillagerXpCollector {
          if (!permissions.hasCreateBuildingsPermission(entry.playerId()))
             continue;
 
-         player.displayClientMessage(
-               Component
+         player.sendSystemMessage(Component
                      .translatable(
                            "message.notification.villager.skill_level_up",
                            info.getFirstName(),
                            Component.translatable("villager.skill." + skill.name().toLowerCase()),
                            level)
-                     .withColor(Colors.SKILL_LEVEL_UP),
-               false);
+                     .withColor(Colors.SKILL_LEVEL_UP));
       }
    }
 }

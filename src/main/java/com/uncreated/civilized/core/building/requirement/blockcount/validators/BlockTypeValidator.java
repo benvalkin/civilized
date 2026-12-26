@@ -19,6 +19,6 @@ public class BlockTypeValidator implements BlockCountRequirement.IBlockValidator
 
       BlockState blockState = level.getBlockState(pos);
 
-      return blockState.getTags().anyMatch(type.getAllowedBlockTags()::contains);
+      return blockState.tags().anyMatch(type.getAllowedBlockTags()::contains);
    }
 }

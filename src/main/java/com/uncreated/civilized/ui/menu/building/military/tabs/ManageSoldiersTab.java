@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.building.military.tabs;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -22,11 +23,10 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class ManageSoldiersTab extends ABuildingScreenTab implements ILoadoutListener {
 
@@ -57,7 +57,7 @@ public class ManageSoldiersTab extends ABuildingScreenTab implements ILoadoutLis
                   .build();
 
       loadoutsRequestId = RequestSettlementLoadouts.nextRequestId();
-      PacketDistributor
+      ClientPacketDistributor
             .sendToServer(new RequestSettlementLoadouts(loadoutsRequestId, context.settlement().getSettlementId()));
 
       refresh();
@@ -118,11 +118,11 @@ public class ManageSoldiersTab extends ABuildingScreenTab implements ILoadoutLis
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
       if (soldiers.isEmpty())
-         graphics.drawWordWrap(
+         graphics.textWithWordWrap(
                font,
                Component.translatable("menu.building.military.soldiers.empty"),
                getX(),
@@ -131,9 +131,9 @@ public class ManageSoldiersTab extends ABuildingScreenTab implements ILoadoutLis
                Colors.MENU_TEXT_DARK,
                false);
       else
-         soldierList.render(graphics, mouseX, mouseY, partialTicks);
+         soldierList.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      manageLoadoutsButton.render(graphics, mouseX, mouseY, partialTicks);
+      manageLoadoutsButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

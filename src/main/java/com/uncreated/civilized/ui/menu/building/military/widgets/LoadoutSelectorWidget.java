@@ -15,7 +15,7 @@ import com.uncreated.civilized.ui.components.widget.ArrowSelectorWidget;
 import com.uncreated.civilized.ui.components.widget.ItemDisplayWidget;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -146,9 +146,9 @@ public class LoadoutSelectorWidget extends AbstractContainerWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       if (selector == null) {
-         graphics.drawString(
+         graphics.text(
                font,
                Component.translatable("gui.misc.loading"),
                getX(),
@@ -158,8 +158,8 @@ public class LoadoutSelectorWidget extends AbstractContainerWidget {
          return;
       }
 
-      selector.render(graphics, mouseX, mouseY, partialTick);
-      preview.forEach(item -> item.render(graphics, mouseX, mouseY, partialTick));
+      selector.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      preview.forEach(item -> item.extractRenderState(graphics, mouseX, mouseY, partialTick));
    }
 
    /** Scrolling over the selector steps through the loadouts, like it does on its own. */

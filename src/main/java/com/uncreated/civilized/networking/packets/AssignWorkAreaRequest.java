@@ -19,13 +19,13 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record AssignWorkAreaRequest(UUID villagerId, UUID workAreaId) implements CustomPacketPayload {
 
    public static final Type<AssignWorkAreaRequest> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "assign_work_area"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "assign_work_area"));
 
    public static final StreamCodec<FriendlyByteBuf, AssignWorkAreaRequest> STREAM_CODEC =
          StreamCodec.composite(
@@ -71,6 +71,6 @@ public record AssignWorkAreaRequest(UUID villagerId, UUID workAreaId) implements
    }
 
    private static void failure(IPayloadContext context, String errorMessage) {
-      context.player().displayClientMessage(Component.literal(errorMessage).withColor(Colors.VALIDATION_ERROR), false);
+      context.player().sendSystemMessage(Component.literal(errorMessage).withColor(Colors.VALIDATION_ERROR));
    }
 }

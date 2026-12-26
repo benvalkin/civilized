@@ -15,7 +15,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -32,7 +32,7 @@ public record PreviewProductionBill(UUID buildingId, ProductionType productionTy
       implements CustomPacketPayload {
 
    public static final Type<PreviewProductionBill> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "preview_production_bill"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "preview_production_bill"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, PreviewProductionBill> STREAM_CODEC =
          StreamCodec.composite(
@@ -65,7 +65,7 @@ public record PreviewProductionBill(UUID buildingId, ProductionType productionTy
                   .serverEvaluateRecipe(
                         packet.productionType,
                         ProductionBillEditValidation.singleItems(packet.inputs),
-                        serverPlayer.serverLevel());
+                        serverPlayer.level());
 
       PacketDistributor.sendToPlayer(
             serverPlayer,

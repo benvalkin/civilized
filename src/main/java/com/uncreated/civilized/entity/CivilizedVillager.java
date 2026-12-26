@@ -4,6 +4,7 @@ import static com.uncreated.civilized.entity.behaviour.CivilizedVillagerActiviti
 import static com.uncreated.civilized.entity.behaviour.worker.CombatActivities.getCombatPackage;
 import static com.uncreated.civilized.entity.behaviour.worker.WorkActivities.getWorkPackage;
 
+import net.minecraft.core.UUIDUtil;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +75,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -100,7 +101,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.schedule.Activity;
@@ -295,7 +296,7 @@ public class CivilizedVillager extends AgeableMob
    public void addAdditionalSaveData(CompoundTag compound) {
       super.addAdditionalSaveData(compound);
 
-      compound.putUUID(FIELD_VILLAGER_ID, villagerId);
+      compound.store(FIELD_VILLAGER_ID, UUIDUtil.CODEC, villagerId);
       compound.putBoolean(FIELD_ROUTED, isRouted());
       CompoundTag roleBehaviourTag = new CompoundTag();
       roleBehaviour.addAdditionalSaveData(roleBehaviourTag);
@@ -320,14 +321,14 @@ public class CivilizedVillager extends AgeableMob
       super.readAdditionalSaveData(compound);
       // when spawning a new villager, readAdditionalSaveData will still run, but the NBT data won't have our fields
       // yet, so we need to check
-      if (compound.hasUUID(FIELD_VILLAGER_ID)) {
-         villagerId = compound.getUUID(FIELD_VILLAGER_ID);
+      if (compound.contains(FIELD_VILLAGER_ID)) {
+         villagerId = compound.read(FIELD_VILLAGER_ID, UUIDUtil.CODEC).orElseThrow();
       }
 
       // the brain's activities aren't set up yet, so routing is restored once it is (see serverFinalizeSpawn)
-      routedOnLoad = compound.getBoolean(FIELD_ROUTED);
+      routedOnLoad = compound.getBooleanOr(FIELD_ROUTED, false);
       if (compound.contains(VillagerRoleBehaviour.FIELD_ROLE_BEHAVIOUR_STATE))
-         pendingRoleBehaviourSaveTag = compound.getCompound(VillagerRoleBehaviour.FIELD_ROLE_BEHAVIOUR_STATE);
+         pendingRoleBehaviourSaveTag = compound.getCompoundOrEmpty(VillagerRoleBehaviour.FIELD_ROLE_BEHAVIOUR_STATE);
       hunger.load(compound);
       mood.load(compound);
 
@@ -345,14 +346,14 @@ public class CivilizedVillager extends AgeableMob
    }
 
    public void readInventoryFromTag(CompoundTag tag, HolderLookup.Provider levelRegistry) {
-      if (tag.contains("Inventory", 9)) {
-         workOutputInventory.fromTag(tag.getList("Inventory", 10), levelRegistry);
+      if (tag.contains("Inventory")) {
+         workOutputInventory.fromTag(tag.getListOrEmpty("Inventory"), levelRegistry);
       }
-      if (tag.contains("WorkInput", 9)) {
-         workInputInventory.fromTag(tag.getList("WorkInput", 10), levelRegistry);
+      if (tag.contains("WorkInput")) {
+         workInputInventory.fromTag(tag.getListOrEmpty("WorkInput"), levelRegistry);
       }
-      if (tag.contains("Logistics", 9)) {
-         logisticsInventory.fromTag(tag.getList("Logistics", 10), levelRegistry);
+      if (tag.contains("Logistics")) {
+         logisticsInventory.fromTag(tag.getListOrEmpty("Logistics"), levelRegistry);
       }
 
    }
@@ -364,13 +365,13 @@ public class CivilizedVillager extends AgeableMob
    }
 
    @Getter
-   private ResourceLocation skin = SkinTextureRegistry.FALLBACK;
+   private Identifier skin = SkinTextureRegistry.FALLBACK;
    @Getter
-   private ResourceLocation hair = SkinTextureRegistry.FALLBACK;
+   private Identifier hair = SkinTextureRegistry.FALLBACK;
    @Getter
-   private ResourceLocation eyes = EyeTextureRegistry.FALLBACK;
+   private Identifier eyes = EyeTextureRegistry.FALLBACK;
    @Getter
-   private ResourceLocation clothing = ClothingTextureRegistry.FALLBACK;
+   private Identifier clothing = ClothingTextureRegistry.FALLBACK;
 
    @Override
    public void readSpawnData(RegistryFriendlyByteBuf buf) {
@@ -643,7 +644,7 @@ public class CivilizedVillager extends AgeableMob
 
    @Override
    public void stopSleeping() {
-      if (isSleepingOnFloor() && !level().isClientSide)
+      if (isSleepingOnFloor() && !level().isClientSide())
          getMood().addMemory(MoodModifiers.Memory.SLEPT_ON_GROUND);
 
       super.stopSleeping();
@@ -691,9 +692,9 @@ public class CivilizedVillager extends AgeableMob
       if (isRemoved())
          return;
 
-      updateActivity(serverLevel.getDayTime(), serverLevel.getGameTime());
+      updateActivity(serverLevel.getOverworldClockTime(), serverLevel.getGameTime());
       hunger.serverTickHunger(serverLevel.getGameTime());
-      mood.serverTickMood(serverLevel.getGameTime(), serverLevel.getDayTime());
+      mood.serverTickMood(serverLevel.getGameTime(), serverLevel.getOverworldClockTime());
       skillTraining.serverTick(serverLevel, serverLevel.getGameTime());
 
       reportNearbyHostiles();

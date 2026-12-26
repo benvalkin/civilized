@@ -9,7 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandom;
@@ -17,10 +17,10 @@ import net.minecraft.util.random.WeightedRandom;
 public class MerchantTypes {
 
    public static final ResourceKey<Registry<MerchantType>> REGISTRY_KEY =
-         ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "merchant_type"));
+         ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "merchant_type"));
 
    public static ResourceKey<MerchantType> key(String name) {
-      return ResourceKey.create(REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, name));
+      return ResourceKey.create(REGISTRY_KEY, Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, name));
    }
 
    public static Optional<Holder.Reference<MerchantType>> pickRandom(RegistryAccess registries, RandomSource random) {

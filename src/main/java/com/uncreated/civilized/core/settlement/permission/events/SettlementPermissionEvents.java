@@ -242,21 +242,21 @@ public class SettlementPermissionEvents {
 
    private static Optional<Settlement> findEnclosingSettlement(BlockPos pos, Level level) {
       SettlementsStore settlements =
-            level.isClientSide ? ClientSettlementsStore.INSTANCE : ServerSettlementsStore.INSTANCE;
+            level.isClientSide() ? ClientSettlementsStore.INSTANCE : ServerSettlementsStore.INSTANCE;
       return settlements.findEnclosing(pos, level);
    }
 
    private static SettlementPermissionStore permissionStore(Level level) {
-      return level.isClientSide ? ClientSettlementPermissionStore.INSTANCE : ServerSettlementPermissionStore.INSTANCE;
+      return level.isClientSide() ? ClientSettlementPermissionStore.INSTANCE : ServerSettlementPermissionStore.INSTANCE;
    }
 
    private static BuildingStore buildingStore(Level level) {
-      return level.isClientSide ? ClientBuildingStore.INSTANCE : ServerBuildingsStore.INSTANCE;
+      return level.isClientSide() ? ClientBuildingStore.INSTANCE : ServerBuildingsStore.INSTANCE;
    }
 
    private static void notifyDenied(Player player, Level level, Component message) {
       // only the server tells the player, otherwise the message will be sent twice in singleplayer
-      if (!level.isClientSide)
-         player.displayClientMessage(message, true);
+      if (!level.isClientSide())
+         player.sendOverlayMessage(message);
    }
 }

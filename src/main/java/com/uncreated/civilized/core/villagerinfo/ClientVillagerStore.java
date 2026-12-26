@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.villagerinfo;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -16,7 +17,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class ClientVillagerStore extends VillagerStore {
@@ -58,7 +58,7 @@ public class ClientVillagerStore extends VillagerStore {
 
       assert villagers.exists(villagerInfo.getVillagerId());
       villagers.reindex(villagerInfo.getVillagerId());
-      PacketDistributor.sendToServer(villagerInfo.toPacket());
+      ClientPacketDistributor.sendToServer(villagerInfo.toPacket());
       NeoForge.EVENT_BUS.post(new VillagerInfoUpdatedEvent(villagerInfo, true));
    }
 

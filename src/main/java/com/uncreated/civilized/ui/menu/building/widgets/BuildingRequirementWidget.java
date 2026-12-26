@@ -8,21 +8,21 @@ import com.uncreated.civilized.core.building.requirement.IBuildingRequirementRes
 import com.uncreated.civilized.ui.components.multiline.ImprovedMultiLineTextWidget;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class BuildingRequirementWidget extends AbstractContainerWidget {
 
    // note that blitSprite omits the full path
-   private static final ResourceLocation CHECKMARK =
-         ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/checkmark");
-   private static final ResourceLocation X = ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/x");
+   private static final Identifier CHECKMARK =
+         Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/checkmark");
+   private static final Identifier X = Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "icon/x");
 
    private final int iconSize;
    private final Font font;
@@ -61,8 +61,8 @@ public class BuildingRequirementWidget extends AbstractContainerWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-      description.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+   protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+      description.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
       guiGraphics.blitSprite(
             RenderType::guiTexturedOverlay,

@@ -11,14 +11,14 @@ import com.uncreated.civilized.ui.menu.trading.TradingMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SellItem(ItemStack item) implements CustomPacketPayload {
 
    public static final Type<SellItem> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sell_item"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sell_item"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, SellItem> STREAM_CODEC =
          StreamCodec.composite(ItemStack.STREAM_CODEC, SellItem::item, SellItem::new);

@@ -2,6 +2,7 @@ package com.uncreated.civilized.core.villagerinfo;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.minecraft.core.UUIDUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -25,7 +26,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 @Getter
@@ -45,12 +46,12 @@ public class VillagerInfo {
                   .isDeceased(buffer.readBoolean())
                   .firstName(buffer.readUtf())
                   .lastName(buffer.readUtf())
-                  .occupation(VillagerOccupations.getFromResourceLocation(buffer.readResourceLocation()))
+                  .occupation(VillagerOccupations.getFromResourceLocation(buffer.readIdentifier()))
                   .settlementId(buffer.readNullable((b -> b.readUUID())))
                   .homeBuildingId(buffer.readNullable((b -> b.readUUID())))
                   .visitingSettlementId(buffer.readNullable((b -> b.readUUID())))
                   .workBuildingId(buffer.readNullable((b -> b.readUUID())))
-                  .npcRole(VillagerNpcRoles.getFromResourceLocation(buffer.readResourceLocation()))
+                  .npcRole(VillagerNpcRoles.getFromResourceLocation(buffer.readIdentifier()))
                   .gender(buffer.readEnum(Gender.class))
                   .partnerId(buffer.readNullable((b -> b.readUUID())))
                   .relationshipStartDayTime(buffer.readNullable((FriendlyByteBuf::readVarLong)))
@@ -75,12 +76,12 @@ public class VillagerInfo {
       buffer.writeBoolean(isDeceased);
       buffer.writeUtf(firstName);
       buffer.writeUtf(lastName);
-      buffer.writeResourceLocation(occupation.resourceLocation());
+      buffer.writeIdentifier(occupation.resourceLocation());
       buffer.writeNullable(settlementId, (b, v) -> b.writeUUID(v));
       buffer.writeNullable(homeBuildingId, (b, v) -> b.writeUUID(v));
       buffer.writeNullable(visitingSettlementId, (b, v) -> b.writeUUID(v));
       buffer.writeNullable(workBuildingId, (b, v) -> b.writeUUID(v));
-      buffer.writeResourceLocation(npcRole.resourceLocation());
+      buffer.writeIdentifier(npcRole.resourceLocation());
       buffer.writeEnum(gender);
       buffer.writeNullable(partnerId, (b, v) -> b.writeUUID(v));
       buffer.writeNullable(relationshipStartDayTime, FriendlyByteBuf::writeVarLong);
@@ -99,74 +100,74 @@ public class VillagerInfo {
 
    public static @NotNull VillagerInfo fromNbt(CompoundTag itemTag, HolderLookup.Provider registryAccess) {
       VillagerInfoBuilder builder =
-            builder().villagerId(itemTag.getUUID(FIELD_VILLAGER_ID))
-                  .isDeceased(itemTag.getBoolean(FIELD_IS_DECEASED))
-                  .isMarried(itemTag.getBoolean(FIELD_IS_MARRIED))
-                  .firstName(itemTag.getString(FIELD_FIRST_NAME))
-                  .lastName(itemTag.getString(FIELD_LAST_NAME))
+            builder().villagerId(itemTag.read(FIELD_VILLAGER_ID, UUIDUtil.CODEC).orElseThrow())
+                  .isDeceased(itemTag.getBooleanOr(FIELD_IS_DECEASED, false))
+                  .isMarried(itemTag.getBooleanOr(FIELD_IS_MARRIED, false))
+                  .firstName(itemTag.getStringOr(FIELD_FIRST_NAME, ""))
+                  .lastName(itemTag.getStringOr(FIELD_LAST_NAME, ""))
                   .occupation(
                         VillagerOccupations.getFromResourceLocation(
-                              ResourceLocation.parse(itemTag.getString(FIELD_VILLAGER_OCCUPATION))))
+                              Identifier.parse(itemTag.getStringOr(FIELD_VILLAGER_OCCUPATION, ""))))
                   .npcRole(
                         VillagerNpcRoles.getFromResourceLocation(
-                              ResourceLocation.parse(itemTag.getString(FIELD_VILLAGER_NPC_ROLE))))
-                  .gender(Gender.valueOf(itemTag.getString(FIELD_VILLAGER_GENDER)))
-                  .skills(VillagerSkills.fromNbt(itemTag.getCompound(FIELD_SKILLS)));
+                              Identifier.parse(itemTag.getStringOr(FIELD_VILLAGER_NPC_ROLE, ""))))
+                  .gender(Gender.valueOf(itemTag.getStringOr(FIELD_VILLAGER_GENDER, "")))
+                  .skills(VillagerSkills.fromNbt(itemTag.getCompoundOrEmpty(FIELD_SKILLS)));
 
-      if (itemTag.hasUUID(FIELD_SETTLEMENT_ID))
-         builder.settlementId(itemTag.getUUID(FIELD_SETTLEMENT_ID));
-      if (itemTag.hasUUID(FIELD_HOME_BUILDING_ID))
-         builder.homeBuildingId(itemTag.getUUID(FIELD_HOME_BUILDING_ID));
-      if (itemTag.hasUUID(FIELD_VISITING_SETTLEMENT_ID))
-         builder.visitingSettlementId(itemTag.getUUID(FIELD_VISITING_SETTLEMENT_ID));
-      if (itemTag.hasUUID(FIELD_WORK_BUILDING_ID))
-         builder.workBuildingId(itemTag.getUUID(FIELD_WORK_BUILDING_ID));
-      if (itemTag.hasUUID(FIELD_MOTHER_ID))
-         builder.motherId(itemTag.getUUID(FIELD_MOTHER_ID));
-      if (itemTag.hasUUID(FIELD_FATHER_ID))
-         builder.fatherId(itemTag.getUUID(FIELD_FATHER_ID));
+      if (itemTag.contains(FIELD_SETTLEMENT_ID))
+         builder.settlementId(itemTag.read(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC).orElseThrow());
+      if (itemTag.contains(FIELD_HOME_BUILDING_ID))
+         builder.homeBuildingId(itemTag.read(FIELD_HOME_BUILDING_ID, UUIDUtil.CODEC).orElseThrow());
+      if (itemTag.contains(FIELD_VISITING_SETTLEMENT_ID))
+         builder.visitingSettlementId(itemTag.read(FIELD_VISITING_SETTLEMENT_ID, UUIDUtil.CODEC).orElseThrow());
+      if (itemTag.contains(FIELD_WORK_BUILDING_ID))
+         builder.workBuildingId(itemTag.read(FIELD_WORK_BUILDING_ID, UUIDUtil.CODEC).orElseThrow());
+      if (itemTag.contains(FIELD_MOTHER_ID))
+         builder.motherId(itemTag.read(FIELD_MOTHER_ID, UUIDUtil.CODEC).orElseThrow());
+      if (itemTag.contains(FIELD_FATHER_ID))
+         builder.fatherId(itemTag.read(FIELD_FATHER_ID, UUIDUtil.CODEC).orElseThrow());
       if (itemTag.contains(FIELD_BIRTH_DAY))
-         builder.birthDay(itemTag.getLong(FIELD_BIRTH_DAY));
+         builder.birthDay(itemTag.getLongOr(FIELD_BIRTH_DAY, 0L));
       if (itemTag.contains(FIELD_LIFE_STAGE))
-         builder.lifeStage(LifeStage.valueOf(itemTag.getString(FIELD_LIFE_STAGE)));
-      if (itemTag.hasUUID(FIELD_WORK_AREA_ID))
-         builder.workAreaId(itemTag.getUUID(FIELD_WORK_AREA_ID));
-      if (itemTag.hasUUID(FIELD_PARTNER_ID))
-         builder.partnerId(itemTag.getUUID(FIELD_PARTNER_ID));
+         builder.lifeStage(LifeStage.valueOf(itemTag.getStringOr(FIELD_LIFE_STAGE, "")));
+      if (itemTag.contains(FIELD_WORK_AREA_ID))
+         builder.workAreaId(itemTag.read(FIELD_WORK_AREA_ID, UUIDUtil.CODEC).orElseThrow());
+      if (itemTag.contains(FIELD_PARTNER_ID))
+         builder.partnerId(itemTag.read(FIELD_PARTNER_ID, UUIDUtil.CODEC).orElseThrow());
       if (itemTag.contains(FIELD_RELATIONSHIP_START_DAY_TIME))
-         builder.relationshipStartDayTime(itemTag.getLong(FIELD_RELATIONSHIP_START_DAY_TIME));
+         builder.relationshipStartDayTime(itemTag.getLongOr(FIELD_RELATIONSHIP_START_DAY_TIME, 0L));
       if (itemTag.contains(FIELD_SOCIAL_CLASS))
-         builder.socialClass(itemTag.getInt(FIELD_SOCIAL_CLASS));
+         builder.socialClass(itemTag.getIntOr(FIELD_SOCIAL_CLASS, 0));
       if (itemTag.contains(FIELD_SOCIAL_DEVELOPMENT_POINTS))
-         builder.socialDevelopmentPoints(itemTag.getFloat(FIELD_SOCIAL_DEVELOPMENT_POINTS));
-      if (itemTag.hasUUID(FIELD_LOADOUT_ID))
-         builder.loadoutId(itemTag.getUUID(FIELD_LOADOUT_ID));
+         builder.socialDevelopmentPoints(itemTag.getFloatOr(FIELD_SOCIAL_DEVELOPMENT_POINTS, 0F));
+      if (itemTag.contains(FIELD_LOADOUT_ID))
+         builder.loadoutId(itemTag.read(FIELD_LOADOUT_ID, UUIDUtil.CODEC).orElseThrow());
       if (itemTag.contains(FIELD_WORKSHIFT))
-         builder.workshift(WorkShift.fromNbt(itemTag.getCompound(FIELD_WORKSHIFT)));
+         builder.workshift(WorkShift.fromNbt(itemTag.getCompoundOrEmpty(FIELD_WORKSHIFT)));
 
       return builder.build();
    }
 
    public @NotNull CompoundTag toNbt(HolderLookup.Provider registryAccess) {
       CompoundTag item = new CompoundTag();
-      item.putUUID(FIELD_VILLAGER_ID, getVillagerId());
+      item.store(FIELD_VILLAGER_ID, UUIDUtil.CODEC, getVillagerId());
       item.putBoolean(FIELD_IS_DECEASED, isDeceased());
       if (getSettlementId() != null)
-         item.putUUID(FIELD_SETTLEMENT_ID, getSettlementId());
+         item.store(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC, getSettlementId());
       if (getHomeBuildingId() != null)
-         item.putUUID(FIELD_HOME_BUILDING_ID, getHomeBuildingId());
+         item.store(FIELD_HOME_BUILDING_ID, UUIDUtil.CODEC, getHomeBuildingId());
       if (getVisitingSettlementId() != null)
-         item.putUUID(FIELD_VISITING_SETTLEMENT_ID, getVisitingSettlementId());
+         item.store(FIELD_VISITING_SETTLEMENT_ID, UUIDUtil.CODEC, getVisitingSettlementId());
       if (getWorkBuildingId() != null)
-         item.putUUID(FIELD_WORK_BUILDING_ID, getWorkBuildingId());
+         item.store(FIELD_WORK_BUILDING_ID, UUIDUtil.CODEC, getWorkBuildingId());
       if (getWorkAreaId() != null)
-         item.putUUID(FIELD_WORK_AREA_ID, getWorkAreaId());
+         item.store(FIELD_WORK_AREA_ID, UUIDUtil.CODEC, getWorkAreaId());
       item.putString(FIELD_FIRST_NAME, getFirstName());
       item.putString(FIELD_LAST_NAME, getLastName());
       item.putString(FIELD_VILLAGER_OCCUPATION, getOccupation().resourceLocation().toString());
       item.putString(FIELD_VILLAGER_GENDER, getGender().name());
       if (getPartnerId() != null)
-         item.putUUID(FIELD_PARTNER_ID, getPartnerId());
+         item.store(FIELD_PARTNER_ID, UUIDUtil.CODEC, getPartnerId());
       if (getRelationshipStartDayTime() != null)
          item.putLong(FIELD_RELATIONSHIP_START_DAY_TIME, getRelationshipStartDayTime());
       item.putBoolean(FIELD_IS_MARRIED, isMarried());
@@ -175,12 +176,12 @@ public class VillagerInfo {
       item.putInt(FIELD_SOCIAL_CLASS, getSocialClass());
       item.putFloat(FIELD_SOCIAL_DEVELOPMENT_POINTS, getSocialDevelopmentPoints());
       if (getLoadoutId() != null)
-         item.putUUID(FIELD_LOADOUT_ID, getLoadoutId());
+         item.store(FIELD_LOADOUT_ID, UUIDUtil.CODEC, getLoadoutId());
       item.put(FIELD_SKILLS, getSkills().toNbt());
       if (getMotherId() != null)
-         item.putUUID(FIELD_MOTHER_ID, getMotherId());
+         item.store(FIELD_MOTHER_ID, UUIDUtil.CODEC, getMotherId());
       if (getFatherId() != null)
-         item.putUUID(FIELD_FATHER_ID, getFatherId());
+         item.store(FIELD_FATHER_ID, UUIDUtil.CODEC, getFatherId());
       if (getBirthDay() != null)
          item.putLong(FIELD_BIRTH_DAY, getBirthDay());
       item.putString(FIELD_LIFE_STAGE, getLifeStage().name());
@@ -564,7 +565,7 @@ public class VillagerInfo {
    public record Packet(VillagerInfo villager, StoreOperation storeOperation) implements CustomPacketPayload {
 
       public static final Type<Packet> SYNC_TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sync_villagerinfo"));
+            new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "sync_villagerinfo"));
 
       public static StreamCodec<FriendlyByteBuf, Packet> STREAM_CODEC =
             StreamCodec.ofMember(Packet::encode, Packet::decode);

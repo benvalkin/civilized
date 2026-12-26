@@ -1,13 +1,13 @@
 package com.uncreated.civilized.ui;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 public class StringRenderHelper {
    public static int drawCenterAlignedWordWrap(
-         GuiGraphics guiGraphics,
+         GuiGraphicsExtractor guiGraphics,
          Font font,
          Component message,
          int x,
@@ -31,7 +31,7 @@ public class StringRenderHelper {
    }
 
    public static int drawLeftAlignedWordWrap(
-         GuiGraphics guiGraphics,
+         GuiGraphicsExtractor guiGraphics,
          Font font,
          Component message,
          int x,
@@ -41,7 +41,7 @@ public class StringRenderHelper {
          boolean dropShadow) {
       int numberOfWraps = 0;
       for (FormattedCharSequence formattedcharsequence : font.split(message, maxWidth)) {
-         guiGraphics.drawString(font, formattedcharsequence, x, y + numberOfWraps * font.lineHeight, color, dropShadow);
+         guiGraphics.text(font, formattedcharsequence, x, y + numberOfWraps * font.lineHeight, color, dropShadow);
          numberOfWraps++;
       }
       return numberOfWraps * font.lineHeight;
@@ -52,18 +52,18 @@ public class StringRenderHelper {
    }
 
    public static void drawCenteredString(
-         GuiGraphics guiGraphics,
+         GuiGraphicsExtractor guiGraphics,
          Font font,
          FormattedCharSequence text,
          int x,
          int y,
          int color,
          boolean dropShadow) {
-      guiGraphics.drawString(font, text, x - font.width(text) / 2, y, color, dropShadow);
+      guiGraphics.text(font, text, x - font.width(text) / 2, y, color, dropShadow);
    }
 
    public static void drawCenteredString(
-         GuiGraphics guiGraphics,
+         GuiGraphicsExtractor guiGraphics,
          Font font,
          Component text,
          int x,
@@ -72,6 +72,6 @@ public class StringRenderHelper {
          boolean dropShadow) {
       FormattedCharSequence formattedcharsequence = text.getVisualOrderText();
       guiGraphics
-            .drawString(font, formattedcharsequence, x - font.width(formattedcharsequence) / 2, y, color, dropShadow);
+            .text(font, formattedcharsequence, x - font.width(formattedcharsequence) / 2, y, color, dropShadow);
    }
 }

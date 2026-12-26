@@ -42,7 +42,7 @@ public class SetVillagerSkill {
       villagerArgument.then(skillLiteral(ALL_SKILLS, List.of(VillagerSkill.values())));
 
       dispatcher.register(
-            Commands.literal("setvillagerskill").requires(source -> source.hasPermission(2)).then(villagerArgument));
+            Commands.literal("setvillagerskill").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(villagerArgument));
    }
 
    private static LiteralArgumentBuilder<CommandSourceStack> skillLiteral(String name, List<VillagerSkill> skills) {

@@ -25,7 +25,7 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -92,13 +92,13 @@ public class ManageProductionBillsTab extends ABuildingScreenTab {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+      super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 
       if (scrollView != null)
-         scrollView.render(graphics, mouseX, mouseY, partialTicks);
+         scrollView.extractRenderState(graphics, mouseX, mouseY, partialTicks);
       else
-         graphics.drawWordWrap(
+         graphics.textWithWordWrap(
                font,
                Component.translatable("menu.building.residence.production_bills.heading.empty"),
                getX(),
@@ -107,7 +107,7 @@ public class ManageProductionBillsTab extends ABuildingScreenTab {
                Colors.MENU_TEXT_DARK,
                false);
 
-      addProductionBill.render(graphics, mouseX, mouseY, partialTicks);
+      addProductionBill.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override

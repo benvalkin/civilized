@@ -9,7 +9,7 @@ import com.uncreated.civilized.neoforge.registration.DataMapRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
@@ -293,7 +293,7 @@ public class CivilizedDataMapProvider extends DataMapProvider {
 
    private static Item stainedGlass(DyeColor colour) {
       return BuiltInRegistries.ITEM
-            .getValue(ResourceLocation.withDefaultNamespace(colour.getSerializedName() + "_stained_glass"));
+            .getValue(Identifier.withDefaultNamespace(colour.getSerializedName() + "_stained_glass"));
    }
 
    private record MarketValueBuilder(Builder<MarketValue, Item> builder) {

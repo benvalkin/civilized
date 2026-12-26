@@ -72,7 +72,7 @@ public class SettlementDB extends InMemoryDB<UUID, Settlement> {
    }
 
    public Optional<Settlement> findEnclosing(BlockPos pos, ResourceKey<Level> dimension) {
-      return chunkIndex.getValues(new DimensionChunk(dimension, new ChunkPos(pos)))
+      return chunkIndex.getValues(new DimensionChunk(dimension, ChunkPos.containing(pos)))
             .stream()
             .filter(settlement -> settlement.getBounds().contains(pos))
             .findFirst();

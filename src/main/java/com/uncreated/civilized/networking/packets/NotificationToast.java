@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
@@ -19,7 +19,7 @@ public record NotificationToast(Component headline, Component detail, Severity s
       ItemStack icon) implements CustomPacketPayload {
 
    public static final Type<NotificationToast> TYPE =
-         new Type<>(ResourceLocation.fromNamespaceAndPath(CIVILIZED_MOD_ID, "notification_toast"));
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "notification_toast"));
 
    public static final StreamCodec<RegistryFriendlyByteBuf, NotificationToast> STREAM_CODEC =
          StreamCodec.composite(

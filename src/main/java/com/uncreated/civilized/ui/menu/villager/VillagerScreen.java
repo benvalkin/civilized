@@ -25,7 +25,7 @@ import com.uncreated.civilized.ui.tabs.TabController;
 import com.uncreated.civilized.ui.tabs.TabCoords;
 
 import lombok.Getter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -202,15 +202,15 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
    }
 
    @Override
-   public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       renderBg(graphics, partialTick, mouseX, mouseY);
    }
 
    @Override
-   protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+   protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
       ATab currentTab = getCurrentTab();
       if (currentTab != null) // this screen supports tabs can have their own background
-         currentTab.renderBackground(graphics, mouseX, mouseY, partialTick);
+         currentTab.extractBackground(graphics, mouseX, mouseY, partialTick);
 
       for (Slot slot : menu.slots) {
          if (slot.isActive()) // conditional inventory slot rendering
@@ -219,10 +219,10 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
    }
 
    @Override
-   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+   protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 
       if (menu.isPlayerInventoryVisible())
-         graphics.drawString(
+         graphics.text(
                font,
                playerInventoryTitle,
                inventoryLabelX,
@@ -232,8 +232,8 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      super.render(graphics, mouseX, mouseY, partialTick);
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
       if (tabController != null)
          tabController.renderCurrentTabContents(graphics, mouseX, mouseY, partialTick);
@@ -242,11 +242,11 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
    }
 
    @Override
-   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+   protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
       if (hoveredSlot instanceof EquipmentMenuSlot equipmentSlot && !equipmentSlot.hasItem()
             && menu.getCarried().isEmpty()) {
          // If hovered over an equipment slot, show it's tooltip
-         graphics.renderTooltip(font, LoadoutSlotLayout.nameOf(equipmentSlot.getEquipmentSlot()), mouseX, mouseY);
+         graphics.setTooltipForNextFrame(font, LoadoutSlotLayout.nameOf(equipmentSlot.getEquipmentSlot()), mouseX, mouseY);
          return;
       }
 

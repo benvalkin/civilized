@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.settlement.permission;
 
+import net.minecraft.core.UUIDUtil;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -99,7 +100,7 @@ public class ServerSettlementPermissionStore extends SettlementPermissionStore {
       ListTag settlements = new ListTag();
       for (SettlementPermissions settlementPermissions : permissions.all()) {
          CompoundTag settlementTag = new CompoundTag();
-         settlementTag.putUUID(FIELD_SETTLEMENT_ID, settlementPermissions.settlementId());
+         settlementTag.store(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC, settlementPermissions.settlementId());
 
          settlementTag.put(FIELD_LIST_PLAYERS, PlayerPermission.toNbtList(settlementPermissions.entries()));
 
@@ -113,13 +114,13 @@ public class ServerSettlementPermissionStore extends SettlementPermissionStore {
    private static ServerSettlementPermissionStore load(CompoundTag tag, HolderLookup.Provider lookupProvider) {
       ServerSettlementPermissionStore store = new ServerSettlementPermissionStore();
 
-      for (Tag t : tag.getList(STORAGE_FILE_NAME, Tag.TAG_COMPOUND)) {
+      for (Tag t : tag.getListOrEmpty(STORAGE_FILE_NAME)) {
          if (!(t instanceof CompoundTag settlementTag))
             continue;
 
          List<PlayerPermission> players =
-               PlayerPermission.fromNbtList(settlementTag.getList(FIELD_LIST_PLAYERS, Tag.TAG_COMPOUND));
-         store.permissions.add(new SettlementPermissions(settlementTag.getUUID(FIELD_SETTLEMENT_ID), players));
+               PlayerPermission.fromNbtList(settlementTag.getListOrEmpty(FIELD_LIST_PLAYERS));
+         store.permissions.add(new SettlementPermissions(settlementTag.read(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC).orElseThrow(), players));
       }
 
       return store;

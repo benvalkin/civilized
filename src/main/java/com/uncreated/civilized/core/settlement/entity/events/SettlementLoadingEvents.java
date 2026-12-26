@@ -38,7 +38,7 @@ public class SettlementLoadingEvents {
 
    @SubscribeEvent
    public static void serverPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-      if (!event.getEntity().level().isClientSide && event.getEntity() instanceof ServerPlayer serverPlayer)
+      if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof ServerPlayer serverPlayer)
          ServerBuildingsStore.INSTANCE.replicateFullToNewClient(serverPlayer);
    }
 

@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.notifications;
 
+import net.minecraft.core.UUIDUtil;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
@@ -164,9 +165,9 @@ public class Notification {
 
       CompoundTag tag = new CompoundTag();
       tag.putString(FIELD_TYPE, type);
-      tag.putUUID(FIELD_SETTLEMENT_ID, settlementId);
+      tag.store(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC, settlementId);
       if (villagerId != null)
-         tag.putUUID(FIELD_VILLAGER_ID, villagerId);
+         tag.store(FIELD_VILLAGER_ID, UUIDUtil.CODEC, villagerId);
       tag.putString(FIELD_RECEIVER, receiver.name());
       tag.putString(FIELD_SEVERITY, severity.name());
       tag.putLong(FIELD_EXPIRE_AFTER_SECONDS, expireAfter.toSeconds());
@@ -184,12 +185,12 @@ public class Notification {
       try {
          return Optional.of(
                Notification.builder()
-                     .type(tag.getString(FIELD_TYPE))
-                     .settlementId(tag.getUUID(FIELD_SETTLEMENT_ID))
-                     .villagerId(tag.hasUUID(FIELD_VILLAGER_ID) ? tag.getUUID(FIELD_VILLAGER_ID) : null)
-                     .receiver(Receiver.valueOf(tag.getString(FIELD_RECEIVER)))
-                     .severity(Severity.valueOf(tag.getString(FIELD_SEVERITY)))
-                     .expireAfter(Duration.ofSeconds(tag.getLong(FIELD_EXPIRE_AFTER_SECONDS)))
+                     .type(tag.getStringOr(FIELD_TYPE, ""))
+                     .settlementId(tag.read(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC).orElseThrow())
+                     .villagerId(tag.contains(FIELD_VILLAGER_ID) ? tag.read(FIELD_VILLAGER_ID, UUIDUtil.CODEC).orElseThrow() : null)
+                     .receiver(Receiver.valueOf(tag.getStringOr(FIELD_RECEIVER, "")))
+                     .severity(Severity.valueOf(tag.getStringOr(FIELD_SEVERITY, "")))
+                     .expireAfter(Duration.ofSeconds(tag.getLongOr(FIELD_EXPIRE_AFTER_SECONDS, 0L)))
                      .headline(ComponentSerialization.CODEC.parse(ops, tag.get(FIELD_HEADLINE)).getOrThrow())
                      .detail(ComponentSerialization.CODEC.parse(ops, tag.get(FIELD_DETAIL)).getOrThrow())
                      .icon(

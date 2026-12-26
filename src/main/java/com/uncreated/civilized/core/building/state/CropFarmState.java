@@ -46,7 +46,7 @@ public class CropFarmState extends BuildingState implements IEyeDropperSlotState
    private void readItemSlot(int i, CompoundTag compoundTag) {
       String tagKey = FIELD_CROP_SLOT + i;
       if (compoundTag.contains(tagKey))
-         cropSlots[i] = ItemStack.parseOptional(building.getRegistryAccess(), compoundTag.getCompound(tagKey));
+         cropSlots[i] = ItemStack.parseOptional(building.getRegistryAccess(), compoundTag.getCompoundOrEmpty(tagKey));
       else
          cropSlots[i] = ItemStack.EMPTY;
    }

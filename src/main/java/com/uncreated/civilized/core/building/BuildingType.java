@@ -23,14 +23,14 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.Animal;
 
 @Getter
 @Accessors(fluent = true)
 @Builder(builderMethodName = "internalBuilder")
 public class BuildingType {
-   private final ResourceLocation resourceLocation;
+   private final Identifier resourceLocation;
    private final boolean isWorkerResidence;
    private final boolean isFamilyResidence;
    private final boolean isWorksite;
@@ -57,7 +57,7 @@ public class BuildingType {
    @Builder.Default
    private final WorkShift defaultWorkshift = WorkShift.MORNING;
 
-   public static BuildingTypeBuilder builder(ResourceLocation key) {
+   public static BuildingTypeBuilder builder(Identifier key) {
       return internalBuilder().resourceLocation(key);
    }
 

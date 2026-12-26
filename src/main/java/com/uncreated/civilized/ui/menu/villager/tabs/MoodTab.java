@@ -24,7 +24,7 @@ import com.uncreated.civilized.ui.menu.villager.VillagerScreenContext;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.TabCoords;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 
@@ -127,8 +127,8 @@ public class MoodTab extends AVillagerPanelTab {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      graphics.drawString(
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      graphics.text(
             font,
             Component.translatable("menu.villager.tab.mood"),
             getX() + PADDING,
@@ -136,21 +136,21 @@ public class MoodTab extends AVillagerPanelTab {
             Colors.TEXT_LIGHT);
 
       if (modifiers.isEmpty())
-         graphics.drawString(
+         graphics.text(
                font,
                Component.translatable("menu.villager.mood.empty", villager.getInfo().getFirstName()),
                getX() + PADDING,
                listTop(),
                Colors.TEXT_LIGHT_MUTED);
       else if (modifierList != null)
-         modifierList.render(graphics, mouseX, mouseY, partialTick);
+         modifierList.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
       if (impressionWidget != null)
-         impressionWidget.render(graphics, mouseX, mouseY, partialTick);
+         impressionWidget.extractRenderState(graphics, mouseX, mouseY, partialTick);
       else
-         socialDevelopmentProgress.render(graphics, mouseX, mouseY, partialTick);
+         socialDevelopmentProgress.extractRenderState(graphics, mouseX, mouseY, partialTick);
       // drawn last, so that its tooltip isn't covered by the list
-      moodBar.render(graphics, mouseX, mouseY, partialTick);
+      moodBar.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override

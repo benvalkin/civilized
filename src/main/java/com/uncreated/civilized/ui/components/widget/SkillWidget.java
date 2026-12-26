@@ -7,7 +7,7 @@ import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -65,7 +65,7 @@ public class SkillWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       boolean capable = skill.totalXp().isPresent();
       int totalXp = skill.totalXp().orElse(0);
       int level = VillagerSkills.currentLevel(totalXp);
@@ -75,16 +75,16 @@ public class SkillWidget extends AbstractWidget {
 
       int textY = getY() + 1;
       if (showSkillNameLabel)
-         graphics.drawString(font, getMessage(), getX(), textY, Colors.TEXT_LIGHT_MUTED);
+         graphics.text(font, getMessage(), getX(), textY, Colors.TEXT_LIGHT_MUTED);
       String levelText = capable ? String.valueOf(level) : INCAPABLE_LEVEL;
       int textColour = capable ? colourFor(level) : Colors.SKILL_UNSKILLED;
-      graphics.drawString(font, levelText, barStartX + LEVEL_INSET, textY, textColour);
+      graphics.text(font, levelText, barStartX + LEVEL_INSET, textY, textColour);
 
       if (isHovered())
-         graphics.renderComponentTooltip(font, tooltipFor(totalXp, level, capable), mouseX, mouseY);
+         graphics.setComponentTooltipForNextFrame(font, tooltipFor(totalXp, level, capable), mouseX, mouseY);
    }
 
-   private void renderBars(GuiGraphics graphics, boolean capable, int totalXp, int level) {
+   private void renderBars(GuiGraphicsExtractor graphics, boolean capable, int totalXp, int level) {
       int barBottom = getY() + font.lineHeight + 1;
       int barWidth = getRight() - barStartX;
       graphics.fill(barStartX, getY(), getRight(), barBottom, LEVEL_BAR_TRACK_COLOUR);

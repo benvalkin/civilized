@@ -14,7 +14,7 @@ import com.uncreated.civilized.entity.data.mood.MoodLevel;
 import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -60,7 +60,7 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       if (citizen.getSocialClass() >= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL)
          return; // there is no higher class to develop towards, so this widget will be invisible
 
@@ -72,10 +72,10 @@ public class SocialDevelopmentProgressWidget extends AbstractWidget {
       // right aligned so that the arrow and '%' symbol is always in the same place
       int textX = getRight() - font.width(text);
       int colour = moodLevel.map(this::colourFor).orElse(defaultTextColor);
-      graphics.drawString(font, text, textX, getY() + 2, colour, shadow);
+      graphics.text(font, text, textX, getY() + 2, colour, shadow);
 
       if (isHovered())
-         graphics.renderTooltip(font, buildTooltip(citizen, householdMood.orElse(null)), mouseX, mouseY);
+         graphics.setTooltipForNextFrame(font, buildTooltip(citizen, householdMood.orElse(null)), mouseX, mouseY);
    }
 
    private Optional<Integer> calculateHouseholdAverageMood() {

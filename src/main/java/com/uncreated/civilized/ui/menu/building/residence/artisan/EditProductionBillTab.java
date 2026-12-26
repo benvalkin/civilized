@@ -1,5 +1,7 @@
 package com.uncreated.civilized.ui.menu.building.residence.artisan;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.minecraft.client.renderer.RenderPipelines;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,17 +28,15 @@ import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Adds a new production bill or edits an existing one. The player drags items from their inventory into the recipe
@@ -47,8 +47,8 @@ public class EditProductionBillTab extends ABuildingScreenTab {
    private static final int SLOT_SPACING = 18;
    private static final int DEFAULT_PRODUCTION_AMOUNT = 16;
 
-   private static final ResourceLocation ARROW_SPRITE =
-         ResourceLocation.withDefaultNamespace("container/villager/trade_arrow");
+   private static final Identifier ARROW_SPRITE =
+         Identifier.withDefaultNamespace("container/villager/trade_arrow");
    private static final int ARROW_WIDTH = 10;
    private static final int ARROW_HEIGHT = 9;
    private static final int RECIPE_ALLOWED_ICON_SIZE = 18;
@@ -255,7 +255,7 @@ public class EditProductionBillTab extends ABuildingScreenTab {
       // the recipe is unknown until the server answers, so it can't be saved in the meantime
       done.active = false;
       previewSequence++;
-      PacketDistributor.sendToServer(
+      ClientPacketDistributor.sendToServer(
             new PreviewProductionBill(
                   context.building().getBuildingId(),
                   productionType,
@@ -318,7 +318,7 @@ public class EditProductionBillTab extends ABuildingScreenTab {
       if (recipeAllowed != RecipeAllowed.ALLOWED)
          return;
 
-      PacketDistributor.sendToServer(
+      ClientPacketDistributor.sendToServer(
             new SaveProductionBill(
                   context.building().getBuildingId(),
                   productionType,
@@ -338,33 +338,33 @@ public class EditProductionBillTab extends ABuildingScreenTab {
    }
 
    @Override
-   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+   public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
       // heading is not drawn here - the recipe grid needs the space above the inventory
 
-      inputSlots.forEach(slot -> slot.render(graphics, mouseX, mouseY, partialTicks));
+      inputSlots.forEach(slot -> slot.extractRenderState(graphics, mouseX, mouseY, partialTicks));
 
-      graphics.blitSprite(RenderType::guiTextured, ARROW_SPRITE, arrowX, arrowY, ARROW_WIDTH, ARROW_HEIGHT);
+      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW_SPRITE, arrowX, arrowY, ARROW_WIDTH, ARROW_HEIGHT);
 
       SlotFrameRenderer.render(graphics, output.getX(), output.getY());
-      output.render(graphics, mouseX, mouseY, partialTicks);
-      recipeAllowedIcon.render(graphics, mouseX, mouseY, partialTicks);
+      output.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+      recipeAllowedIcon.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
-      strategyButton.render(graphics, mouseX, mouseY, partialTicks);
+      strategyButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
       if (quantitySelector.visible) {
-         graphics.drawString(
+         graphics.text(
                font,
                Component.translatable("gui.misc.quantity"),
                getRight() - 120,
                getY() + 26,
                Colors.MENU_TEXT_DARK,
                false);
-         quantitySelector.render(graphics, mouseX, mouseY, partialTicks);
+         quantitySelector.extractRenderState(graphics, mouseX, mouseY, partialTicks);
       }
 
-      itemFilterButtons.forEach(button -> button.render(graphics, mouseX, mouseY, partialTicks));
+      itemFilterButtons.forEach(button -> button.extractRenderState(graphics, mouseX, mouseY, partialTicks));
 
-      cancel.render(graphics, mouseX, mouseY, partialTicks);
-      done.render(graphics, mouseX, mouseY, partialTicks);
+      cancel.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+      done.extractRenderState(graphics, mouseX, mouseY, partialTicks);
    }
 
    @Override
