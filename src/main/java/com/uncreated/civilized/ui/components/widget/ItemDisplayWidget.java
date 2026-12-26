@@ -66,8 +66,6 @@ public class ItemDisplayWidget extends AbstractWidget {
       ItemStack itemstack = slot.getItem();
       String s = null;
 
-      guiGraphics.pose().pushPose();
-      guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
       boolean missingItemTexture = false;
       if (itemstack.isEmpty() && slot.isActive()) {
          Identifier resourcelocation = slot.getNoItemIcon();
@@ -81,8 +79,6 @@ public class ItemDisplayWidget extends AbstractWidget {
          // guiGraphics.fill(x, y, x + 16, y + 16, -2130706433);
          this.renderSlotContents(guiGraphics, itemstack, slot, s);
       }
-
-      guiGraphics.pose().popPose();
    }
 
    private void renderSlotContents(

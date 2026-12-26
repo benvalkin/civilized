@@ -25,6 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 @Getter
 public class BuildingBounds {
@@ -58,7 +59,7 @@ public class BuildingBounds {
    }
 
    public boolean contains(BlockPos pos) {
-      return encapsulatingAABB.contains(pos.getCenter());
+      return encapsulatingAABB.contains(Vec3.atCenterOf(pos));
    }
 
    /**
@@ -68,7 +69,7 @@ public class BuildingBounds {
    public static final int SIGN_MARGIN = 1;
 
    public boolean isInSignArea(BlockPos pos) {
-      return encapsulatingAABB.inflate(SIGN_MARGIN, 0, SIGN_MARGIN).contains(pos.getCenter());
+      return encapsulatingAABB.inflate(SIGN_MARGIN, 0, SIGN_MARGIN).contains(Vec3.atCenterOf(pos));
    }
 
    /** Signs are allowed to be in this area which is a little horizontally bigger than the actual building bounds. */

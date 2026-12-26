@@ -82,3 +82,20 @@ changing for a backport. Two exceptions:
   attack animation.
 * `updateSwingTime()` was removed from `CivilizedVillager.aiStep()`, as Minecraft now does this itself. Older versions
   still need it.
+
+### Block centres
+
+26.2 removed `BlockPos.getCenter()` and `getBottomCenter()`. Use `Vec3.atCenterOf(pos)` and `Vec3.atBottomCenterOf(pos)`
+instead. These give the same result and already exist in 1.21.4, so there's nothing to change for a backport. There were
+about 7 places where the alternative was called.
+
+### Menu drawing order
+
+Since 1.21.6 menus are drawn purely in 2D, so there are no depth (z) values. Things that overlap are drawn in the order
+they're called. Tooltips always go on top.
+
+* `pose().pushPose()` and `popPose()` have been renamed to `pushMatrix()` and `popMatrix()`, and `translate` only takes
+  x and y.
+* Any places where the pose stack/matrix was being pushed just to translate the Z axis are no longer needed. The classes
+  which saw this omission were primarily item slots, `VillagerTabButton` and `TradeSlotWidget`. Older versions still
+  need them.

@@ -66,13 +66,9 @@ public class VillagerTabButton extends AbstractButton {
       int iconX = getX() + (SIZE - 16) / 2;
       int iconY = getY() + (SIZE - 16) / 2;
       graphics.fakeItem(icon, iconX, iconY);
-      if (!active) {
-         // items are drawn in front of flat fills, so the overlay is moved in front of the item
-         graphics.pose().pushPose();
-         graphics.pose().translate(0, 0, 200);
+      // drawn after the item so that it covers it
+      if (!active)
          graphics.fill(iconX, iconY, iconX + 16, iconY + 16, VillagerScreen.DISABLED_TAB_OVERLAY);
-         graphics.pose().popPose();
-      }
    }
 
    @Override

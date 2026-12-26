@@ -54,7 +54,7 @@ public class SettlementBounds {
    }
 
    public boolean contains(BlockPos blockPos) {
-      return encapsulatingAABB.contains(blockPos.getCenter());
+      return encapsulatingAABB.contains(Vec3.atCenterOf(blockPos));
    }
 
    public boolean contains(Vec3 pos) {

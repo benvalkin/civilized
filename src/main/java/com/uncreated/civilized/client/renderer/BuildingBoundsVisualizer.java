@@ -142,7 +142,7 @@ public final class BuildingBoundsVisualizer {
                pos.getZ() + 0.85);
       case DOOR -> block.deflate(0.05);
       case BOUNDARY -> block.deflate(0.2);
-      case START -> AABB.ofSize(pos.getCenter(), 0.3, 0.3, 0.3);
+      case START -> AABB.ofSize(Vec3.atCenterOf(pos), 0.3, 0.3, 0.3);
       // a little bigger than the block, so it stands out from the blocks around it
       case LEAK -> block.inflate(0.03);
       };

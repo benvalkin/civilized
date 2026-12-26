@@ -62,10 +62,10 @@ public class ImprovedFittingMultiLineTextWidget extends AbstractTextAreaWidget {
       if (this.visible) {
          if (!this.scrollbarVisible()) {
             this.extractBackground(p_289802_);
-            p_289802_.pose().pushPose();
-            p_289802_.pose().translate((float) this.getX(), (float) this.getY(), 0.0F);
+            p_289802_.pose().pushMatrix();
+            p_289802_.pose().translate((float) this.getX(), (float) this.getY());
             this.multilineWidget.render(p_289802_, p_289778_, p_289798_, p_289804_);
-            p_289802_.pose().popPose();
+            p_289802_.pose().popMatrix();
          } else {
             super.extractWidgetRenderState(p_289802_, p_289778_, p_289798_, p_289804_);
          }
@@ -78,10 +78,10 @@ public class ImprovedFittingMultiLineTextWidget extends AbstractTextAreaWidget {
    }
 
    protected void renderContents(GuiGraphicsExtractor p_289766_, int p_289790_, int p_289786_, float p_289767_) {
-      p_289766_.pose().pushPose();
-      p_289766_.pose().translate((float) this.getInnerLeft(), (float) this.getInnerTop(), 0.0F);
+      p_289766_.pose().pushMatrix();
+      p_289766_.pose().translate((float) this.getInnerLeft(), (float) this.getInnerTop());
       this.multilineWidget.render(p_289766_, p_289790_, p_289786_, p_289767_);
-      p_289766_.pose().popPose();
+      p_289766_.pose().popMatrix();
    }
 
    protected void updateWidgetNarration(NarrationElementOutput p_289784_) {

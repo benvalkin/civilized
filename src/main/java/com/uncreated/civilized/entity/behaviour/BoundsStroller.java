@@ -130,6 +130,6 @@ public class BoundsStroller {
 
    private @Nullable Vec3 walkTowards(CivilizedVillager villager, BuildingBounds bounds) {
       return LandRandomPos
-            .getPosTowards(villager, maxHorizontalDist, maxVerticalDist, bounds.getCenter().getBottomCenter());
+            .getPosTowards(villager, maxHorizontalDist, maxVerticalDist, Vec3.atBottomCenterOf(bounds.getCenter()));
    }
 }

@@ -21,7 +21,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -95,12 +94,6 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
       onClicked.accept(this);
    }
 
-   /**
-    * The unavailable grey overlay needs to be drawn at a custom Z coordinate which is above the item (z ≈ 150) so it
-    * greys it out, but below the tooltip (z = 400) so it doesn't cover it.
-    */
-   private static final int UNAVAILABLE_OVERLAY_Z = 180;
-
    @Override
    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 
@@ -120,15 +113,9 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
       String quantity = tradeItem.quantityPerTrade() > 1 ? String.valueOf(tradeItem.quantityPerTrade()) : null;
       graphics.itemDecorations(parentScreen.getFont(), tradeItem.item(), getX(), getY(), quantity);
 
+      // drawn after the item so that it greys it out
       if (!isAvailable)
-         graphics.fill(
-               RenderType.GUI,
-               getX(),
-               getY(),
-               getX() + SIZE,
-               getY() + SIZE,
-               UNAVAILABLE_OVERLAY_Z,
-               UNAVAILABLE_COLOR);
+         graphics.fill(getX(), getY(), getX() + SIZE, getY() + SIZE, UNAVAILABLE_COLOR);
 
       if (isHovered())
          renderTradeTooltip(graphics, mouseX, mouseY, unavailableReason.orElse(null));

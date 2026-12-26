@@ -82,7 +82,7 @@ public class IdleStrollAroundSettlement extends StatefulBehaviour {
                            villager,
                            maxHorizontalDist,
                            maxVerticalDist,
-                           settlement.get().getSettlement().getBounds().getOrigin().getCenter(),
+                           Vec3.atCenterOf(settlement.get().getSettlement().getBounds().getOrigin()),
                            (float) Math.PI / 2F);
             } else {
                wanderPos = LandRandomPos.getPos(villager, maxHorizontalDist, maxVerticalDist);

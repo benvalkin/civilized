@@ -38,6 +38,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 
 public class Fish extends WorkTaskBehaviour {
 
@@ -184,7 +185,7 @@ public class Fish extends WorkTaskBehaviour {
       int luck = EnchantmentHelper.getFishingLuckBonus(level, fishingRod, villager);
 
       LootParams lootParams =
-            new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, castTarget.getCenter())
+            new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(castTarget))
                   .withParameter(LootContextParams.TOOL, fishingRod)
                   .withParameter(LootContextParams.ATTACKING_ENTITY, villager)
                   .withLuck(luck)
