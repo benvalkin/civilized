@@ -23,6 +23,7 @@ was 1,510 errors across 318 files.
 | Other save files                           | 13              | 196         | 9             |
 | Weighted lists and NeoForge classes        | 37              | 159         | 9             |
 | Villager schedules                         | 10              | 149         | 4             |
+| Recipe and merchant generation             | 6               | 143         | 2             |
 
 ### Java Code Renames and Conversions
 
@@ -226,7 +227,7 @@ of separate numbers.
 * `IntProvider.POSITIVE_CODEC` moved to `IntProviders` in 26.1, and `RegistryCodecs.homogeneousList` is `holderSet`
   since 26.3.
 
-### NeoForge API changes
+### Generic NeoForge API changes
 
 * `DirectionalPayloadHandler` is removed. `playBidirectional` now takes both packet handlers, but **the server's comes
   first**, while `DirectionalPayloadHandler` took the client's first. Swapping them still compiles.
@@ -244,6 +245,14 @@ of separate numbers.
   also set back the day count that the mod uses.
   * We have usually engineered proper handling and safeguards for code paths that are sensitive to the day time being
     set forwards or backwards anyway - just noting this because it's nice to know.
+
+### Data Generation (Recipes and Merchants)
+
+* Since 26.3, recipes are generated the same way as other datapack registries. `RecipeProvider.Runner` is removed, and
+  `RecipeProvider` now takes a `BootstrapContext` for recipes and another for their advancements. The recipes themselves
+  didn't need to change.
+* In NeoForge for 26.3, `event.createDatapackRegistryObjects` is replaced by a separate
+  `GatherDataRegistryEntriesEvent`, which is now where we add both the recipes and the merchant types.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

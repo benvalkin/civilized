@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 import org.slf4j.Logger;
 
@@ -13,15 +12,15 @@ import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.neoforge.registration.ItemRegistry;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 
 public class CivilizedRecipeProvider extends RecipeProvider {
@@ -30,8 +29,8 @@ public class CivilizedRecipeProvider extends RecipeProvider {
 
    private final Set<BuildingType> deedRecipes = new HashSet<>(); // this set is mostly used for validation
 
-   protected CivilizedRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-      super(registries, output);
+   public CivilizedRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+      super(recipes, advancements);
    }
 
    @Override
@@ -128,22 +127,5 @@ public class CivilizedRecipeProvider extends RecipeProvider {
 
    private static Ingredient item(ItemLike item) {
       return Ingredient.of(item);
-   }
-
-   public static class Runner extends RecipeProvider.Runner {
-
-      public Runner(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
-         super(packOutput, registries);
-      }
-
-      @Override
-      protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-         return new CivilizedRecipeProvider(registries, output);
-      }
-
-      @Override
-      public String getName() {
-         return "Civilized recipes";
-      }
    }
 }
