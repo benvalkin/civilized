@@ -26,10 +26,10 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -49,7 +49,7 @@ public class CutDownTrees extends WorkTaskBehaviour {
    private ItemStack handHeld;
 
    private static final ToolRequirement AXE_REQUIREMENT =
-         new ToolRequirement("axe", i -> i.getItem() instanceof AxeItem, Blocks.OAK_LOG);
+         new ToolRequirement("axe", i -> i.is(ItemTags.AXES), Blocks.OAK_LOG);
 
    public CutDownTrees() {
       super(WorkStates.CUTTING_DOWN_TREES, true, 120 * 20, 30 * 20);

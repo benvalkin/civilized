@@ -66,6 +66,7 @@ public class ToolsmithHouseState extends ArtisanHouseState {
    private static final List<TagKey<Item>> FORBIDDEN_OUTPUT_TAGS =
          List.of(
                ItemTags.SWORDS,
+               ItemTags.SPEARS,
                Tags.Items.TOOLS_BOW,
                Tags.Items.TOOLS_CROSSBOW,
                Tags.Items.TOOLS_SHIELD,

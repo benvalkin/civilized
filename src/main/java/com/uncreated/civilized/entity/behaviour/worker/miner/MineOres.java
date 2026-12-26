@@ -32,12 +32,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -68,7 +68,7 @@ public class MineOres extends WorkTaskBehaviour {
    public static final int ODDS_OF_MINING_STONE_BLOCK = 8;
 
    private static final ToolRequirement PICKAXE_REQUIREMENT =
-         new ToolRequirement("pickaxe", i -> i.getItem() instanceof PickaxeItem, Blocks.STONE);
+         new ToolRequirement("pickaxe", i -> i.is(ItemTags.PICKAXES), Blocks.STONE);
 
    public MineOres() {
       super(WorkStates.MINING_ORES, true, 90 * 20, 30 * 20);

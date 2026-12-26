@@ -18,6 +18,7 @@ was 1,510 errors across 318 files.
 | Saving and loading items                   | 26              | 247         | 8             |
 | Recipes, fuel and item names               | 20              | 227         | 9             |
 | Player inventory                           | 5               | 222         | 1             |
+| Tool classes                               | 8               | 214         | 4             |
 
 ### Java Code Renames and Conversions
 
@@ -192,6 +193,14 @@ of separate numbers.
 
 * Since 1.21.5, `Inventory.items` is private, so `TradingMenu` uses `getNonEquipmentItems()` instead. For a backport,
   change it back to `items`.
+
+### Worker tool requirement checks
+
+* `PickaxeItem` was removed in 1.21.5, and `AxeItem` and `HoeItem` in 26.3. Villagers now recognise which tool they
+  should use with item tags instead (`itemStack.is(ItemTags.PICKAXES)`). These tags already exist since 1.21.4, the new
+  mechanism no longer needs to be changed for a backport.
+* Speras are new in 26.3, so we also added a check to `ToolsmithHouseState` to make sure that toolsmiths cannot produce
+  spears.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

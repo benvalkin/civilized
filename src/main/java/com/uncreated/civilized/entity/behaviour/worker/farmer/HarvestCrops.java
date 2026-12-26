@@ -29,10 +29,10 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -55,7 +55,7 @@ public class HarvestCrops extends WorkTaskBehaviour {
    private ItemStack handHeld;
 
    private static final ToolRequirement HOE_REQUIREMENT =
-         new ToolRequirement("hoe", i -> i.getItem() instanceof HoeItem, Blocks.HAY_BLOCK);
+         new ToolRequirement("hoe", i -> i.is(ItemTags.HOES), Blocks.HAY_BLOCK);
 
    public HarvestCrops() {
       super(WorkStates.HARVESTING_CROPS, true, 120 * 20, 30 * 20);
