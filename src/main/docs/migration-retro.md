@@ -1,5 +1,21 @@
 ## MC version migration 1.21.4 -> 26.3, 26 Dec 2026
 
+### Impact
+
+Compile errors resolved by each section are shown below. The total number of compile errors before any changes were made
+was 1,510 errors across 318 files.
+
+| Section                                    | Errors resolved | Errors left | Files changed |
+|--------------------------------------------|-----------------|-------------|---------------|
+| Java code renames and conversions (script) | 1,117           | 393         | 266           |
+| Arm swinging                               | 19              | 374         | 17            |
+| Block centres                              | 7               | 367         | 6             |
+| Menu drawing order                         | 16              | 351         | 5             |
+| Mouse clicks and key presses               | 37              | 314         | 21            |
+| Container screens                          | 14              | 300         | 4             |
+| `CycleButton` api change                   | 3               | 297         | 3             |
+| Moved registry entries                     | 24              | 273         | 6             |
+
 ### Java Code Renames and Conversions
 
 Done with a script, 266 files changed. Took the compile errors from 1,510 to 393. Counts are approximate. "Since" refers
