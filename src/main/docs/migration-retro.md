@@ -33,6 +33,7 @@ was 1,510 errors across 318 files.
 | Villager brain                             | 19              | 28          | 2             |
 | Villager age and attack reach              | 3               | 25          | 1             |
 | Buttons and small screen fixes             | 10              | 15          | 5             |
+| Multi-line text widgets                    | 15              | 0           | 3             |
 
 ### Java Code Renames and Conversions
 
@@ -371,6 +372,15 @@ The following changes were all introduced in 26.1.
 * Since 1.21.9, `GameProfile` is a record, so `getId()` and `getName()` are now `id()` and `name()`.
 * `EditLoadoutTab` used to close the screen with `Minecraft.screen = null` when saving failed, which never told the
   server. It now calls `player.closeContainer()`, which also works in 1.21.4.
+
+### Multi-line text widgets
+
+* Since 1.21.11, vanilla's text widgets and labels no longer draw themselves with a colour. They pass their lines to an
+  `ActiveTextCollector` instead.
+  * Our three widgets were copies of vanilla classes, and primarily existed so that text shadows could be turned off. We
+    have rewritten `ImprovedMultiLineTextWidget` to wrap and draw its own text, and deleted
+    `ImprovedFittingMultiLineTextWidget` and
+    `ImprovedMultilineLabel`. Only the drawing method's name should need to change for a backport.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.
