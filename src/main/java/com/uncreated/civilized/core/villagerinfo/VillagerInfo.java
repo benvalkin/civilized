@@ -135,22 +135,16 @@ public class VillagerInfo {
       CompoundTag item = new CompoundTag();
       item.store(FIELD_VILLAGER_ID, UUIDUtil.CODEC, getVillagerId());
       item.putBoolean(FIELD_IS_DECEASED, isDeceased());
-      if (getSettlementId() != null)
-         item.store(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC, getSettlementId());
-      if (getHomeBuildingId() != null)
-         item.store(FIELD_HOME_BUILDING_ID, UUIDUtil.CODEC, getHomeBuildingId());
-      if (getVisitingSettlementId() != null)
-         item.store(FIELD_VISITING_SETTLEMENT_ID, UUIDUtil.CODEC, getVisitingSettlementId());
-      if (getWorkBuildingId() != null)
-         item.store(FIELD_WORK_BUILDING_ID, UUIDUtil.CODEC, getWorkBuildingId());
-      if (getWorkAreaId() != null)
-         item.store(FIELD_WORK_AREA_ID, UUIDUtil.CODEC, getWorkAreaId());
+      item.storeNullable(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC, getSettlementId());
+      item.storeNullable(FIELD_HOME_BUILDING_ID, UUIDUtil.CODEC, getHomeBuildingId());
+      item.storeNullable(FIELD_VISITING_SETTLEMENT_ID, UUIDUtil.CODEC, getVisitingSettlementId());
+      item.storeNullable(FIELD_WORK_BUILDING_ID, UUIDUtil.CODEC, getWorkBuildingId());
+      item.storeNullable(FIELD_WORK_AREA_ID, UUIDUtil.CODEC, getWorkAreaId());
       item.putString(FIELD_FIRST_NAME, getFirstName());
       item.putString(FIELD_LAST_NAME, getLastName());
       item.putString(FIELD_VILLAGER_OCCUPATION, getOccupation().resourceLocation().toString());
       item.putString(FIELD_VILLAGER_GENDER, getGender().name());
-      if (getPartnerId() != null)
-         item.store(FIELD_PARTNER_ID, UUIDUtil.CODEC, getPartnerId());
+      item.storeNullable(FIELD_PARTNER_ID, UUIDUtil.CODEC, getPartnerId());
       if (getRelationshipStartDayTime() != null)
          item.putLong(FIELD_RELATIONSHIP_START_DAY_TIME, getRelationshipStartDayTime());
       item.putBoolean(FIELD_IS_MARRIED, isMarried());
@@ -158,13 +152,10 @@ public class VillagerInfo {
       item.putString(FIELD_VILLAGER_NPC_ROLE, getNpcRole().resourceLocation().toString());
       item.putInt(FIELD_SOCIAL_CLASS, getSocialClass());
       item.putFloat(FIELD_SOCIAL_DEVELOPMENT_POINTS, getSocialDevelopmentPoints());
-      if (getLoadoutId() != null)
-         item.store(FIELD_LOADOUT_ID, UUIDUtil.CODEC, getLoadoutId());
+      item.storeNullable(FIELD_LOADOUT_ID, UUIDUtil.CODEC, getLoadoutId());
       item.put(FIELD_SKILLS, getSkills().toNbt());
-      if (getMotherId() != null)
-         item.store(FIELD_MOTHER_ID, UUIDUtil.CODEC, getMotherId());
-      if (getFatherId() != null)
-         item.store(FIELD_FATHER_ID, UUIDUtil.CODEC, getFatherId());
+      item.storeNullable(FIELD_MOTHER_ID, UUIDUtil.CODEC, getMotherId());
+      item.storeNullable(FIELD_FATHER_ID, UUIDUtil.CODEC, getFatherId());
       if (getBirthDay() != null)
          item.putLong(FIELD_BIRTH_DAY, getBirthDay());
       item.putString(FIELD_LIFE_STAGE, getLifeStage().name());
