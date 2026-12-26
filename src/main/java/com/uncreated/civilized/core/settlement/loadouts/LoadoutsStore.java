@@ -8,10 +8,9 @@ import org.slf4j.Logger;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
+import com.uncreated.civilized.core.CivilizedSavedData;
 
-import net.minecraft.world.level.saveddata.SavedData;
-
-public abstract class LoadoutsStore extends SavedData {
+public abstract class LoadoutsStore extends CivilizedSavedData {
 
    protected static final Logger LOGGER = LogUtils.getLogger();
 

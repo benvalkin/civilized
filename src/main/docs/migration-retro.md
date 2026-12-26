@@ -20,6 +20,7 @@ was 1,510 errors across 318 files.
 | Player inventory                           | 5               | 222         | 1             |
 | Tool classes                               | 8               | 214         | 4             |
 | Villager save files                        | 5               | 209         | 5             |
+| Other save files                           | 13              | 196         | 9             |
 
 ### Java Code Renames and Conversions
 
@@ -208,10 +209,13 @@ of separate numbers.
 * `SavedData.Factory` and `SavedData.save()` were removed in 1.21.5. Each save file is now described by a
   `SavedDataType`, which uses a codec to save and load. Since 26.1, its name is an `Identifier` instead of a string.
   * Our new `CivilizedSavedData` base class handles this, which retains the original `save` and `load` so that only the
-    implementation in `CivilizedSavedData` needs to change for a backport.
+    implementation in `CivilizedSavedData` needs to change for a backport. All Store classes now inherit from this
+    class.
 * 26.1 also added storage for data that belongs to the whole server (`server.getDataStorage()`), which we now use
   instead of the overworld's storage. All mod save files have thus moved from `data/` to `data/civilized/` in the world
   folder, so villagers from older worlds won't be loaded unless their files are moved there too.
+* `VillagerInfo`s that cannot be loaded due to an exception are skipped instead of letting the exception crash the game.
+  This functionality should really existed from the start version, so it should be preserved for backports.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

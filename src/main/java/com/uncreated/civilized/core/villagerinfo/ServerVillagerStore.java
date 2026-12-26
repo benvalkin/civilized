@@ -63,8 +63,15 @@ public class ServerVillagerStore extends VillagerStore {
             continue;
          }
 
-         VillagerInfo villagerInfo = VillagerInfo.fromNbt(itemTag, lookupProvider);
-         store.villagers.add(villagerInfo);
+         try {
+            store.villagers.add(VillagerInfo.fromNbt(itemTag, lookupProvider));
+         } catch (RuntimeException e) {
+            // one unreadable villager should not prevent all the others from loading
+            LOGGER.error(
+                  "Skipped a villager that could not be loaded due to an exception. Its saved data was: {}",
+                  itemTag,
+                  e);
+         }
       }
 
       return store;

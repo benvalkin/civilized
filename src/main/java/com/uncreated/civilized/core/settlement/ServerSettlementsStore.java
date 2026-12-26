@@ -20,7 +20,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -31,11 +30,11 @@ public class ServerSettlementsStore extends SettlementsStore {
 
    public static void loadServer(MinecraftServer server) {
       INSTANCE =
-            server.overworld()
-                  .getDataStorage()
-                  .computeIfAbsent(
-                        new SavedData.Factory<>(ServerSettlementsStore::createDefault, ServerSettlementsStore::load),
-                        STORAGE_FILE_NAME);
+            loadOrCreate(
+                  server,
+                  STORAGE_FILE_NAME,
+                  ServerSettlementsStore::createDefault,
+                  ServerSettlementsStore::load);
    }
 
    public static final String STORAGE_FILE_NAME = "civilized_settlements";

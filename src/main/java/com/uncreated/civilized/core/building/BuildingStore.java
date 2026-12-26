@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
+import com.uncreated.civilized.core.CivilizedSavedData;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.placement.ServerPlacementChecks;
 
@@ -19,9 +20,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.SavedData;
 
-public abstract class BuildingStore extends SavedData {
+public abstract class BuildingStore extends CivilizedSavedData {
 
    protected static final Logger LOGGER = LogUtils.getLogger();
 

@@ -33,8 +33,15 @@ public abstract class ServerInactiveVillagerStore<V extends InactiveVillagerReco
             continue;
          }
 
-         V record = recordFromNbt(recordTag, registryAccess);
-         villagers.add(record);
+         try {
+            villagers.add(recordFromNbt(recordTag, registryAccess));
+         } catch (RuntimeException e) {
+            // one unreadable villager should not prevent all the others from loading
+            LOGGER.error(
+                  "Skipped a villager that could not be loaded due to an exception. Its saved data was: {}",
+                  recordTag,
+                  e);
+         }
       }
    }
 

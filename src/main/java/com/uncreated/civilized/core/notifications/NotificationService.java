@@ -9,6 +9,7 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import com.uncreated.civilized.core.CivilizedSavedData;
 import com.uncreated.civilized.core.settlement.permission.PlayerPermission;
 import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
 import com.uncreated.civilized.core.settlement.permission.SettlementPermissions;
@@ -20,10 +21,9 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class NotificationService extends SavedData {
+public class NotificationService extends CivilizedSavedData {
 
    public static NotificationService INSTANCE;
 
@@ -37,12 +37,7 @@ public class NotificationService extends SavedData {
    private @Nullable MinecraftServer server;
 
    public static void loadServer(MinecraftServer server) {
-      INSTANCE =
-            server.overworld()
-                  .getDataStorage()
-                  .computeIfAbsent(
-                        new SavedData.Factory<>(NotificationService::new, NotificationService::load),
-                        STORAGE_FILE_NAME);
+      INSTANCE = loadOrCreate(server, STORAGE_FILE_NAME, NotificationService::new, NotificationService::load);
       INSTANCE.server = server;
    }
 

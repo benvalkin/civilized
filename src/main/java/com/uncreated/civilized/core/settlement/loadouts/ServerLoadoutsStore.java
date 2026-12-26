@@ -1,14 +1,13 @@
 package com.uncreated.civilized.core.settlement.loadouts;
 
-import net.minecraft.core.UUIDUtil;
 import java.util.Optional;
 import java.util.UUID;
 
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.production.bills.ItemFilters;
 import com.uncreated.civilized.core.settlement.loadouts.events.LoadoutUpdatedEvent;
-
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -22,12 +21,7 @@ public class ServerLoadoutsStore extends LoadoutsStore {
    public static ServerLoadoutsStore INSTANCE;
 
    public static void loadServer(MinecraftServer server) {
-      INSTANCE =
-            server.overworld()
-                  .getDataStorage()
-                  .computeIfAbsent(
-                        new Factory<>(ServerLoadoutsStore::createDefault, ServerLoadoutsStore::load),
-                        STORAGE_FILE_NAME);
+      INSTANCE = loadOrCreate(server, STORAGE_FILE_NAME, ServerLoadoutsStore::createDefault, ServerLoadoutsStore::load);
    }
 
    public static final String STORAGE_FILE_NAME = "civilized_loadout_store";

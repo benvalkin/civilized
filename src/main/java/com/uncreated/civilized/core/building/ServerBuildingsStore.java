@@ -28,7 +28,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -43,13 +42,12 @@ public class ServerBuildingsStore extends BuildingStore {
    }
 
    public static void loadServer(MinecraftServer server) {
-
       INSTANCE =
-            server.overworld()
-                  .getDataStorage()
-                  .computeIfAbsent(
-                        new SavedData.Factory<>(ServerBuildingsStore::createDefault, ServerBuildingsStore::load),
-                        STORAGE_FILE_NAME);
+            loadOrCreate(
+                  server,
+                  STORAGE_FILE_NAME,
+                  ServerBuildingsStore::createDefault,
+                  ServerBuildingsStore::load);
    }
 
    public static final String STORAGE_FILE_NAME = "civilized_buildings";
