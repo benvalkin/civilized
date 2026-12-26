@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
+import com.uncreated.civilized.core.building.entity.behaviour.church.counselling.ActiveCounselling;
 import com.uncreated.civilized.core.building.entity.behaviour.church.sermon.ActiveSermon;
 
 import lombok.Getter;
@@ -16,7 +17,8 @@ import net.minecraft.util.StringRepresentable;
 @RequiredArgsConstructor
 public enum ChurchEventType implements StringRepresentable {
 
-   SERMON("sermon", 1000, 1000, ActiveSermon::new);
+   SERMON("sermon", 1000, 1000, ActiveSermon::new),
+   COUNSELLING("counselling", 60 * 20, 30 * 20, ActiveCounselling::new);
 
    public static final Codec<ChurchEventType> CODEC = StringRepresentable.fromEnum(ChurchEventType::values);
 

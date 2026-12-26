@@ -6,6 +6,7 @@ import com.mojang.datafixers.util.Pair;
 import com.uncreated.civilized.core.settlement.festival.Festival;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.church.AttendSermon;
+import com.uncreated.civilized.entity.behaviour.church.Counsel;
 import com.uncreated.civilized.entity.behaviour.church.GiveSermon;
 import com.uncreated.civilized.entity.behaviour.social.EntertainGuests;
 import com.uncreated.civilized.entity.behaviour.social.Flirt;
@@ -165,8 +166,12 @@ public class CivilizedVillagerActivities {
             ImmutableList.of(
                   new GiveSermon(0.4F),
                   new AttendSermon(0.5F),
+                  new Counsel(0.5F),
                   new IdleStrollAroundSettlement(5, 3, speedModifier)),
-            ImmutableList.of(BehaviourStates.GIVING_SERMON, BehaviourStates.ATTENDING_SERMON),
+            ImmutableList.of(
+                  BehaviourStates.GIVING_SERMON,
+                  BehaviourStates.ATTENDING_SERMON,
+                  BehaviourStates.COUNSELLING),
             // the fallback for the moment between the event ending and the villager's next activity starting
             new ShufflingList<BehaviourState>().add(BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT, 1));
    }

@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.counselling.CounsellingOrchestrator;
 import com.uncreated.civilized.core.building.entity.behaviour.church.sermon.SermonOrchestrator;
 import com.uncreated.civilized.core.building.state.ChurchState;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
@@ -32,7 +33,7 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       super(entity);
       // event orchestrators call try start in the order that they appear in this list, therefore if two events can
       // start at the same time, the most important one should come first.
-      this.eventOrchestrators = List.of(new SermonOrchestrator(this));
+      this.eventOrchestrators = List.of(new SermonOrchestrator(this), new CounsellingOrchestrator(this));
    }
 
    public @Nullable ActiveChurchEvent getActiveEvent() {
@@ -59,7 +60,10 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       return Optional.of(seating.seats().get(seat));
    }
 
-   /** @return a list of all currently loaded villagers who are currently attending this event. */
+   /**
+    * @return a list of all currently loaded villagers who are currently attending this event. Does not include invited
+    *         villagers who did not make it to the church.
+    */
    public List<CivilizedVillager> findPresentAttendees() {
       ActiveChurchEvent event = getActiveEvent();
       if (event == null)
@@ -118,8 +122,8 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
 
       // check if priest can still do the event
       boolean priestNoLongerExists = ServerVillagerStore.INSTANCE.find(event.getPriestId()).isEmpty();
-      boolean priestCannotContinueSermon = priest.isPresent() && (priest.get().isOnStrike() || priest.get().isRouted());
-      if (priestNoLongerExists || priestCannotContinueSermon) {
+      boolean priestIsFleeing = priest.isPresent() && priest.get().isRouted();
+      if (priestNoLongerExists || priestIsFleeing) {
          endEvent();
          return;
       }

@@ -803,6 +803,12 @@ public class CivilizedVillager extends AgeableMob
             || isRouted())
          return;
 
+      // comes before striking, since the villagers most in need of counselling are usually on strike
+      if (CitizenBehaviour.tryGet(this).flatMap(CitizenBehaviour::findAttendedChurch).isPresent()) {
+         getBrain().setActiveActivityIfPossible(AIRegistry.A_ATTENDING_CHURCH.get());
+         return;
+      }
+
       boolean isRestTime = workShift.isRestTime(todayTime);
       // striking villagers still go to bed at night, but will not do anything else
       if (!isRestTime && shouldStrike()) {
@@ -817,11 +823,6 @@ public class CivilizedVillager extends AgeableMob
             Festival.currentPhaseFor(info, ServerSettlementsStore.INSTANCE, dayTime) == Festival.Phase.CELEBRATING;
       if (activeFestival) {
          getBrain().setActiveActivityIfPossible(AIRegistry.A_ATTENDING_FESTIVAL.get());
-         return;
-      }
-
-      if (CitizenBehaviour.tryGet(this).flatMap(CitizenBehaviour::findAttendedChurch).isPresent()) {
-         getBrain().setActiveActivityIfPossible(AIRegistry.A_ATTENDING_CHURCH.get());
          return;
       }
 
