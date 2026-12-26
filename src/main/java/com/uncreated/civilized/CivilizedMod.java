@@ -105,13 +105,13 @@ public class CivilizedMod {
 
       // Client only events. This check is necessary because registering these client-only events on a server would
       // crash it
-      if (FMLEnvironment.dist.isClient()) {
+      if (FMLEnvironment.getDist().isClient()) {
          modEventBus.register(EntitySetupEventsClient.class);
          modEventBus.register(GuiSetupEvents.class);
       }
 
       // Register our mod's ModConfigSpec so that FML can create and load the config file for us
-      modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+      modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
 
       // enabled to make item's quality bonuses show up as part of its stats (e.g. modified attack damage) while holding
       // shift

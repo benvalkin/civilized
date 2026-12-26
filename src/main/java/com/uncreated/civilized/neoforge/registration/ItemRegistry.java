@@ -45,11 +45,7 @@ public class ItemRegistry {
    DeferredItem<SpawnEggItem> MY_ENTITY_SPAWN_EGG =
          ITEMS.registerItem(
                "my_entity_spawn_egg",
-               properties -> new SpawnEggItem(
-                     // The entity type to spawn.
-                     EntityRegistry.CIVILIZED_VILLAGER.get(),
-                     // The properties passed into the lambda, with any additional setup.
-                     properties));
+               properties -> new SpawnEggItem(properties.spawnEgg(EntityRegistry.CIVILIZED_VILLAGER.get())));
 
    private static @NotNull DeferredItem<Item> registerBuildingDeedItem(BuildingType buildingType) {
       return ITEMS.registerItem(

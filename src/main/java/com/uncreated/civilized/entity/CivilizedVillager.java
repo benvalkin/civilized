@@ -61,6 +61,7 @@ import com.uncreated.civilized.entity.stats.ClothingTextureRegistry;
 import com.uncreated.civilized.entity.stats.EyeTextureRegistry;
 import com.uncreated.civilized.entity.stats.HairTextureRegistry;
 import com.uncreated.civilized.entity.stats.SkinTextureRegistry;
+import com.uncreated.civilized.mixins.AbstractArrowAccessor;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.ui.menu.villager.VillagerMenu;
 import com.uncreated.civilized.ui.menu.villager.VillagerScreenOpener;
@@ -1099,7 +1100,8 @@ public class CivilizedVillager extends AgeableMob
 
       // a skilled archer's arrows hit harder and stray less
       int shootingLevel = info.getSkills().getLevel(VillagerSkill.SHOOTING);
-      arrow.setBaseDamage(arrow.getBaseDamage() * SkillEffects.getArrowDamageMultiplier(shootingLevel));
+      double baseDamage = ((AbstractArrowAccessor) arrow).civilized$getBaseDamage();
+      arrow.setBaseDamage(baseDamage * SkillEffects.getArrowDamageMultiplier(shootingLevel));
       float inaccuracy = ARROW_INACCURACY * SkillEffects.getArrowInaccuracyMultiplier(shootingLevel);
 
       Vec3 aim = ArrowLineOfFire.aimAt(arrow.position(), target, ARROW_VELOCITY);

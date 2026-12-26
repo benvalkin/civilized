@@ -15,7 +15,7 @@ public class SkillTrainingEvents {
    /** Covers melee hits and arrow hits alike: an arrow's damage is credited to whoever shot it. */
    @SubscribeEvent
    public static void onLivingDamaged(LivingDamageEvent.Post event) {
-      if (event.getEntity().level().isClientSide() || event.getNewDamage() <= 0)
+      if (event.getEntity().level().isClientSide() || event.getHealthDamage() <= 0)
          return;
 
       if (event.getSource().getEntity() instanceof CivilizedVillager villager && event.getEntity() instanceof Enemy)

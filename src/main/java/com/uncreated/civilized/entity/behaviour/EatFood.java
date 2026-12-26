@@ -32,6 +32,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
@@ -314,7 +315,7 @@ public class EatFood extends StatefulBehaviour {
 
       Vec3 mouth = villager.getEyePosition().add(villager.getLookAngle().scale(0.4)).subtract(0, 0.15, 0);
       level.sendParticles(
-            new ItemParticleOption(ParticleTypes.ITEM, food),
+            new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(food)),
             mouth.x,
             mouth.y,
             mouth.z,

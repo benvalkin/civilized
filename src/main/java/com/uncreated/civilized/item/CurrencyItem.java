@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import com.uncreated.civilized.core.building.logistics.AggregateItemStack;
 import com.uncreated.civilized.neoforge.registration.ItemRegistry;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.AirItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 public class CurrencyItem extends Item {
 
@@ -45,10 +47,11 @@ public class CurrencyItem extends Item {
    public void appendHoverText(
          ItemStack stack,
          TooltipContext context,
-         List<Component> tooltipComponents,
+         TooltipDisplay display,
+         Consumer<Component> tooltipComponents,
          TooltipFlag tooltipFlag) {
 
-      tooltipComponents.add(amountTranslation(stack.getCount() * unitValue).withColor(Colors.TEXT_LIGHT_MUTED));
+      tooltipComponents.accept(amountTranslation(stack.getCount() * unitValue).withColor(Colors.TEXT_LIGHT_MUTED));
    }
 
    /** An amount of currency, e.g. "1 coin" or "24 coins". */

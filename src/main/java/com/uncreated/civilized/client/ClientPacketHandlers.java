@@ -58,8 +58,7 @@ public final class ClientPacketHandlers {
    }
 
    public static void receiveNotificationToast(NotificationToast packet, IPayloadContext context) {
-      Minecraft.getInstance()
-            .getToastManager()
+      Minecraft.getInstance().gui.toastManager()
             .addToast(
                   new SettlementNotificationToast(
                         packet.headline(),
@@ -93,7 +92,7 @@ public final class ClientPacketHandlers {
    }
 
    public static void openEstablishBuildingScreen(OpenEstablishBuildingScreen packet, IPayloadContext context) {
-      Minecraft.getInstance()
+      Minecraft.getInstance().gui
             .setScreen(new EstablishBuildingScreen(packet.buildingType(), packet.placement(), packet.requirements()));
    }
 

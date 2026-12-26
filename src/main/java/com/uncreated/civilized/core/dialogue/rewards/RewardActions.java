@@ -6,6 +6,7 @@ import java.util.List;
 import com.uncreated.civilized.core.dialogue.context.DialogueContext;
 import com.uncreated.civilized.item.CurrencyItem;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -31,7 +32,7 @@ public class RewardActions {
             return;
 
          if (!context.player().getInventory().add(itemStack))
-            context.player().drop(itemStack, false);
+            context.player().drop(itemStack, false, Prediction.SERVER_ONLY);
       });
    }
 }

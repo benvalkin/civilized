@@ -26,6 +26,7 @@ was 1,510 errors across 318 files.
 | Recipe and merchant generation             | 6               | 143         | 2             |
 | Villager rendering                         | 41              | 102         | 6             |
 | Building outlines and drag tool            | 12              | 90          | 2             |
+| Small one-offs                             | 15              | 75          | 15            |
 
 ### Java Code Renames and Conversions
 
@@ -280,6 +281,27 @@ of separate numbers.
   to change for a backport.
 * NeoForge's `RenderLevelStageEvent` no longer has `getStage()`. We now use `SubmitCustomGeometryEvent` instead, which
   is fired once per frame.
+
+### Small once-off changes that were mostly one line
+
+| Before                                          | Now                                                      | Since             |
+|-------------------------------------------------|----------------------------------------------------------|-------------------|
+| `arrow.getBaseDamage()`                         | Removed, so we use our own `AbstractArrowAccessor` mixin | 1.21.5            |
+| `appendHoverText(..., List<Component>, ...)`    | Takes a `TooltipDisplay` and a `Consumer<Component>`     | 1.21.5            |
+| `new SpawnEggItem(entityType, properties)`      | `new SpawnEggItem(properties.spawnEgg(entityType))`      | 1.21.9            |
+| `NearestVisibleLivingEntitySensor.getMemory()`  | `getMemoryToSet()`                                       | 26.1              |
+| `new ItemParticleOption(type, itemStack)`       | Takes an `ItemStackTemplate`                             | 26.1              |
+| `minecraft.setScreen(...)`, `getToastManager()` | `minecraft.gui.setScreen(...)`, `gui.toastManager()`     | 26.2              |
+| `BlockPos.withinManhattan(pos, x, y, z)`        | `BlockPos.withinBoxByManhattanDistance(pos, x, y, z)`    | 26.3              |
+| `blockState.blocksMotion()`                     | Removed, so `Fish` uses `isSolid()`                      | 26.3              |
+| `player.drop(itemStack, false)`                 | Also takes a `Prediction`                                | 26.3              |
+| `FMLEnvironment.dist`                           | `FMLEnvironment.getDist()`                               | A NeoForge change |
+| `ModConfig.Type.COMMON`                         | `ModConfig.Type.LOCAL`                                   | A NeoForge change |
+| `LivingDamageEvent.Post.getNewDamage()`         | `getHealthDamage()`                                      | A NeoForge change |
+
+* The config file is now called `civilized-local.toml` instead of `civilized-common.toml`, so old settings aren't
+  carried over.
+* Unlike `blocksMotion()`, `isSolid()` also counts cobwebs and bamboo shoots, so a fisherman can now stand on those.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

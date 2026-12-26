@@ -163,7 +163,7 @@ public class WaterDetector extends BoundsDetector {
 
       // goes through the closest positions first
       for (BlockPos nearby : BlockPos
-            .withinManhattan(start, WATER_SEARCH_DISTANCE, WATER_SEARCH_DISTANCE, WATER_SEARCH_DISTANCE)) {
+            .withinBoxByManhattanDistance(start, WATER_SEARCH_DISTANCE, WATER_SEARCH_DISTANCE, WATER_SEARCH_DISTANCE)) {
          if (isWaterSurface(level, nearby))
             return Optional.of(nearby.immutable());
       }

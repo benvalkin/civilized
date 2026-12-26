@@ -3,6 +3,7 @@ package com.uncreated.civilized.item.quality.events;
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.item.quality.ItemQuality;
 import com.uncreated.civilized.item.quality.QualityEffects;
+import com.uncreated.civilized.mixins.AbstractArrowAccessor;
 
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +32,7 @@ public class ItemQualityProjectileEvents {
       if (quality == ItemQuality.NORMAL)
          return;
 
-      arrow.setBaseDamage(arrow.getBaseDamage() * (1 + QualityEffects.getProjectileDamageBonus(quality)));
+      double baseDamage = ((AbstractArrowAccessor) arrow).civilized$getBaseDamage();
+      arrow.setBaseDamage(baseDamage * (1 + QualityEffects.getProjectileDamageBonus(quality)));
    }
 }

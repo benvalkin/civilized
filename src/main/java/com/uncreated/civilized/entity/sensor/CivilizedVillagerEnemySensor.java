@@ -39,7 +39,8 @@ public class CivilizedVillagerEnemySensor extends NearestVisibleLivingEntitySens
       return target.distanceToSqr(attacker) <= (double) (f * f);
    }
 
-   protected MemoryModuleType<LivingEntity> getMemory() {
+   @Override
+   protected MemoryModuleType<LivingEntity> getMemoryToSet() {
       return MemoryModuleType.NEAREST_HOSTILE;
    }
 

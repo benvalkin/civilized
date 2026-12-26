@@ -266,7 +266,7 @@ public class Fish extends WorkTaskBehaviour {
 
    private boolean isStandable(ServerLevel level, BlockPos blockPos) {
       BlockState below = level.getBlockState(blockPos.below());
-      if (!below.blocksMotion() || !below.getFluidState().isEmpty())
+      if (!below.isSolid() || !below.getFluidState().isEmpty())
          return false;
 
       return level.getBlockState(blockPos).isAir() && level.getBlockState(blockPos.above()).isAir();
