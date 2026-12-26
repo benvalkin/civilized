@@ -10,7 +10,6 @@ import java.util.stream.Stream;
 
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
@@ -34,9 +33,8 @@ import com.uncreated.civilized.entity.behaviour.Cooldowns;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
-import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
-
+import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -256,11 +254,13 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
          int amount,
          ServerLevel level) {
 
-      RecipeType<?> recipeType = productionOrder.getBill().getProductionType().recipeType();
       RecipeSlotType fuelSlot = productionOrder.getBill().getProductionType().recipeSlots().get(recipeSlot);
 
       ItemFilter itemFilter = productionOrder.getBill().getItemFilters().getFilter(recipeSlot);
-      Comparator<ItemStack> preference = Comparator.comparingInt(i -> -i.getBurnTime(recipeType, level.fuelValues()));
+      // note that RecipeSlotType#getBurnTime's implementation in 26.3 gives the correct fuel burn time for Blast
+      // Furnaces and Smokers. Pre-26.3, there was a bug in this behaviour. For a pre 26.3 backport, extra code may be
+      // needed to preserve this correct behaviour.
+      Comparator<ItemStack> preference = Comparator.comparingInt(i -> -RecipeSlotType.getBurnTime(i, level));
 
       BuildingStockRequirement requirement =
             new BuildingStockRequirement(
@@ -394,7 +394,7 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
    }
 
    private int fuelNeededToCook(ItemStack ingredients, ItemStack fuel, ServerLevel level) {
-      int burnDuration = getFuelBurnDuration(fuel, level);
+      int burnDuration = RecipeSlotType.getBurnTime(fuel, level);
       if (fuel.isEmpty() || burnDuration <= 0)
          return 1;
 
@@ -408,10 +408,6 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       int fuelNeeded = Math.ceilDiv(ingredients.getCount() * cookingTime, burnDuration);
       int fuelSlotLimit = Math.min(FUEL_SLOT_CAPACITY, fuel.getMaxStackSize());
       return Math.clamp(fuelNeeded, 1, fuelSlotLimit);
-   }
-
-   protected int getFuelBurnDuration(ItemStack fuel, ServerLevel level) {
-      return fuel.getBurnTime(getRecipeType(), level.fuelValues());
    }
 
    /**
@@ -462,7 +458,7 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
          return false;
 
       // the result has to fit in the output slot, or the furnace stalls
-      ItemStack result = recipe.get().value().assemble(recipeInput, level.registryAccess());
+      ItemStack result = recipe.get().value().assemble(recipeInput);
       ItemStack output = furnaceBlockEntity.getItem(2);
       if (output.isEmpty())
          return true;
@@ -510,15 +506,16 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       if (info.getSettlementId() == null)
          throw new IllegalArgumentException("Villager's settlementId must not be null");
 
-      Component headline = Component.translatable("notification.worker.missing_fuel.cooking", item.getName());
+      ItemStack icon = new ItemStack(item);
+      Component headline = Component.translatable("notification.worker.missing_fuel.cooking", icon.getItemName());
 
       Component detail =
             Component.translatable(
                   "notification.worker.missing_fuel.generic.cooking",
                   info.getFirstName(),
                   info.getOccupation().translation(),
-                  item.getName());
+                  icon.getItemName());
 
-      return Notification.workBlockedNotification(type, info, headline, detail, new ItemStack(item));
+      return Notification.workBlockedNotification(type, info, headline, detail, icon);
    }
 }

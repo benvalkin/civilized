@@ -130,11 +130,15 @@ public abstract class ArtisanHouseState extends BuildingState {
          if (!(tag instanceof CompoundTag bt))
             continue;
 
+         Identifier productionTypeResourceId =
+               Identifier.parse(bt.getStringOr("production_type", productionType.resourceLocation().toString()));
+
          ProductionBill bill =
                new ProductionBill(
                      bt.getStringOr("recipe_name", ""),
-                     ProductionTypes.getFromResourceLocation(Identifier.parse(bt.getStringOr("production_type", productionType.name()))),
-                     ProductionStrategyType.valueOf(bt.getStringOr("production_strategy_type", ProductionStrategyType.PRODUCE_UP_TO.name())),
+                     ProductionTypes.getFromResourceLocation(productionTypeResourceId),
+                     ProductionStrategyType.valueOf(
+                           bt.getStringOr("production_strategy_type", ProductionStrategyType.PRODUCE_UP_TO.name())),
                      bt.getIntOr("bill_amount", 1),
                      bt.getBooleanOr("enabled", false),
                      NbtHelper.readItemList(bt.getListOrEmpty("input_items"), registryAccess),

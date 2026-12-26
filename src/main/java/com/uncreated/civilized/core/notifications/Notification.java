@@ -78,7 +78,8 @@ public class Notification {
    }
 
    public static Notification.NotificationBuilder missingTool(String type, VillagerInfo info, Item item) {
-      return missingTool(type, info, item.getName(), new ItemStack(item));
+      ItemStack icon = new ItemStack(item);
+      return missingTool(type, info, icon.getItemName(), icon);
    }
 
    public static Notification.NotificationBuilder missingTool(
@@ -126,16 +127,18 @@ public class Notification {
       if (info.getSettlementId() == null)
          throw new IllegalArgumentException("Villager's settlementId must not be null");
 
-      Component headline = Component.translatable("notification.worker.missing_ingredients.generic", item.getName());
+      ItemStack icon = new ItemStack(item);
+      Component headline =
+            Component.translatable("notification.worker.missing_ingredients.generic", icon.getItemName());
 
       Component detail =
             Component.translatable(
                   "notification.worker.missing_ingredients.generic.detail",
                   info.getFirstName(),
                   info.getOccupation().translation(),
-                  item.getName());
+                  icon.getItemName());
 
-      return workBlockedNotification(type, info, headline, detail, new ItemStack(item));
+      return workBlockedNotification(type, info, headline, detail, icon);
    }
 
    public static Notification.NotificationBuilder workBlockedNotification(

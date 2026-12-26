@@ -23,7 +23,7 @@ public class MarketValues {
       if (stack.isEmpty())
          return Optional.empty();
 
-      return Optional.ofNullable(stack.getItemHolder().getData(DataMapRegistry.MARKET_VALUE));
+      return Optional.ofNullable(stack.typeHolder().getData(DataMapRegistry.MARKET_VALUE));
    }
 
    /** Every item that has a market value. Entries for tags have already been expanded into their items. */

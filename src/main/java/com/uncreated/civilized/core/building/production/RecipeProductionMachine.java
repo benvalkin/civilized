@@ -100,22 +100,21 @@ public abstract class RecipeProductionMachine<Order extends ProductionOrder> {
 
          if (productionTokens > 0) {
 
-            PendingProductionOutput pendingOutput = currentlyProcessing.getNextOutput(ingredientsChests, outputChests);
-
             // enabled bills should not be added to the orders list so this is just a failsafe
             boolean billEnabled = currentlyProcessing.getBill().isEnabled();
 
             boolean billSatisfied =
                   currentlyProcessing.getBill()
                         .getProductionStrategy()
-                        .getType() != ProductionStrategyType.PRODUCE_INFINITE && pendingOutput.stockDeficit() <= 0;
+                        .getType() != ProductionStrategyType.PRODUCE_INFINITE
+                        && currentlyProcessing.calculateStockDeficit(outputChests) <= 0;
 
             if (billEnabled && !billSatisfied) {
-               if (pendingOutput.ingredientsSatisfied())
-                  return Optional.of(new PendingProduction(currentlyProcessing, pendingOutput));
-               else {
-                  unableToStartRecipes.add(currentlyProcessing.getBill().getDisplayItem());
-               }
+               Optional<PendingProductionOutput> nextOutput = currentlyProcessing.getNextOutput(ingredientsChests);
+               if (nextOutput.isPresent())
+                  return Optional.of(new PendingProduction(currentlyProcessing, nextOutput.get()));
+
+               unableToStartRecipes.add(currentlyProcessing.getBill().getDisplayItem());
             }
          }
 
@@ -133,24 +132,5 @@ public abstract class RecipeProductionMachine<Order extends ProductionOrder> {
       } while (attempts < orders.size());
 
       return Optional.empty();
-   }
-
-   private Optional<PendingProductionOutput> checkProductionPossible(
-         ProductionOrder order,
-         List<Container> ingredientsChests,
-         List<Container> stockChests) {
-
-      if (!order.getBill().isEnabled())
-         return Optional.empty();
-
-      PendingProductionOutput pendingOutput = order.getNextOutput(ingredientsChests, stockChests);
-      if (!pendingOutput.ingredientsSatisfied())
-         return Optional.empty();
-
-      if (!(order.getBill().getProductionStrategy().getType() == ProductionStrategyType.PRODUCE_INFINITE
-            || pendingOutput.stockDeficit() > 0))
-         return Optional.empty();
-
-      return Optional.of(pendingOutput);
    }
 }

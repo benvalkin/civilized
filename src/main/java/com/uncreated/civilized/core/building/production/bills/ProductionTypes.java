@@ -92,7 +92,7 @@ public class ProductionTypes {
                RecipeType.SMELTING,
                SmeltingMachine::new,
                () -> new ItemFilters(ItemFilter.allowAllItems(), ItemFilter.coalAndCharcoal()),
-               List.of(RecipeSlotType.INGREDIENTS, RecipeSlotType.fuel(RecipeType.SMELTING)),
+               List.of(RecipeSlotType.INGREDIENTS, RecipeSlotType.fuel()),
                1,
                1,
                cookingRecipeLookup(RecipeType.SMELTING));
@@ -102,7 +102,7 @@ public class ProductionTypes {
                RecipeType.BLASTING,
                BlastingMachine::new,
                () -> new ItemFilters(ItemFilter.allowAllItems(), ItemFilter.coalAndCharcoal()),
-               List.of(RecipeSlotType.INGREDIENTS, RecipeSlotType.fuel(RecipeType.BLASTING)),
+               List.of(RecipeSlotType.INGREDIENTS, RecipeSlotType.fuel()),
                1,
                1,
                cookingRecipeLookup(RecipeType.BLASTING));
@@ -112,7 +112,7 @@ public class ProductionTypes {
                RecipeType.SMOKING,
                SmokingMachine::new,
                () -> new ItemFilters(ItemFilter.allowAllItems(), ItemFilter.coalAndCharcoal()),
-               List.of(RecipeSlotType.INGREDIENTS, RecipeSlotType.fuel(RecipeType.SMOKING)),
+               List.of(RecipeSlotType.INGREDIENTS, RecipeSlotType.fuel()),
                1,
                1,
                cookingRecipeLookup(RecipeType.SMOKING));
@@ -122,7 +122,7 @@ public class ProductionTypes {
 
       return level.recipeAccess()
             .getRecipeFor(RecipeType.CRAFTING, input, level)
-            .map(recipe -> new ProductionRecipe(recipe, input, recipe.value().assemble(input, level.registryAccess())));
+            .map(recipe -> new ProductionRecipe(recipe, input, recipe.value().assemble(input)));
    }
 
    private static <T extends AbstractCookingRecipe> IProductionRecipeLookup cookingRecipeLookup(
@@ -136,7 +136,7 @@ public class ProductionTypes {
                      recipe -> new ProductionRecipe(
                            recipe,
                            input,
-                           recipe.value().assemble(input, level.registryAccess())));
+                           recipe.value().assemble(input)));
       };
    }
 }

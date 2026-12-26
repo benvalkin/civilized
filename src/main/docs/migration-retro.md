@@ -16,6 +16,7 @@ was 1,510 errors across 318 files.
 | `CycleButton` api change                   | 3               | 297         | 3             |
 | Moved registry entries                     | 24              | 273         | 6             |
 | Saving and loading items                   | 26              | 247         | 8             |
+| Recipes, fuel and item names               | 20              | 227         | 9             |
 
 ### Java Code Renames and Conversions
 
@@ -169,3 +170,22 @@ of separate numbers.
   the items in our own
   save files. Enchanted and dyed items load without their enchantments or colour, and chains disappear (renamed to
   `iron_chain`). Plain, damaged and renamed items and potions load fine.
+
+### Recipes, fuel and item names
+
+* Since 26.1, `recipe.assemble(input)` no longer needs a registry access (hell yeah)
+* `itemStack.getItemHolder()` has been renamed to `typeHolder()` (26.1).
+* `Item.getName()` has been removed (26.1). To get the name component of an `Item`, you now need to make an `ItemStack`
+  out of it first, and then call `itemStack.getItemName()`. The new behaviour exists in older versions so it may be
+  easily backported even to 1.21.4.
+* Since 26.3, fuel is now item data component (`DataComponents.COOKING_FUEL`), and `level.fuelValues()` and
+  `getBurnTime` are
+  completely removed. Burn time can now depend on the furnace, so it can only be worked out on the server. We do this in
+  the new static method `RecipeSlotType.getBurnTime`, so only this method as well as `RecipeSlotType.fuel()` (which used
+  to previously invoke the old level.fuelValues()) need changing for a backport.
+* Since 26.3, blasting and smoking recipes have the same cooking time as smelting (200 ticks, was 100), and the furnace
+  halves it instead. Before 26.3, our fuel calculation only gave blast furnaces and smokers half the fuel they needed,
+  so this is quite a nice fix.
+
+This migration was completed with the help of an agent, which also helped put together this document. Most of the
+English in this document has been reworded by a human.

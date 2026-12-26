@@ -2,7 +2,6 @@ package com.uncreated.civilized.core.building.production.lines.crafting;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import com.uncreated.civilized.core.building.production.bills.ItemFilter;
 import com.uncreated.civilized.core.building.production.bills.ItemFilters;
@@ -22,7 +21,6 @@ public class CraftingRecipeAssembler extends RecipeAssembler<CraftingRecipe, Cra
 
     @Getter
     private final CraftingRecipe recipe;
-    private final HolderLookup.Provider registryAccess;
 
     public CraftingRecipeAssembler(Recipe<?> recipe, HolderLookup.Provider registryAccess) {
         super(registryAccess);
@@ -31,7 +29,6 @@ public class CraftingRecipeAssembler extends RecipeAssembler<CraftingRecipe, Cra
         }
 
         this.recipe = craftingRecipe;
-        this.registryAccess = registryAccess;
     }
 
     public RecipeSatisfiedResult isRecipeSatisfied(List<Container> containers, ItemFilter ingredientsFilter) {
@@ -74,7 +71,7 @@ public class CraftingRecipeAssembler extends RecipeAssembler<CraftingRecipe, Cra
 
                     Ingredient ingredient = ingredients.get(ingredientIndex);
 
-                    if (ingredient.acceptsItem(candidateIngredient.getItemHolder())) {
+                    if (ingredient.acceptsItem(candidateIngredient.typeHolder())) {
                         // if this item is a valid ingredient for this slot, move it to the "crafting window"
                         craftingWindow[i] = candidateIngredient.copyWithCount(1);
                         ingredientsSatisfied++;
@@ -108,19 +105,7 @@ public class CraftingRecipeAssembler extends RecipeAssembler<CraftingRecipe, Cra
 
     public AssembledRecipe<CraftingInput> assembleRecipe(List<ItemStack> availableIngredients) {
         CraftingInput input = CraftingInput.of(3, 3, availableIngredients);
-        ItemStack result = recipe.assemble(input, registryAccess);
+        ItemStack result = recipe.assemble(input);
         return new AssembledRecipe<>(availableIngredients, input, result);
-    }
-
-    public Optional<ItemStack> getDefaultResultItem() {
-       // the only way to get the output itemStack of a recipe is by passing in a dummy recipe input.
-       // for crafting and single item recipes, this input list can be empty - however, this may not work for other
-       // recipes
-       CraftingInput dummyCraftingInput = CraftingInput.Positioned.EMPTY.input();
-       ItemStack resultItem = recipe.assemble(dummyCraftingInput, registryAccess);
-       if (resultItem.isEmpty())
-          return Optional.empty();
-
-       return Optional.of(resultItem);
     }
 }

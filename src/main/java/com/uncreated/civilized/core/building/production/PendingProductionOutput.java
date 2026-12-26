@@ -16,10 +16,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeType;
 
-public record PendingProductionOutput(Recipe<?> recipe, AssembledRecipe<?> assembledRecipe, boolean ingredientsSatisfied,
-      int stockDeficit, Collection<Container> sourceContainers) {
+public record PendingProductionOutput(Recipe<?> recipe, AssembledRecipe<?> assembledRecipe,
+      Collection<Container> sourceContainers) {
 
    public List<ConsumableIngredientStack> getConsumableIngredients() {
 
@@ -67,7 +66,6 @@ public record PendingProductionOutput(Recipe<?> recipe, AssembledRecipe<?> assem
          int quota,
          ServerLevel level) {
 
-      RecipeType<?> recipeType = productionOrder.getBill().getProductionType().recipeType();
       RecipeSlotType fuelSlot = productionOrder.getBill().getProductionType().recipeSlots().get(recipeSlot);
 
       ItemFilter itemFilter = productionOrder.getBill().getItemFilters().getFilter(recipeSlot);
@@ -89,8 +87,7 @@ public record PendingProductionOutput(Recipe<?> recipe, AssembledRecipe<?> assem
             if (!itemFilter.acceptsItem(item))
                continue;
 
-            // we are calling getBurnTime twice here because of fuel.isItemAllowed - probably not the best thing
-            int burnTime = item.getBurnTime(recipeType, level.fuelValues());
+            int burnTime = RecipeSlotType.getBurnTime(item, level);
 
             if (burnTime > longestBurnTimeEncountered) {
                // new fuel item found that is better than the current type.

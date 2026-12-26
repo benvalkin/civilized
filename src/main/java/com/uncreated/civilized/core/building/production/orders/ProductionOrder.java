@@ -12,7 +12,6 @@ import com.uncreated.civilized.core.building.production.bills.ItemFilter;
 import com.uncreated.civilized.core.building.production.bills.ProductionBill;
 import com.uncreated.civilized.core.building.production.orders.recipe.AssembledRecipe;
 import com.uncreated.civilized.core.building.production.orders.recipe.RecipeAssembler;
-
 import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.level.ServerLevel;
@@ -78,30 +77,26 @@ public abstract class ProductionOrder {
 
    public int calculateFinalProductDeficit(List<Container> stockChests) {
       // compute the current deficit of final product items so we know how many ingredients to import
-      int stockDeficit = 0;
-      int productionBatchSize = bill.getProductionStrategy().productionBatchSize();
+      if (bill.getDisplayItem().isEmpty())
+         return 0;
 
-      Optional<ItemStack> defaultResultItem = recipeAssembler.getDefaultResultItem();
-      if (defaultResultItem.isPresent()) {
-         stockDeficit =
-               bill.getProductionStrategy().calculateStockDeficit(calculateStock(stockChests, defaultResultItem.get()));
+      return Math.min(calculateStockDeficit(stockChests), bill.getProductionStrategy().productionBatchSize());
+   }
 
-         if (stockDeficit > productionBatchSize)
-            stockDeficit = productionBatchSize;
-      }
-      return stockDeficit;
+   public int calculateStockDeficit(List<Container> stockChests) {
+      return bill.getProductionStrategy().calculateStockDeficit(calculateStock(stockChests, bill.getDisplayItem()));
    }
 
    public static boolean isAcceptableIngredient(ItemStack itemStack, Ingredient ingredient, ItemFilter filter) {
 
-      boolean validIngredient = ingredient.acceptsItem(itemStack.getItemHolder());
+      boolean validIngredient = ingredient.acceptsItem(itemStack.typeHolder());
       if (!validIngredient)
          return false;
 
       return filter.acceptsItem(itemStack);
    }
 
-   public PendingProductionOutput getNextOutput(List<Container> ingredientsChests, List<Container> stockChests) {
+   public Optional<PendingProductionOutput> getNextOutput(List<Container> ingredientsChests) {
 
       // ingredients filter is always slot 0
       ItemFilter ingredientsFilter = getBill().getItemFilters().getFilter(0);
@@ -109,20 +104,14 @@ public abstract class ProductionOrder {
       RecipeAssembler.RecipeSatisfiedResult recipeSatisfied =
             recipeAssembler.isRecipeSatisfied(ingredientsChests, ingredientsFilter);
 
+      // we need to first check if the ingredients are satisfied because some recipes (e.g. tipped arrows) throw an
+      // exception if they're assembled without all of their ingredients
+      if (!recipeSatisfied.satisfied())
+         return Optional.empty();
+
       AssembledRecipe<?> assembledRecipe = recipeAssembler.assembleRecipe(recipeSatisfied.availableInput());
-
-      int stockDeficit =
-            bill.getProductionStrategy()
-                  .calculateStockDeficit(calculateStock(stockChests, assembledRecipe.resultItem()));
-
-      boolean ingredientsSatisfied = recipeSatisfied.satisfied();
-
-      return new PendingProductionOutput(
-            recipeAssembler.getRecipe(),
-            assembledRecipe,
-            ingredientsSatisfied,
-            stockDeficit,
-            ingredientsChests);
+      return Optional.of(
+            new PendingProductionOutput(recipeAssembler.getRecipe(), assembledRecipe, ingredientsChests));
    }
 
    protected AggregateItemStack calculateStock(Collection<Container> containers, ItemStack resultItem) {
