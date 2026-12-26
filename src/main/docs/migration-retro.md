@@ -1,0 +1,73 @@
+## MC version migration 1.21.4 -> 26.3, 26 Dec 2026
+
+### Variable/field Renames
+
+Done with a script, 266 files changed. Took the compile errors from 1,510 to 393. Counts are approximate. "Since" refers
+to the Minecraft version that made the change, according to
+the [NeoForge migration guides](https://github.com/neoforged/.github/tree/main/primers).
+
+#### Simple Renames and moved classes
+
+| Before                                                                                                | Now                                                                      | Uses       | Since          |
+|-------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|------------|----------------|
+| `ResourceLocation` (also `ResourceLocationArgument`, `readResourceLocation`, `writeResourceLocation`) | `Identifier` (`IdentifierArgument`, `readIdentifier`, `writeIdentifier`) | 397        | 1.21.11        |
+| `key.location()`                                                                                      | `key.identifier()`                                                       | 4          | 1.21.11        |
+| `FarmBlock`                                                                                           | `FarmlandBlock`                                                          | 2 files    | 26.1           |
+| `Util`, `RenderType`, `AbstractArrow`, `Cow`, `Sheep`, `Pig`, `Bee`, `Chicken`, `RegistryCodecs`      | Same names in new packages, so only the imports change                   | 22 imports | Mostly 1.21.11 |
+
+#### Java API conversions - Drawing and screens
+
+Screens used to draw straight away, but are now deferred. They describe what should be drawn and the game draws it
+later (hence why "render" became "extract").
+
+| Before                                                  | Now                                                          | Uses      | Since                     |
+|---------------------------------------------------------|--------------------------------------------------------------|-----------|---------------------------|
+| `GuiGraphics`                                           | `GuiGraphicsExtractor`                                       | 201       | 26.1                      |
+| `drawString`, `drawCenteredString`, `drawWordWrap`      | `text`, `centeredText`, `textWithWordWrap`                   | 98        | 26.1                      |
+| `renderItem`, `renderFakeItem`, `renderItemDecorations` | `item`, `fakeItem`, `itemDecorations`                        | 12        | 26.1                      |
+| `renderTooltip`, `renderComponentTooltip`               | `setTooltipForNextFrame`, `setComponentTooltipForNextFrame`  | 13        | Not clear from the guides |
+| `renderWidget`                                          | `extractWidgetRenderState`, or `extractContents` for buttons | 88        | 26.1                      |
+| `render`, `renderLabels`, `renderBackground`            | `extractRenderState`, `extractLabels`, `extractBackground`   | about 100 | 26.1                      |
+| `RenderType::guiTextured`                               | `RenderPipelines.GUI_TEXTURED`                               | 22        | 1.21.6                    |
+| `minecraft.setScreen(x)`, `minecraft.screen`            | `minecraft.gui.setScreen(x)`, `minecraft.gui.screen()`       | 22        | 26.2                      |
+
+#### Java API conversions - Saved data
+
+Reading an NBT value now forces you to decide what happens if the value is missing. The defaults used here (0, false,
+empty text) are what
+the old methods returned anyway.
+
+| Before                                           | Now                                               | Uses | Since  |
+|--------------------------------------------------|---------------------------------------------------|------|--------|
+| `tag.getInt(key)`, `getString`, `getLong`...     | `tag.getIntOr(key, 0)`, `getStringOr(key, "")`... | 80   | 1.21.5 |
+| `tag.getCompound(key)`, `tag.getList(key, type)` | `getCompoundOrEmpty(key)`, `getListOrEmpty(key)`  | 35   | 1.21.5 |
+| `tag.putUUID(key, id)`                           | `tag.store(key, UUIDUtil.CODEC, id)`              | 26   | 1.21.5 |
+| `tag.getUUID(key)`                               | `tag.read(key, UUIDUtil.CODEC).orElseThrow()`     | 26   | 1.21.5 |
+| `tag.hasUUID(key)`, `tag.contains(key, type)`    | `tag.contains(key)`                               | 17   | 1.21.5 |
+| `tag.getAllKeys()`                               | `tag.keySet()`                                    | 1    | 1.21.5 |
+
+#### Java API conversions - Levels, players and packets
+
+| Before                                     | Now                                                  | Uses | Since                                   |
+|--------------------------------------------|------------------------------------------------------|------|-----------------------------------------|
+| `level.getDayTime()`                       | `level.getOverworldClockTime()`                      | 31   | 26.1                                    |
+| `level.isClientSide`                       | `level.isClientSide()`                               | 15   | 1.21.9                                  |
+| `player.serverLevel()`                     | `player.level()`                                     | 9    | 1.21.6                                  |
+| `player.server`                            | `player.level().getServer()`                         | 7    | 1.21.6                                  |
+| `player.displayClientMessage(text, true)`  | `player.sendOverlayMessage(text)` (above the hotbar) | 17   | 26.1                                    |
+| `player.displayClientMessage(text, false)` | `player.sendSystemMessage(text)` (in chat)           | 12   | 26.1                                    |
+| `PacketDistributor.sendToServer(...)`      | `ClientPacketDistributor.sendToServer(...)`          | 35   | A NeoForge change, so not in the guides |
+| `source.hasPermission(2)`                  | `Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)` | 10   | 1.21.11                                 |
+| `new ChunkPos(blockPos)`                   | `ChunkPos.containing(blockPos)`                      | 6    | 26.1                                    |
+| `blockState.getTags()`                     | `blockState.tags()`                                  | 6    | 26.1                                    |
+
+#### Behavioral differences among renamed files
+
+The following items refer to changed behaviour which could potentially have mechanical consequences in-game:
+
+1. `tag.contains(key)` only checks that the key exists, not that it holds the right type of value. That only matters if
+   a save is damaged.
+2. `getOverworldClockTime()` always gives the Overworld's time, and the guide says it isn't an exact match for
+   `getDayTime()`.
+3. Tooltips are now set for the next frame instead of being drawn straight away, so any that overlap other things are
+   worth checking.
