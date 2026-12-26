@@ -106,7 +106,7 @@ public class TradingMenu extends AbstractContainerMenu {
    /** Only the main inventory is counted. Worn armour and the offhand item are never sold. */
    public int countCustomerItems(ItemStack item) {
       int count = 0;
-      for (ItemStack stack : customer.items) {
+      for (ItemStack stack : customer.getNonEquipmentItems()) {
          if (ItemStack.isSameItemSameComponents(stack, item))
             count += stack.getCount();
       }
@@ -116,7 +116,7 @@ public class TradingMenu extends AbstractContainerMenu {
    /** How many more of the item fit in the main inventory, which is where bought items go. */
    public int countCustomerInventorySpaceForItem(ItemStack item) {
       int space = 0;
-      for (ItemStack stack : customer.items) {
+      for (ItemStack stack : customer.getNonEquipmentItems()) {
          if (stack.isEmpty())
             space += item.getMaxStackSize();
          else if (ItemStack.isSameItemSameComponents(stack, item))
@@ -127,7 +127,7 @@ public class TradingMenu extends AbstractContainerMenu {
 
    public void takeCustomerItems(ItemStack item, int quantity) {
       int remaining = quantity;
-      for (ItemStack stack : customer.items) {
+      for (ItemStack stack : customer.getNonEquipmentItems()) {
          if (remaining <= 0)
             return;
          if (!ItemStack.isSameItemSameComponents(stack, item))
@@ -148,7 +148,7 @@ public class TradingMenu extends AbstractContainerMenu {
 
    public List<ItemStack> findCustomerVariants(ItemStack similarItem) {
       List<ItemStack> variants = new ArrayList<>();
-      for (ItemStack stack : customer.items) {
+      for (ItemStack stack : customer.getNonEquipmentItems()) {
          if (stack.is(similarItem.getItem())
                && variants.stream().noneMatch(v -> ItemStack.isSameItemSameComponents(v, stack)))
             variants.add(stack.copyWithCount(1));
@@ -158,7 +158,7 @@ public class TradingMenu extends AbstractContainerMenu {
 
    public Optional<ItemStack> createSellStack(ItemStack strictlySimilarItem, int quantity) {
       int customerStock = 0;
-      for (ItemStack stack : customer.items) {
+      for (ItemStack stack : customer.getNonEquipmentItems()) {
          if (ItemStack.isSameItemSameComponents(stack, strictlySimilarItem))
             customerStock += stack.getCount();
       }

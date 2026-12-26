@@ -32,12 +32,12 @@ public class CarpenterHouseState extends ArtisanHouseState {
       if (productionType.is(ProductionTypes.CRAFTING))
          return List.of(
                createDefaultBill(
-                     "minecraft:planks",
+                     "minecraft:oak_planks",
                      ProductionTypes.CRAFTING,
                      List.of(new ItemStack(Items.OAK_LOG)),
                      new ItemStack(Items.OAK_PLANKS)),
                createDefaultBill(
-                     "minecraft:planks",
+                     "minecraft:stick",
                      ProductionTypes.CRAFTING,
                      List.of(
                            new ItemStack(Items.OAK_PLANKS),
@@ -51,7 +51,7 @@ public class CarpenterHouseState extends ArtisanHouseState {
                            ItemStack.EMPTY),
                      new ItemStack(Items.STICK)),
                createDefaultBill(
-                     "minecraft:stairs",
+                     "minecraft:oak_stairs",
                      ProductionTypes.CRAFTING,
                      List.of(
                            ItemStack.EMPTY,

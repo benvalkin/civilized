@@ -47,7 +47,7 @@ public class ArtistHouseState extends ArtisanHouseState {
                            new ItemStack(Items.STICK)),
                      new ItemStack(Items.PAINTING)),
                createDefaultBill(
-                     "minecraft:red_wool",
+                     "minecraft:dye_red_wool",
                      ProductionTypes.CRAFTING,
                      List.of(
                            new ItemStack(Items.WOOL.pick(DyeColor.WHITE)),

@@ -35,7 +35,7 @@ public class CartographerHouseState extends ArtisanHouseState {
                      Collections.nCopies(3, new ItemStack(Items.SUGAR_CANE)),
                      new ItemStack(Items.PAPER)),
                createDefaultBill(
-                     "minecraft:planks",
+                     "minecraft:map",
                      ProductionTypes.CRAFTING,
                      List.of(
                            new ItemStack(Items.PAPER),

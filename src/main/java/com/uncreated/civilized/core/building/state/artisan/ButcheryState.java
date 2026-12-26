@@ -31,7 +31,7 @@ public class ButcheryState extends ArtisanHouseState {
       if (productionType.is(ProductionTypes.CRAFTING))
          return List.of(
                createDefaultBill(
-                     "minecraft:rabbit_stew",
+                     "minecraft:rabbit_stew_from_brown_mushroom",
                      ProductionTypes.CRAFTING,
                      List.of(
                            new ItemStack(Items.COOKED_RABBIT),

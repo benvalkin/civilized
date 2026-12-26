@@ -17,6 +17,7 @@ was 1,510 errors across 318 files.
 | Moved registry entries                     | 24              | 273         | 6             |
 | Saving and loading items                   | 26              | 247         | 8             |
 | Recipes, fuel and item names               | 20              | 227         | 9             |
+| Player inventory                           | 5               | 222         | 1             |
 
 ### Java Code Renames and Conversions
 
@@ -186,6 +187,11 @@ of separate numbers.
 * Since 26.3, blasting and smoking recipes have the same cooking time as smelting (200 ticks, was 100), and the furnace
   halves it instead. Before 26.3, our fuel calculation only gave blast furnaces and smokers half the fuel they needed,
   so this is quite a nice fix.
+
+### Player inventory
+
+* Since 1.21.5, `Inventory.items` is private, so `TradingMenu` uses `getNonEquipmentItems()` instead. For a backport,
+  change it back to `items`.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

@@ -38,7 +38,7 @@ public class BakeryState extends ArtisanHouseState {
                      Collections.nCopies(3, new ItemStack(Items.WHEAT)),
                      new ItemStack(Items.BREAD)),
                createDefaultBill(
-                     "minecraft:sugar",
+                     "minecraft:sugar_from_sugar_cane",
                      ProductionTypes.CRAFTING,
                      List.of(new ItemStack(Items.SUGAR_CANE)),
                      new ItemStack(Items.SUGAR)));

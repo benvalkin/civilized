@@ -34,7 +34,7 @@ public class WeaverHouseState extends ArtisanHouseState {
       if (productionType.is(ProductionTypes.CRAFTING))
          return List.of(
                createDefaultBill(
-                     "minecraft:carpet",
+                     "minecraft:white_carpet",
                      ProductionTypes.CRAFTING,
                      Collections.nCopies(2, new ItemStack(Items.WOOL.pick(DyeColor.WHITE))),
                      new ItemStack(Items.CARPET.pick(DyeColor.WHITE))));
