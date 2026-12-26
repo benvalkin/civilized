@@ -19,6 +19,7 @@ import com.uncreated.civilized.core.settlement.permission.SettlementPermissions;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -33,9 +34,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 @EventBusSubscriber
 public class SettlementPermissionEvents {
@@ -51,8 +52,8 @@ public class SettlementPermissionEvents {
    }
 
    /**
-    * Stops the player from starting to break a block at all. The client breaks blocks without waiting for the server,
-    * which only fires {@link BlockEvent.BreakEvent} once the block is broken, so this is where the client can stop it.
+    * Stops the player from starting to break a block at all. {@link BreakBlockEvent} only fires once the block is about
+    * to break.
     */
    @SubscribeEvent(priority = EventPriority.HIGH)
    public static void onBlockLeftClicked(PlayerInteractEvent.LeftClickBlock event) {
@@ -63,9 +64,9 @@ public class SettlementPermissionEvents {
          event.setCanceled(true);
    }
 
-   /** Only fires on the server, where it catches anything that got past {@link #onBlockLeftClicked}. */
+   /** Catches anything that got past {@link #onBlockLeftClicked}. */
    @SubscribeEvent(priority = EventPriority.HIGH)
-   public static void onBlockBroken(BlockEvent.BreakEvent event) {
+   public static void onBlockBroken(BreakBlockEvent event) {
       if (!(event.getLevel() instanceof Level level))
          return;
 

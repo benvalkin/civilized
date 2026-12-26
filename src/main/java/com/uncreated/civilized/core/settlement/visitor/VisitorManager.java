@@ -45,7 +45,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -112,7 +112,7 @@ public class VisitorManager {
                   SettlementAttractiveness
                         .compute(settlementId(), ServerBuildingsStore.INSTANCE, ServerVillagerStore.INSTANCE));
 
-      visitorWeights(attractiveness).getRandomValue(level.getRandom())
+      visitorWeights(attractiveness).getRandom(level.getRandom())
             .ifPresent(role -> spawnVisitor(level, role, null));
    }
 
@@ -125,8 +125,8 @@ public class VisitorManager {
       return count;
    }
 
-   private static SimpleWeightedRandomList<VillagerNpcRole> visitorWeights(int attractiveness) {
-      SimpleWeightedRandomList.Builder<VillagerNpcRole> weights = new SimpleWeightedRandomList.Builder<>();
+   private static WeightedList<VillagerNpcRole> visitorWeights(int attractiveness) {
+      WeightedList.Builder<VillagerNpcRole> weights = WeightedList.builder();
       // merchants make up about a quarter of visitors in every bracket
       switch (AttractivenessBracket.of(attractiveness)) {
       case LOW -> {

@@ -21,6 +21,7 @@ was 1,510 errors across 318 files.
 | Tool classes                               | 8               | 214         | 4             |
 | Villager save files                        | 5               | 209         | 5             |
 | Other save files                           | 13              | 196         | 9             |
+| Weighted lists and NeoForge classes        | 37              | 159         | 9             |
 
 ### Java Code Renames and Conversions
 
@@ -216,6 +217,22 @@ of separate numbers.
   folder, so villagers from older worlds won't be loaded unless their files are moved there too.
 * `VillagerInfo`s that cannot be loaded due to an exception are skipped instead of letting the exception crash the game.
   This functionality should really existed from the start version, so it should be preserved for backports.
+
+### Weighted lists
+
+* Since 1.21.5, `SimpleWeightedRandomList` is `WeightedList` and `WeightedEntry` is removed. `WeightedRandom` takes a
+  function that returns the weight instead (`Offer::weight`).
+* `IntProvider.POSITIVE_CODEC` moved to `IntProviders` in 26.1, and `RegistryCodecs.homogeneousList` is `holderSet`
+  since 26.3.
+
+### NeoForge API changes
+
+* `DirectionalPayloadHandler` is removed. `playBidirectional` now takes both packet handlers, but **the server's comes
+  first**, while `DirectionalPayloadHandler` took the client's first. Swapping them still compiles.
+* `BlockEvent.BreakEvent` is now `BreakBlockEvent`, which also fires on the client instead of only on the server.
+* `INBTSerializable` is now `ValueIOSerializable`, which `PlayerQuests` uses to save. Attachments that save with a
+  codec now need a field name (`Codec.INT.fieldOf("value")`).
+* `DataPackRegistryEvent.NewRegistry` is now `NewDatapackRegistryEvent`, and `TriState` moved to `net.minecraft.util`.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

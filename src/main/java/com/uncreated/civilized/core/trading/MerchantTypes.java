@@ -11,7 +11,6 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandom;
 
 public class MerchantTypes {
@@ -24,12 +23,7 @@ public class MerchantTypes {
    }
 
    public static Optional<Holder.Reference<MerchantType>> pickRandom(RegistryAccess registries, RandomSource random) {
-      List<WeightedEntry.Wrapper<Holder.Reference<MerchantType>>> types =
-            registries.lookupOrThrow(REGISTRY_KEY)
-                  .listElements()
-                  .map(type -> WeightedEntry.wrap(type, type.value().weight()))
-                  .toList();
-
-      return WeightedRandom.getRandomItem(random, types).map(WeightedEntry.Wrapper::data);
+      List<Holder.Reference<MerchantType>> types = registries.lookupOrThrow(REGISTRY_KEY).listElements().toList();
+      return WeightedRandom.getRandomItem(random, types, type -> type.value().weight());
    }
 }

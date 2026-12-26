@@ -15,11 +15,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.random.Weight;
-import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -33,14 +32,13 @@ public record MerchantType(int weight, IntProvider tradeCount, IntProvider start
                instance -> instance
                      .group(
                            ExtraCodecs.POSITIVE_INT.optionalFieldOf("weight", 1).forGetter(MerchantType::weight),
-                           IntProvider.POSITIVE_CODEC.fieldOf("trade_count").forGetter(MerchantType::tradeCount),
-                           IntProvider.NON_NEGATIVE_CODEC.optionalFieldOf("starting_currency", ConstantInt.ZERO)
+                           IntProviders.POSITIVE_CODEC.fieldOf("trade_count").forGetter(MerchantType::tradeCount),
+                           IntProviders.NON_NEGATIVE_CODEC.optionalFieldOf("starting_currency", ConstantInt.ZERO)
                                  .forGetter(MerchantType::startingCurrency),
                            Offer.CODEC.listOf().fieldOf("offers").forGetter(MerchantType::offers))
                      .apply(instance, MerchantType::new));
 
-   public record Offer(ItemSelector itemSelector, HolderSet<Item> items, int weight,
-         IntProvider stock) implements WeightedEntry {
+   public record Offer(ItemSelector itemSelector, HolderSet<Item> items, int weight, IntProvider stock) {
 
       public enum ItemSelector implements StringRepresentable {
          /**
@@ -74,15 +72,10 @@ public record MerchantType(int weight, IntProvider tradeCount, IntProvider start
                         .group(
                               ItemSelector.CODEC.optionalFieldOf("select", ItemSelector.RANDOM_ONE_OF)
                                     .forGetter(Offer::itemSelector),
-                              RegistryCodecs.homogeneousList(Registries.ITEM).fieldOf("items").forGetter(Offer::items),
+                              RegistryCodecs.holderSet(Registries.ITEM).fieldOf("items").forGetter(Offer::items),
                               ExtraCodecs.POSITIVE_INT.optionalFieldOf("weight", 1).forGetter(Offer::weight),
-                              IntProvider.POSITIVE_CODEC.fieldOf("stock").forGetter(Offer::stock))
+                              IntProviders.POSITIVE_CODEC.fieldOf("stock").forGetter(Offer::stock))
                         .apply(instance, Offer::new));
-
-      @Override
-      public Weight getWeight() {
-         return Weight.of(weight);
-      }
 
       public List<TradeItem> roll(RandomSource random) {
          // only items with a market value can be traded. Items in a tag that don't have one are left out.
@@ -127,7 +120,7 @@ public record MerchantType(int weight, IntProvider tradeCount, IntProvider start
 
       // offers that can't be traded don't count towards the trade count, so others are picked in their place
       while (trades.size() < count && !remaining.isEmpty()) {
-         Offer offer = WeightedRandom.getRandomItem(random, remaining).orElseThrow();
+         Offer offer = WeightedRandom.getRandomItem(random, remaining, Offer::weight).orElseThrow();
          remaining.remove(offer);
 
          List<TradeItem> roll = offer.roll(random);

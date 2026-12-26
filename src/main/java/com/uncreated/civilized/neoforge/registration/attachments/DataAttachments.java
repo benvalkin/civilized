@@ -35,14 +35,18 @@ public class DataAttachments {
                () -> AttachmentType.builder(PlayerDialogueCooldowns::new).build());
 
    public static final Supplier<AttachmentType<Integer>> COIN_VALUE =
-         ATTACHMENTS.register("coin_value", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).build());
+         ATTACHMENTS.register(
+               "coin_value",
+               () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("value")).build());
 
    /**
     * The day a cow was last milked by a rancher. This is so that ranchers only milk cows once a day for balance
     * purposes.
     */
    public static final Supplier<AttachmentType<Long>> LAST_MILKED_DAY =
-         ATTACHMENTS.register("last_milked_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG).build());
+         ATTACHMENTS.register(
+               "last_milked_day",
+               () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("value")).build());
 
    @Getter
    @Setter

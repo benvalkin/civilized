@@ -30,6 +30,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -129,7 +130,7 @@ public class SettlementLoadingEvents {
    }
 
    @SubscribeEvent
-   public static void onBlockBroken(BlockEvent.BreakEvent event) {
+   public static void onBlockBroken(BreakBlockEvent event) {
 
       if (!(event.getLevel() instanceof ServerLevel serverLevel))
          return;

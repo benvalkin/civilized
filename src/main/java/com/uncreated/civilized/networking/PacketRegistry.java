@@ -59,7 +59,6 @@ import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -74,23 +73,20 @@ public class PacketRegistry {
       registrar.playBidirectional(
             Building.Packet.SYNC_TYPE,
             Building.Packet.STREAM_CODEC,
-            new DirectionalPayloadHandler<>(
-                  ClientBuildingStore::receiveSyncFromServer,
-                  ServerBuildingsStore::receiveSyncFromClient));
+            ServerBuildingsStore::receiveSyncFromClient,
+            ClientBuildingStore::receiveSyncFromServer);
 
       registrar.playBidirectional(
             Settlement.Packet.SYNC_TYPE,
             Settlement.Packet.STREAM_CODEC,
-            new DirectionalPayloadHandler<>(
-                  ClientSettlementsStore::receiveSyncFromServer,
-                  ServerSettlementsStore::receiveSyncFromClient));
+            ServerSettlementsStore::receiveSyncFromClient,
+            ClientSettlementsStore::receiveSyncFromServer);
 
       registrar.playBidirectional(
             VillagerInfo.Packet.SYNC_TYPE,
             VillagerInfo.Packet.STREAM_CODEC,
-            new DirectionalPayloadHandler<>(
-                  ClientVillagerStore::receiveSyncFromServer,
-                  ServerVillagerStore::receiveSyncFromClient));
+            ServerVillagerStore::receiveSyncFromClient,
+            ClientVillagerStore::receiveSyncFromServer);
 
       registrar.playToClient(
             SettlementPermissions.Packet.SYNC_TYPE,
@@ -101,7 +97,8 @@ public class PacketRegistry {
       registrar.playBidirectional(
             ActivatedQuest.TYPE,
             ActivatedQuest.STREAM_CODEC,
-            new DirectionalPayloadHandler<>(PlayerQuests::receiveSyncFromServer, PlayerQuests::receiveSyncFromClient));
+            PlayerQuests::receiveSyncFromClient,
+            PlayerQuests::receiveSyncFromServer);
 
       // bespoke actions
       registrar.playToServer(

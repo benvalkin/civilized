@@ -19,16 +19,15 @@ import com.uncreated.civilized.core.quest.QuestType;
 import com.uncreated.civilized.core.quest.Quests;
 import com.uncreated.civilized.neoforge.registration.attachments.DataAttachments;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class PlayerQuests implements INBTSerializable<ListTag>, Iterable<ActivatedQuest> {
+public class PlayerQuests implements ValueIOSerializable, Iterable<ActivatedQuest> {
+   public static final String FIELD_LIST_QUESTS = "civilized_quests";
    public static final String FIELD_QUEST_ID = "civilized_quest_id";
    public static final String FIELD_QUEST_TYPE_ID = "civilized_quest_type";
    public static final String FIELD_QUEST_VENDOR_ID = "civilized_quest_vendor_id";
@@ -168,10 +167,10 @@ public class PlayerQuests implements INBTSerializable<ListTag>, Iterable<Activat
    }
 
    @Override
-   public ListTag serializeNBT(HolderLookup.Provider provider) {
-      ListTag listTag = new ListTag();
+   public void serialize(ValueOutput output) {
+      ValueOutput.ValueOutputList list = output.childrenList(FIELD_LIST_QUESTS);
       for (ActivatedQuest quest : activatedQuests.values()) {
-         CompoundTag element = new CompoundTag();
+         ValueOutput element = list.addChild();
          element.putString(FIELD_QUEST_ID, quest.getId());
          element.putString(FIELD_QUEST_TYPE_ID, quest.getQuestType().getName());
          if (quest.getVendorId() != null)
@@ -179,27 +178,23 @@ public class PlayerQuests implements INBTSerializable<ListTag>, Iterable<Activat
          element.putInt(FIELD_QUEST_POINTS, quest.getPoints());
          element.putString(CIVILIZED_QUEST_LIFECYCLE_STATUS, quest.getLifecycleState().name());
          element.putBoolean(FIELD_QUEST_COMPLETED, quest.isCompleted());
-         listTag.add(element);
       }
-      return listTag;
    }
 
    @Override
-   public void deserializeNBT(HolderLookup.Provider provider, ListTag listTag) {
+   public void deserialize(ValueInput input) {
 
       activatedQuests.clear();
-      for (Tag tag : listTag) {
-         if (!(tag instanceof CompoundTag elementTag))
-            continue;
-
+      for (ValueInput element : input.childrenListOrEmpty(FIELD_LIST_QUESTS)) {
          ActivatedQuest quest =
                new ActivatedQuest(
-                     elementTag.getStringOr(FIELD_QUEST_ID, ""),
-                     Quests.get(elementTag.getStringOr(FIELD_QUEST_TYPE_ID, "")),
-                     elementTag.contains(FIELD_QUEST_VENDOR_ID) ? elementTag.read(FIELD_QUEST_VENDOR_ID, UUIDUtil.CODEC).orElseThrow() : null,
-                     elementTag.getIntOr(FIELD_QUEST_POINTS, 0),
-                     ActivatedQuest.QuestLifecycleState.valueOf(elementTag.getStringOr(CIVILIZED_QUEST_LIFECYCLE_STATUS, "")),
-                     elementTag.getBooleanOr(FIELD_QUEST_COMPLETED, false));
+                     element.getStringOr(FIELD_QUEST_ID, ""),
+                     Quests.get(element.getStringOr(FIELD_QUEST_TYPE_ID, "")),
+                     element.read(FIELD_QUEST_VENDOR_ID, UUIDUtil.CODEC).orElse(null),
+                     element.getIntOr(FIELD_QUEST_POINTS, 0),
+                     ActivatedQuest.QuestLifecycleState
+                           .valueOf(element.getStringOr(CIVILIZED_QUEST_LIFECYCLE_STATUS, "")),
+                     element.getBooleanOr(FIELD_QUEST_COMPLETED, false));
 
          activatedQuests.put(quest.getId(), quest);
       }
