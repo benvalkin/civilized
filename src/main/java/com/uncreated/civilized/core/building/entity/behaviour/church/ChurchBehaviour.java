@@ -9,6 +9,7 @@ import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
 import com.uncreated.civilized.core.building.entity.behaviour.church.counselling.CounsellingOrchestrator;
 import com.uncreated.civilized.core.building.entity.behaviour.church.sermon.SermonOrchestrator;
+import com.uncreated.civilized.core.building.entity.behaviour.church.wedding.WeddingOrchestrator;
 import com.uncreated.civilized.core.building.state.ChurchState;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
@@ -33,7 +34,8 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
       super(entity);
       // event orchestrators call try start in the order that they appear in this list, therefore if two events can
       // start at the same time, the most important one should come first.
-      this.eventOrchestrators = List.of(new SermonOrchestrator(this), new CounsellingOrchestrator(this));
+      this.eventOrchestrators =
+            List.of(new SermonOrchestrator(this), new WeddingOrchestrator(this), new CounsellingOrchestrator(this));
    }
 
    public @Nullable ActiveChurchEvent getActiveEvent() {
@@ -114,6 +116,12 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
             return Optional.of(worker);
       }
       return Optional.empty();
+   }
+
+   /** Whether the villager can leave what they're doing in order to attend an event. */
+   public boolean canBeCalledAway(CivilizedVillager citizen) {
+      return citizen.getBrain().isActive(Activity.IDLE) || citizen.getBrain().isActive(Activity.WORK)
+            || citizen.isOnStrike();
    }
 
    private void tickEvent(ActiveChurchEvent event, ServerLevel level, long gameTime, long dayTime) {

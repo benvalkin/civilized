@@ -24,7 +24,7 @@ import net.minecraft.world.entity.player.Player;
 
 public class ActiveWedding extends ActiveChurchEvent {
 
-   private static final int COUPLE_SIZE = 2;
+   public static final int COUPLE_SIZE = 2;
 
    public ActiveWedding(UUID priestId, UUID partnerId, UUID otherPartnerId, List<UUID> guestIds, long gameTime) {
       super(ChurchEventType.WEDDING, priestId, coupleThenGuests(partnerId, otherPartnerId, guestIds), gameTime);

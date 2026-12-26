@@ -20,7 +20,6 @@ import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.util.CooldownTracker;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.schedule.Activity;
 
 public class CounsellingOrchestrator implements ChurchEventOrchestrator {
 
@@ -75,7 +74,7 @@ public class CounsellingOrchestrator implements ChurchEventOrchestrator {
          if (citizen == priest || citizen.level() != level)
             continue;
 
-         if (!needsCounselling(citizen) || !canBeCalledAway(citizen))
+         if (!needsCounselling(citizen) || !churchBehaviour.canBeCalledAway(citizen))
             continue;
 
          if (recentlyCalled.hasCooldown(citizen.getVillagerId(), gameTime))
@@ -91,10 +90,5 @@ public class CounsellingOrchestrator implements ChurchEventOrchestrator {
       MoodLevel mood = citizen.getMood().currentMoodLevel();
       return mood != MoodLevel.HAPPY && mood != MoodLevel.CONTENT
             && !citizen.getMood().hasMemory(MoodModifiers.Memory.COUNSELLED);
-   }
-
-   private boolean canBeCalledAway(CivilizedVillager citizen) {
-      return citizen.getBrain().isActive(Activity.IDLE) || citizen.getBrain().isActive(Activity.WORK)
-            || citizen.isOnStrike();
    }
 }
