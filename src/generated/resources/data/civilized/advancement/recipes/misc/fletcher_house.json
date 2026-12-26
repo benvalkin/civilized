@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:fletcher_house"
+        "recipes": "civilized:fletcher_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

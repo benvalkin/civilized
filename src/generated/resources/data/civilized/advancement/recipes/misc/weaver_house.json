@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:weaver_house"
+        "recipes": "civilized:weaver_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

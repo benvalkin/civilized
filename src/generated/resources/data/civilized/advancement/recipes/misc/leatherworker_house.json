@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:leatherworker_house"
+        "recipes": "civilized:leatherworker_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:tavern"
+        "recipes": "civilized:tavern"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

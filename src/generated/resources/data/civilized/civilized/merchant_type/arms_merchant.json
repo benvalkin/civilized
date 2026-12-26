@@ -13,7 +13,7 @@
         "max_inclusive": 2,
         "min_inclusive": 1
       },
-      "weight": 12
+      "weight": 8
     },
     {
       "items": [
@@ -28,7 +28,7 @@
         "max_inclusive": 2,
         "min_inclusive": 1
       },
-      "weight": 2
+      "weight": 4
     },
     {
       "items": "minecraft:iron_sword",

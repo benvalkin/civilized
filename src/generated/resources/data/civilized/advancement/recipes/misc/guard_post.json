@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:guard_post"
+        "recipes": "civilized:guard_post"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

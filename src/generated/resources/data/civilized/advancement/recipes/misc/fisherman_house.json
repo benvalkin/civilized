@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:fisherman_house"
+        "recipes": "civilized:fisherman_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

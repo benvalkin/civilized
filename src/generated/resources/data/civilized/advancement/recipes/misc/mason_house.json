@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:mason_house"
+        "recipes": "civilized:mason_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:fishing_spot"
+        "recipes": "civilized:fishing_spot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

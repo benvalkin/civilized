@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:baker_house"
+        "recipes": "civilized:baker_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

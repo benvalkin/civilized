@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:inn"
+        "recipes": "civilized:inn"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

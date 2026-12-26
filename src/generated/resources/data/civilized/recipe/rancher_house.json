@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "P": "minecraft:paper",
     "X": "minecraft:lead"
@@ -11,7 +10,6 @@
     "PPP"
   ],
   "result": {
-    "count": 1,
     "id": "civilized:rancher_house"
   }
 }

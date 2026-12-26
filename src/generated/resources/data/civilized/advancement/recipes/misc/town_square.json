@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:town_square"
+        "recipes": "civilized:town_square"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

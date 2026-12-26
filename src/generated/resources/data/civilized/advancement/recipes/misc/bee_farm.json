@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:bee_farm"
+        "recipes": "civilized:bee_farm"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

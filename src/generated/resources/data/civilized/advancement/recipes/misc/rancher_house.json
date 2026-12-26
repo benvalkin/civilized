@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:rancher_house"
+        "recipes": "civilized:rancher_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

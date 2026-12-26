@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:town_house"
+        "recipes": "civilized:town_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

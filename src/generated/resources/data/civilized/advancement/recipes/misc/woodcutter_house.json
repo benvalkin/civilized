@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:woodcutter_house"
+        "recipes": "civilized:woodcutter_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

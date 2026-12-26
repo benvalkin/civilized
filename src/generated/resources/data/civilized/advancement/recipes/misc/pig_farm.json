@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:pig_farm"
+        "recipes": "civilized:pig_farm"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

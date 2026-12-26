@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:farmer_house"
+        "recipes": "civilized:farmer_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

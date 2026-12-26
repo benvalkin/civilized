@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:butcher_house"
+        "recipes": "civilized:butcher_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

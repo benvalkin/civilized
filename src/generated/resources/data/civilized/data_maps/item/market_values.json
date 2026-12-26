@@ -177,9 +177,6 @@
     "minecraft:cauldron": {
       "value": 105
     },
-    "minecraft:chain": {
-      "value": 18
-    },
     "minecraft:charcoal": {
       "value": 2
     },
@@ -440,6 +437,9 @@
     },
     "minecraft:iron_boots": {
       "value": 60
+    },
+    "minecraft:iron_chain": {
+      "value": 18
     },
     "minecraft:iron_chestplate": {
       "value": 120

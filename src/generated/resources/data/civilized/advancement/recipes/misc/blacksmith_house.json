@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:blacksmith_house"
+        "recipes": "civilized:blacksmith_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

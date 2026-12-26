@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:quarry"
+        "recipes": "civilized:quarry"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

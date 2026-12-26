@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:church"
+        "recipes": "civilized:church"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

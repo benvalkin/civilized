@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:barracks"
+        "recipes": "civilized:barracks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

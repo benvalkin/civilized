@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "P": "minecraft:paper",
     "X": "minecraft:stonecutter"
@@ -11,7 +10,6 @@
     "PPP"
   ],
   "result": {
-    "count": 1,
     "id": "civilized:stonecutter_house"
   }
 }

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "P": "minecraft:paper",
     "X": "minecraft:wooden_hoe"
@@ -11,7 +10,6 @@
     "PPP"
   ],
   "result": {
-    "count": 1,
     "id": "civilized:farmer_house"
   }
 }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "civilized:stonecutter_house"
+        "recipes": "civilized:stonecutter_house"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
