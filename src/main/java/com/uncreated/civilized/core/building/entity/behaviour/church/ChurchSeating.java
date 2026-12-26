@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -66,6 +67,24 @@ public record ChurchSeating(BlockPos priestSpot, List<BlockPos> seats) {
          }
       }
 
+      return Optional.empty();
+   }
+
+   /**
+    * @return a random place in the church for the priest and one other villager to stand and talk, facing each other with
+    *         one clear block in between. Empty if there isn't enough open floor.
+    */
+   public static Optional<ChurchSeating> findConversationSpots(BuildingBounds church, Level level) {
+      Set<BlockPos> floor = church.findValidInsideFloorBlocks(level);
+      floor.removeIf(pos -> isOnFurniture(pos, level));
+
+      for (BlockPos priestSpot : Util.toShuffledList(floor.stream(), level.getRandom())) {
+         for (Direction direction : Direction.Plane.HORIZONTAL.shuffledCopy(level.getRandom())) {
+            BlockPos otherSpot = priestSpot.relative(direction, 2);
+            if (floor.contains(priestSpot.relative(direction)) && floor.contains(otherSpot))
+               return Optional.of(new ChurchSeating(priestSpot, List.of(otherSpot)));
+         }
+      }
       return Optional.empty();
    }
 

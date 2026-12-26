@@ -51,16 +51,15 @@ public class CounsellingOrchestrator implements ChurchEventOrchestrator {
       if (villager.isEmpty())
          return Optional.empty();
 
-      Optional<ChurchSeating> seating =
-            ChurchSeating.findCongregationSeating(churchBehaviour.getBuilding().getBounds(), level);
+      ActiveCounselling counselling =
+            new ActiveCounselling(priest.get().getVillagerId(), villager.get().getVillagerId(), gameTime);
+      Optional<ChurchSeating> seating = counselling.findSeating(churchBehaviour.getBuilding(), level);
       if (seating.isEmpty())
          return Optional.empty();
 
       nextSessionTime = gameTime + TICKS_BETWEEN_SESSIONS;
       recentlyCalled.startCooldown(villager.get().getVillagerId(), SAME_VILLAGER_COOLDOWN, gameTime);
 
-      ActiveCounselling counselling =
-            new ActiveCounselling(priest.get().getVillagerId(), villager.get().getVillagerId(), gameTime);
       return Optional.of(new NewChurchEvent(counselling, seating.get()));
    }
 
