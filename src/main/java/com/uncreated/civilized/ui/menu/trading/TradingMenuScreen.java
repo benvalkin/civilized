@@ -61,9 +61,7 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
    private TradeDirection tradeDirection = TradeDirection.BUY;
 
    public TradingMenuScreen(TradingMenu menu, Inventory playerInventory, Component title) {
-      super(menu, playerInventory, title);
-      this.imageWidth = 340;
-      this.imageHeight = 200;
+      super(menu, playerInventory, title, 340, 200);
       this.titleLabelX = 30;
       this.titleLabelY = 2;
       this.inventoryLabelX = 90;
@@ -210,7 +208,8 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
    }
 
    @Override
-   protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
+   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      super.extractBackground(graphics, mouseX, mouseY, partialTick);
       graphics.blit(
             RenderPipelines.GUI_TEXTURED,
             MENU_TEXTURE,
@@ -265,10 +264,8 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-
-      renderTooltip(graphics, mouseX, mouseY);
+   protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+      super.extractTooltip(graphics, mouseX, mouseY);
 
       if (isHoveringVendorCurrency(mouseX, mouseY)) {
          Component amount =

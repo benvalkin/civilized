@@ -114,3 +114,14 @@ of separate numbers.
 * On Mac, 1.21.4 always turned Ctrl + Left Click into a Right Click. In 26.3 this is a setting ("Right Click Emulation"
   in Controls), which is off by default.
 
+### Container screens
+
+* Since 26.1, the screen's size is passed to the constructor (`super(menu, inventory, title, width, height)`), as
+  `imageWidth` and `imageHeight` are final.
+* Since 26.1, `renderBg` has been removed. Draw the background in `extractBackground` instead, calling `super` first to
+  darken the world behind the menu.
+* Since 26.1, `renderTooltip` is now `extractTooltip`, and Minecraft calls it for us.
+* Since 1.21.6, tabs need to be drawn in `extractContents` (called `renderContents` before 26.1) instead of
+  `extractRenderState`. Otherwise, they'd cover the item on the player's cursor.
+* Since 1.21.6, we should never call `extractBackground` ourselves, because Minecraft already does. Drawing it twice
+  can crash the game, because the background can only be blurred once per frame.

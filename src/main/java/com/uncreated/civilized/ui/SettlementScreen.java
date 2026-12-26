@@ -8,7 +8,6 @@ import com.uncreated.civilized.networking.packets.UpdateSettlementInfo;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
@@ -29,8 +28,6 @@ public class SettlementScreen extends Screen {
       super(title);
       this.settlement = settlement;
 
-      font = Minecraft.getInstance().font;
-
       int OFFSET_X = 64;
 
       textSettlementName =
@@ -48,19 +45,6 @@ public class SettlementScreen extends Screen {
                       .build();
       addRenderableWidget(buttonConfirm);
       addRenderableWidget(editBoxName);
-   }
-
-   @Override
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-      // Background is typically rendered first
-      this.extractBackground(graphics, mouseX, mouseY, partialTick);
-
-      // Render things here before widgets (background textures)
-
-      // Then the widgets if this is a direct child of the Screen
-      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-
-      // Render things after widgets (tooltips)
    }
 
    private static final Identifier BACKGROUND_LOCATION =

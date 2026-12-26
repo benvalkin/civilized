@@ -58,13 +58,11 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
    private TabCoords tabCoords;
 
    public VillagerScreen(VillagerMenu menu, Inventory playerInventory, Component title) {
-      super(menu, playerInventory, title);
+      // the container area is the slot column, which is centred on the content panel in init()
+      super(menu, playerInventory, title, VillagerMenu.SLOT_COLUMN_WIDTH, VillagerMenu.CONTENT_HEIGHT);
       this.villager = menu.getVillager();
       // recompute the opening dialogue on the client
       this.dialogue = DialogueSession.start(villager, playerInventory.player, menu.getContext().hospitality());
-      // the container area is the slot column, which is centred on the content panel in init()
-      this.imageWidth = VillagerMenu.SLOT_COLUMN_WIDTH;
-      this.imageHeight = VillagerMenu.CONTENT_HEIGHT;
       // standard inventory label height, lined up with the inventory's left edge
       this.inventoryLabelX = 0;
       this.inventoryLabelY = this.imageHeight - 94;
@@ -203,11 +201,6 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
 
    @Override
    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-      renderBg(graphics, partialTick, mouseX, mouseY);
-   }
-
-   @Override
-   protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
       ATab currentTab = getCurrentTab();
       if (currentTab != null) // this screen supports tabs can have their own background
          currentTab.extractBackground(graphics, mouseX, mouseY, partialTick);
@@ -222,35 +215,34 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 
       if (menu.isPlayerInventoryVisible())
-         graphics.text(
-               font,
-               playerInventoryTitle,
-               inventoryLabelX,
-               inventoryLabelY,
-               Colors.TEXT_LIGHT,
-               false);
+         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, Colors.TEXT_LIGHT, false);
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+   public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      super.extractContents(graphics, mouseX, mouseY, partialTick);
 
+      // tabs must be drawn here in #extractContents because carried items (item on the player's cursor) as well as
+      // tooltips are drawn straight after this. Tabs must not be drawn before #extractContents this because they'd
+      // cover the carried item and any rendering tooltips.
       if (tabController != null)
          tabController.renderCurrentTabContents(graphics, mouseX, mouseY, partialTick);
-
-      renderTooltip(graphics, mouseX, mouseY);
    }
 
    @Override
-   protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+   protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
       if (hoveredSlot instanceof EquipmentMenuSlot equipmentSlot && !equipmentSlot.hasItem()
             && menu.getCarried().isEmpty()) {
          // If hovered over an equipment slot, show it's tooltip
-         graphics.setTooltipForNextFrame(font, LoadoutSlotLayout.nameOf(equipmentSlot.getEquipmentSlot()), mouseX, mouseY);
+         graphics.setTooltipForNextFrame(
+               font,
+               LoadoutSlotLayout.nameOf(equipmentSlot.getEquipmentSlot()),
+               mouseX,
+               mouseY);
          return;
       }
 
-      super.renderTooltip(graphics, mouseX, mouseY);
+      super.extractTooltip(graphics, mouseX, mouseY);
    }
 
    @Override

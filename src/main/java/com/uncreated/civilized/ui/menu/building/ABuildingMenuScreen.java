@@ -2,13 +2,10 @@ package com.uncreated.civilized.ui.menu.building;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
 import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
-
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.requirement.registry.BuildingLevelPerksTooltips;
 import com.uncreated.civilized.core.building.requirement.registry.BuildingRequirementList;
@@ -20,7 +17,6 @@ import com.uncreated.civilized.ui.tabs.ATab;
 import com.uncreated.civilized.ui.tabs.ITabHost;
 import com.uncreated.civilized.ui.tabs.TabController;
 import com.uncreated.civilized.ui.tabs.TabCoords;
-
 import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -29,6 +25,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -60,10 +58,8 @@ public abstract class ABuildingMenuScreen extends AbstractContainerScreen<Buildi
    protected TabCoords tabCoords;
 
    public ABuildingMenuScreen(BuildingMenu menu, Inventory playerInventory, Component title) {
-      super(menu, playerInventory, title);
+      super(menu, playerInventory, title, 340, 200);
       this.context = menu.getContext();
-      this.imageWidth = 340;
-      this.imageHeight = 200;
       this.titleLabelX = 30;
       this.titleLabelY = 2;
       this.inventoryLabelX = 90;
@@ -201,7 +197,8 @@ public abstract class ABuildingMenuScreen extends AbstractContainerScreen<Buildi
    }
 
    @Override
-   protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
+   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      super.extractBackground(graphics, mouseX, mouseY, partialTick);
       graphics.blit(
             RenderPipelines.GUI_TEXTURED,
             MENU_TEXTURE,
@@ -228,19 +225,18 @@ public abstract class ABuildingMenuScreen extends AbstractContainerScreen<Buildi
 
       // the inventory heading would otherwise sit on its own above nothing
       if (menu.isPlayerInventoryVisible())
-         graphics
-               .text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, Colors.MENU_TEXT_DARK, false);
+         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, Colors.MENU_TEXT_DARK, false);
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+   public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+      super.extractContents(graphics, mouseX, mouseY, partialTick);
 
+      // tabs must be drawn here in #extractContents because carried items (item on the player's cursor) as well as
+      // tooltips are drawn straight after this. Tabs must not be drawn before #extractContents this because they'd
+      // cover the carried item and any rendering tooltips.
       if (tabController != null)
          tabController.renderCurrentTabContents(graphics, mouseX, mouseY, partialTick);
-
-      // the tooltip goes last so that it draws over the tab's contents
-      renderTooltip(graphics, mouseX, mouseY);
    }
 
    /**
