@@ -2,7 +2,6 @@ package com.uncreated.civilized.core.villagerinfo;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
-import net.minecraft.core.UUIDUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -21,6 +20,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -99,53 +99,36 @@ public class VillagerInfo {
    }
 
    public static @NotNull VillagerInfo fromNbt(CompoundTag itemTag, HolderLookup.Provider registryAccess) {
-      VillagerInfoBuilder builder =
-            builder().villagerId(itemTag.read(FIELD_VILLAGER_ID, UUIDUtil.CODEC).orElseThrow())
-                  .isDeceased(itemTag.getBooleanOr(FIELD_IS_DECEASED, false))
-                  .isMarried(itemTag.getBooleanOr(FIELD_IS_MARRIED, false))
-                  .firstName(itemTag.getStringOr(FIELD_FIRST_NAME, ""))
-                  .lastName(itemTag.getStringOr(FIELD_LAST_NAME, ""))
-                  .occupation(
-                        VillagerOccupations.getFromResourceLocation(
-                              Identifier.parse(itemTag.getStringOr(FIELD_VILLAGER_OCCUPATION, ""))))
-                  .npcRole(
-                        VillagerNpcRoles.getFromResourceLocation(
-                              Identifier.parse(itemTag.getStringOr(FIELD_VILLAGER_NPC_ROLE, ""))))
-                  .gender(Gender.valueOf(itemTag.getStringOr(FIELD_VILLAGER_GENDER, "")))
-                  .skills(VillagerSkills.fromNbt(itemTag.getCompoundOrEmpty(FIELD_SKILLS)));
-
-      if (itemTag.contains(FIELD_SETTLEMENT_ID))
-         builder.settlementId(itemTag.read(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC).orElseThrow());
-      if (itemTag.contains(FIELD_HOME_BUILDING_ID))
-         builder.homeBuildingId(itemTag.read(FIELD_HOME_BUILDING_ID, UUIDUtil.CODEC).orElseThrow());
-      if (itemTag.contains(FIELD_VISITING_SETTLEMENT_ID))
-         builder.visitingSettlementId(itemTag.read(FIELD_VISITING_SETTLEMENT_ID, UUIDUtil.CODEC).orElseThrow());
-      if (itemTag.contains(FIELD_WORK_BUILDING_ID))
-         builder.workBuildingId(itemTag.read(FIELD_WORK_BUILDING_ID, UUIDUtil.CODEC).orElseThrow());
-      if (itemTag.contains(FIELD_MOTHER_ID))
-         builder.motherId(itemTag.read(FIELD_MOTHER_ID, UUIDUtil.CODEC).orElseThrow());
-      if (itemTag.contains(FIELD_FATHER_ID))
-         builder.fatherId(itemTag.read(FIELD_FATHER_ID, UUIDUtil.CODEC).orElseThrow());
-      if (itemTag.contains(FIELD_BIRTH_DAY))
-         builder.birthDay(itemTag.getLongOr(FIELD_BIRTH_DAY, 0L));
-      if (itemTag.contains(FIELD_LIFE_STAGE))
-         builder.lifeStage(LifeStage.valueOf(itemTag.getStringOr(FIELD_LIFE_STAGE, "")));
-      if (itemTag.contains(FIELD_WORK_AREA_ID))
-         builder.workAreaId(itemTag.read(FIELD_WORK_AREA_ID, UUIDUtil.CODEC).orElseThrow());
-      if (itemTag.contains(FIELD_PARTNER_ID))
-         builder.partnerId(itemTag.read(FIELD_PARTNER_ID, UUIDUtil.CODEC).orElseThrow());
-      if (itemTag.contains(FIELD_RELATIONSHIP_START_DAY_TIME))
-         builder.relationshipStartDayTime(itemTag.getLongOr(FIELD_RELATIONSHIP_START_DAY_TIME, 0L));
-      if (itemTag.contains(FIELD_SOCIAL_CLASS))
-         builder.socialClass(itemTag.getIntOr(FIELD_SOCIAL_CLASS, 0));
-      if (itemTag.contains(FIELD_SOCIAL_DEVELOPMENT_POINTS))
-         builder.socialDevelopmentPoints(itemTag.getFloatOr(FIELD_SOCIAL_DEVELOPMENT_POINTS, 0F));
-      if (itemTag.contains(FIELD_LOADOUT_ID))
-         builder.loadoutId(itemTag.read(FIELD_LOADOUT_ID, UUIDUtil.CODEC).orElseThrow());
-      if (itemTag.contains(FIELD_WORKSHIFT))
-         builder.workshift(WorkShift.fromNbt(itemTag.getCompoundOrEmpty(FIELD_WORKSHIFT)));
-
-      return builder.build();
+      return builder().villagerId(itemTag.read(FIELD_VILLAGER_ID, UUIDUtil.CODEC).orElseThrow())
+            .isDeceased(itemTag.getBooleanOr(FIELD_IS_DECEASED, false))
+            .isMarried(itemTag.getBooleanOr(FIELD_IS_MARRIED, false))
+            .firstName(itemTag.getStringOr(FIELD_FIRST_NAME, "Kurt"))
+            .lastName(itemTag.getStringOr(FIELD_LAST_NAME, "Darren"))
+            .occupation(
+                  VillagerOccupations.getFromResourceLocation(
+                        Identifier.parse(
+                              itemTag.getStringOr(FIELD_VILLAGER_OCCUPATION, VillagerOccupations.UNEMPLOYED.name()))))
+            .npcRole(
+                  VillagerNpcRoles.getFromResourceLocation(
+                        Identifier.parse(itemTag.getStringOr(FIELD_VILLAGER_NPC_ROLE, VillagerNpcRoles.NONE.name()))))
+            .gender(Gender.valueOf(itemTag.getStringOr(FIELD_VILLAGER_GENDER, Gender.MALE.name())))
+            .skills(VillagerSkills.fromNbt(itemTag.getCompoundOrEmpty(FIELD_SKILLS)))
+            .settlementId(itemTag.read(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC).orElse(null))
+            .homeBuildingId(itemTag.read(FIELD_HOME_BUILDING_ID, UUIDUtil.CODEC).orElse(null))
+            .visitingSettlementId(itemTag.read(FIELD_VISITING_SETTLEMENT_ID, UUIDUtil.CODEC).orElse(null))
+            .workBuildingId(itemTag.read(FIELD_WORK_BUILDING_ID, UUIDUtil.CODEC).orElse(null))
+            .workAreaId(itemTag.read(FIELD_WORK_AREA_ID, UUIDUtil.CODEC).orElse(null))
+            .motherId(itemTag.read(FIELD_MOTHER_ID, UUIDUtil.CODEC).orElse(null))
+            .fatherId(itemTag.read(FIELD_FATHER_ID, UUIDUtil.CODEC).orElse(null))
+            .birthDay(itemTag.getLong(FIELD_BIRTH_DAY).orElse(null))
+            .lifeStage(LifeStage.valueOf(itemTag.getStringOr(FIELD_LIFE_STAGE, LifeStage.ADULT.name())))
+            .partnerId(itemTag.read(FIELD_PARTNER_ID, UUIDUtil.CODEC).orElse(null))
+            .relationshipStartDayTime(itemTag.getLong(FIELD_RELATIONSHIP_START_DAY_TIME).orElse(null))
+            .socialClass(itemTag.getIntOr(FIELD_SOCIAL_CLASS, 1))
+            .socialDevelopmentPoints(itemTag.getFloatOr(FIELD_SOCIAL_DEVELOPMENT_POINTS, 0F))
+            .loadoutId(itemTag.read(FIELD_LOADOUT_ID, UUIDUtil.CODEC).orElse(null))
+            .workshift(itemTag.getCompound(FIELD_WORKSHIFT).map(WorkShift::fromNbt).orElse(null))
+            .build();
    }
 
    public @NotNull CompoundTag toNbt(HolderLookup.Provider registryAccess) {
