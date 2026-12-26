@@ -8,11 +8,10 @@ import org.slf4j.Logger;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
-
-import net.minecraft.world.level.saveddata.SavedData;
+import com.uncreated.civilized.core.CivilizedSavedData;
 
 public abstract class InactiveVillagerStore<V extends IInactiveVillagerRecord, DB extends InactiveVillagerDB<V>>
-      extends SavedData {
+      extends CivilizedSavedData {
 
    protected static final Logger LOGGER = LogUtils.getLogger();
 

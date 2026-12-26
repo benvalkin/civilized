@@ -19,6 +19,7 @@ was 1,510 errors across 318 files.
 | Recipes, fuel and item names               | 20              | 227         | 9             |
 | Player inventory                           | 5               | 222         | 1             |
 | Tool classes                               | 8               | 214         | 4             |
+| Villager save files                        | 5               | 209         | 5             |
 
 ### Java Code Renames and Conversions
 
@@ -201,6 +202,16 @@ of separate numbers.
   mechanism no longer needs to be changed for a backport.
 * Speras are new in 26.3, so we also added a check to `ToolsmithHouseState` to make sure that toolsmiths cannot produce
   spears.
+
+### Villager save files
+
+* `SavedData.Factory` and `SavedData.save()` were removed in 1.21.5. Each save file is now described by a
+  `SavedDataType`, which uses a codec to save and load. Since 26.1, its name is an `Identifier` instead of a string.
+  * Our new `CivilizedSavedData` base class handles this, which retains the original `save` and `load` so that only the
+    implementation in `CivilizedSavedData` needs to change for a backport.
+* 26.1 also added storage for data that belongs to the whole server (`server.getDataStorage()`), which we now use
+  instead of the overworld's storage. All mod save files have thus moved from `data/` to `data/civilized/` in the world
+  folder, so villagers from older worlds won't be loaded unless their files are moved there too.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

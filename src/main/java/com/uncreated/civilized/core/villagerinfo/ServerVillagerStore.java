@@ -22,7 +22,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -32,12 +31,7 @@ public class ServerVillagerStore extends VillagerStore {
    public static ServerVillagerStore INSTANCE;
 
    public static void loadServer(MinecraftServer server) {
-      INSTANCE =
-            server.overworld()
-                  .getDataStorage()
-                  .computeIfAbsent(
-                        new SavedData.Factory<>(ServerVillagerStore::createDefault, ServerVillagerStore::load),
-                        STORAGE_FILE_NAME);
+      INSTANCE = loadOrCreate(server, STORAGE_FILE_NAME, ServerVillagerStore::createDefault, ServerVillagerStore::load);
    }
 
    public static final String STORAGE_FILE_NAME = "civilized_villagers";

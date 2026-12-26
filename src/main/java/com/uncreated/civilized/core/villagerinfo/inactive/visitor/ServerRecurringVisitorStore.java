@@ -16,7 +16,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.saveddata.SavedData;
 
 public class ServerRecurringVisitorStore
       extends ServerInactiveVillagerStore<RecurringVisitorRecord, InactiveVisitorDB> {
@@ -24,13 +23,11 @@ public class ServerRecurringVisitorStore
 
    public static void loadServer(MinecraftServer server) {
       INSTANCE =
-            server.overworld()
-                  .getDataStorage()
-                  .computeIfAbsent(
-                        new SavedData.Factory<>(
-                              ServerRecurringVisitorStore::createDefault,
-                              ServerRecurringVisitorStore::load),
-                        STORAGE_FILE_NAME);
+            loadOrCreate(
+                  server,
+                  STORAGE_FILE_NAME,
+                  ServerRecurringVisitorStore::createDefault,
+                  ServerRecurringVisitorStore::load);
    }
 
    public static final String STORAGE_FILE_NAME = "civilized_inactive_visitors";

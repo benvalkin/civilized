@@ -14,12 +14,11 @@ import org.slf4j.Logger;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
+import com.uncreated.civilized.core.CivilizedSavedData;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.entity.CivilizedVillager;
 
-import net.minecraft.world.level.saveddata.SavedData;
-
-public abstract class VillagerStore extends SavedData {
+public abstract class VillagerStore extends CivilizedSavedData {
 
    protected static final Logger LOGGER = LogUtils.getLogger();
 
