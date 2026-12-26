@@ -9,6 +9,7 @@ public record FamilyMember(Relation relation, VillagerInfo info) {
 
    public enum Relation {
       PARTNER,
+      SPOUSE,
       PARENT,
       CHILD,
       SIBLING;

@@ -48,9 +48,14 @@ public class FamilyTab extends AVillagerPanelTab {
       ClientVillagerStore store = ClientVillagerStore.INSTANCE;
       List<FamilyMember> family = new ArrayList<>();
 
-      if (info.getPartnerId() != null)
-         store.find(info.getPartnerId())
-               .ifPresent(partner -> family.add(new FamilyMember(FamilyMember.Relation.PARTNER, partner)));
+      if (info.getPartnerId() != null) {
+         FamilyMember.Relation relation;
+         if (info.isMarried())
+            relation = FamilyMember.Relation.SPOUSE;
+         else
+            relation = FamilyMember.Relation.PARTNER;
+         store.find(info.getPartnerId()).ifPresent(partner -> family.add(new FamilyMember(relation, partner)));
+      }
 
       // a parent who died or left no longer has any villager info, so they aren't shown
       for (UUID parentId : info.getParentIds())
