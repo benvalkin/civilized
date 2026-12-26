@@ -113,7 +113,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       villager.depart();
       if (shouldReturn(info, level.getGameTime())) {
          info.setHomeBuildingId(null);
-         info.setPartnerId(null);
+         info.endRelationship(); // how sad :(
          ServerRecurringVisitorStore.INSTANCE.remember(info, hospitality, numberOfVisits, level.getDayTime() / 24000);
       }
    }

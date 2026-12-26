@@ -144,8 +144,8 @@ public class Flirt extends Socialize {
       boolean instigatorIsJoining = instigator.getInfo().getSettlementId() == null;
       boolean villagerIsJoining = villager.getInfo().getSettlementId() == null;
 
-      instigator.getInfo().setPartnerId(villager.getInfo().getVillagerId());
-      villager.getInfo().setPartnerId(instigator.getInfo().getVillagerId());
+      instigator.getInfo().startRelationship(villager.getVillagerId(), level.getDayTime());
+      villager.getInfo().startRelationship(instigator.getVillagerId(), level.getDayTime());
       alignSettlementIds(instigator, villager);
       alignSettlementIds(villager, instigator);
       joinCitizensFamily(instigator, villager);

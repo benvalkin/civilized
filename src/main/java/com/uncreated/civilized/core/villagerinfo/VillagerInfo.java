@@ -53,6 +53,8 @@ public class VillagerInfo {
                   .npcRole(VillagerNpcRoles.getFromResourceLocation(buffer.readResourceLocation()))
                   .gender(buffer.readEnum(Gender.class))
                   .partnerId(buffer.readNullable((b -> b.readUUID())))
+                  .relationshipStartDayTime(buffer.readNullable((FriendlyByteBuf::readVarLong)))
+                  .isMarried(buffer.readBoolean())
                   .socialClass(buffer.readVarInt())
                   .socialDevelopmentPoints(buffer.readFloat())
                   .loadoutId(buffer.readNullable((b -> b.readUUID())))
@@ -81,6 +83,8 @@ public class VillagerInfo {
       buffer.writeResourceLocation(npcRole.resourceLocation());
       buffer.writeEnum(gender);
       buffer.writeNullable(partnerId, (b, v) -> b.writeUUID(v));
+      buffer.writeNullable(relationshipStartDayTime, FriendlyByteBuf::writeVarLong);
+      buffer.writeBoolean(isMarried);
       buffer.writeVarInt(socialClass);
       buffer.writeFloat(socialDevelopmentPoints);
       buffer.writeNullable(loadoutId, (b, v) -> b.writeUUID(v));
@@ -97,6 +101,7 @@ public class VillagerInfo {
       VillagerInfoBuilder builder =
             builder().villagerId(itemTag.getUUID(FIELD_VILLAGER_ID))
                   .isDeceased(itemTag.getBoolean(FIELD_IS_DECEASED))
+                  .isMarried(itemTag.getBoolean(FIELD_IS_MARRIED))
                   .firstName(itemTag.getString(FIELD_FIRST_NAME))
                   .lastName(itemTag.getString(FIELD_LAST_NAME))
                   .occupation(
@@ -128,6 +133,8 @@ public class VillagerInfo {
          builder.workAreaId(itemTag.getUUID(FIELD_WORK_AREA_ID));
       if (itemTag.hasUUID(FIELD_PARTNER_ID))
          builder.partnerId(itemTag.getUUID(FIELD_PARTNER_ID));
+      if (itemTag.contains(FIELD_RELATIONSHIP_START_DAY_TIME))
+         builder.relationshipStartDayTime(itemTag.getLong(FIELD_RELATIONSHIP_START_DAY_TIME));
       if (itemTag.contains(FIELD_SOCIAL_CLASS))
          builder.socialClass(itemTag.getInt(FIELD_SOCIAL_CLASS));
       if (itemTag.contains(FIELD_SOCIAL_DEVELOPMENT_POINTS))
@@ -160,6 +167,9 @@ public class VillagerInfo {
       item.putString(FIELD_VILLAGER_GENDER, getGender().name());
       if (getPartnerId() != null)
          item.putUUID(FIELD_PARTNER_ID, getPartnerId());
+      if (getRelationshipStartDayTime() != null)
+         item.putLong(FIELD_RELATIONSHIP_START_DAY_TIME, getRelationshipStartDayTime());
+      item.putBoolean(FIELD_IS_MARRIED, isMarried());
 
       item.putString(FIELD_VILLAGER_NPC_ROLE, getNpcRole().resourceLocation().toString());
       item.putInt(FIELD_SOCIAL_CLASS, getSocialClass());
@@ -191,6 +201,8 @@ public class VillagerInfo {
    public static final String FIELD_VILLAGER_NPC_ROLE = "npc_role";
    public static final String FIELD_VILLAGER_GENDER = "field_villager_gender";
    public static final String FIELD_PARTNER_ID = "field_spouse_id";
+   public static final String FIELD_RELATIONSHIP_START_DAY_TIME = "relationship_start_day_time";
+   public static final String FIELD_IS_MARRIED = "is_married";
    public static final String FIELD_SOCIAL_CLASS = "social_class";
    public static final String FIELD_SOCIAL_DEVELOPMENT_POINTS = "social_development_points";
    public static final String FIELD_LOADOUT_ID = "loadout_id";
@@ -227,8 +239,10 @@ public class VillagerInfo {
    @Setter
    private @Nullable UUID workBuildingId;
    private Gender gender;
-   @Setter
    private @Nullable UUID partnerId;
+   private @Nullable Long relationshipStartDayTime;
+   @Setter
+   private boolean isMarried;
    @Builder.Default
    private int socialClass = 1;
    @Builder.Default
@@ -274,6 +288,18 @@ public class VillagerInfo {
 
    public void setSocialDevelopmentPoints(float points) {
       this.socialDevelopmentPoints = Math.clamp(points, 0f, MAX_SOCIAL_DEVELOPMENT_POINTS);
+   }
+
+   public void startRelationship(UUID partnerId, long dayTime) {
+      this.partnerId = partnerId;
+      this.relationshipStartDayTime = dayTime;
+      this.isMarried = false;
+   }
+
+   public void endRelationship() {
+      partnerId = null;
+      relationshipStartDayTime = null;
+      isMarried = false;
    }
 
    public boolean isTaken() {
@@ -490,6 +516,8 @@ public class VillagerInfo {
       npcRole = other.npcRole;
       gender = other.gender;
       partnerId = other.partnerId;
+      relationshipStartDayTime = other.relationshipStartDayTime;
+      isMarried = other.isMarried;
       socialClass = other.socialClass;
       socialDevelopmentPoints = other.socialDevelopmentPoints;
       loadoutId = other.loadoutId;

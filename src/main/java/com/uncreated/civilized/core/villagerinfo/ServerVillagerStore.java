@@ -176,7 +176,7 @@ public class ServerVillagerStore extends VillagerStore {
             });
 
       find(info.getPartnerId()).ifPresent(partner -> {
-         partner.setPartnerId(null);
+         partner.endRelationship();
          replicateChange(partner, StoreOperation.UPDATE);
       });
    }
