@@ -14,7 +14,6 @@ import com.uncreated.civilized.core.recruitment.WillingToJoinNotification;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.settlement.festival.Festival;
-import com.uncreated.civilized.core.villagerinfo.Gender;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerNpcRoles;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -148,8 +147,8 @@ public class Flirt extends Socialize {
       villager.getInfo().startRelationship(instigator.getVillagerId(), level.getDayTime());
       alignSettlementIds(instigator, villager);
       alignSettlementIds(villager, instigator);
-      joinCitizensFamily(instigator, villager);
-      joinCitizensFamily(villager, instigator);
+      becomeCitizen(instigator);
+      becomeCitizen(villager);
 
       if (instigatorIsJoining)
          inheritPartnersSocialClass(instigator, villager);
@@ -216,12 +215,9 @@ public class Flirt extends Socialize {
          villager.getInfo().setSettlementId(other.getInfo().getSettlementId());
    }
 
-   private static void joinCitizensFamily(CivilizedVillager villager, CivilizedVillager partner) {
+   private static void becomeCitizen(CivilizedVillager villager) {
       if (!villager.getInfo().getNpcRole().is(VillagerNpcRoles.CITIZEN))
          villager.changeNpcRole(VillagerNpcRoles.CITIZEN);
-
-      if (partner.getInfo().getGender() == Gender.MALE)
-         villager.getInfo().setLastName(partner.getInfo().getLastName());
    }
 
    /**

@@ -153,9 +153,10 @@ public class ChurchBehaviour extends FamilyHomeBehaviour {
          return;
 
       // event has not begun yet; we need to start it once everyone has arrived (or it's overdue)
-      boolean everyoneIsPresent = priestIsPresent && findPresentAttendees().size() == event.getAttendeeIds().size();
+      List<CivilizedVillager> presentAttendees = findPresentAttendees();
+      boolean everyoneIsPresent = presentAttendees.size() == event.getAttendeeIds().size();
       boolean isOverdue = event.isGatheringOverdue(gameTime);
-      if (everyoneIsPresent || isOverdue && priestIsPresent) {
+      if (priestIsPresent && (everyoneIsPresent || isOverdue && event.canBeginWith(presentAttendees))) {
          event.begin(gameTime);
          ServerBuildingsStore.INSTANCE.setDirty();
       } else if (isOverdue) {

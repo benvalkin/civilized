@@ -91,6 +91,11 @@ public abstract class ActiveChurchEvent {
       return ChurchSeating.findCongregationSeating(building.getBounds(), level);
    }
 
+   /** Whether the event can go ahead with only these attendees, if some of them still haven't arrived in time. */
+   public boolean canBeginWith(List<CivilizedVillager> presentAttendees) {
+      return true;
+   }
+
    /** Called once the event has run its full length with the priest present. Not called if it was cancelled. */
    public abstract void onEventEnded(ChurchBehaviour churchBehaviour, CivilizedVillager priest, long dayTime);
 }
