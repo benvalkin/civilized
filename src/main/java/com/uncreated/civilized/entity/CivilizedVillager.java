@@ -281,6 +281,7 @@ public class CivilizedVillager extends AgeableMob
          pendingRoleBehaviourSaveTag = null;
       }
 
+      updateIsBaby();
       refreshBrain((ServerLevel) level());
 
       if (routedOnLoad) {
@@ -712,20 +713,12 @@ public class CivilizedVillager extends AgeableMob
    @Override
    public void aiStep() {
       super.aiStep();
-      refreshSizeForLifeStage();
+      if (!level().isClientSide())
+         updateIsBaby();
    }
 
-   /**
-    * Minecraft only sets up the hitbox and eye height when the villager spawns in for the first time, so this has to be
-    * redone when the villager's player model changes (i.e. when a child grows up). Checked every tick, on both sides,
-    * which is cheap since it only refreshes when the life stage has changed.
-    */
-   public void refreshSizeForLifeStage() {
-      if (isBaby() == sizedAsChild)
-         return;
-
-      sizedAsChild = isBaby();
-      refreshDimensions();
+   private void updateIsBaby() {
+      setBaby(info.isChild());
    }
 
    @Override
@@ -948,19 +941,12 @@ public class CivilizedVillager extends AgeableMob
 
    private static final float CHILD_SCALE = 0.6F;
 
-   private boolean sizedAsChild;
-
    /** Called on whoever gets the kill credit, including the shooter of a killing arrow. */
    @Override
    public void awardKillScore(Entity killed, DamageSource damageSource) {
       super.awardKillScore(killed, damageSource);
       if (killed instanceof Enemy)
          skillTraining.gainKillXp();
-   }
-
-   @Override
-   public boolean isBaby() {
-      return info != null && info.isChild();
    }
 
    @Override
@@ -1153,8 +1139,8 @@ public class CivilizedVillager extends AgeableMob
    }
 
    @Override
-   protected AABB getAttackBoundingBox() {
-      AABB aabb = super.getAttackBoundingBox();
+   protected AABB getAttackBoundingBox(double reach) {
+      AABB aabb = super.getAttackBoundingBox(reach);
       return aabb.inflate(0.5F, (double) 0.0F, 0.5F);
    }
 

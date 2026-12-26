@@ -31,6 +31,7 @@ was 1,510 errors across 318 files.
 | Villager pathfinding                       | 6               | 59          | 1             |
 | Building signs                             | 12              | 47          | 3             |
 | Villager brain                             | 19              | 28          | 2             |
+| Villager age and attack reach              | 3               | 25          | 1             |
 
 ### Java Code Renames and Conversions
 
@@ -348,6 +349,16 @@ The following changes were all introduced in 26.1.
   `CivilizedVillager.copyWithoutBehaviours` does what the old method did.
 * Behaviour controls must implement `getRequiredMemories()`. `StatefulBehaviourControl` returns an empty set, because we
   still list all of our memories in `CivilizedVillager.brainProvider()`. This should maybe be changed later.
+
+### Villager age and attack reach
+
+* Since 26.2, `AgeableMob.isBaby()` is final and only looks at the entity's vanilla age, so we can no longer override
+  it. Instead, `CivilizedVillager` now calls `setBaby(info.isChild())` every tick. This also works in
+  1.21.4.
+  * In this version, vanilla resizes the villager and tells clients when this changes, which is good because we no
+    longer need `refreshSizeForLifeStage` (this method used to be quite cooked)
+* Since 1.21.11, `Mob.getAttackBoundingBox` takes the mob's reach, because items (particularly spears) can now change
+  it. The reach of our villagers is unchanged.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.
