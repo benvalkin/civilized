@@ -2,6 +2,7 @@ package com.uncreated.civilized.entity.behaviour;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.GateBehavior;
 import net.minecraft.world.entity.ai.behavior.ShufflingList;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 public abstract class StatefulBehaviourControl<StateMachine extends BehaviourStateMachine>
       implements BehaviorControl<CivilizedVillager> {
@@ -69,6 +71,14 @@ public abstract class StatefulBehaviourControl<StateMachine extends BehaviourSta
    @Override
    public Behavior.Status getStatus() {
       return status;
+   }
+
+   @Override
+   public Set<MemoryModuleType<?>> getRequiredMemories() {
+
+      // TODO: The memories our behaviours use are all still listed in {@link CivilizedVillager} instead. This way seems
+      // to now be deprecated. We should eventually migrate it to this method.
+      return Set.of();
    }
 
    @Override

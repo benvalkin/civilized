@@ -30,6 +30,7 @@ was 1,510 errors across 318 files.
 | Packets                                    | 10              | 65          | 6             |
 | Villager pathfinding                       | 6               | 59          | 1             |
 | Building signs                             | 12              | 47          | 3             |
+| Villager brain                             | 19              | 28          | 2             |
 
 ### Java Code Renames and Conversions
 
@@ -332,6 +333,21 @@ of separate numbers.
 * Since 1.21.6, block entities' `loadAdditional` method signature has changed to take in a `ValueInput` instead of a
   `CompoundTag`. `SignBlockEntityMixin` hooks into this method so it needs to updated (would have resulted in a Mixin
   runtime exception)
+
+### Villager brain
+
+The following changes were all introduced in 26.1.
+
+* `brainProvider()` is no longer an overridable method, and `makeBrain` takes a `Brain.Packed` (the memories that were
+  saved to disk) instead of a `Dynamic`.
+* `addActivityWithConditions` and `addActivityAndRemoveMemoriesWhenStopped` are removed. There is one `addActivity`
+  method, which always takes the conditions and the memories to erase, so we pass an empty `Set.of()` where there are
+  none.
+* `copyWithoutBehaviors` is removed. Vanilla villagers refresh their brain with `pack()` instead, but that only keeps
+  memories that can be saved to disk, which none of our villagers' memories are at the moment. The new private method
+  `CivilizedVillager.copyWithoutBehaviours` does what the old method did.
+* Behaviour controls must implement `getRequiredMemories()`. `StatefulBehaviourControl` returns an empty set, because we
+  still list all of our memories in `CivilizedVillager.brainProvider()`. This should maybe be changed later.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

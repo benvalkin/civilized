@@ -4,7 +4,6 @@ import static com.uncreated.civilized.entity.behaviour.CivilizedVillagerActiviti
 import static com.uncreated.civilized.entity.behaviour.worker.CombatActivities.getCombatPackage;
 import static com.uncreated.civilized.entity.behaviour.worker.WorkActivities.getWorkPackage;
 
-import net.minecraft.core.UUIDUtil;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,14 +11,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import net.minecraft.world.item.component.SwingAnimation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.MapCodec;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
@@ -70,6 +67,7 @@ import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -103,14 +101,15 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -482,8 +481,11 @@ public class CivilizedVillager extends AgeableMob
       return (Brain<CivilizedVillager>) super.getBrain();
    }
 
-   @Override
-   protected Brain.Provider<CivilizedVillager> brainProvider() {
+   /**
+    * Any memory that a villager's behaviours use must be listed here, unless one of the sensors provides it. Setting an
+    * unlisted memory silently does nothing, and reading one throws an exception.
+    */
+   private static Brain.Provider<CivilizedVillager> brainProvider() {
       return Brain.provider(
             List.of(
                   AIRegistry.MM_CROP_FIELD_CENTER.get(),
@@ -513,45 +515,53 @@ public class CivilizedVillager extends AgeableMob
                   SensorType.NEAREST_ITEMS,
                   SensorType.NEAREST_BED,
                   SensorType.HURT_BY,
-                  AIRegistry.CIVILIZED_VILLAGER_SENSOR.get()));
+                  AIRegistry.CIVILIZED_VILLAGER_SENSOR.get()),
+            // activities depend on the villager's info, so they're added later by registerBrainGoals
+            villager -> List.of());
    }
 
    // TECHDEBT: since this is called in constructor, registerBrainGoals cannot be called here because it depends on
    // villagerInfo. Not sure if this a problem
    @Override
-   protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-      return this.brainProvider().makeBrain(dynamic);
+   protected Brain<CivilizedVillager> makeBrain(Brain.Packed savedMemories) {
+      return brainProvider().makeBrain(this, savedMemories);
    }
 
    private void registerBrainGoals(Brain<CivilizedVillager> brain) {
       behaviourControls.clear();
 
-      brain.addActivity(Activity.CORE, getCorePackage(0.33f));
+      brain.addActivity(Activity.CORE, getCorePackage(0.33f), Set.of(), Set.of());
       if (!info.getOccupation().is(VillagerOccupations.UNEMPLOYED)) {
-         brain.addActivityWithConditions(
+         brain.addActivity(
                Activity.WORK,
                registerStatefulControls(Activity.WORK, getWorkPackage(info.getOccupation())),
-               Set.of(Pair.of(AIRegistry.MM_VILLAGER_WORKTIME_OCCUPATION.get(), MemoryStatus.VALUE_PRESENT)));
+               Set.of(Pair.of(AIRegistry.MM_VILLAGER_WORKTIME_OCCUPATION.get(), MemoryStatus.VALUE_PRESENT)),
+               Set.of());
 
          if (info.getOccupation().is(VillagerOccupations.SOLDIER)) {
             brain.addActivity(
                   AIRegistry.A_DRAFTED.get(),
-                  registerStatefulControls(AIRegistry.A_DRAFTED.get(), getCombatPackage()));
+                  registerStatefulControls(AIRegistry.A_DRAFTED.get(), getCombatPackage()),
+                  Set.of(),
+                  Set.of());
          }
       }
-      brain.addActivityWithConditions(
+      brain.addActivity(
             Activity.REST,
             getRestPackage(0.4F),
-            Set.of(Pair.of(MemoryModuleType.HOME, MemoryStatus.VALUE_PRESENT)));
-      brain.addActivityAndRemoveMemoriesWhenStopped(
+            Set.of(Pair.of(MemoryModuleType.HOME, MemoryStatus.VALUE_PRESENT)),
+            Set.of());
+      brain.addActivity(
             AIRegistry.A_SPEAK_TO_PLAYER.get(),
             getSpeakToPlayerPackage(),
             Set.of(Pair.of(AIRegistry.MM_DIALOGUE_TARGET.get(), MemoryStatus.VALUE_PRESENT)),
             Set.of(AIRegistry.MM_DIALOGUE_TARGET.get()));
-      brain.addActivity(Activity.PANIC, getPanicPackage(0.7f));
+      brain.addActivity(Activity.PANIC, getPanicPackage(0.7f), Set.of(), Set.of());
       brain.addActivity(
             AIRegistry.A_STRIKE.get(),
-            registerStatefulControls(AIRegistry.A_STRIKE.get(), getStrikePackage(createStrikeBehaviourControl(0.25f))));
+            registerStatefulControls(AIRegistry.A_STRIKE.get(), getStrikePackage(createStrikeBehaviourControl(0.25f))),
+            Set.of(),
+            Set.of());
       IdleBehaviourControl festivalBehaviourControl;
       if (info.getNpcRole().is(VillagerNpcRoles.SUITOR))
          festivalBehaviourControl = createFestivalVisitorBehaviourControl(0.25f);
@@ -559,12 +569,16 @@ public class CivilizedVillager extends AgeableMob
          festivalBehaviourControl = createFestivalBehaviourControl(0.25f);
       brain.addActivity(
             AIRegistry.A_ATTENDING_FESTIVAL.get(),
-            registerStatefulControls(AIRegistry.A_ATTENDING_FESTIVAL.get(), getIdlePackage(festivalBehaviourControl)));
+            registerStatefulControls(AIRegistry.A_ATTENDING_FESTIVAL.get(), getIdlePackage(festivalBehaviourControl)),
+            Set.of(),
+            Set.of());
       brain.addActivity(
             AIRegistry.A_ATTENDING_CHURCH.get(),
             registerStatefulControls(
                   AIRegistry.A_ATTENDING_CHURCH.get(),
-                  getChurchPackage(createChurchBehaviourControl(0.25f))));
+                  getChurchPackage(createChurchBehaviourControl(0.25f))),
+            Set.of(),
+            Set.of());
       IdleBehaviourControl idleBehaviourControl;
       if (info.getNpcRole().is(VillagerNpcRoles.SUITOR))
          idleBehaviourControl = createStandardVisitorBehaviourControl(0.25f);
@@ -572,7 +586,7 @@ public class CivilizedVillager extends AgeableMob
          idleBehaviourControl = createIdleBehaviourControl(0.25f);
       // a villager whose idle time ends (e.g. it's time to work) drops out of any conversation it was invited to, which
       // its partner notices, and stops lingering at whichever building it was visiting
-      brain.addActivityAndRemoveMemoriesWhenStopped(
+      brain.addActivity(
             Activity.IDLE,
             registerStatefulControls(Activity.IDLE, getIdlePackage(idleBehaviourControl)),
             Set.of(),
@@ -659,14 +673,40 @@ public class CivilizedVillager extends AgeableMob
    public void refreshBrain(ServerLevel serverLevel) {
       boolean wasRouted = isRouted();
 
-      Brain<CivilizedVillager> brain = this.getBrain();
-      brain.stopAll(serverLevel, this);
-      this.brain = brain.copyWithoutBehaviors();
+      Brain<CivilizedVillager> oldBrain = this.getBrain();
+      oldBrain.stopAll(serverLevel, this);
+      this.brain = copyWithoutBehaviours(oldBrain);
       this.registerBrainGoals(this.getBrain());
 
       // registering the goals resets the brain to its default activity, so routing has to be restored
       if (wasRouted)
          rout();
+   }
+
+   /**
+    * Vanilla's {@link Brain#pack} only keeps memories that can be saved to disk, so the villager would forget its
+    * occupation, conversation, hauling instructions and so on.
+    */
+   private Brain<CivilizedVillager> copyWithoutBehaviours(Brain<CivilizedVillager> oldBrain) {
+      // TODO: as of 26.1 we should probably start migrating to persistent memories. This will also allow us to use
+      // Bran.pack() for refreshing the brain
+      Brain<CivilizedVillager> newBrain = makeBrain(Brain.Packed.EMPTY);
+      oldBrain.forEach(new Brain.Visitor() {
+         @Override
+         public <U> void acceptEmpty(MemoryModuleType<U> type) {
+         }
+
+         @Override
+         public <U> void accept(MemoryModuleType<U> type, U value) {
+            newBrain.setMemory(type, value);
+         }
+
+         @Override
+         public <U> void accept(MemoryModuleType<U> type, U value, long timeToLive) {
+            newBrain.setMemoryWithExpiry(type, value, timeToLive);
+         }
+      });
+      return newBrain;
    }
 
    @Override
