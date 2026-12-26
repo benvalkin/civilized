@@ -11,15 +11,13 @@ import java.util.function.BooleanSupplier;
 
 import javax.annotation.Nullable;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.Level;
@@ -29,7 +27,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = CIVILIZED_MOD_ID)
 public final class BuildingBoundsVisualizer {
@@ -98,35 +96,18 @@ public final class BuildingBoundsVisualizer {
             () -> true);
    }
 
-   public static void drawBox(
-         PoseStack poseStack,
-         VertexConsumer consumer,
-         Vec3 camera,
-         BlockPos pos1,
-         BlockPos pos2,
-         float red,
-         float green,
-         float blue) {
-      drawShape(poseStack, consumer, camera, AABB.encapsulatingFullBlocks(pos1, pos2), red, green, blue);
+   /** Draws a box's outline for one frame. Only call this from a {@link SubmitCustomGeometryEvent}. */
+   public static void drawBox(BlockPos pos1, BlockPos pos2, int colour) {
+      drawShape(AABB.encapsulatingFullBlocks(pos1, pos2), colour);
    }
 
-   private static void drawShape(
-         PoseStack poseStack,
-         VertexConsumer consumer,
-         Vec3 camera,
-         AABB shape,
-         float red,
-         float green,
-         float blue) {
-      // relative to the camera before going down to floats, so that boxes far from the world's origin stay accurate
-      ShapeRenderer.renderLineBox(poseStack, consumer, shape.move(camera.reverse()), red, green, blue, 1F);
+   private static void drawShape(AABB shape, int colour) {
+      // gets thicker on larger windows, unlike the default gizmo line
+      float lineWidth = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+      Gizmos.cuboid(shape, GizmoStyle.stroke(ARGB.opaque(colour), lineWidth));
    }
 
-   private static void drawMarker(
-         PoseStack poseStack,
-         VertexConsumer consumer,
-         Vec3 camera,
-         VisualizeBoundsInstruction.Marker marker) {
+   private static void drawMarker(VisualizeBoundsInstruction.Marker marker) {
       BlockPos pos = marker.pos();
       AABB block = new AABB(pos);
       AABB shape = switch (marker.type()) {
@@ -156,19 +137,12 @@ public final class BuildingBoundsVisualizer {
       case LEAK -> 0xFF2222;
       };
 
-      drawShape(
-            poseStack,
-            consumer,
-            camera,
-            shape,
-            ARGB.red(colour) / 255F,
-            ARGB.green(colour) / 255F,
-            ARGB.blue(colour) / 255F);
+      drawShape(shape, colour);
    }
 
    @SubscribeEvent
-   public static void onRenderLevelStage(RenderLevelStageEvent event) {
-      if (DISPLAYS.isEmpty() || event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES)
+   public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
+      if (DISPLAYS.isEmpty())
          return;
 
       Level level = Minecraft.getInstance().level;
@@ -178,30 +152,17 @@ public final class BuildingBoundsVisualizer {
       long now = System.currentTimeMillis();
       DISPLAYS.values().removeIf(display -> now >= display.untilMillis());
 
-      PoseStack poseStack = event.getPoseStack();
-      Vec3 camera = event.getCamera().getPosition();
-      VertexConsumer consumer = Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(RenderType.lines());
-
       for (Display display : DISPLAYS.values()) {
          // shown again when the player comes back to its level
          if (!level.dimension().equals(display.dimension()) || !display.showWhile().getAsBoolean())
             continue;
 
          for (VisualizeBoundsInstruction.Marker marker : display.markers())
-            drawMarker(poseStack, consumer, camera, marker);
+            drawMarker(marker);
 
-         int colour = display.boundsColour();
          display.bounds()
                .ifPresent(
-                     bounds -> drawBox(
-                           poseStack,
-                           consumer,
-                           camera,
-                           bounds.getLowerCorner(),
-                           bounds.getUpperCorner(),
-                           ARGB.red(colour) / 255F,
-                           ARGB.green(colour) / 255F,
-                           ARGB.blue(colour) / 255F));
+                     bounds -> drawBox(bounds.getLowerCorner(), bounds.getUpperCorner(), display.boundsColour()));
       }
    }
 

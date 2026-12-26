@@ -25,6 +25,7 @@ was 1,510 errors across 318 files.
 | Villager schedules                         | 10              | 149         | 4             |
 | Recipe and merchant generation             | 6               | 143         | 2             |
 | Villager rendering                         | 41              | 102         | 6             |
+| Building outlines and drag tool            | 12              | 90          | 2             |
 
 ### Java Code Renames and Conversions
 
@@ -257,8 +258,8 @@ of separate numbers.
 
 ### Villager rendering
 
-* This section looks like it was quite annoying, but it mostly involved Java API changes relating to the new deferred way Minecraft is doing rendering
-  (introduced in 1.21.9).
+* This section looks like it was quite annoying, but it mostly involved Java API changes relating to the new deferred
+  way Minecraft is doing rendering (introduced in 1.21.9).
   * Since 1.21.9, `render` is now `submit`, and `MultiBufferSource` is
     replaced by a `SubmitNodeCollector`, which queues everything up and draws it later.
     * Models with the same order number can be drawn in any order, so the eyes, clothing and hair layers each have their
@@ -269,6 +270,16 @@ of separate numbers.
   * Minecraft now positions items held by babies to fit its new baby models. Our children are scaled down adults, so the
     renderer turns `isBaby` off and uses our own `isChild` instead.
   * `withFont` takes a `FontDescription` since 1.21.9, and `lightCoordsWithEmission` moved to `LightCoordsUtil` in 26.1.
+
+### Building outlines and drag tool rendering
+
+* `ShapeRenderer` was removed in 26.2. Boxes are now drawn with `Gizmos.cuboid` (added in 1.21.11), which takes in only
+  world coordinates and a colour. This is nice because we no longer need the camera position or a `PoseStack` to render
+  the box.
+* `BuildingBoundsVisualizer.drawShape` is the only method that invokes gizmos. Only this method and the event below need
+  to change for a backport.
+* NeoForge's `RenderLevelStageEvent` no longer has `getStage()`. We now use `SubmitCustomGeometryEvent` instead, which
+  is fired once per frame.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

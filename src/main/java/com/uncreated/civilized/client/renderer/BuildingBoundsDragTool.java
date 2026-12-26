@@ -7,8 +7,6 @@ import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.requirement.SurfaceAreaRequirement;
@@ -18,7 +16,6 @@ import com.uncreated.civilized.item.events.EquipmentChange;
 import com.uncreated.civilized.item.events.PlayerChangedEquipment;
 import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -36,7 +33,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 @EventBusSubscriber(value = { Dist.CLIENT }, modid = CIVILIZED_MOD_ID)
 public final class BuildingBoundsDragTool {
@@ -272,17 +269,13 @@ public final class BuildingBoundsDragTool {
    }
 
    @SubscribeEvent
-   public static void onRenderLevelStage(RenderLevelStageEvent event) {
+   public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
 
       if (!showDraggedBounds)
          return;
 
       BlockPos destination = finalDestination != null ? finalDestination : candidateDestination;
-      if (origin != null && destination != null && event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-         PoseStack poseStack = event.getPoseStack();
-         Vec3 camera = event.getCamera().getPosition();
-         VertexConsumer consumer = Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(RenderType.lines());
-
+      if (origin != null && destination != null) {
          AABB aabb = AABB.encapsulatingFullBlocks(origin, destination);
          int color;
          if (surfaceAreaRequirement != null && !surfaceAreaRequirement.getResult(aabb).isSatisfied())
@@ -290,7 +283,7 @@ public final class BuildingBoundsDragTool {
          else
             color = BOX_COLOR_VALID;
 
-         drawRenderBoundingBox(poseStack, consumer, camera, origin, destination, color);
+         BuildingBoundsVisualizer.drawBox(origin, destination, color);
       }
    }
 
@@ -307,18 +300,5 @@ public final class BuildingBoundsDragTool {
 
       if (equipmentChange.get().to().getItem() instanceof BuildingDeedItem)
          BuildingBoundsDragTool.loadAndShowDraggedBounds(equipmentChange.get().to());
-   }
-
-   private static void drawRenderBoundingBox(
-         PoseStack poseStack,
-         VertexConsumer consumer,
-         Vec3 camera,
-         BlockPos pos1,
-         BlockPos pos2,
-         int hexColor) {
-      float r = ((hexColor >> 16) & 0xFF) / 255.0f;
-      float g = ((hexColor >> 8) & 0xFF) / 255.0f;
-      float b = (hexColor & 0xFF) / 255.0f;
-      BuildingBoundsVisualizer.drawBox(poseStack, consumer, camera, pos1, pos2, r, g, b);
    }
 }
