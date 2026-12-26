@@ -75,7 +75,6 @@ public class CivilizedMod {
       AIRegistry.ACTIVITIES.register(modEventBus);
       AIRegistry.MEMORY_MODULES.register(modEventBus);
       AIRegistry.SENSORS.register(modEventBus);
-      AIRegistry.SCHEDULES.register(modEventBus);
       DataAttachments.ATTACHMENTS.register(modEventBus);
       MyDataComponents.COMPONENTS.register(modEventBus);
 

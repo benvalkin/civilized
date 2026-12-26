@@ -74,7 +74,7 @@ public class VisitEntertainmentPlace extends VisitBuilding {
 
       ShufflingList<Building> places = new ShufflingList<>();
       for (Building building : ServerBuildingsStore.INSTANCE.findForSettlement(settlementId)) {
-         int weight = entertainmentWeight(building, villager, level.dayTime());
+         int weight = entertainmentWeight(building, villager, level.getOverworldClockTime());
          if (weight <= 0)
             continue;
 

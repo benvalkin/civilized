@@ -19,8 +19,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
-import net.minecraft.world.entity.schedule.Schedule;
-import net.minecraft.world.entity.schedule.ScheduleBuilder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class AIRegistry {
@@ -83,16 +81,4 @@ public class AIRegistry {
 
    public static final Supplier<SensorType<CivilizedVillagerEnemySensor>> CIVILIZED_VILLAGER_SENSOR =
          SENSORS.register("civilized_villager_sensor", () -> new SensorType<>(CivilizedVillagerEnemySensor::new));
-
-   public static DeferredRegister<Schedule> SCHEDULES =
-         DeferredRegister.create(BuiltInRegistries.SCHEDULE, CIVILIZED_MOD_ID);
-
-   public static final Supplier<Schedule> SCHED_CIVILIZED_VILLAGER_DEFAULT =
-         SCHEDULES.register(
-               "civilized_register_schedule_default",
-               () -> new ScheduleBuilder(new Schedule()).changeActivityAt(10, Activity.IDLE)
-                     .changeActivityAt(1000, Activity.WORK) // 7:00AM
-                     .changeActivityAt(9000, Activity.REST) // 3:00PM
-                     .build());
-
 }

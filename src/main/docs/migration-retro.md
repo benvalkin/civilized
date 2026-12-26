@@ -22,6 +22,7 @@ was 1,510 errors across 318 files.
 | Villager save files                        | 5               | 209         | 5             |
 | Other save files                           | 13              | 196         | 9             |
 | Weighted lists and NeoForge classes        | 37              | 159         | 9             |
+| Villager schedules                         | 10              | 149         | 4             |
 
 ### Java Code Renames and Conversions
 
@@ -233,6 +234,16 @@ of separate numbers.
 * `INBTSerializable` is now `ValueIOSerializable`, which `PlayerQuests` uses to save. Attachments that save with a
   codec now need a field name (`Codec.INT.fieldOf("value")`).
 * `DataPackRegistryEvent.NewRegistry` is now `NewDatapackRegistryEvent`, and `TriState` moved to `net.minecraft.util`.
+
+### Villager schedules
+
+* `Schedule` was removed in 1.21.11 and replaced by timelines, which are data files. We actually already moved away from
+  vanilla `Schedules` Civilized villagers before this migration, so the references to these classes have completely been
+  removed and not be used at all in any version.
+* Since 26.1, `/time set day` moves the clock forward to the next morning. It used to go back to the first day, which
+  also set back the day count that the mod uses.
+  * We have usually engineered proper handling and safeguards for code paths that are sensitive to the day time being
+    set forwards or backwards anyway - just noting this because it's nice to know.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.
