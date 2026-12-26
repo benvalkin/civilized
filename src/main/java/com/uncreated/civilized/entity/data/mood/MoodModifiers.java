@@ -93,6 +93,22 @@ public class MoodModifiers {
       public static final VisitedChurchMemoryFactory VISITED_CHURCH = new VisitedChurchMemoryFactory();
       public static final AttendedSermonMemoryFactory ATTENDED_SERMON = new AttendedSermonMemoryFactory();
       public static final CounselledMemoryFactory COUNSELLED = new CounselledMemoryFactory();
+      public static final SimpleMoodMemoryFactory GOT_MARRIED =
+            new SimpleMoodMemoryFactory(
+                  "got_married",
+                  new CreateMemoryParams(
+                        10,
+                        8,
+                        Component.translatable("villager.mood.modifier.got_married"),
+                        Component.translatable("villager.mood.modifier.got_married.description")));
+      public static final SimpleMoodMemoryFactory ATTENDED_WEDDING =
+            new SimpleMoodMemoryFactory(
+                  "attended_wedding",
+                  new CreateMemoryParams(
+                        7,
+                        3,
+                        Component.translatable("villager.mood.modifier.attended_wedding"),
+                        Component.translatable("villager.mood.modifier.attended_wedding.description")));
       public static final SimpleMoodMemoryFactory ATTENDED_FESTIVAL =
             new SimpleMoodMemoryFactory(
                   "attended_festival",
