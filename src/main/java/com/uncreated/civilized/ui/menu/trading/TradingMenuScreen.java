@@ -28,7 +28,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -74,7 +73,7 @@ public class TradingMenuScreen extends AbstractContainerScreen<TradingMenu> impl
    private void getOnClicked(TradeSlotWidget tradeSlotWidget) {
 
       // avoid using Minecraft.getInstance.getWindow bc it doesn't check right shift
-      boolean isShiftKeyPressed = Screen.hasShiftDown();
+      boolean isShiftKeyPressed = minecraft.hasShiftDown();
 
       TradeItem tradeItem = tradeSlotWidget.getTradeItem();
       int slot = tradeSlotWidget.getSlot();

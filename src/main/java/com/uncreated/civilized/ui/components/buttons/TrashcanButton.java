@@ -2,6 +2,7 @@ package com.uncreated.civilized.ui.components.buttons;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -37,7 +38,7 @@ public class TrashcanButton extends Button {
    }
 
    @Override
-   public void onPress() {
+   public void onPress(InputWithModifiers input) {
 
       if (!pressedOnce)
          pressedOnce = true;
@@ -47,7 +48,7 @@ public class TrashcanButton extends Button {
          setFocused(false);
       }
 
-      super.onPress();
+      super.onPress(input);
    }
 
    @Override

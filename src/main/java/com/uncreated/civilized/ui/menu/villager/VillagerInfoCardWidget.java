@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.menu.villager;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -100,7 +101,7 @@ public class VillagerInfoCardWidget extends AbstractWidget {
    }
 
    @Override
-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
       // card does not respond to clicks
       return false;
    }

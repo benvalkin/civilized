@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -43,7 +44,7 @@ public class EyeDropperSlotWidget extends AbstractWidget {
    }
 
    @Override
-   public void onClick(double mouseX, double mouseY) {
+   public void onClick(MouseButtonEvent event, boolean doubleClick) {
       ItemStack carried = parentScreen.getMenu().getCarried();
 
       if (carried.isEmpty()) {

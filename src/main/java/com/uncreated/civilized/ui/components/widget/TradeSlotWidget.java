@@ -21,6 +21,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -90,7 +91,7 @@ public class TradeSlotWidget extends AbstractWidget implements ITradeSlot {
    }
 
    @Override
-   public void onClick(double mouseX, double mouseY) {
+   public void onClick(MouseButtonEvent event, boolean doubleClick) {
       onClicked.accept(this);
    }
 

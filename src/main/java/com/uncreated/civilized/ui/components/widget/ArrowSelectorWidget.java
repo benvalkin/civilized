@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.components.widget;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
 import java.util.function.Consumer;
@@ -107,8 +108,8 @@ public class ArrowSelectorWidget<T> extends AbstractWidget {
    }
 
    @Override
-   public void onClick(double mouseX, double mouseY) {
-      step(isOverPreviousArrow(mouseX) ? -1 : 1);
+   public void onClick(MouseButtonEvent event, boolean doubleClick) {
+      step(isOverPreviousArrow(event.x()) ? -1 : 1);
    }
 
    @Override

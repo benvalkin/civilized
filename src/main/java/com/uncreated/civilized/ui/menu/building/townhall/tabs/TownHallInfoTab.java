@@ -6,8 +6,6 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
-import org.lwjgl.glfw.GLFW;
-
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ClientBuildingStore;
 import com.uncreated.civilized.core.settlement.ClientSettlementsStore;
@@ -27,6 +25,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfoTab {
@@ -99,20 +99,19 @@ public class TownHallInfoTab extends ABuildingScreenTab implements IBuildingInfo
    }
 
    @Override
-   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-      if (nameBox != null && nameBox.isFocused()
-            && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) {
+   public boolean keyPressed(KeyEvent event) {
+      if (nameBox != null && nameBox.isFocused() && event.isConfirmation()) {
          setFocused(null); // remove focus if enter is pressed, which saves the name
          return true;
       }
-      return super.keyPressed(keyCode, scanCode, modifiers);
+      return super.keyPressed(event);
    }
 
    @Override
-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
-      if (nameBox != null && nameBox.isFocused() && !nameBox.isMouseOver(mouseX, mouseY))
+   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+      if (nameBox != null && nameBox.isFocused() && !nameBox.isMouseOver(event.x(), event.y()))
          setFocused(null); // remove focus if clicking outside the name box, which saves the name
-      return super.mouseClicked(mouseX, mouseY, button);
+      return super.mouseClicked(event, doubleClick);
    }
 
    @Override

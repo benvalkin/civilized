@@ -1,5 +1,6 @@
 package com.uncreated.civilized.ui.components;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import java.util.ArrayList;
 import java.util.List;
@@ -192,9 +193,9 @@ public class ScrollListView<Model, ElementWidget extends AbstractWidget> extends
    }
 
    @Override
-   public boolean mouseReleased(double p_313886_, double p_313935_, int p_313751_) {
+   public boolean mouseReleased(MouseButtonEvent event) {
       isDragging = false;
-      return super.mouseReleased(p_313886_, p_313935_, p_313751_);
+      return super.mouseReleased(event);
    }
 
    @Override

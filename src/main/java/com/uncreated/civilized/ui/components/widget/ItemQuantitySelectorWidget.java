@@ -2,7 +2,9 @@ package com.uncreated.civilized.ui.components.widget;
 
 import java.util.function.Consumer;
 
-import net.minecraft.client.gui.screens.Screen;
+import com.mojang.blaze3d.platform.InputConstants;
+
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemQuantitySelectorWidget extends ItemDisplayWidget {
@@ -27,10 +29,13 @@ public class ItemQuantitySelectorWidget extends ItemDisplayWidget {
    }
 
    @Override
-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 
-      boolean isShiftKeyPressed = Screen.hasShiftDown();
-      boolean isCtrlPressed = Screen.hasControlDown();
+      boolean isShiftKeyPressed = event.hasShiftDown();
+      // In MC 26.3, this heck refers to the Ctrl key on both Windows and Mac. It does not include Cmd.
+      // If we need to backport this behaviour to 1.21.4, additional code is required for Mac, because Ctrl + Left Click
+      // was always turned into a Right Click in that version, and hasControlDown checked for Cmd instead of Ctrl.
+      boolean isCtrlPressed = event.hasControlDown();
 
       int change = 1;
       if (isShiftKeyPressed)
@@ -38,7 +43,7 @@ public class ItemQuantitySelectorWidget extends ItemDisplayWidget {
       if (isCtrlPressed)
          change = 100;
 
-      int direction = button == 0 ? 1 : -1;
+      int direction = event.button() == InputConstants.MOUSE_BUTTON_LEFT ? 1 : -1;
 
       int changeSigned = change * direction;
       int newQuantity = slot.getItem().getCount() + changeSigned;

@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -40,7 +41,7 @@ public class VillagerTabButton extends AbstractButton {
    }
 
    @Override
-   public void onPress() {
+   public void onPress(InputWithModifiers input) {
       // only run this tab button's onPress if it's not already selected (could unintentionally restart the villager's
       // dialogue if the dialogue tab is already selected).
       // usually, keeping track of which button is selected is not as necessary for other tab menus.

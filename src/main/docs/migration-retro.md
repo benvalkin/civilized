@@ -1,6 +1,6 @@
 ## MC version migration 1.21.4 -> 26.3, 26 Dec 2026
 
-### Variable/field Renames
+### Java Code Renames and Conversions
 
 Done with a script, 266 files changed. Took the compile errors from 1,510 to 393. Counts are approximate. "Since" refers
 to the Minecraft version that made the change, according to
@@ -99,3 +99,18 @@ they're called. Tooltips always go on top.
 * Any places where the pose stack/matrix was being pushed just to translate the Z axis are no longer needed. The classes
   which saw this omission were primarily item slots, `VillagerTabButton` and `TradeSlotWidget`. Older versions still
   need them.
+
+### Mouse clicks and key presses
+
+Since 1.21.9 these methods get a dedicated event object (`MouseButtonEvent`, `KeyEvent` or `InputWithModifiers`) instead
+of separate numbers.
+
+* 26.3 renumbered the mouse buttons (left is now 1, not 0) and the key codes, so use `InputConstants.MOUSE_BUTTON_LEFT`,
+  `event.isEscape()` and `event.isConfirmation()` (enter) inestead of numbers. `GLFW` key constants are gone.
+* `Screen.hasControlDown()` no longer includes refers to the Cmd key on Mac. Instead, it refers explicitly to the Ctrl
+  key on both Windows and Mac. The old behaviour has now moved to a new method `event.hasControlDownWithQuirk()` which
+  refers to
+  Windows Ctrl or Mac Cmd.
+* On Mac, 1.21.4 always turned Ctrl + Left Click into a Right Click. In 26.3 this is a setting ("Right Click Emulation"
+  in Controls), which is off by default.
+

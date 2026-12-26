@@ -254,15 +254,14 @@ public class VillagerScreen extends AbstractContainerScreen<VillagerMenu> implem
    }
 
    @Override
-   protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
+   protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
       boolean isOverCardOrTabs =
             mouseX >= infoCard.getX() && mouseX < infoCard.getRight() && mouseY >= getFirstTabButtonY()
                   && mouseY < infoCard.getBottom();
       boolean isOverContentPanel =
             mouseX >= tabCoords.contentLeftPos() && mouseX < tabCoords.contentLeftPos() + tabCoords.tabWidth()
                   && mouseY >= tabCoords.contentTopPos() && mouseY < tabCoords.contentTopPos() + tabCoords.tabHeight();
-      return !isOverCardOrTabs && !isOverContentPanel
-            && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, mouseButton);
+      return !isOverCardOrTabs && !isOverContentPanel && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop);
    }
 
    /**

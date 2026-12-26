@@ -2,12 +2,12 @@ package com.uncreated.civilized.ui.menu.building;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
 import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.requirement.registry.BuildingLevelPerksTooltips;
@@ -174,13 +174,13 @@ public abstract class ABuildingMenuScreen extends AbstractContainerScreen<Buildi
     * screen or move items, so every key except escape goes to the text box instead.
     */
    @Override
-   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+   public boolean keyPressed(KeyEvent event) {
       GuiEventListener focused = getFocused();
-      if (keyCode != GLFW.GLFW_KEY_ESCAPE && focused != null && isTypingInTextBox()) {
-         focused.keyPressed(keyCode, scanCode, modifiers);
+      if (!event.isEscape() && focused != null && isTypingInTextBox()) {
+         focused.keyPressed(event);
          return true;
       }
-      return super.keyPressed(keyCode, scanCode, modifiers);
+      return super.keyPressed(event);
    }
 
    private boolean isTypingInTextBox() {
