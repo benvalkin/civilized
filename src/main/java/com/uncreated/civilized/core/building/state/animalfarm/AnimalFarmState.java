@@ -2,6 +2,7 @@ package com.uncreated.civilized.core.building.state.animalfarm;
 
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
+import com.uncreated.civilized.core.building.production.bills.NbtHelper;
 import com.uncreated.civilized.core.building.state.BuildingState;
 import com.uncreated.civilized.core.building.state.IEyeDropperSlotState;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -57,7 +58,7 @@ public abstract class AnimalFarmState extends BuildingState implements IEyeDropp
    private void readItemSlot(int i, CompoundTag compoundTag) {
       String tagKey = FIELD_FOOD_SLOT + i;
       if (compoundTag.contains(tagKey))
-         foodSlots[i] = ItemStack.parseOptional(building.getRegistryAccess(), compoundTag.getCompoundOrEmpty(tagKey));
+         foodSlots[i] = NbtHelper.readItem(compoundTag.getCompoundOrEmpty(tagKey), building.getRegistryAccess());
       else
          foodSlots[i] = ItemStack.EMPTY;
    }
@@ -68,7 +69,7 @@ public abstract class AnimalFarmState extends BuildingState implements IEyeDropp
       if (itemStack.isEmpty())
          return;
 
-      tag.put(tagKey, foodSlots[i].save(building.getRegistryAccess()));
+      tag.put(tagKey, NbtHelper.writeItem(itemStack, building.getRegistryAccess()));
    }
 
    /**

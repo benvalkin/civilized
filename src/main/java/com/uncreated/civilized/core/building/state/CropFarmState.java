@@ -3,6 +3,7 @@ package com.uncreated.civilized.core.building.state;
 import java.util.Arrays;
 
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.production.bills.NbtHelper;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -46,7 +47,7 @@ public class CropFarmState extends BuildingState implements IEyeDropperSlotState
    private void readItemSlot(int i, CompoundTag compoundTag) {
       String tagKey = FIELD_CROP_SLOT + i;
       if (compoundTag.contains(tagKey))
-         cropSlots[i] = ItemStack.parseOptional(building.getRegistryAccess(), compoundTag.getCompoundOrEmpty(tagKey));
+         cropSlots[i] = NbtHelper.readItem(compoundTag.getCompoundOrEmpty(tagKey), building.getRegistryAccess());
       else
          cropSlots[i] = ItemStack.EMPTY;
    }
@@ -57,7 +58,7 @@ public class CropFarmState extends BuildingState implements IEyeDropperSlotState
       if (itemStack.isEmpty())
          return;
 
-      tag.put(tagKey, cropSlots[i].save(building.getRegistryAccess()));
+      tag.put(tagKey, NbtHelper.writeItem(itemStack, building.getRegistryAccess()));
    }
 
    /**

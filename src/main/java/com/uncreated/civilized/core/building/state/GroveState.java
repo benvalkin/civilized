@@ -2,6 +2,7 @@ package com.uncreated.civilized.core.building.state;
 
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
+import com.uncreated.civilized.core.building.production.bills.NbtHelper;
 import com.uncreated.civilized.entity.CivilizedVillager;
 
 import lombok.Getter;
@@ -52,7 +53,7 @@ public class GroveState extends BuildingState implements IEyeDropperSlotState {
    private void read(CompoundTag compoundTag) {
       String tagKey = FIELD_SAPLING;
       if (compoundTag.contains(tagKey))
-         sapling = ItemStack.parseOptional(building.getRegistryAccess(), compoundTag.getCompoundOrEmpty(tagKey));
+         sapling = NbtHelper.readItem(compoundTag.getCompoundOrEmpty(tagKey), building.getRegistryAccess());
       else
          sapling = DEFAULT_SAPLING;
    }
@@ -61,7 +62,7 @@ public class GroveState extends BuildingState implements IEyeDropperSlotState {
       if (sapling.isEmpty())
          sapling = DEFAULT_SAPLING;
 
-      tag.put(FIELD_SAPLING, sapling.save(building.getRegistryAccess()));
+      tag.put(FIELD_SAPLING, NbtHelper.writeItem(sapling, building.getRegistryAccess()));
    }
 
    public boolean isCorrectSapling(ItemStack stack) {

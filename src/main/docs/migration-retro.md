@@ -15,6 +15,7 @@ was 1,510 errors across 318 files.
 | Container screens                          | 14              | 300         | 4             |
 | `CycleButton` api change                   | 3               | 297         | 3             |
 | Moved registry entries                     | 24              | 273         | 6             |
+| Saving and loading items                   | 26              | 247         | 8             |
 
 ### Java Code Renames and Conversions
 
@@ -152,3 +153,19 @@ of separate numbers.
 * Since 26.2, coloured items are grouped by type: `Items.RED_BED` is now `Items.BED.pick(DyeColor.RED)`.
 * Since 26.2, entity types are in `EntityTypes` instead of `EntityType`.
 * `Items.CHAIN` is now `Items.IRON_CHAIN`.
+
+### Saving and loading items to NBT
+
+* `ItemStack.parseOptional` and `saveOptional` were removed in 1.21.5, and `parse` and `save` in 1.21.6. Items are now
+  safely saved with `ItemStack.CODEC`, or `OPTIONAL_CODEC` if they can be empty. Safe saving of items has been moved a
+  general util method `NbtHelper.readItem` and `writeItem`, so only those two methods need changing for a backport.
+* Since 1.21.6, entities save to a `ValueOutput` and load from a `ValueInput` instead of a `CompoundTag`.
+  `CivilizedVillager` now converts a `ValueOutput`/`ValueInput` to and from a compound tag. Role behaviours, hunger,
+  mood and equipment didn't need
+  to change. The three villager inventories use the new classes directly, as `SimpleContainer` now requires them.
+* Since 26.1, `ItemStack.SINGLE_ITEM_CODEC` is removed. This was used in `TradeItem`, which has now switched to
+  `ItemStack.CODEC` instead, which can still read the old data.
+* **Important Notice for Old worlds:** the format of some items has changed since 1.21.4, and Minecraft doesn't convert
+  the items in our own
+  save files. Enchanted and dyed items load without their enchantments or colour, and chains disappear (renamed to
+  `iron_chain`). Plain, damaged and renamed items and potions load fine.

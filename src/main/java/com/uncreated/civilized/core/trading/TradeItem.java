@@ -37,7 +37,7 @@ public class TradeItem {
          RecordCodecBuilder.create(
                instance -> instance
                      .group(
-                           ItemStack.SINGLE_ITEM_CODEC.fieldOf("item").forGetter(TradeItem::item),
+                           ItemStack.CODEC.fieldOf("item").forGetter(TradeItem::item),
                            Codec.INT.fieldOf("price").forGetter(TradeItem::price),
                            Codec.INT.fieldOf("stock").forGetter(TradeItem::stock),
                            ExtraCodecs.POSITIVE_INT.fieldOf("quantity_per_trade")

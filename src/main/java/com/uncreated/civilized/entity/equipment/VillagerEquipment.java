@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.uncreated.civilized.core.building.production.bills.NbtHelper;
 import com.uncreated.civilized.entity.CivilizedVillager;
 
 import lombok.Getter;
@@ -75,7 +76,7 @@ public class VillagerEquipment {
       for (CarriedEquipmentSlot slot : CarriedEquipmentSlot.values()) {
          ItemStack carried = carriedSlots[slot.ordinal()];
          if (!carried.isEmpty())
-            carriedTag.put(slot.name(), carried.save(registryAccess));
+            carriedTag.put(slot.name(), NbtHelper.writeItem(carried, registryAccess));
       }
       tag.put(FIELD_CARRIED, carriedTag);
 
@@ -100,9 +101,8 @@ public class VillagerEquipment {
          if (!carriedTag.contains(slot.name()))
             continue;
 
-         CompoundTag compound = carriedTag.getCompoundOrEmpty(slot.name());
-         Optional<ItemStack> itemStack = ItemStack.parse(registryAccess, compound);
-         itemStack.ifPresent(i -> carriedSlots[slot.ordinal()] = i);
+         carriedSlots[slot.ordinal()] =
+               NbtHelper.readItem(carriedTag.getCompoundOrEmpty(slot.name()), registryAccess);
       }
 
       CompoundTag equippedFromTag = tag.getCompoundOrEmpty(FIELD_EQUIPPED_FROM);

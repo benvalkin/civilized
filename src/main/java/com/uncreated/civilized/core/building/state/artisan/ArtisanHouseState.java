@@ -132,14 +132,14 @@ public abstract class ArtisanHouseState extends BuildingState {
 
          ProductionBill bill =
                new ProductionBill(
-                     bt.getString("recipe_name"),
-                     ProductionTypes.getFromResourceLocation(Identifier.parse(bt.getString("production_type"))),
-                     ProductionStrategyType.valueOf(bt.getString("production_strategy_type")),
-                     bt.getInt("bill_amount"),
-                     bt.getBoolean("enabled"),
-                     NbtHelper.readItemList(bt.getList("input_items", Tag.TAG_COMPOUND), registryAccess),
+                     bt.getStringOr("recipe_name", ""),
+                     ProductionTypes.getFromResourceLocation(Identifier.parse(bt.getStringOr("production_type", productionType.name()))),
+                     ProductionStrategyType.valueOf(bt.getStringOr("production_strategy_type", ProductionStrategyType.PRODUCE_UP_TO.name())),
+                     bt.getIntOr("bill_amount", 1),
+                     bt.getBooleanOr("enabled", false),
+                     NbtHelper.readItemList(bt.getListOrEmpty("input_items"), registryAccess),
                      readIngredientFilters(bt, registryAccess, productionType),
-                     ItemStack.parse(registryAccess, bt.getCompound("display_item")).orElse(ItemStack.EMPTY));
+                     NbtHelper.readItem(bt.getCompoundOrEmpty("display_item"), registryAccess));
          productionBills.add(bill);
 
          productionLines.put(productionType, productionBills);
@@ -151,8 +151,7 @@ public abstract class ArtisanHouseState extends BuildingState {
          HolderLookup.Provider registryAccess,
          ProductionType productionType) {
 
-      ItemFilters filters =
-            ItemFilters.fromNbt(billTag.getListOrEmpty("ingredient_filters"), registryAccess);
+      ItemFilters filters = ItemFilters.fromNbt(billTag.getListOrEmpty("ingredient_filters"), registryAccess);
 
       // failsafe for in case the saved production bill's number of filters doesn't match the recipe's number of input
       // slots - we simply create default filters when this happens.
@@ -187,7 +186,7 @@ public abstract class ArtisanHouseState extends BuildingState {
          billTag.putBoolean("enabled", bill.isEnabled());
          billTag.put("input_items", NbtHelper.writeItemList(bill.getInputItems(), registryAccess));
          billTag.put("ingredient_filters", bill.getItemFilters().toNbt(registryAccess));
-         billTag.put("display_item", bill.getDisplayItem().save(registryAccess, new CompoundTag()));
+         billTag.put("display_item", NbtHelper.writeItem(bill.getDisplayItem(), registryAccess));
          list.add(billTag);
       }
 

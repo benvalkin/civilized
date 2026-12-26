@@ -20,6 +20,7 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.MapCodec;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.defense.CombatTarget;
@@ -68,7 +69,6 @@ import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -111,6 +111,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -125,6 +127,8 @@ public class CivilizedVillager extends AgeableMob
 
    public static final String FIELD_VILLAGER_ID = "villager_id";
    public static final String FIELD_ROUTED = "routed";
+   /** Gives us everything saved for a villager as a tag, as most of our data is still read from one. */
+   private static final MapCodec<CompoundTag> ALL_SAVE_DATA = MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
    private static final float DEFAULT_RALLY_HEALTH_FRACTION = 0.8F;
 
    @Getter
@@ -294,9 +298,10 @@ public class CivilizedVillager extends AgeableMob
    }
 
    @Override
-   public void addAdditionalSaveData(CompoundTag compound) {
-      super.addAdditionalSaveData(compound);
+   public void addAdditionalSaveData(ValueOutput output) {
+      super.addAdditionalSaveData(output);
 
+      CompoundTag compound = new CompoundTag();
       compound.store(FIELD_VILLAGER_ID, UUIDUtil.CODEC, villagerId);
       compound.putBoolean(FIELD_ROUTED, isRouted());
       CompoundTag roleBehaviourTag = new CompoundTag();
@@ -304,8 +309,9 @@ public class CivilizedVillager extends AgeableMob
       compound.put(VillagerRoleBehaviour.FIELD_ROLE_BEHAVIOUR_STATE, roleBehaviourTag);
       hunger.save(compound);
       mood.save(compound);
-      this.writeInventoryToTag(compound, this.registryAccess());
       equipment.save(compound, this.registryAccess());
+      output.store(compound);
+      writeInventoryToTag(output);
    }
 
    @Override
@@ -318,8 +324,10 @@ public class CivilizedVillager extends AgeableMob
    }
 
    @Override
-   public void readAdditionalSaveData(CompoundTag compound) {
-      super.readAdditionalSaveData(compound);
+   public void readAdditionalSaveData(ValueInput input) {
+      super.readAdditionalSaveData(input);
+      CompoundTag compound = input.read(ALL_SAVE_DATA).orElseGet(CompoundTag::new);
+
       // when spawning a new villager, readAdditionalSaveData will still run, but the NBT data won't have our fields
       // yet, so we need to check
       if (compound.contains(FIELD_VILLAGER_ID)) {
@@ -333,7 +341,7 @@ public class CivilizedVillager extends AgeableMob
       hunger.load(compound);
       mood.load(compound);
 
-      this.readInventoryFromTag(compound, this.registryAccess());
+      readInventoryFromTag(input);
 
       equipment.load(compound, this.registryAccess());
    }
@@ -346,23 +354,18 @@ public class CivilizedVillager extends AgeableMob
       buf.writeNbt(roleBehaviourTag);
    }
 
-   public void readInventoryFromTag(CompoundTag tag, HolderLookup.Provider levelRegistry) {
-      if (tag.contains("Inventory")) {
-         workOutputInventory.fromTag(tag.getListOrEmpty("Inventory"), levelRegistry);
-      }
-      if (tag.contains("WorkInput")) {
-         workInputInventory.fromTag(tag.getListOrEmpty("WorkInput"), levelRegistry);
-      }
-      if (tag.contains("Logistics")) {
-         logisticsInventory.fromTag(tag.getListOrEmpty("Logistics"), levelRegistry);
-      }
-
+   @Override
+   public void readInventoryFromTag(ValueInput input) {
+      input.list("Inventory", ItemStack.CODEC).ifPresent(workOutputInventory::fromItemList);
+      input.list("WorkInput", ItemStack.CODEC).ifPresent(workInputInventory::fromItemList);
+      input.list("Logistics", ItemStack.CODEC).ifPresent(logisticsInventory::fromItemList);
    }
 
-   public void writeInventoryToTag(CompoundTag tag, HolderLookup.Provider levelRegistry) {
-      tag.put("Inventory", workOutputInventory.createTag(levelRegistry));
-      tag.put("WorkInput", workInputInventory.createTag(levelRegistry));
-      tag.put("Logistics", logisticsInventory.createTag(levelRegistry));
+   @Override
+   public void writeInventoryToTag(ValueOutput output) {
+      workOutputInventory.storeAsItemList(output.list("Inventory", ItemStack.CODEC));
+      workInputInventory.storeAsItemList(output.list("WorkInput", ItemStack.CODEC));
+      logisticsInventory.storeAsItemList(output.list("Logistics", ItemStack.CODEC));
    }
 
    @Getter
