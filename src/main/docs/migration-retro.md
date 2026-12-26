@@ -382,5 +382,12 @@ The following changes were all introduced in 26.1.
     `ImprovedFittingMultiLineTextWidget` and
     `ImprovedMultilineLabel`. Only the drawing method's name should need to change for a backport.
 
+### Text colours (non-compile error)
+
+* Since 1.21.6, GUI text whose colour has no alpha is not drawn at all, where 1.21.4 treated it as fully opaque. All of
+  our text colours are now `0xffRRGGBB` instead of
+  `0xRRGGBB`, which works in all versions. All backported versions should explicitly define alpha color values.
+  * `withColor(...)` on a `Component` ignores the alpha, so it works with or without the declared alpha value.
+
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

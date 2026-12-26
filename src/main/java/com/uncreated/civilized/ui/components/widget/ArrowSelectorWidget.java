@@ -155,7 +155,7 @@ public class ArrowSelectorWidget<T> extends AbstractWidget {
             arrow,
             x + ARROW_WIDTH / 2,
             getY() + (height - font.lineHeight) / 2 + 1,
-            enabled ? 0xFFFFFF : 0xA0A0A0);
+            enabled ? 0xFFFFFFFF : 0xFFA0A0A0);
    }
 
    /** Cuts the label short with an ellipsis when it's too long to fit between the arrows. */

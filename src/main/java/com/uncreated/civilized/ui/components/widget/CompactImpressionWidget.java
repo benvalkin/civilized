@@ -18,7 +18,7 @@ public class CompactImpressionWidget extends AbstractWidget {
 
    private final Font font;
    private final Impression impression;
-   private int color = 0x8a86b5;
+   private int color = 0xff8a86b5;
    private boolean shadow = true;
 
    public CompactImpressionWidget(Font font, int x, int y, int width, VillagerInfo visitor, Impression impression) {
@@ -30,7 +30,7 @@ public class CompactImpressionWidget extends AbstractWidget {
 
    public CompactImpressionWidget lightMode() {
       this.shadow = false;
-      this.color = 0x6c67ab;
+      this.color = 0xff6c67ab;
       return this;
    }
 

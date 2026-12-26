@@ -12,12 +12,13 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
 
 public class CompactSkillWidget extends AbstractWidget {
 
    private static final int ROW_GAP = 1;
    private static final int BAR_HEIGHT = 9;
-   private static final int LEVEL_BAR_COLOR = /* 0x66777777; */ Colors.BUILDING_DARK | (0x77 << 24);
+   private static final int LEVEL_BAR_COLOR = /* 0x66777777; */ ARGB.color(0x77, Colors.BUILDING_DARK);
    private static final int LEVEL_BAR_TRACK_COLOR = 0x14000000;
 
    private final Font font;

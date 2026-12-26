@@ -130,14 +130,12 @@ public class SettlementNotificationToast implements Toast {
    }
 
    private static int severityColor(Severity severity) {
-      int rgb = switch (severity) {
+      return switch (severity) {
       case POSITIVE -> Colors.VALIDATION_SUCCESS;
       case INFO -> Colors.INFO;
       case MINOR -> Colors.WARNING_MINOR;
       case MAJOR -> Colors.WARNING_MAJOR;
       case CRITICAL -> Colors.VALIDATION_ERROR;
       };
-      // text drawn without an alpha channel would be invisible
-      return 0xFF000000 | rgb;
    }
 }

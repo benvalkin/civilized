@@ -14,11 +14,8 @@ import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.core.Registry;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-@OnlyIn(Dist.CLIENT)
 public class CivilizedItemModelProvider extends ModelProvider {
 
    public CivilizedItemModelProvider(PackOutput output) {
