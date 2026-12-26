@@ -15,14 +15,17 @@ import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.ui.style.Colors;
 
+import io.netty.buffer.ByteBuf;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
@@ -33,6 +36,9 @@ import net.minecraft.world.level.Level;
 @Builder
 public class Settlement {
 
+   private static final StreamCodec<ByteBuf, List<UUID>> CITIZEN_IDS_CODEC =
+         UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list());
+
    // The stream decoder reference
    public static Settlement decode(FriendlyByteBuf buffer) {
       return Settlement.builder()
@@ -40,7 +46,7 @@ public class Settlement {
             .dimension(buffer.readResourceKey(Registries.DIMENSION))
             .ownerId(buffer.readUUID())
             .displayName(buffer.readUtf())
-            .citizenIds(buffer.readCollection(ArrayList::new, b -> b.readUUID()))
+            .citizenIds(CITIZEN_IDS_CODEC.decode(buffer))
             .settlementLevel(SettlementLevel.valueOf(buffer.readInt()))
             .bounds(SettlementBounds.decode(buffer))
             .state(SettlementState.fromNbt(Objects.requireNonNull(buffer.readNbt())))
@@ -53,7 +59,7 @@ public class Settlement {
       buffer.writeResourceKey(dimension);
       buffer.writeUUID(ownerId);
       buffer.writeUtf(displayName);
-      buffer.writeCollection(citizenIds, (b, i) -> b.writeUUID(i));
+      CITIZEN_IDS_CODEC.encode(buffer, citizenIds);
       buffer.writeInt(settlementLevel.getLevel());
       bounds.encode(buffer);
       buffer.writeNbt(state.toNbt());

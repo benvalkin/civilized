@@ -27,6 +27,7 @@ was 1,510 errors across 318 files.
 | Villager rendering                         | 41              | 102         | 6             |
 | Building outlines and drag tool            | 12              | 90          | 2             |
 | Small one-offs                             | 15              | 75          | 15            |
+| Packets                                    | 10              | 65          | 6             |
 
 ### Java Code Renames and Conversions
 
@@ -302,6 +303,14 @@ of separate numbers.
 * The config file is now called `civilized-local.toml` instead of `civilized-common.toml`, so old settings aren't
   carried over.
 * Unlike `blocksMotion()`, `isSolid()` also counts cobwebs and bamboo shoots, so a fisherman can now stand on those.
+
+### Packets
+
+* 26.3 removed `readCollection`, `writeCollection` and `readList` from `FriendlyByteBuf`, in favour of
+  `STREAM_CODEC.apply(ByteBufCodecs.list())`. This already exists in 1.21.4, so it does not need to be changed for a
+  backport.
+* Also since 26.3, `inventory.placeItemBackInInventory` takes a `Prediction` enum. We use `SERVER_ONLY` whenever the
+  server gives the player an item without the client doing it too.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

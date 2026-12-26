@@ -14,6 +14,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -63,7 +64,7 @@ public record BuyItem(int slot, int quantity) implements CustomPacketPayload {
 
       vendorCurrency.availableCurrency(bought.newVendorAvailableCurrency());
       // items that no longer fit, e.g. if change from the payment took up a slot, is dropped at the player's feet
-      tradingMenu.getCustomer().placeItemBackInInventory(bought.itemStack());
+      tradingMenu.getCustomer().placeItemBackInInventory(bought.itemStack(), Prediction.SERVER_ONLY);
       // todo: drop loose coins
 
       context.reply(new TradeSlotUpdated(packet.slot, tradeItem.stock(), vendorCurrency.availableCurrency()));

@@ -81,7 +81,7 @@ public record SetSettlementAccessLevel(UUID settlementId, UUID playerId,
       } else {
          // the name comes from the player while they're online, or else from the access they already have
          Optional<String> name =
-               Optional.ofNullable(sender.server.getPlayerList().getPlayer(packet.playerId))
+               Optional.ofNullable(sender.level().getServer().getPlayerList().getPlayer(packet.playerId))
                      .map(Player::getScoreboardName)
                      .or(() -> permissions.find(packet.playerId).map(PlayerPermission::scoreboardName));
          if (name.isEmpty()) {

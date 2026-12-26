@@ -15,6 +15,7 @@ import com.uncreated.civilized.core.building.bounds.detection.RoomDoor;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -37,6 +38,9 @@ public record VisualizeBoundsInstruction(List<Marker> markers,
          buffer.writeLong(marker.pos().asLong());
          buffer.writeEnum(marker.type());
       }, buffer -> new Marker(BlockPos.of(buffer.readLong()), buffer.readEnum(MarkerType.class)));
+
+      public static final StreamCodec<FriendlyByteBuf, List<Marker>> LIST_STREAM_CODEC =
+            STREAM_CODEC.apply(ByteBufCodecs.list());
    }
 
 
@@ -81,13 +85,13 @@ public record VisualizeBoundsInstruction(List<Marker> markers,
    }
 
    public static VisualizeBoundsInstruction decode(FriendlyByteBuf buffer) {
-      List<Marker> markers = buffer.readList(Marker.STREAM_CODEC);
+      List<Marker> markers = Marker.LIST_STREAM_CODEC.decode(buffer);
       Optional<BuildingBounds> bounds = buffer.readOptional(BuildingBounds::decode);
       return new VisualizeBoundsInstruction(markers, bounds);
    }
 
    public void encode(FriendlyByteBuf buffer) {
-      buffer.writeCollection(markers, Marker.STREAM_CODEC);
+      Marker.LIST_STREAM_CODEC.encode(buffer, markers);
       buffer.writeOptional(bounds, (b, value) -> value.encode(b));
    }
 

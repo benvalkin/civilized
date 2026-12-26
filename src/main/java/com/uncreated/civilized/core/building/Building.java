@@ -14,15 +14,18 @@ import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.state.BuildingState;
 import com.uncreated.civilized.ui.style.Colors;
 
+import io.netty.buffer.ByteBuf;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
@@ -37,6 +40,9 @@ public class Building {
    public static StreamCodec<RegistryFriendlyByteBuf, Building> CODEC =
          StreamCodec.ofMember(Building::encode, Building::decode);
 
+   private static final StreamCodec<ByteBuf, List<UUID>> OCCUPANT_IDS_CODEC =
+         UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list());
+
    public static Building decode(RegistryFriendlyByteBuf buffer) {
       Building result =
             Building.builder()
@@ -47,7 +53,7 @@ public class Building {
                   .placerId(buffer.readUUID())
                   .buildingType(BuildingTypes.getFromResourceLocation(buffer.readIdentifier()))
                   .bounds(BuildingBounds.decode(buffer))
-                  .occupantIds(buffer.readCollection(ArrayList::new, b -> b.readUUID()))
+                  .occupantIds(OCCUPANT_IDS_CODEC.decode(buffer))
                   .upgradeLevel(buffer.readVarInt())
                   .build();
 
@@ -63,7 +69,7 @@ public class Building {
       buffer.writeUUID(placerId);
       buffer.writeIdentifier(buildingType.resourceLocation());
       bounds.encode(buffer);
-      buffer.writeCollection(occupantIds, (buf, o) -> buf.writeUUID(o));
+      OCCUPANT_IDS_CODEC.encode(buffer, occupantIds);
       buffer.writeVarInt(upgradeLevel);
       buffer.writeNbt(state.toNbt(buffer.registryAccess()));
    }

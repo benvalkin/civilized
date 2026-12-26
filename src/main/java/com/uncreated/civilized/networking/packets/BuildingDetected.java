@@ -31,14 +31,14 @@ public record BuildingDetected(BuildingType buildingType, BlockPos buildingOrigi
             BuildingTypes.getFromResourceLocation(buffer.readIdentifier()),
             buffer.readBlockPos(),
             BuildingBounds.decode(buffer),
-            buffer.readList(VisualizeBoundsInstruction.Marker.STREAM_CODEC));
+            VisualizeBoundsInstruction.Marker.LIST_STREAM_CODEC.decode(buffer));
    }
 
    public void encode(FriendlyByteBuf buffer) {
       buffer.writeIdentifier(buildingType.resourceLocation());
       buffer.writeBlockPos(buildingOrigin);
       bounds.encode(buffer);
-      buffer.writeCollection(markers, VisualizeBoundsInstruction.Marker.STREAM_CODEC);
+      VisualizeBoundsInstruction.Marker.LIST_STREAM_CODEC.encode(buffer, markers);
    }
 
    @Override
