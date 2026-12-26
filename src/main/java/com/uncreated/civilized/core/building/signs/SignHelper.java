@@ -1,6 +1,5 @@
 package com.uncreated.civilized.core.building.signs;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -20,29 +19,37 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 
 public class SignHelper {
 
    public static final String MARKER_TAG = "#building";
 
    public static SignText createSpecialSignText() {
-      Component[] components =
-            { Component.literal(MARKER_TAG), Component.empty(), Component.empty(), Component.empty() };
-      return new SignText(components, components, DyeColor.BLACK, false);
+      return createSignText(Component.literal(MARKER_TAG), Component.empty(), Component.empty(), Component.empty());
+   }
+
+   private static SignText createSignText(Component... lines) {
+      return new SignText(List.of(lines), List.of(lines), DyeColor.BLACK, false);
+   }
+
+   public static SignText getFrontText(SignBlockEntity sign) {
+      return sign.getText(SignTextSlot.FRONT);
+   }
+
+   public static void clearFrontText(SignBlockEntity sign) {
+      sign.setText(SignText.EMPTY, SignTextSlot.FRONT);
    }
 
    public static void serverTriggerBuildingSignUpdate(SignBlockEntity entity) {
-      entity.setText(createSpecialSignText(), true);
+      entity.setText(createSpecialSignText(), SignTextSlot.FRONT);
    }
 
    public static boolean signTextHasSpecialTag(SignText signText) {
 
       int blankCount = 0;
       boolean specialTagFound = false;
-      Component[] messages = signText.getMessages(false);
-      for (int i = 0; i < messages.length; i++) {
-         Component component = messages[i];
-
+      for (Component component : signText.getMessages(false)) {
          if (component.getString().isBlank())
             blankCount++;
          if (component.getString().equals(MARKER_TAG))
@@ -53,7 +60,11 @@ public class SignHelper {
    }
 
    public static boolean signIsBlank(SignText signText) {
-      return Arrays.stream(signText.getMessages(false)).allMatch(c -> c.getString().isBlank());
+      for (Component component : signText.getMessages(false)) {
+         if (!component.getString().isBlank())
+            return false;
+      }
+      return true;
    }
 
    public static SignText getBuildingSignText(
@@ -61,9 +72,7 @@ public class SignHelper {
          BuildingStore buildingStore,
          VillagerStore villagerStore,
          SettlementsStore settlementsStore) {
-      Component[] signTextComponents = getSignTextComponents(building, buildingStore, villagerStore, settlementsStore);
-      return new SignText(signTextComponents, signTextComponents, DyeColor.BLACK, false);
-
+      return createSignText(getSignTextComponents(building, buildingStore, villagerStore, settlementsStore));
    }
 
    private static Component[] getSignTextComponents(

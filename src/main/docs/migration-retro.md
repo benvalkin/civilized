@@ -29,6 +29,7 @@ was 1,510 errors across 318 files.
 | Small one-offs                             | 15              | 75          | 15            |
 | Packets                                    | 10              | 65          | 6             |
 | Villager pathfinding                       | 6               | 59          | 1             |
+| Building signs                             | 12              | 47          | 3             |
 
 ### Java Code Renames and Conversions
 
@@ -321,6 +322,16 @@ of separate numbers.
     unnecessarily) so that we could add fence gate pathing support. We have since just called the rest of the super
     method `super.getPathType()` to avoid being affected by any code changes in the vanilla method. This is how it
     should be done in future backports.
+
+### Building signs
+
+* Since 26.3, sign text is a list of lines instead of an array. A sign's front and back are chosen with
+  `SignTextSlot.FRONT` and `SignTextSlot.BACK` instead of a boolean, and `getFrontText()` is removed.
+  * We have introduced several helper methods into `SignHelper`. Apart from `SignText.EMPTY` in `SignBlockEntityMixin`,
+    only `SignHelper` needs to change for a backport.
+* Since 1.21.6, block entities' `loadAdditional` method signature has changed to take in a `ValueInput` instead of a
+  `CompoundTag`. `SignBlockEntityMixin` hooks into this method so it needs to updated (would have resulted in a Mixin
+  runtime exception)
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.

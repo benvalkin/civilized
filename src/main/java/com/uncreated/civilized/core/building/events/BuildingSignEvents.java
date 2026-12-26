@@ -19,7 +19,6 @@ import com.uncreated.civilized.neoforge.registration.attachments.DataAttachments
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
@@ -91,13 +90,13 @@ public class BuildingSignEvents {
 
          // link primary sign if it has not been set yet (usually after creating a new building)
          primarySign = signs.stream().min((s1, s2) -> {
-            if (SignHelper.signTextHasSpecialTag(s1.getFrontText()))
+            if (SignHelper.signTextHasSpecialTag(SignHelper.getFrontText(s1)))
                return -2;
-            if (SignHelper.signTextHasSpecialTag(s2.getFrontText()))
+            if (SignHelper.signTextHasSpecialTag(SignHelper.getFrontText(s2)))
                return 2;
-            if (SignHelper.signIsBlank(s1.getFrontText()))
+            if (SignHelper.signIsBlank(SignHelper.getFrontText(s1)))
                return -1;
-            if (SignHelper.signIsBlank(s2.getFrontText()))
+            if (SignHelper.signIsBlank(SignHelper.getFrontText(s2)))
                return 1;
             return 0;
          }).orElseThrow();
@@ -130,6 +129,6 @@ public class BuildingSignEvents {
          return;
 
       sign.setData(DataAttachments.LINKED_BUILDING, new DataAttachments.LinkedBuilding());
-      sign.setText(new SignText(), true);
+      SignHelper.clearFrontText(sign);
    }
 }

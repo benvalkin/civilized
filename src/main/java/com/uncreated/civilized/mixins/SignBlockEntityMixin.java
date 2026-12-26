@@ -23,7 +23,6 @@ import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.neoforge.registration.attachments.DataAttachments;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
 
 @Mixin(SignBlockEntity.class)
 public abstract class SignBlockEntityMixin extends BlockEntity {
@@ -58,19 +58,19 @@ public abstract class SignBlockEntityMixin extends BlockEntity {
    }
 
    @Inject(method = "loadAdditional", at = @At("TAIL"))
-   protected void onClientReadUpdateTag(CompoundTag tag, HolderLookup.Provider provider, CallbackInfo ci) {
+   protected void onClientReadUpdateTag(ValueInput input, CallbackInfo ci) {
 
       if (level == null || !level.isClientSide())
          return;
 
       // on client reading update packet from server
-      if (tag.contains(FIELD_BUILDING_IS_BUILDING)) {
-         UUID buildingId = tag.read(FIELD_BUILDING_IS_BUILDING, UUIDUtil.CODEC).orElseThrow();
+      Optional<UUID> buildingId = input.read(FIELD_BUILDING_IS_BUILDING, UUIDUtil.CODEC);
+      if (buildingId.isPresent()) {
          setData(DataAttachments.LINKED_BUILDING, new DataAttachments.LinkedBuilding());
-         civilizations$setClientText(buildingId);
+         civilizations$setClientText(buildingId.get());
       } else if (getData(DataAttachments.LINKED_BUILDING).getBuildingId() != null) {
          // if sign previously had a linked building but no longer does, unlink it/clear its text
-         frontText = new SignText();
+         frontText = SignText.EMPTY;
          setData(DataAttachments.LINKED_BUILDING, new DataAttachments.LinkedBuilding());
       }
    }
@@ -106,7 +106,7 @@ public abstract class SignBlockEntityMixin extends BlockEntity {
             existingSign.setData(DataAttachments.LINKED_BUILDING, new DataAttachments.LinkedBuilding(null));
             enclosingBuilding.get().setPrimarySignPos(null);
             // clear existing sign text
-            existingSign.setText(new SignText(), true);
+            SignHelper.clearFrontText(existingSign);
          } else // otherwise, do not link this sign, as the old one takes precedence
             return Optional.empty();
       } else {
