@@ -36,7 +36,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 public class TaxCollector {
-   public static final int TAX_COLLECTION_INTERVAL_DAYS = 5;
+   public static final int TAX_COLLECTION_INTERVAL_DAYS = 7;
 
    private final LoadedSettlement loadedSettlement;
 

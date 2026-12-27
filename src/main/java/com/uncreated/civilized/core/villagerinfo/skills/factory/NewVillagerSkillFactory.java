@@ -53,7 +53,7 @@ public abstract class NewVillagerSkillFactory {
    }
 
    protected int randomXpHighlySkilled() {
-      return randomXpBetweenTwoLevels(6, 8);
+      return randomXpBetweenTwoLevels(5, 7);
    }
 
    protected List<VillagerSkill> pickNUniqueRandomSkills(int numberOfSkills) {

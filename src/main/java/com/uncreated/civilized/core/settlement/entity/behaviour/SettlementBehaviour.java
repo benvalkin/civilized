@@ -1,24 +1,26 @@
 package com.uncreated.civilized.core.settlement.entity.behaviour;
 
 import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.logistics.LogisticsManager;
 import com.uncreated.civilized.core.settlement.Settlement;
-import com.uncreated.civilized.core.settlement.defense.patrol.PatrolRouteMap;
 import com.uncreated.civilized.core.settlement.defense.SettlementDefenseHighCommand;
+import com.uncreated.civilized.core.settlement.defense.patrol.PatrolRouteMap;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
 import com.uncreated.civilized.core.settlement.family.BirthOrganiser;
 import com.uncreated.civilized.core.settlement.festival.FestivalOrganiser;
+import com.uncreated.civilized.core.settlement.gameevents.GameEventOrchestrator;
 import com.uncreated.civilized.core.settlement.tax.TaxCollector;
 import com.uncreated.civilized.core.settlement.visitor.VisitorManager;
-
 import lombok.Getter;
 import net.minecraft.server.level.ServerLevel;
 
 public class SettlementBehaviour {
 
    protected final Logger LOGGER = LogUtils.getLogger();
+
+   @Getter
+   private final GameEventOrchestrator gameEventOrchestrator;
 
    @Getter
    private final LogisticsManager logisticsManager;
@@ -50,6 +52,7 @@ public class SettlementBehaviour {
 
    public SettlementBehaviour(LoadedSettlement entity) {
       this.entity = entity;
+      gameEventOrchestrator = new GameEventOrchestrator(entity);
       logisticsManager = new LogisticsManager();
       defenseHighCommand = new SettlementDefenseHighCommand(entity);
       patrolRoutes = new PatrolRouteMap(entity);

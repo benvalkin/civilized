@@ -16,11 +16,11 @@ public class HighSkillFactory extends NewVillagerSkillFactory {
          skills[randomSkill.ordinal()] = -1;
       }
 
-      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(1, 3)) {
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(0, 2)) {
          skills[randomSkill.ordinal()] = randomXpUnskilled();
       }
 
-      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(1, 4)) {
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(0, 2)) {
          if (randomChance(0.5f))
             skills[randomSkill.ordinal()] = randomXpAmateur();
          else
@@ -29,7 +29,7 @@ public class HighSkillFactory extends NewVillagerSkillFactory {
 
       skills[pickRandomSkill().ordinal()] = randomXpHighlySkilled();
 
-      if (randomChance(0.2f))
+      if (randomChance(0.1f))
          skills[pickRandomSkill().ordinal()] = randomXpHighlySkilled();
 
       return skills;

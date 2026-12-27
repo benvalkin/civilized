@@ -16,7 +16,7 @@ public class SocialiteSkillFactory extends NewVillagerSkillFactory {
          skills[randomSkill.ordinal()] = -1;
       }
 
-      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(1, 4)) {
+      for (VillagerSkill randomSkill : pickNUniqueRandomSkills(0, 4)) {
          skills[randomSkill.ordinal()] = randomXpUnskilled();
       }
 
