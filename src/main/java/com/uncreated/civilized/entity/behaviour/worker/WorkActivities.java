@@ -21,6 +21,7 @@ import com.uncreated.civilized.entity.behaviour.worker.common.logistics.DropOffI
 import com.uncreated.civilized.entity.behaviour.worker.common.logistics.TakeItemsToInventory;
 import com.uncreated.civilized.entity.behaviour.worker.farmer.HarvestCrops;
 import com.uncreated.civilized.entity.behaviour.worker.farmer.PlantCrops;
+import com.uncreated.civilized.entity.behaviour.worker.farmer.TillFarmland;
 import com.uncreated.civilized.entity.behaviour.worker.fisherman.Fish;
 import com.uncreated.civilized.entity.behaviour.worker.miner.MineOres;
 import com.uncreated.civilized.entity.behaviour.worker.rancher.BreedAnimals;
@@ -56,6 +57,7 @@ public class WorkActivities {
                   new WorkBehaviourControl(
                         ImmutableList.of(
                               new HarvestCrops(),
+                              new TillFarmland(),
                               new PlantCrops(),
                               new CheckLogisticsOpportunities(),
                               new TakeItemsToInventory(),
@@ -65,6 +67,7 @@ public class WorkActivities {
                         ImmutableList.of(
                               WorkStates.CHECK_LOGISTICS_OPPORTUNITIES,
                               WorkStates.HARVESTING_CROPS,
+                              WorkStates.TILLING_FARMLAND,
                               WorkStates.PLANTING_CROPS),
                         ImmutableList.of(WorkStates.MONITOR_WORKSITE, BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT))));
    }

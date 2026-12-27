@@ -51,7 +51,7 @@ public class HarvestCrops extends WorkTaskBehaviour {
    private MediumDistanceTravelTask travelHelper;
    private ItemStack handHeld;
 
-   private static final ToolRequirement HOE_REQUIREMENT =
+   static final ToolRequirement HOE_REQUIREMENT =
          new ToolRequirement("hoe", i -> i.is(ItemTags.HOES), Blocks.HAY_BLOCK);
 
    public HarvestCrops() {

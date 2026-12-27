@@ -58,6 +58,10 @@ public final class SkillEffects {
       return withTool(scaled(77, farmingLevel), hoe, Blocks.HAY_BLOCK.defaultBlockState());
    }
 
+   public static int getBlocksTilledPerDay(int farmingLevel, ItemStack hoe) {
+      return withTool(scaled(200, farmingLevel), hoe, Blocks.HAY_BLOCK.defaultBlockState());
+   }
+
    public static int getCropsPlantedPerDay(int farmingLevel) {
       return scaled(308, farmingLevel);
    }

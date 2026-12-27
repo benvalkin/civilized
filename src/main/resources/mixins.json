@@ -3,6 +3,7 @@
   "mixins": [
     "AbstractArrowAccessor",
     "BeehiveBlockEntityMixin",
+    "FarmlandBlockInvoker",
     "ItemStackQualityMixin",
     "SignBlockEntityMixin",
     "SignBlockMixin"

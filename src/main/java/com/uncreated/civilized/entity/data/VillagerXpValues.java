@@ -28,6 +28,7 @@ public class VillagerXpValues {
    public static final int XP_CHOP_WOOD = 10;
    // farmer
    public static final int XP_HARVEST_CROP = 45;
+   public static final int XP_TILL_FARMLAND = 10;
    public static final int XP_REPLANT_CROP_OR_SAPLING = 30;
    // beekeeper
    public static final int XP_HARVEST_HONEY = 60;
