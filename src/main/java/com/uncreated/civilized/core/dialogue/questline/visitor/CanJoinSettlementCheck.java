@@ -14,7 +14,7 @@ import com.uncreated.civilized.core.recruitment.Impression;
 import com.uncreated.civilized.core.recruitment.VisitorHospitality;
 import com.uncreated.civilized.core.settlement.ClientSettlementsStore;
 import com.uncreated.civilized.core.settlement.Settlement;
-import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
+import com.uncreated.civilized.core.settlement.permission.ClientSettlementPermissionStore;
 import com.uncreated.civilized.core.settlement.permission.SettlementPermissions;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
@@ -41,7 +41,7 @@ public class CanJoinSettlementCheck implements ChoiceCondition {
       }
 
       SettlementPermissions permissions =
-            ServerSettlementPermissionStore.INSTANCE.getOrCreate(visitor.getVisitingSettlementId());
+            ClientSettlementPermissionStore.INSTANCE.getOrCreate(visitor.getVisitingSettlementId());
       if (!permissions.hasRecruitNewVillagersPermission(context.getPlayer().getUUID())) {
          return ChoiceState.disabled(
                text(TOOLTIPS, "visiting_elsewhere", visitor.getFirstName()).withColor(Colors.VALIDATION_ERROR));

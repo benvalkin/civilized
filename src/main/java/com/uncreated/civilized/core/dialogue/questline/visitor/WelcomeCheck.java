@@ -10,10 +10,9 @@ import com.uncreated.civilized.core.dialogue.context.DialogueContext;
 import com.uncreated.civilized.core.recruitment.VisitorHospitality;
 import com.uncreated.civilized.core.settlement.ClientSettlementsStore;
 import com.uncreated.civilized.core.settlement.Settlement;
-import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
+import com.uncreated.civilized.core.settlement.permission.ClientSettlementPermissionStore;
 import com.uncreated.civilized.core.settlement.permission.SettlementPermissions;
 import com.uncreated.civilized.ui.style.Colors;
-
 import net.minecraft.network.chat.Component;
 
 public class WelcomeCheck implements ChoiceCondition {
@@ -42,7 +41,7 @@ public class WelcomeCheck implements ChoiceCondition {
          return Optional.empty();
 
       SettlementPermissions permissions =
-            ServerSettlementPermissionStore.INSTANCE.getOrCreate(settlement.get().getSettlementId());
+            ClientSettlementPermissionStore.INSTANCE.getOrCreate(settlement.get().getSettlementId());
       if (!permissions.hasCitizenshipPermission(context.getPlayer().getUUID()))
          return Optional.empty();
 
