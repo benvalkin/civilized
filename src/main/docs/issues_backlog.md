@@ -1,4 +1,15 @@
+### Critical
+
+* Desync blocks after placing the rancher's house - opening the door opened the top half of the door but not the bottom.
+  Breaking the door dropped the
+  item the door seemed to stick around on the client. This then seemed to happen with other blocks too that were not
+  part of any building (e.g. regular grass blocks)
+  We saw a bunch of these logs when breaking blocks:
+
 ### High priority
+
+* Sign did not update when the villager auto-joined the settlement, or when they were auto-assigned to the cow farm
+  worksite
 
 ### Medium Priority
 

@@ -2,7 +2,6 @@ package com.uncreated.civilized.mixins;
 
 import static com.uncreated.civilized.neoforge.registration.attachments.DataAttachments.LinkedBuilding.FIELD_BUILDING_IS_BUILDING;
 
-import net.minecraft.core.UUIDUtil;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ClientBuildingStore;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
@@ -21,9 +19,10 @@ import com.uncreated.civilized.core.building.signs.SignHelper;
 import com.uncreated.civilized.core.settlement.ClientSettlementsStore;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.neoforge.registration.attachments.DataAttachments;
-
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -103,10 +102,12 @@ public abstract class SignBlockEntityMixin extends BlockEntity {
 
          if (SignHelper.signTextHasSpecialTag(frontText)) {
             // unlink the old sign if this new sign has the special tag
-            existingSign.setData(DataAttachments.LINKED_BUILDING, new DataAttachments.LinkedBuilding(null));
             enclosingBuilding.get().setPrimarySignPos(null);
-            // clear existing sign text
-            SignHelper.clearFrontText(existingSign);
+            civilizations$runAfterUpdatesAreSent(level, () -> {
+               existingSign.setData(DataAttachments.LINKED_BUILDING, new DataAttachments.LinkedBuilding(null));
+               // clear existing sign text
+               SignHelper.clearFrontText(existingSign);
+            });
          } else // otherwise, do not link this sign, as the old one takes precedence
             return Optional.empty();
       } else {
@@ -120,11 +121,25 @@ public abstract class SignBlockEntityMixin extends BlockEntity {
       if (!SignHelper.signTextHasSpecialTag(frontText))
          return Optional.empty();
 
-      setData(
-            DataAttachments.LINKED_BUILDING,
-            new DataAttachments.LinkedBuilding(enclosingBuilding.get().getBuildingId()));
+      // setData sends the sign to clients again, so only do it when the link has changed
+      UUID buildingId = enclosingBuilding.get().getBuildingId();
+      DataAttachments.LinkedBuilding currentLink = getExistingDataOrNull(DataAttachments.LINKED_BUILDING);
+      if (currentLink == null || !buildingId.equals(currentLink.getBuildingId())) {
+         civilizations$runAfterUpdatesAreSent(
+               level,
+               () -> setData(DataAttachments.LINKED_BUILDING, new DataAttachments.LinkedBuilding(buildingId)));
+      }
 
       enclosingBuilding.get().setPrimarySignPos(getBlockPos());
       return enclosingBuilding;
+   }
+
+   // VERY IMPORTANT SINCE 26.3 NeoForge: any code that marks the chunk at changed (e.g. NeoForge setData and getData)
+   // must defer. We should do this for safety in all MC version, including pre 26.3
+   @Unique
+   private static void civilizations$runAfterUpdatesAreSent(ServerLevel level, Runnable action) {
+      MinecraftServer server = level.getServer();
+      // not server.execute(), because that runs it immediately when already on the server thread
+      server.schedule(server.wrapRunnable(action));
    }
 }

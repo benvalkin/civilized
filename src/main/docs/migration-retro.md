@@ -391,3 +391,38 @@ The following changes were all introduced in 26.1.
 
 This migration was completed with the help of an agent, which also helped put together this document. Most of the
 English in this document has been reworded by a human.
+
+## Post-migration testing issues
+
+### Desynced blocks caused by 26.3 breaking our SignBlockEntityMixin
+
+* We observed desynced blocks after placing the rancher's house - opening the door opened the top half of the door but
+  not the bottom.
+  Breaking the door dropped the
+  item the door seemed to stick around on the client. This then seemed to happen with other blocks too that were not
+  part of any building (e.g. regular grass blocks)
+  We saw a bunch of these logs when breaking blocks:
+  ```
+  [15:20:20] [Server thread/WARN]: Mismatch in destroy block pos: BlockPos{x=-370, y=88, z=64} BlockPos{x=-370, y=87, z=
+  65}
+  [15:20:21] [Server thread/WARN]: Mismatch in destroy block pos: BlockPos{x=-370, y=88, z=66} BlockPos{x=-370, y=87, z=
+  66}
+  [15:20:21] [Server thread/WARN]: Mismatch in destroy block pos: BlockPos{x=-370, y=88, z=66} BlockPos{x=-370, y=87, z=
+  66}
+  [15:20:26] [Server thread/WARN]: Mismatch in destroy block pos: BlockPos{x=-370, y=88, z=64} BlockPos{x=-370, y=87, z=
+  65}
+  [15:20:31] [Server thread/INFO]: Player bug420 standing on air - force-sending blocks below
+  [15:20:43] [Server thread/INFO]: Player bug420 standing on air - force-sending blocks below
+  [15:21:06] [Server thread/WARN]: Mismatch in destroy block pos: BlockPos{x=-370, y=88, z=66} BlockPos{x=-369, y=88, z=
+  66}
+  ```
+
+We traced the above log messages to our SignMixin, which was patching SignBlockEntity's `getUpdateTag` method.
+`getUpdateTag` is not allowed to be called while chunk updates are busy being broadcast, otherwise Minecraft does not
+handle this and completely stops sending block changes for that chunk (a 16x16x16 area). In NeoForge 26.3, they have
+made it so
+that data components' `setData` (and even `getData`) now marks the block as changed, which we were calling in the
+patched method.
+The fix was to defer any lines of code containing `setData` or `getData` until chunk updates are sent, using `
+MinecraftServer#schedule(server.wrapRunnable(action));
+This was easy to reproduce on a test server.
