@@ -1,7 +1,5 @@
 package com.uncreated.civilized.entity.behaviour.worker.farmer;
 
-import java.time.Duration;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
@@ -9,11 +7,9 @@ import org.slf4j.Logger;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-import com.uncreated.civilized.core.building.logistics.LogisticsManager;
-import com.uncreated.civilized.core.building.logistics.orders.StorehouseOrder;
-import com.uncreated.civilized.core.building.logistics.orders.imports.ImportUpTo;
-import com.uncreated.civilized.core.building.logistics.orders.task.TaskConsumableItemRequirement;
-import com.uncreated.civilized.core.building.logistics.orders.task.TaskItemRequirement;
+import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
+import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
+import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.core.building.state.CropFarmState;
 import com.uncreated.civilized.core.building.util.CropFarmPlotUtil;
 import com.uncreated.civilized.core.notifications.Notification;
@@ -25,19 +21,19 @@ import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
+import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 
 public class PlantCrops extends WorkTaskBehaviour {
@@ -46,6 +42,7 @@ public class PlantCrops extends WorkTaskBehaviour {
    private int plantIntervalTicks;
    private final List<BlockPos> emptyFarmland = Lists.newArrayList();
    private MediumDistanceTravelTask travelHelper;
+   private InventoryStockRequirement seedRequirement;
 
    public PlantCrops() {
       super(WorkStates.PLANTING_CROPS, true, 120 * 20, 30 * 20);
@@ -61,41 +58,26 @@ public class PlantCrops extends WorkTaskBehaviour {
       if (emptyFarmland.isEmpty())
          return false;
 
-      // todo: this behaviour uses mostly legacy functionality and needs modernising
-
-      LogisticsManager logisticsManager = getSettlement().getBehaviour().getLogisticsManager();
-      CropFarmState behaviour = (CropFarmState) getWorksite().getBuilding().getState();
-      TaskItemRequirement taskItemRequirement =
-            new TaskConsumableItemRequirement(
-                  level,
-                  "plant_crops",
-                  behaviour::isCorrectCrop,
-                  StorehouseOrder.Origin.AUTOMATIC,
-                  16);
-      taskItemRequirement.setExpiry(12000);
-      logisticsManager.registerOrder(getWorkBuilding().getBuilding(), taskItemRequirement);
-      ImportUpTo importOrder =
-            new ImportUpTo(
-                  level,
-                  "seeds",
-                  taskItemRequirement.getItemSearch(),
-                  StorehouseOrder.Origin.AUTOMATIC,
-                  1,
-                  16,
-                  32);
-      importOrder.setExpiry(12000);
-      logisticsManager.registerOrder(getWorkBuilding().getBuilding(), importOrder);
-
-      if (!(hasSeedsInInventory(villager.getWorkInputInventory())
-            || hasSeedsInInventory(villager.getWorkOutputInventory()))) {
-         notifyMissingItem(
-               Notification.missingItem(
-                     "missing_seeds",
-                     villager.getInfo(),
-                     Component.translatable("notification.worker.item.seeds"),
-                     new ItemStack(Items.WHEAT_SEEDS)),
-               // only sent after a while, since haulers may already be bringing seeds
-               Duration.of(3, ChronoUnit.MINUTES));
+      seedRequirement = ((CropFarmState) getWorksite().getBuilding().getState()).getSeedRequirement();
+      if (!seedRequirement.evaluate(villager).satisfied()) {
+         Optional<TakeToInventoryInstruction> instruction =
+               TakeToInventoryInstruction.createIfMetFromSourceBuildings(
+                     villager,
+                     new ReservationKey(reservationPartyKey(villager), seedRequirement.key()),
+                     seedRequirement,
+                     workBuildingAndStorehouseIfPresent());
+         if (instruction.isPresent()) {
+            villager.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), instruction.get());
+            getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);
+            getStateMachine().queueActionOnce(this.getState());
+         } else {
+            notifyMissingItem(
+                  Notification.missingItem(
+                        "missing_seeds",
+                        villager.getInfo(),
+                        Component.translatable("notification.worker.item.seeds"),
+                        new ItemStack(Items.WHEAT_SEEDS)));
+         }
          return false;
       }
 
@@ -152,52 +134,29 @@ public class PlantCrops extends WorkTaskBehaviour {
             villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(cropPos, 0.25f, 1));
             villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(cropPos));
 
-            Optional<CropBlock> nextSeedToPlant =
-                  takeNextSeedToPlant(villager.getWorkInputInventory())
-                        .or(() -> takeNextSeedToPlant(villager.getWorkOutputInventory()));
-
-            if (nextSeedToPlant.isEmpty())
+            Optional<ItemStack> seeds = findSeedsInInventory(villager);
+            if (seeds.isEmpty()) {
+               // starting again will fetch more
+               doStop(level, villager, tickTime);
                return;
+            }
 
-            level.setBlockAndUpdate(cropPos, nextSeedToPlant.get().getStateForAge(0));
+            CropBlock cropBlock = (CropBlock) Block.byItem(seeds.get().getItem());
+            level.setBlockAndUpdate(cropPos, cropBlock.getStateForAge(0));
+            seeds.get().shrink(1);
             villager.playSound(SoundEvents.CROP_BREAK, 1.0f, 1.0f);
             gainWorkXp(villager, VillagerXpValues.XP_REPLANT_CROP_OR_SAPLING);
          }
       }
    }
 
-   private Optional<CropBlock> takeNextSeedToPlant(Container sourceInventory) {
-      for (int i = 0; i < sourceInventory.getContainerSize(); i++) {
-
-         ItemStack itemStack = sourceInventory.getItem(i);
-         if (!(itemStack.getItem() instanceof BlockItem blockItem))
-            continue;
-
-         if (!(blockItem.getBlock() instanceof CropBlock cropBlock))
-            continue;
-
-         itemStack.shrink(1);
-         sourceInventory.setItem(i, itemStack);
-         return Optional.of(cropBlock);
+   private Optional<ItemStack> findSeedsInInventory(CivilizedVillager villager) {
+      for (ItemStack stack : villager.getWorkInputInventory().getItems()) {
+         if (seedRequirement.filter().test(stack))
+            return Optional.of(stack);
       }
 
       return Optional.empty();
-   }
-
-   private boolean hasSeedsInInventory(Container sourceInventory) {
-      for (int i = 0; i < sourceInventory.getContainerSize(); i++) {
-
-         ItemStack itemStack = sourceInventory.getItem(i);
-         if (!(itemStack.getItem() instanceof BlockItem blockItem))
-            continue;
-
-         if (!(blockItem.getBlock() instanceof CropBlock))
-            continue;
-
-         return true;
-      }
-
-      return false;
    }
 
    private void findFarmland(ServerLevel level, CivilizedVillager villager) {

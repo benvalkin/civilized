@@ -3,8 +3,11 @@ package com.uncreated.civilized.core.building.state;
 import java.util.Arrays;
 
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.core.building.production.bills.NbtHelper;
+import com.uncreated.civilized.entity.CivilizedVillager;
 
+import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.BlockItem;
@@ -18,6 +21,9 @@ public class CropFarmState extends BuildingState implements IEyeDropperSlotState
 
    private final ItemStack[] cropSlots;
 
+   @Getter
+   private final InventoryStockRequirement seedRequirement;
+
    public static final int NUMBER_OF_CROP_SLOTS = 3;
 
    public CropFarmState(Building building) {
@@ -27,6 +33,14 @@ public class CropFarmState extends BuildingState implements IEyeDropperSlotState
       cropSlots[1] = ItemStack.EMPTY;
       cropSlots[2] = ItemStack.EMPTY;
       tryApplyDefaults();
+
+      seedRequirement =
+            new InventoryStockRequirement(
+                  building.getBuildingType().toString().toLowerCase() + "_seeds",
+                  this::isCorrectCrop,
+                  1,
+                  16,
+                  CivilizedVillager::getWorkInputInventory);
    }
 
    public void applyNbt(CompoundTag compoundTag, HolderLookup.Provider registryAccess) {
@@ -75,7 +89,7 @@ public class CropFarmState extends BuildingState implements IEyeDropperSlotState
    }
 
    public boolean isCorrectCrop(ItemStack stack) {
-      return Arrays.stream(cropSlots).anyMatch(i -> ItemStack.isSameItem(i, stack));
+      return !stack.isEmpty() && Arrays.stream(cropSlots).anyMatch(i -> ItemStack.isSameItem(i, stack));
    }
 
    public ItemStack getCropSlot(int i) {
