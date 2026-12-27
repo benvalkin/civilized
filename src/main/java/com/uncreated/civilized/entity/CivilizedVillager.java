@@ -808,6 +808,39 @@ public class CivilizedVillager extends AgeableMob
       return hurt;
    }
 
+   @Override
+   protected void hurtArmor(DamageSource source, float damage) {
+      // mobs' armour doesn't wear down by default, so this does the same as Player
+      doHurtEquipment(
+            source,
+            damage,
+            EquipmentSlot.FEET,
+            EquipmentSlot.LEGS,
+            EquipmentSlot.CHEST,
+            EquipmentSlot.HEAD);
+   }
+
+   @Override
+   protected void hurtHelmet(DamageSource source, float damage) {
+      doHurtEquipment(source, damage, EquipmentSlot.HEAD);
+   }
+
+   @Override
+   public boolean doHurtTarget(ServerLevel level, Entity target) {
+      boolean hurt = super.doHurtTarget(level, target);
+      // mobs' weapons don't wear down by default
+      if (hurt && target instanceof LivingEntity livingTarget)
+         getMainHandItem().postHurtEnemy(livingTarget, this);
+
+      return hurt;
+   }
+
+   @Override
+   public void onEquippedItemBroken(ItemStack brokenItem, EquipmentSlot slot) {
+      super.onEquippedItemBroken(brokenItem, slot);
+      equipment.markUnequipped(slot);
+   }
+
    private void reportNearbyHostiles() {
       Optional<LivingEntity> nearestHostile = getBrain().getMemory(MemoryModuleType.NEAREST_HOSTILE);
       if (nearestHostile.isEmpty())
@@ -1118,7 +1151,8 @@ public class CivilizedVillager extends AgeableMob
       if (!(level() instanceof ServerLevel serverLevel))
          return;
 
-      ItemStack weapon = getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof BowItem));
+      InteractionHand weaponHand = ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof BowItem);
+      ItemStack weapon = getItemInHand(weaponHand);
       ItemStack projectile = getProjectile(weapon);
       AbstractArrow arrow = ProjectileUtil.getMobArrow(this, projectile, velocity, weapon);
       if (weapon.getItem() instanceof ProjectileWeaponItem weaponItem)
@@ -1135,6 +1169,7 @@ public class CivilizedVillager extends AgeableMob
             .spawnProjectileUsingShoot(arrow, serverLevel, projectile, aim.x, aim.y, aim.z, ARROW_VELOCITY, inaccuracy);
       playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
 
+      weapon.hurtAndBreak(1, this, weaponHand.asEquipmentSlot());
       addWorkExhaustion(1);
    }
 

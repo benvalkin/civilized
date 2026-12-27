@@ -120,6 +120,10 @@ public class BowAttackTarget extends StatefulBehaviour {
 
    @Override
    protected boolean canStillUse(ServerLevel level, CivilizedVillager villager, long gameTime) {
+      // weapon can break mid-fight
+      if (villager.getEquipment().getEquippedOrCarried(weaponSlot).isEmpty())
+         return false;
+
       return villager.getTarget() != null && villager.getTarget().isAlive();
    }
 
