@@ -9,7 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 
 public class ScheduledGameEventsStore {
 
-   private final Map<String, ScheduledPeriodicEvent> scheduled;
+   private final Map<String, ScheduledGameEvent> scheduled;
    private final Random random;
 
    private ScheduledGameEventsStore() {
@@ -29,7 +29,7 @@ public class ScheduledGameEventsStore {
       long nextTiggerDayTime =
             currentDayTime + nextEvent.daysUntilEvent() * 24000L
                   + random.nextLong(nextEvent.minTriggerDayTime(), nextEvent.minTriggerDayTime());
-      ScheduledPeriodicEvent scheduledPeriodicEvent = new ScheduledPeriodicEvent(event.key, nextTiggerDayTime);
+      ScheduledGameEvent scheduledPeriodicEvent = new ScheduledGameEvent(event.key, nextTiggerDayTime);
       scheduled.put(event.key, scheduledPeriodicEvent);
    }
 
@@ -42,7 +42,7 @@ public class ScheduledGameEventsStore {
    }
 
    public boolean isTimeToTrigger(PeriodicEvent event, long currentDayTime) {
-      @Nullable ScheduledPeriodicEvent scheduledEvent = scheduled.get(event.key);
+      @Nullable ScheduledGameEvent scheduledEvent = scheduled.get(event.key);
       if (scheduledEvent == null)
          return false;
 
