@@ -2,6 +2,7 @@ package com.uncreated.civilized.core.settlement.gameevents;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
@@ -29,7 +30,20 @@ public class GameEventOrchestrator {
             }
          }
 
-         if (eventsStore.isTimeToTrigger(event, dayTime)) {
+         if (eventsStore.isOverdue(event, dayTime)) {
+            Optional<PeriodicEvent.TriggerDay> extendedTriggerDay = event.scheduleOverdueExtension();
+            if (extendedTriggerDay.isPresent()) {
+               eventsStore.scheduleNewEvent(event, extendedTriggerDay.get(), dayTime);
+               ServerSettlementsStore.INSTANCE.setDirty();
+            }
+            else {
+               eventsStore.discontinueEvent(event);
+               ServerSettlementsStore.INSTANCE.setDirty();
+               continue;
+            }
+         }
+
+         if (eventsStore.isTimeToTrigger(event, dayTime) && event.isWithinTriggerTimes(dayTime)) {
             if (event.canBegin(settlement, dayTime)) {
                event.trigger(settlement, dayTime);
                eventsStore.discontinueEvent(event);

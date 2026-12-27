@@ -65,4 +65,16 @@ public class ScheduledGameEventsStore {
 
       return currentDayTime >= scheduledEvent.executionDayTime();
    }
+
+   /** An event is overdue if the day it was scheduled for has passed. */
+   public boolean isOverdue(PeriodicEvent event, long currentDayTime) {
+      @Nullable
+      ScheduledGameEvent scheduledEvent = scheduled.get(event.key);
+      if (scheduledEvent == null)
+         return false;
+
+      long currentDay = currentDayTime / 24000;
+      long executionDay = scheduledEvent.executionDayTime() / 24000;
+      return currentDay > executionDay;
+   }
 }
