@@ -30,6 +30,7 @@ public class GameEventOrchestrator {
          if (eventsStore.isTimeToTrigger(event, dayTime)) {
             if (event.canBegin(settlement, dayTime)) {
                event.trigger(settlement, dayTime);
+               eventsStore.discontinueEvent(event);
             }
          }
       }

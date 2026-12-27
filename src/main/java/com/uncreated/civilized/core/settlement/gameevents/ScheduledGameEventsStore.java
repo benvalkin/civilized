@@ -12,7 +12,7 @@ public class ScheduledGameEventsStore {
    private final Map<String, ScheduledGameEvent> scheduled;
    private final Random random;
 
-   private ScheduledGameEventsStore() {
+   public ScheduledGameEventsStore() {
       this.scheduled = new HashMap<>();
       this.random = new Random();
    }
@@ -33,7 +33,7 @@ public class ScheduledGameEventsStore {
       scheduled.put(event.key, scheduledPeriodicEvent);
    }
 
-   public void cancelEvent(PeriodicEvent event) {
+   public void discontinueEvent(PeriodicEvent event) {
       scheduled.remove(event.key);
    }
 
