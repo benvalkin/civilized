@@ -24,7 +24,7 @@ public class LowSkillFactory extends NewVillagerSkillFactory {
          skills[randomSkill.ordinal()] = randomXpAmateur();
       }
 
-      if (randomChance(0.25f))
+      if (randomChance(0.1f))
          skills[pickRandomSkill().ordinal()] = randomXpProfessional();
 
       return skills;

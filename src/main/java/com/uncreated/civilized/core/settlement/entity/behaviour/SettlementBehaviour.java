@@ -63,6 +63,7 @@ public class SettlementBehaviour {
    }
 
    public void serverTick(ServerLevel level, long gameTime, long dayTime) {
+      gameEventOrchestrator.serverTick(level, gameTime, dayTime);
       defenseHighCommand.serverTick(level, gameTime);
       taxCollector.serverTick(level, gameTime, dayTime);
       festivalOrganiser.serverTick(level, gameTime, dayTime);

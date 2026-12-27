@@ -452,8 +452,16 @@ public class CivilizedVillager extends AgeableMob
       if (isSleeping())
          return InteractionResult.FAIL;
 
-      if (isSpeakingToPlayer())
+      if (isSpeakingToPlayer()) {
+         if (player instanceof ServerPlayer serverPlayer) {
+            Player speakingTo = getBrain().getMemory(AIRegistry.MM_DIALOGUE_TARGET.get()).orElse(null);
+            if (speakingTo != null && speakingTo != player) {
+               serverPlayer.sendOverlayMessage(
+                     Component.translatable("message.villager.speaking_to_other_player", getInfo().getFirstName()));
+            }
+         }
          return InteractionResult.FAIL;
+      }
 
       if (roleBehaviour instanceof IMerchantBehaviour merchantBehaviour) {
          if (player instanceof ServerPlayer serverPlayer) {
@@ -811,13 +819,7 @@ public class CivilizedVillager extends AgeableMob
    @Override
    protected void hurtArmor(DamageSource source, float damage) {
       // mobs' armour doesn't wear down by default, so this does the same as Player
-      doHurtEquipment(
-            source,
-            damage,
-            EquipmentSlot.FEET,
-            EquipmentSlot.LEGS,
-            EquipmentSlot.CHEST,
-            EquipmentSlot.HEAD);
+      doHurtEquipment(source, damage, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
    }
 
    @Override

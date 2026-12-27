@@ -28,7 +28,7 @@
        we don't need to convert to a lighter toast widget
    * Happiness icons
      * Smiley face icon when happy, agitated and unhappy face icons too
-10. Toast message if another player is talking to a villager
 11. Farmers do not harvest and replant block crops yet (Melons, Pumpkins, Cocoa Beans, Sugar Cane)
+12. Town house missing translations
 
 ### Low priority

@@ -460,6 +460,7 @@
   "message.settlement.permission.denied.own_access_level": "You can't change your own access level.",
   "message.settlement.permission.denied.player_not_found": "That player is no longer online.",
   "message.settlement.permission.denied.blocks": "You don't have permission to build in %s.",
+  "message.villager.speaking_to_other_player": "%s is busy talking to someone else.",
   "message.notification.villager.started_dating": "%s and %s have started dating!",
   "message.notification.villager.got_married": "%s and %s %s just got married!",
   "message.notification.villager.grown_up": "%s has grown into an adult",

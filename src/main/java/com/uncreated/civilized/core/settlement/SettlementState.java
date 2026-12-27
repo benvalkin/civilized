@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.settlement;
 
+import com.uncreated.civilized.core.settlement.gameevents.ScheduledGameEventsStore;
 import com.uncreated.civilized.core.settlement.tax.TaxRate;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import lombok.AccessLevel;
@@ -20,6 +21,7 @@ public class SettlementState {
    private static final String FIELD_FESTIVALS_HELD_COUNT = "festivals_held_count";
    private static final String FIELD_FESTIVAL_START_TIME = "festival_start_time";
    private static final String FIELD_TAX_RATES = "tax_rates";
+   private static final String FIELD_SCHEDULED_EVENTS = "scheduled_events";
 
    private long nextTaxAccrualDay = NOT_SCHEDULED;
    private long nextTaxCollectionDay = NOT_SCHEDULED;
@@ -30,6 +32,7 @@ public class SettlementState {
    @Getter(AccessLevel.NONE)
    @Setter(AccessLevel.NONE)
    private TaxRate[] taxRates = {TaxRate.NONE, TaxRate.MODERATE, TaxRate.MODERATE};
+   private ScheduledGameEventsStore eventsStore = new ScheduledGameEventsStore();
 
    public TaxRate getTaxRate(int socialClass) {
       return taxRates[Math.clamp(socialClass, 1, VillagerInfo.MAX_SOCIAL_CLASS_LEVEL) - 1];
@@ -51,6 +54,7 @@ public class SettlementState {
       for (int socialClass = 1; socialClass <= VillagerInfo.MAX_SOCIAL_CLASS_LEVEL; socialClass++)
          taxRatesTag.putString(String.valueOf(socialClass), getTaxRate(socialClass).name());
       tag.put(FIELD_TAX_RATES, taxRatesTag);
+      tag.put(eventsStore.toNbt());
       return tag;
    }
 
@@ -74,6 +78,7 @@ public class SettlementState {
          if (taxRatesTag.contains(key))
             data.setTaxRate(socialClass, TaxRate.valueOf(taxRatesTag.getStringOr(key, "")));
       }
+      data.eventsStore = ScheduledGameEventsStore.fromtNbt(tag.getCompoundOrEmpty(FIELD_SCHEDULED_EVENTS));
       return data;
    }
 }
