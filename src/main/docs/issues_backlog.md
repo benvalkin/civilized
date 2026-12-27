@@ -2,12 +2,6 @@
 
 ### High priority
 
-* Farmer missing hoe notification may not be showing
-* Farmers do no till farmland yet
-* Farmers seem to not be replanting new seeds
-* Bounds worksites should have a button in the info tab to Visualize Bounds for 30 seconds
-* Farmers do not harvest and replant block crops yet (Melons, Pumpkins, Cocoa Beans, Sugar Cane)
-
 ### Medium Priority
 
 2. Toasts: The achievement-like toasts are a little bulky to look at, especially for less important notifications - e.g.
@@ -35,5 +29,6 @@
    * Happiness icons
      * Smiley face icon when happy, agitated and unhappy face icons too
 10. Toast message if another player is talking to a villager
+11. Farmers do not harvest and replant block crops yet (Melons, Pumpkins, Cocoa Beans, Sugar Cane)
 
 ### Low priority
