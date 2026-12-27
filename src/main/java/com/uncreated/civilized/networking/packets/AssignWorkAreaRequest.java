@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
+import com.uncreated.civilized.core.building.events.BuildingSignEvents;
 import com.uncreated.civilized.core.building.util.WorkAreaUtil;
 import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
@@ -60,6 +61,7 @@ public record AssignWorkAreaRequest(UUID villagerId, UUID workAreaId) implements
          return;
       }
 
+      UUID oldWorkAreaId = worker.get().getWorkAreaId();
       for (VillagerInfo changed : WorkAreaUtil.assign(
             worker.get(),
             workArea.get(),
@@ -68,6 +70,7 @@ public record AssignWorkAreaRequest(UUID villagerId, UUID workAreaId) implements
          ServerVillagerStore.INSTANCE.replicateChange(changed, StoreOperation.UPDATE);
       }
       ServerVillagerStore.INSTANCE.setDirty();
+      BuildingSignEvents.forceBuildingSignUpdate(oldWorkAreaId);
    }
 
    private static void failure(IPayloadContext context, String errorMessage) {

@@ -14,6 +14,7 @@ import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
+import com.uncreated.civilized.core.building.events.BuildingSignEvents;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.building.util.WorkAreaUtil;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
@@ -100,6 +101,8 @@ public class InvalidateImportantLocations extends RecurringIntervalBehaviour<Civ
          ServerVillagerStore.INSTANCE.setDirty();
          ServerVillagerStore.INSTANCE.replicateChange(villagerInfo, StoreOperation.UPDATE);
       }
+      if (workAreaChanged)
+         BuildingSignEvents.forceBuildingSignUpdate(oldWorkAreaId);
       if (homeChanged || worksiteChanged) {
          // update the buildings they left and the ones they joined
          BuildingUtil.serverRefreshAndReplicate(

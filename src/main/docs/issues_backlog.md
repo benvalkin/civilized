@@ -2,9 +2,11 @@
 
 ### High priority
 
-* Sign did not update when the villager auto-joined the settlement, or when they were auto-assigned to the cow farm
-  worksite
 * Farmer missing hoe notification may not be showing
+* Farmers do no till farmland yet
+* Farmers seem to not be replanting new seeds
+* Bounds worksites should have a button in the info tab to Visualize Bounds for 30 seconds
+* Farmers do not harvest and replant block crops yet (Melons, Pumpkins, Cocoa Beans, Sugar Cane)
 
 ### Medium Priority
 

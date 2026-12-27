@@ -2,7 +2,10 @@ package com.uncreated.civilized.core.building.events;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.building.Building;
@@ -58,6 +61,10 @@ public class BuildingSignEvents {
             .flatMap(Optional::stream)
             .distinct()
             .forEach(BuildingSignEvents::updateSign);
+   }
+
+   public static void forceBuildingSignUpdate(@Nullable UUID buildingId) {
+      ServerBuildingsStore.INSTANCE.find(buildingId).ifPresent(BuildingSignEvents::updateSign);
    }
 
    /**

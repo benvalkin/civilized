@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
+import com.uncreated.civilized.core.building.events.BuildingSignEvents;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.building.util.WorkAreaUtil;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
@@ -110,9 +111,11 @@ public record AssignWorkerRequest(UUID villagerId, Optional<UUID> worksiteId) im
          worker.get()
                .setOccupation(
                      worksite.map(b -> b.getBuildingType().occupation()).orElse(VillagerOccupations.UNEMPLOYED));
+         UUID oldWorkAreaId = worker.get().getWorkAreaId();
          WorkAreaUtil.reassign(worker.get(), ServerBuildingsStore.INSTANCE, ServerVillagerStore.INSTANCE);
          ServerVillagerStore.INSTANCE.setDirty();
          ServerVillagerStore.INSTANCE.replicateChange(worker.get(), StoreOperation.UPDATE);
+         BuildingSignEvents.forceBuildingSignUpdate(oldWorkAreaId);
       }
 
       BuildingUtil.serverRefreshAndReplicate(oldWorksiteId, worker.get().getWorkBuildingId());
