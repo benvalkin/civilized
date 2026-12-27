@@ -25,7 +25,8 @@ public class ClientEquipmentEvents {
    @SubscribeEvent
    public static void onPlayerTick(PlayerTickEvent.Pre event) {
 
-      if (!event.getEntity().level().isClientSide())
+      // this event also fires on the client for other players that are not the local player
+      if (!event.getEntity().isLocalPlayer())
          return;
 
       Player player = event.getEntity();

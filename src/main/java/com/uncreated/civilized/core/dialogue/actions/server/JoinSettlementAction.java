@@ -4,6 +4,7 @@ import static net.minecraft.network.chat.Component.translatable;
 
 import java.util.Optional;
 import java.util.UUID;
+import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
@@ -21,7 +22,6 @@ import com.uncreated.civilized.core.villagerinfo.VillagerNpcRoles;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.VisitorBehaviour;
 import com.uncreated.civilized.ui.style.Colors;
-
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -55,14 +55,17 @@ public class JoinSettlementAction implements IServerDialogueAction {
             .isWillingToJoin())
          return false;
 
-      Optional<Building> worksite =
-            BuildingUtil.findWorksiteFor(
-                  info.getOccupation(),
-                  settlementId,
-                  ServerBuildingsStore.INSTANCE,
-                  ServerVillagerStore.INSTANCE);
-      if (worksite.isEmpty())
-         return false;
+      // they can join without a job, but will be unhappy until the player finds them one
+      @Nullable
+      UUID worksiteId =
+            BuildingUtil
+                  .findWorksiteFor(
+                        info.getOccupation(),
+                        settlementId,
+                        ServerBuildingsStore.INSTANCE,
+                        ServerVillagerStore.INSTANCE)
+                  .map(Building::getBuildingId)
+                  .orElse(null);
 
       WillingToJoinNotification.withdrawNotification(info);
 
@@ -70,13 +73,13 @@ public class JoinSettlementAction implements IServerDialogueAction {
       UUID previousHomeId = info.getHomeBuildingId();
       info.setHomeBuildingId(null);
       info.setSettlementId(settlementId);
-      info.setWorkBuildingId(worksite.get().getBuildingId());
+      info.setWorkBuildingId(worksiteId);
       villager.changeNpcRole(VillagerNpcRoles.CITIZEN);
       villager.refreshBrain((ServerLevel) villager.level());
 
       ServerVillagerStore.INSTANCE.setDirty();
       ServerVillagerStore.INSTANCE.replicateChange(info, StoreOperation.UPDATE);
-      BuildingUtil.serverRefreshAndReplicate(previousHomeId, worksite.get().getBuildingId());
+      BuildingUtil.serverRefreshAndReplicate(previousHomeId, worksiteId);
 
       player.sendSystemMessage(
             translatable("villager.dialogue.quest.migrant_worker.misc.complete", info.getFullName())

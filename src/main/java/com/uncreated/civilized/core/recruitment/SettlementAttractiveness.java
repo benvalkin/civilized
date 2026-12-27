@@ -13,7 +13,6 @@ import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.BuildingStore;
 import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.BuildingTypes;
-import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerStore;
 import com.uncreated.civilized.entity.CivilizedVillager;
@@ -52,9 +51,10 @@ public final class SettlementAttractiveness {
                   text(SOURCES_FILE, "town_hall", b.getUpgradeLevel()),
                   b.getUpgradeLevel() * PER_TOWN_HALL_LEVEL));
 
-      if (BuildingUtil.findUnoccupiedWorksite(settlementId, BuildingType::isWorkBuilding, buildingStore, villagerStore)
-            .isPresent())
-         sources.add(source("jobs_available", JOBS_AVAILABLE));
+      // if (BuildingUtil.findUnoccupiedWorksite(settlementId, BuildingType::isWorkBuilding, buildingStore,
+      // villagerStore)
+      // .isPresent())
+      // sources.add(source("jobs_available", JOBS_AVAILABLE));
 
       addIfPresent(buildings, sources, BuildingTypes.TAVERN, b -> source("tavern", TAVERN));
       addIfPresent(buildings, sources, BuildingTypes.CHURCH, b -> source("church", CHURCH));

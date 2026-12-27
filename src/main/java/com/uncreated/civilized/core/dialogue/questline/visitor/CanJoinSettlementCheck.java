@@ -1,8 +1,8 @@
 package com.uncreated.civilized.core.dialogue.questline.visitor;
 
 import static com.uncreated.civilized.core.dialogue.DialogueLines.text;
-import static net.minecraft.network.chat.Component.translatable;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import com.uncreated.civilized.core.building.ClientBuildingStore;
@@ -22,7 +22,7 @@ import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.network.chat.MutableComponent;
 
-/** The visitor must think highly enough of the player's settlement, and there must be work for them there. */
+/** The visitor must think highly enough of the settlement they're visiting. They can join without a job. */
 public class CanJoinSettlementCheck implements ChoiceCondition {
 
    private static final String TOOLTIPS = "recruitment/tooltips";
@@ -34,23 +34,18 @@ public class CanJoinSettlementCheck implements ChoiceCondition {
       if (hospitality == null)
          return ChoiceState.hidden();
 
-      if (ClientSettlementsStore.INSTANCE.findFromOwner(context.getPlayer().getUUID()).isEmpty()) {
+      Optional<Settlement> visited = ClientSettlementsStore.INSTANCE.find(visitor.getVisitingSettlementId());
+      if (visited.isEmpty())
+         return ChoiceState.hidden();
+
+      UUID settlementId = visited.get().getSettlementId();
+      SettlementPermissions permissions = ClientSettlementPermissionStore.INSTANCE.getOrCreate(settlementId);
+      if (!permissions.hasRecruitNewVillagersPermission(context.getPlayer().getUUID())) {
          return ChoiceState.disabled(
-               translatable("villager.dialogue.traveller.quest.validation.tooltip.player_no_settlement")
+               text(TOOLTIPS, "no_permission", visited.get().displayNameTranslation())
                      .withColor(Colors.VALIDATION_ERROR));
       }
 
-      SettlementPermissions permissions =
-            ClientSettlementPermissionStore.INSTANCE.getOrCreate(visitor.getVisitingSettlementId());
-      if (!permissions.hasRecruitNewVillagersPermission(context.getPlayer().getUUID())) {
-         return ChoiceState.disabled(
-               text(TOOLTIPS, "visiting_elsewhere", visitor.getFirstName()).withColor(Colors.VALIDATION_ERROR));
-      }
-
-      Settlement visited =
-            ClientSettlementsStore.INSTANCE.get(context.getVillager().getInfo().getVisitingSettlementId());
-
-      UUID settlementId = visited.getSettlementId();
       Impression impression =
             Impression.compute(
                   visitor,
@@ -66,23 +61,17 @@ public class CanJoinSettlementCheck implements ChoiceCondition {
          return ChoiceState.disabled(tooltip);
       }
 
-      // todo: we might want to allow them to join anyway - the thinking is that they can just be
-      // unemployed/homeless until the player sorts them out. they'd get mood debuffs from this.
+      tooltip.append("\n\n").append(impression.willingTooltip(visitor));
+
       if (BuildingUtil
             .findWorksiteFor(
                   visitor.getOccupation(),
                   settlementId,
                   ClientBuildingStore.INSTANCE,
                   ClientVillagerStore.INSTANCE)
-            .isEmpty()) {
-         tooltip.append("\n\n")
-               .append(
-                     translatable("villager.dialogue.quest.migrant_worker.misc.response.accept.tooltip.option_disabled")
-                           .withColor(Colors.VALIDATION_ERROR));
-         return ChoiceState.disabled(tooltip);
-      }
+            .isEmpty())
+         tooltip.append("\n").append(text(TOOLTIPS, "no_job").withColor(Colors.VALIDATION_PARTIAL_SUCCESS));
 
-      tooltip.append("\n\n").append(impression.willingTooltip(visitor));
       return ChoiceState.enabled(tooltip);
    }
 }
