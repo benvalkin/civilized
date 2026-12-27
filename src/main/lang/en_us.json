@@ -396,6 +396,8 @@
   "menu.building.settings.option.auto_assign_occupants": "Autoassign occupants",
   "menu.building.settings.option.delete_building": "Decommission Building",
   "menu.building.settings.option.delete_building.confirm": "Are you sure you want to delete this building?\n\nAny residents living here will lose their jobs and become homeless until they find another place to live.\n\nAny building upgrades this building has will be lost. If you have spent coin on this building, you will §cNOT§r be refunded.\n\nIt is still be possible to change this building's shape by renovating it. Consider doing this instead. ",
+  "menu.building.settings.option.visualize_bounds": "Visualize Bounds",
+  "menu.building.settings.option.visualize_bounds.tooltip": "Displays this building's bounds in the world for %s seconds.",
   "menu.building.settings.tab.heading": "Building Settings",
   "menu.building.worksite.animal_farm.allowed_animal_food.description": "Select the food items that should be used to breed animals in this farm.",
   "menu.building.worksite.animal_farm.allowed_animal_food.heading": "Animal food:",

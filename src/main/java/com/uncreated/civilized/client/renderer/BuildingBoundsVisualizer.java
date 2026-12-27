@@ -39,14 +39,16 @@ public final class BuildingBoundsVisualizer {
       /** Preview bounds of a building that the player is busy placing - they are not confirmed yet. */
       PLACEMENT_PREVIEW,
       /** Visualization of problematic bounds (usually leaks etc.). */
-      PLACEMENT_PROBLEM
+      PLACEMENT_PROBLEM,
+      /** The player asked to view the current bounds of a building. */
+      VISUALIZE_BUILDING_BOUNDS
    }
 
    private static final Duration DEBUG_DETECTION_DURATION = Duration.ofMinutes(1);
    private static final int DEBUG_BOUNDS_COLOUR = 0xFFFFFF;
 
    private record Display(List<VisualizeBoundsInstruction.Marker> markers, Optional<BuildingBounds> bounds,
-                          int boundsColour, ResourceKey<Level> dimension, long untilMillis, BooleanSupplier showWhile) {
+         int boundsColour, ResourceKey<Level> dimension, long untilMillis, BooleanSupplier showWhile) {
    }
 
    private static final Map<Channel, Display> DISPLAYS = new EnumMap<>(Channel.class);
@@ -161,8 +163,7 @@ public final class BuildingBoundsVisualizer {
             drawMarker(marker);
 
          display.bounds()
-               .ifPresent(
-                     bounds -> drawBox(bounds.getLowerCorner(), bounds.getUpperCorner(), display.boundsColour()));
+               .ifPresent(bounds -> drawBox(bounds.getLowerCorner(), bounds.getUpperCorner(), display.boundsColour()));
       }
    }
 
