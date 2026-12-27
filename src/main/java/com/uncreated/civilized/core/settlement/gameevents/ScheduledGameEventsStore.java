@@ -6,8 +6,12 @@ import java.util.Random;
 import javax.annotation.Nullable;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 
 public class ScheduledGameEventsStore {
+
+   private static final String FIELD_EVENTS = "events";
 
    private final Map<String, ScheduledGameEvent> scheduled;
    private final Random random;
@@ -18,17 +22,28 @@ public class ScheduledGameEventsStore {
    }
 
    public CompoundTag toNbt() {
-      return new CompoundTag();
+      ListTag events = new ListTag();
+      for (ScheduledGameEvent event : scheduled.values())
+         events.add(event.toNbt());
+
+      CompoundTag tag = new CompoundTag();
+      tag.put(FIELD_EVENTS, events);
+      return tag;
    }
 
    public static ScheduledGameEventsStore fromNbt(CompoundTag tag) {
-      return new ScheduledGameEventsStore();
+      ScheduledGameEventsStore store = new ScheduledGameEventsStore();
+      for (Tag t : tag.getListOrEmpty(FIELD_EVENTS)) {
+         if (t instanceof CompoundTag eventTag)
+            ScheduledGameEvent.fromNbt(eventTag).ifPresent(event -> store.scheduled.put(event.key(), event));
+      }
+      return store;
    }
 
    public void scheduleNewEvent(PeriodicEvent event, PeriodicEvent.TriggerDay nextEvent, long currentDayTime) {
       long nextTiggerDayTime =
             currentDayTime + nextEvent.daysUntilEvent() * 24000L
-                  + random.nextLong(nextEvent.minTriggerDayTime(), nextEvent.minTriggerDayTime());
+                  + random.nextLong(nextEvent.minTriggerDayTime(), nextEvent.maxTriggerDayTime());
       ScheduledGameEvent scheduledPeriodicEvent = new ScheduledGameEvent(event.key, nextTiggerDayTime);
       scheduled.put(event.key, scheduledPeriodicEvent);
    }
@@ -42,7 +57,8 @@ public class ScheduledGameEventsStore {
    }
 
    public boolean isTimeToTrigger(PeriodicEvent event, long currentDayTime) {
-      @Nullable ScheduledGameEvent scheduledEvent = scheduled.get(event.key);
+      @Nullable
+      ScheduledGameEvent scheduledEvent = scheduled.get(event.key);
       if (scheduledEvent == null)
          return false;
 

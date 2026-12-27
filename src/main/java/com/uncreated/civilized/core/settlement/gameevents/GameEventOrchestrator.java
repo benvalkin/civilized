@@ -3,6 +3,7 @@ package com.uncreated.civilized.core.settlement.gameevents;
 import java.util.LinkedList;
 import java.util.List;
 
+import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
 import net.minecraft.server.level.ServerLevel;
 
@@ -24,6 +25,7 @@ public class GameEventOrchestrator {
             if (event.canBegin(settlement, dayTime)) {
                PeriodicEvent.TriggerDay nextTriggerDay = event.scheduleNextTriggerDay();
                eventsStore.scheduleNewEvent(event, nextTriggerDay, dayTime);
+               ServerSettlementsStore.INSTANCE.setDirty();
             }
          }
 
@@ -31,6 +33,7 @@ public class GameEventOrchestrator {
             if (event.canBegin(settlement, dayTime)) {
                event.trigger(settlement, dayTime);
                eventsStore.discontinueEvent(event);
+               ServerSettlementsStore.INSTANCE.setDirty();
             }
          }
       }
