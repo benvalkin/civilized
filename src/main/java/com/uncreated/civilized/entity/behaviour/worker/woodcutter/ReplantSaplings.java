@@ -154,7 +154,7 @@ public class ReplantSaplings extends WorkTaskBehaviour {
          level.setBlockAndUpdate(pos, saplingBlock.defaultBlockState());
          villager.playSound(SoundEvents.CROP_BREAK, 1.0f, 1.0f);
 
-         villager.getInventory().removeItemType(saplingStack.get().getItem(), 1);
+         villager.getWorkInputInventory().removeItemType(saplingStack.get().getItem(), 1);
          gainWorkXp(villager, VillagerXpValues.XP_REPLANT_CROP_OR_SAPLING);
       }
    }

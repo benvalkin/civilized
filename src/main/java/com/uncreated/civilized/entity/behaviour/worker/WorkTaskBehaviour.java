@@ -96,6 +96,11 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
 
    @Nullable
    private Notification missingItemNotification;
+   /**
+    * Whether the last attempt to start this behaviour failed because of a missing item. Returns to false when the item
+    * becomes available, or the task is complete.
+    */
+   private boolean isMissingItem;
    @Nullable
    private Notification noWorkSiteNotification;
 
@@ -119,17 +124,11 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
    }
 
    protected void notifyMissingItem(Notification.NotificationBuilder notification) {
+      isMissingItem = true;
       missingItemNotification = notification.build();
       NotificationService.INSTANCE.sendNotification(
             missingItemNotification,
-            Delay.of(Duration.of(10, ChronoUnit.SECONDS), p -> this.getStatus() != Status.STOPPED));
-   }
-
-   protected void notifyMissingItem(Notification.NotificationBuilder notification, Duration delayDuration) {
-      missingItemNotification = notification.build();
-      NotificationService.INSTANCE.sendNotification(
-            missingItemNotification,
-            Delay.of(delayDuration, p -> this.getStatus() != Status.STOPPED));
+            Delay.of(Duration.of(10, ChronoUnit.SECONDS), p -> isMissingItem));
    }
 
    protected void resolveMissingItemNotification() {
@@ -139,6 +138,8 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
 
    @Override
    protected boolean checkExtraStartConditions(ServerLevel level, CivilizedVillager villager) {
+
+      isMissingItem = false; // set again by notifyMissingItem if it's still missing
 
       VillagerInfo info = villager.getInfo();
       // we use the villager's own settlement OR host settlement ID to support visitors running WorkTaskBehaviours
