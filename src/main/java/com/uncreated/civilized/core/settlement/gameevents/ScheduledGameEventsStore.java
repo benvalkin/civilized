@@ -41,8 +41,9 @@ public class ScheduledGameEventsStore {
    }
 
    public void scheduleNewEvent(PeriodicEvent event, PeriodicEvent.TriggerDay nextEvent, long currentDayTime) {
+      long startOfDay = currentDayTime - currentDayTime % 24000;
       long nextTiggerDayTime =
-            currentDayTime + nextEvent.daysUntilEvent() * 24000L
+            startOfDay + nextEvent.daysUntilEvent() * 24000L
                   + random.nextLong(nextEvent.minTriggerDayTime(), nextEvent.maxTriggerDayTime());
       ScheduledGameEvent scheduledPeriodicEvent = new ScheduledGameEvent(event.key, nextTiggerDayTime);
       scheduled.put(event.key, scheduledPeriodicEvent);

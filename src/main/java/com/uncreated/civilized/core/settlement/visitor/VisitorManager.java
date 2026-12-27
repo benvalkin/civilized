@@ -112,8 +112,7 @@ public class VisitorManager {
                   SettlementAttractiveness
                         .compute(settlementId(), ServerBuildingsStore.INSTANCE, ServerVillagerStore.INSTANCE));
 
-      visitorWeights(attractiveness).getRandom(level.getRandom())
-            .ifPresent(role -> spawnVisitor(level, role, null));
+      visitorWeights(attractiveness).getRandom(level.getRandom()).ifPresent(role -> spawnVisitor(level, role, null));
    }
 
    private int countDayVisitors() {
@@ -127,15 +126,13 @@ public class VisitorManager {
 
    private static WeightedList<VillagerNpcRole> visitorWeights(int attractiveness) {
       WeightedList.Builder<VillagerNpcRole> weights = WeightedList.builder();
-      // merchants make up about a quarter of visitors in every bracket
+      // note: merchants are not included here, since they are scheduled using the separate scheduled game events system
       switch (AttractivenessBracket.of(attractiveness)) {
       case LOW -> {
-         weights.add(VillagerNpcRoles.MERCHANT, 2);
          weights.add(VillagerNpcRoles.VAGRANT, 3);
          weights.add(VillagerNpcRoles.BEGGAR, 3);
       }
       case MEDIUM -> {
-         weights.add(VillagerNpcRoles.MERCHANT, 4);
          weights.add(VillagerNpcRoles.VAGRANT, 1);
          weights.add(VillagerNpcRoles.BEGGAR, 1);
          weights.add(VillagerNpcRoles.TRAVELLER, 6);
@@ -146,7 +143,6 @@ public class VisitorManager {
          weights.add(VillagerNpcRoles.HUNTER, 1);
       }
       case HIGH -> {
-         weights.add(VillagerNpcRoles.MERCHANT, 6);
          weights.add(VillagerNpcRoles.TRAVELLER, 6);
          weights.add(VillagerNpcRoles.SUITOR, 2);
          weights.add(VillagerNpcRoles.JOURNEYMAN, 2);
