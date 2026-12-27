@@ -151,7 +151,7 @@ public class Fish extends WorkTaskBehaviour {
 
       catchFish(level, villager);
 
-      if (fishCaught >= FISH_TO_CATCH_BEFORE_STOPPING) {
+      if (fishCaught >= FISH_TO_CATCH_BEFORE_STOPPING || fishingRod.isEmpty()) {
          doStop(level, villager, tickTime);
          return;
       }
@@ -192,6 +192,7 @@ public class Fish extends WorkTaskBehaviour {
                   .create(LootContextParamSets.FISHING);
       LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING);
       List<ItemStack> caughtItems = lootTable.getRandomItems(lootParams);
+      villager.damageMainHandTool();
 
       level.playSound(null, castTarget, SoundEvents.FISHING_BOBBER_SPLASH, villager.getSoundSource(), 1.0F, 1.0F);
       villager.swingMainHand();

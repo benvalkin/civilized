@@ -16,5 +16,15 @@
    * I think this means we should also add a SettlementEventScheduler class that behaves like rimworld. It's able to
      schedule events every few days at a carefully controlled interval. Event scheduling will be important for raids
      later on.
+8. Warning toasts for: missing worksites, missing animals, missing work blocks (crafting tables, furnaces beehives, etc)
+9. Villager nametag icon notifications
+   * Villagers should display icons in their nametag (much like they do with hearts and hunger icons) when they are in a
+     certain state.
+   * Missing tools notifications
+     * Clicking on them
+     * Could potentially replace toast notifications for missing tools, and would be way less noisy. It might even mean
+       we don't need to convert to a lighter toast widget
+   * Happiness icons
+     * Smiley face icon when happy, agitated and unhappy face icons too
 
 ### Low priority

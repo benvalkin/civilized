@@ -128,7 +128,8 @@ public class ShearSheep extends WorkTaskBehaviour {
 
    @Override
    protected boolean canStillUse(ServerLevel level, CivilizedVillager villager, long gameTime) {
-      return villager.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT);
+      return !shears.isEmpty()
+            && villager.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT);
    }
 
    @Override
@@ -214,6 +215,7 @@ public class ShearSheep extends WorkTaskBehaviour {
       level.playSound(null, sheep, SoundEvents.SHEEP_SHEAR, villager.getSoundSource(), 1.0F, 1.0F);
       level.gameEvent(villager, GameEvent.SHEAR, sheep.position());
       sheep.setSheared(true);
+      villager.damageMainHandTool();
 
       hasShearedSheep = true;
    }

@@ -134,7 +134,8 @@ public class MineOres extends WorkTaskBehaviour {
 
    @Override
    protected boolean canStillUse(ServerLevel level, CivilizedVillager villager, long gameTime) {
-      return villager.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT);
+      return !handHeld.isEmpty()
+            && villager.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT);
    }
 
    private int toolHits = 0;
@@ -231,6 +232,7 @@ public class MineOres extends WorkTaskBehaviour {
          villager.getInventory().addItem(drop);
          minedBlocks = true;
       }
+      villager.damageMainHandTool();
       gainWorkXp(villager, blockState.is(ORES) ? VillagerXpValues.XP_MINE_ORE : VillagerXpValues.XP_MINE_STONE);
    }
 }

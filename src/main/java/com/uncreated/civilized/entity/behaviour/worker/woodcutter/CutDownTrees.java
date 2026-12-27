@@ -122,6 +122,8 @@ public class CutDownTrees extends WorkTaskBehaviour {
       Optional<GlobalPos> optional = entity.getBrain().getMemory(MemoryModuleType.JOB_SITE);
       if (optional.isEmpty()) {
          return false;
+      } else if (handHeld.isEmpty()) {
+         return false;
       } else if (logsToHarvest.isEmpty() && leavesToHarvest.isEmpty()) {
          return false;
       }
@@ -170,6 +172,7 @@ public class CutDownTrees extends WorkTaskBehaviour {
             drops.forEach(i -> villager.getInventory().addItem(i));
 
             level.destroyBlock(pos, false);
+            villager.damageMainHandTool();
             toolHits = 0;
             // clearing leaves doesn't give XP
             if (isLog)

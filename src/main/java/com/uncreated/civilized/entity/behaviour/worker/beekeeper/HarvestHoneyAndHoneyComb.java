@@ -183,6 +183,7 @@ public class HarvestHoneyAndHoneyComb extends WorkTaskBehaviour {
 
       villager.getWorkOutputInventory().addItem(new ItemStack(Items.HONEYCOMB, HONEYCOMB_PER_HIVE));
       level.playSound(null, nextFullBeehive, SoundEvents.BEEHIVE_SHEAR, villager.getSoundSource(), 1.0F, 1.0F);
+      villager.damageMainHandTool();
    }
 
    private void emptyBeehive(ServerLevel level, BlockPos beehive) {

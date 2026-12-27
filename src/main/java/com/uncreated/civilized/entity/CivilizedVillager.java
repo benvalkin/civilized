@@ -1162,4 +1162,8 @@ public class CivilizedVillager extends AgeableMob
       // this method was mainly added to support easier MC version backports
       swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
    }
+
+   public void damageMainHandTool() {
+      getMainHandItem().hurtAndBreak(1, this, EquipmentSlot.MAINHAND);
+   }
 }

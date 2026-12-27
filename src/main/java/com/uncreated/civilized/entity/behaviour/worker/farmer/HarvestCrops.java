@@ -2,11 +2,9 @@ package com.uncreated.civilized.entity.behaviour.worker.farmer;
 
 import java.util.List;
 import java.util.Optional;
-
 import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
@@ -21,9 +19,8 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
-import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
-
+import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -126,12 +123,7 @@ public class HarvestCrops extends WorkTaskBehaviour {
    @Override
    protected boolean canStillUse(ServerLevel level, CivilizedVillager entity, long gameTime) {
       super.canStillUse(level, entity, gameTime);
-      Optional<GlobalPos> optional = entity.getBrain().getMemory(MemoryModuleType.JOB_SITE);
-      if (optional.isEmpty()) {
-         return false;
-      }
-
-      return true;
+      return !handHeld.isEmpty();
    }
 
    private int toolHits = 0;
@@ -180,6 +172,7 @@ public class HarvestCrops extends WorkTaskBehaviour {
             else
                level.removeBlock(nextMaturesCropToHarvest, false);
             villager.playSound(SoundEvents.CROP_BREAK, 1.0f, 1.0f);
+            villager.damageMainHandTool();
             toolHits = 0;
             gainWorkXp(villager, VillagerXpValues.XP_HARVEST_CROP);
 
