@@ -35,8 +35,7 @@ public final class WillingToJoinNotification {
    public static boolean trySendNotification(
          VillagerInfo visitor,
          VisitorHospitality hospitality,
-         MoodLevel moodLevel,
-         boolean alreadySent) {
+         MoodLevel moodLevel) {
       Optional<Settlement> settlement = ServerSettlementsStore.INSTANCE.find(visitor.getVisitingSettlementId());
       if (settlement.isEmpty())
          return false;
@@ -45,14 +44,12 @@ public final class WillingToJoinNotification {
       if (notificationPoi.isEmpty())
          return false;
 
+      if (!canJoin(visitor, hospitality, moodLevel, settlement.get()))
+         return false;
+
       Component notificationPoiTranslation = notificationPoi.get().getBuildingType().translation();
-      boolean canJoin = canJoin(visitor, hospitality, moodLevel, settlement.get());
-      if (canJoin && !alreadySent)
-         NotificationService.INSTANCE.sendNotification(create(visitor, settlement.get(), notificationPoiTranslation));
-      else if (!canJoin && alreadySent)
-         NotificationService.INSTANCE
-               .resolveNotification(create(visitor, settlement.get(), notificationPoiTranslation));
-      return canJoin;
+      NotificationService.INSTANCE.sendNotification(create(visitor, settlement.get(), notificationPoiTranslation));
+      return true;
    }
 
    /**

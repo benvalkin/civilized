@@ -24,7 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 public class VisitorBehaviour extends VillagerRoleBehaviour {
 
    public static final String FIELD_DEPART_AT = "depart_at";
-   private static final String FIELD_WILLING_TO_JOIN = "willing_to_join";
+   private static final String FIELD_JOIN_NOTIFICATION_SENT = "join_notification_sent";
    private static final String FIELD_HOSPITALITY = "hospitality";
    private static final String FIELD_NUMBER_OF_VISITS = "number_of_visits";
    private static final String FIELD_VISIT_START_TIME = "visit_start_time";
@@ -44,7 +44,8 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
    private long departAt = NO_DEPARTURE;
    @Setter
    private boolean departurePaused;
-   private boolean willingToJoin;
+   /** Only sent once for each place they stay at, even if they change their mind and become willing again. */
+   private boolean joinNotificationSent;
    @Getter
    private final VisitorHospitality hospitality;
    @Getter
@@ -66,7 +67,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
    public void addAdditionalSaveData(CompoundTag compound) {
       compound.putLong(FIELD_VISIT_START_TIME, visitStartTime);
       compound.putLong(FIELD_DEPART_AT, departAt);
-      compound.putBoolean(FIELD_WILLING_TO_JOIN, willingToJoin);
+      compound.putBoolean(FIELD_JOIN_NOTIFICATION_SENT, joinNotificationSent);
       compound.put(FIELD_HOSPITALITY, hospitality.toNbt());
       compound.putInt(FIELD_NUMBER_OF_VISITS, numberOfVisits);
    }
@@ -77,7 +78,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
          visitStartTime = compound.getLongOr(FIELD_VISIT_START_TIME, 0L);
       if (compound.contains(FIELD_DEPART_AT))
          departAt = compound.getLongOr(FIELD_DEPART_AT, 0L);
-      willingToJoin = compound.getBooleanOr(FIELD_WILLING_TO_JOIN, false);
+      joinNotificationSent = compound.getBooleanOr(FIELD_JOIN_NOTIFICATION_SENT, false);
       if (compound.contains(FIELD_HOSPITALITY))
          hospitality.copyFrom(VisitorHospitality.fromNbt(compound.getCompoundOrEmpty(FIELD_HOSPITALITY)));
       if (compound.contains(FIELD_NUMBER_OF_VISITS))
@@ -90,7 +91,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       if (isTooHungryToStay || isTimeToDepart(level.getOverworldClockTime())) {
          // also withdrawn when they check into an inn, so that it can be sent again saying where to find them
          WillingToJoinNotification.withdrawNotification(villager.getInfo());
-         willingToJoin = false;
+         joinNotificationSent = false;
 
          if (isTooHungryToStay || !tryCheckIntoInn(level))
             departSettlement(level);
@@ -99,13 +100,10 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
 
       // +getId() is just so that visitors arriving together don't all check on the same tick (staggers the
       // notification)
-      if ((gameTime + villager.getId()) % NOTIFICATION_CHECK_INTERVAL == 0)
-         willingToJoin =
-               WillingToJoinNotification.trySendNotification(
-                     villager.getInfo(),
-                     hospitality,
-                     villager.getMood().currentMoodLevel(),
-                     willingToJoin);
+      if (!joinNotificationSent && (gameTime + villager.getId()) % NOTIFICATION_CHECK_INTERVAL == 0)
+         joinNotificationSent =
+               WillingToJoinNotification
+                     .trySendNotification(villager.getInfo(), hospitality, villager.getMood().currentMoodLevel());
    }
 
    private void departSettlement(ServerLevel level) {
@@ -114,7 +112,8 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
       if (shouldReturn(info, level.getGameTime())) {
          info.setHomeBuildingId(null);
          info.endRelationship(); // how sad :(
-         ServerRecurringVisitorStore.INSTANCE.remember(info, hospitality, numberOfVisits, level.getOverworldClockTime() / 24000);
+         ServerRecurringVisitorStore.INSTANCE
+               .remember(info, hospitality, numberOfVisits, level.getOverworldClockTime() / 24000);
       }
    }
 
