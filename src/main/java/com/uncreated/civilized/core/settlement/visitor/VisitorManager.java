@@ -142,7 +142,7 @@ public class VisitorManager {
       WeightedList.Builder<VillagerNpcRole> weights = WeightedList.builder();
       // note: merchants are not included here, since they are scheduled using the separate scheduled game events system
       switch (bracket) {
-      case LOW -> {
+      case DISMAL, LOW -> {
          weights.add(VillagerNpcRoles.VAGRANT, 3);
          weights.add(VillagerNpcRoles.BEGGAR, 3);
       }
