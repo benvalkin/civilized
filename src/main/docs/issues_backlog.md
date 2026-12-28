@@ -4,9 +4,6 @@
 
 1. Roof with trapdoor fails enclosed space requirement (shows when viewing the establish building screen)
 2. Compact skill widget - incapable translation is missing an argument
-3. Children may never be born or grow up if players always sleep
-   * `BirthOrganiser` only does both between 3am and 5am (21000-23000), which sleeping skips
-   * Possible fix: move both to the early morning, just after 6am
 
 ### Medium Priority
 

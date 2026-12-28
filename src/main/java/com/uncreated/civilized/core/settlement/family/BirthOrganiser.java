@@ -26,6 +26,7 @@ import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerNpcRoles;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
+import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.InvalidateImportantLocations;
 import com.uncreated.civilized.entity.data.mood.MoodLevel;
@@ -50,11 +51,12 @@ public class BirthOrganiser {
    public static final float BIRTH_ODDS_MULTIPLIER_1_CHILD = 0.25f;
    public static final float BIRTH_ODDS_MULTIPLIER_2_CHILD = 0.1f;
 
-   private static final int BIRTH_WINDOW_START_TIME = 21000;
-   private static final int BIRTH_WINDOW_END_TIME = 23000;
+   // this can't be during the night, since it would never happen if players always sleep
+   private static final int BIRTH_WINDOW_START_TIME = WorkShift.CLOCK_6AM;
+   private static final int BIRTH_WINDOW_END_TIME = WorkShift.CLOCK_7AM;
 
    private final LoadedSettlement loadedSettlement;
-   /** Once a night, at a random time, every couple gets a chance of having a child. */
+   /** Once every morning, at a random time, every couple gets a chance of having a child. */
    private final DailyEventScheduler birthScheduler;
 
    public BirthOrganiser(LoadedSettlement loadedSettlement) {
