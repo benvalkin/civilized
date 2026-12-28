@@ -10,6 +10,7 @@ import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.notifications.Receiver;
 import com.uncreated.civilized.core.notifications.Severity;
 import com.uncreated.civilized.entity.behaviour.strike.GoToTownSquare;
+import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -33,16 +34,17 @@ public class Strike extends StrollWithinBuildingBounds {
 
       Component headline = Component.translatable("notification.villager.strike");
 
-      Component detail = Component.translatable("notification.villager.strike.detail");
+      Component detail =
+            Component.translatable("notification.villager.strike.detail").withColor(Colors.WARNING_MAJOR);
 
       return Notification.builder()
             .type("strike")
             .settlementId(settlementId)
-            .channel(NotificationChannel.TOAST)
+            .channel(NotificationChannel.MESSAGE_TOP_LEFT)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.MAJOR)
             .headline(headline)
-            .expireAfter(Duration.of(5, ChronoUnit.MINUTES))
+            .expireAfter(Duration.of(20, ChronoUnit.MINUTES))
             .detail(detail)
             .icon(new ItemStack(Items.BELL))
             .build();

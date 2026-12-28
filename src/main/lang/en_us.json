@@ -470,6 +470,7 @@
   "message.settlement.permission.denied.player_not_found": "That player is no longer online.",
   "message.settlement.permission.denied.blocks": "You don't have permission to build in %s.",
   "message.villager.speaking_to_other_player": "%s is busy talking to someone else.",
+  "message.notification.villager.started_dating": "%s and %s have started dating!",
   "message.notification.villager.got_married": "%s and %s %s just got married!",
   "message.notification.villager.child_born.male": "The %s family welcomes a new child. They have named him %s.",
   "message.notification.villager.child_born.female": "The %s family welcomes a new child. They have named her %s.",
@@ -847,8 +848,6 @@
   "notification.visitor.willing_to_join": "Visitor willing to join",
   "notification.visitor.willing_to_join.detail": "%s the %s would like to join %s. Talk to them at the %s.",
   "notification.tax.taxes_collected.detail": "Citizens of %s have paid %s in taxes.",
-  "notification.villager.started_dating": "New couple",
-  "notification.villager.started_dating.detail": "%s and %s have started dating!",
   "notification.villager.skill_level_up": "Skill level up",
   "notification.villager.skill_level_up.detail": "%s's %s skill has advanced to Level %s.",
   "notification.villager.grown_up": "Child grown up",
@@ -856,6 +855,6 @@
   "notification.villager.strike": "Villagers on Strike",
   "notification.villager.strike.detail": "Some villagers are refusing to work due to prolonged unhappiness.",
   "villager.behaviour.taking_items_to_inventory.description.with_args": "Taking items to inventory (%s)",
-  "notification.worker.no_livestock.description": "%s the %s cannot work because there are no animals in their assigned farm pen.\n\nRanchers will not acquire livestock by themselves. Make sure their animal farm pen has some animals in it.",
+  "notification.worker.no_livestock.detail": "%s the %s has no animals in the %s.",
   "notification.worker.no_livestock": "No Livestock"
 }

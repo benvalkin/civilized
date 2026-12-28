@@ -1,5 +1,7 @@
 package com.uncreated.civilized.entity.behaviour.worker.rancher;
 
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -12,6 +14,7 @@ import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
 import com.uncreated.civilized.core.building.state.animalfarm.AnimalFarmState;
+import com.uncreated.civilized.core.notifications.Delay;
 import com.uncreated.civilized.core.notifications.Notification;
 import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
@@ -26,7 +29,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 
 public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
@@ -55,7 +60,10 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
       List<Animal> totalAnimals = getTotalAnimals(level, animalFarmMobType);
 
       if (totalAnimals.isEmpty()) {
-         missingLivestockNotification = missingAnimalFoodNotification(villager);
+         missingLivestockNotification = noLivestockNotification(villager);
+         NotificationService.INSTANCE.sendNotification(
+               missingLivestockNotification,
+               Delay.of(Duration.of(1, ChronoUnit.MINUTES), p -> villager.getBrain().isActive(Activity.WORK)));
          return false;
       }
 
@@ -207,17 +215,18 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
             food);
    }
 
-   private static Notification missingAnimalFoodNotification(CivilizedVillager villager) {
+   private Notification noLivestockNotification(CivilizedVillager villager) {
       return Notification
             .workBlockedNotification(
                   "missing_livestock",
                   villager.getInfo(),
                   Component.translatable("notification.worker.no_livestock"),
                   Component.translatable(
-                        "notification.worker.no_livestock.description",
+                        "notification.worker.no_livestock.detail",
                         villager.getInfo().getFirstName(),
-                        villager.getInfo().getOccupation().translation()),
-                  ItemStack.EMPTY)
+                        villager.getInfo().getOccupation().translation(),
+                        getWorksite().getBuilding().getBuildingType().translation()),
+                  new ItemStack(Items.LEAD))
             .build();
    }
 }

@@ -10,27 +10,22 @@ import java.util.Random;
 import org.jetbrains.annotations.NotNull;
 
 import com.uncreated.civilized.core.StoreOperation;
-import com.uncreated.civilized.core.notifications.Notification;
-import com.uncreated.civilized.core.notifications.NotificationChannel;
-import com.uncreated.civilized.core.notifications.NotificationService;
-import com.uncreated.civilized.core.notifications.Receiver;
-import com.uncreated.civilized.core.notifications.Severity;
 import com.uncreated.civilized.core.recruitment.WillingToJoinNotification;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
+import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.settlement.festival.Festival;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
-import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerNpcRoles;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.VisitorBehaviour;
 import com.uncreated.civilized.entity.behaviour.BehaviourStates;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
+import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.player.Player;
 
 public class Flirt extends Socialize {
 
@@ -177,27 +172,20 @@ public class Flirt extends Socialize {
       ServerVillagerStore.INSTANCE.replicateChange(villager.getInfo(), StoreOperation.UPDATE);
       ServerVillagerStore.INSTANCE.setDirty();
 
-      NotificationService.INSTANCE
-            .sendNotification(startedDatingNotification(villager.getInfo(), instigator.getInfo()));
-   }
+      Optional<Settlement> settlement = ServerSettlementsStore.INSTANCE.find(villager.getInfo().getSettlementId());
+      if (settlement.isEmpty())
+         return;
 
-   private static Notification startedDatingNotification(VillagerInfo villager, VillagerInfo partner) {
-      return Notification.builder()
-            .type("started_dating")
-            .settlementId(villager.getSettlementId())
-            .villagerId(villager.getVillagerId())
-            .channel(NotificationChannel.MESSAGE_TOP_LEFT)
-            .receiver(Receiver.ADMINISTRATION)
-            .severity(Severity.POSITIVE)
-            .headline(Component.translatable("notification.villager.started_dating"))
-            .detail(
-                  Component.translatable(
-                        "notification.villager.started_dating.detail",
-                        villager.getFirstName(),
-                        partner.getFirstName()))
-            .expireAfter(Duration.ofMinutes(20))
-            .icon(new ItemStack(Items.POPPY))
-            .build();
+      Player owner = level.getPlayerByUUID(settlement.get().getOwnerId());
+      if (owner == null)
+         return;
+
+      owner.sendSystemMessage(Component
+                  .translatable(
+                        "message.notification.villager.started_dating",
+                        villager.getInfo().getFirstName(),
+                        instigator.getInfo().getFirstName())
+                  .withColor(Colors.LOVE));
    }
 
    private static void withdrawWillingToJoinNotification(CivilizedVillager villager) {
