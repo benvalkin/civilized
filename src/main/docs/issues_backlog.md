@@ -27,6 +27,5 @@
 11. Farmers do not harvest and replant block crops yet (Melons, Pumpkins, Cocoa Beans, Sugar Cane)
 12. Town house missing translations
 13. Export Controls
-14. Assign Soldiers tab does not show Shooting/Melee skill
 
 ### Low priority
