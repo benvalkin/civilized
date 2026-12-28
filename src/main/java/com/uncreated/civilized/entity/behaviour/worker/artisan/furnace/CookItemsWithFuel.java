@@ -95,8 +95,10 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       if (getBehaviourCooldowns().hasCooldown(Cooldowns.START, level.getGameTime()))
          return false;
 
-      Building worksite = getWorksite().getBuilding();
-      worksite.getBounds().traverseBlocksWithin(traversal -> {
+      // take care that we use the villager's workBuilding and not their worksite, as their worksite may refer to a
+      // standalone Grove/Mine if their occupation supports crafting and cooking items (e.g. woodcutter)
+      Building workBuilding = getWorkBuilding().getBuilding();
+      workBuilding.getBounds().traverseBlocksWithin(traversal -> {
          BlockEntity blockEntity = level.getBlockEntity(traversal.getCurrentBlockPos());
 
          if (!(blockEntity instanceof AbstractFurnaceBlockEntity f))
@@ -114,12 +116,12 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       if (furnaceBlockEntity == null)
          return false;
 
-      if (!(getWorksite().getBehaviour() instanceof ArtisanHouseBehaviour behaviour))
+      if (!(getWorkBuilding().getBehaviour() instanceof ArtisanHouseBehaviour behaviour))
          return false;
 
       cookingMachine = getProductionMachine(behaviour.getRecipeProductionSystem());
 
-      List<Container> ingredientChests = getWorksite().chests();
+      List<Container> ingredientChests = getWorkBuilding().chests();
       List<Container> outputChests = collectContainers(findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));
 
       if (isCooking(level)) {
@@ -141,12 +143,7 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       Optional<PendingProduction> nextOrder =
             cookingMachine.tryAdvanceToProcessableOrder(ingredientChests, outputChests);
 
-      boolean atLeast1FuelItemPresent = false;
-      if (nextOrder.isPresent())
-         atLeast1FuelItemPresent =
-               !nextOrder.get().output().getConsumableFuel(1, nextOrder.get().order(), 1, level).isEmpty();
-
-      if (nextOrder.isPresent() && atLeast1FuelItemPresent) {
+      if (nextOrder.isPresent() && chooseFurnaceLoad(nextOrder.get(), level).isPresent()) {
          decision = FurnaceUsageDecision.PLACE_NEW_ITEMS;
          return true; // the next order already has ingredients in worksite chests. We can go ahead and start processing
          // it.
@@ -171,11 +168,11 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
 
       // ensure that no-one can take away ingredients from this building, including this villager when taking items
       // for other activities (e.g. offloading home items at the storehouse)
-      reserveRequiredItems(villager, "smelting_production", getWorksite(), allRequirements);
+      reserveRequiredItems(villager, "smelting_production", getWorkBuilding(), allRequirements);
 
       String party = reservationPartyKey(villager);
 
-      Set<BuildingType> suppliers = getWorksite().getBuilding().getBuildingType().maySupplyFrom().get();
+      Set<BuildingType> suppliers = getWorkBuilding().getBuilding().getBuildingType().maySupplyFrom().get();
       List<LoadedBuilding> ingredientImportBuildings = findBuildingsInSettlement(b -> {
          BuildingType buildingType = b.getBuilding().getBuildingType();
          return buildingType.is(BuildingTypes.STOREHOUSE) || suppliers.contains(buildingType);
@@ -187,7 +184,7 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
                   villager,
                   new ReservationKey(party, "cooking_ingredients"),
                   ingredientRequirements,
-                  getWorksite(),
+                  getWorkBuilding(),
                   ingredientImportBuildings);
 
       // ... or fuel (only one or the other at a time)
@@ -195,7 +192,8 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
 
          List<LoadedBuilding> fuelImportBuildings = findBuildingsInSettlement(b -> {
             BuildingType buildingType = b.getBuilding().getBuildingType();
-            return buildingType.is(BuildingTypes.STOREHOUSE) || buildingType.fuelSupplier();
+            return buildingType.is(BuildingTypes.STOREHOUSE)
+                  || (buildingType.fuelSupplier() && !b.equals(getWorkBuilding()));
          });
 
          fetch =
@@ -203,7 +201,7 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
                      villager,
                      new ReservationKey(party, "cooking_fuel"),
                      fuelRequirements,
-                     getWorksite(),
+                     getWorkBuilding(),
                      fuelImportBuildings);
       }
 
@@ -223,13 +221,8 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       } else if (!allRequirements.isEmpty()) {
          // there are requirements for bills that we aren't able to fetch from anywhere at the moment
          if (cookingMachine.someActiveBillsAreMissingIngredients()) {
-            int randomIndex = villager.getRandom().nextInt(cookingMachine.getUnableToStartRecipes().size());
-            ItemStack icon = cookingMachine.getUnableToStartRecipes().get(randomIndex);
-            missingIngredientsNotification =
-                  Notification.missingIngredients("missing_cooking_ingredients", villager.getInfo(), icon.getItem())
-                        .build();
-            NotificationService.INSTANCE.sendNotification(missingIngredientsNotification);
-         } else {
+            notifyMissingIngredients(villager);
+         } else if (nextOrder.isPresent()) {
             // if we cannot produce but all our ingredients are satisfied, it's because we are missing fuel
             ItemStack icon = new ItemStack(Items.CHARCOAL);
             missingfuelNotification = missingFuel("missing_cooking_fuel", villager.getInfo(), icon.getItem()).build();
@@ -238,6 +231,14 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       }
 
       return false;
+   }
+
+   protected void notifyMissingIngredients(CivilizedVillager villager) {
+      int randomIndex = villager.getRandom().nextInt(cookingMachine.getUnableToStartRecipes().size());
+      ItemStack icon = cookingMachine.getUnableToStartRecipes().get(randomIndex);
+      missingIngredientsNotification =
+            Notification.missingIngredients("missing_cooking_ingredients", villager.getInfo(), icon.getItem()).build();
+      NotificationService.INSTANCE.sendNotification(missingIngredientsNotification);
    }
 
    private boolean canTakeFromSlot(SimpleContainer villagerInventory, int slot) {
@@ -360,16 +361,16 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
 
       if (decision == FurnaceUsageDecision.EXTRACT_COOKED_GOODS) {
          extractFurnaceItems(villager, 2);
-         dumpInventoryToChests(villager.getWorkOutputInventory(), getWorksite().chests());
+         dumpInventoryToChests(villager.getWorkOutputInventory(), getWorkBuilding().chests());
          startUsageCooldown(gameTime);
       } else if (decision == FurnaceUsageDecision.EXTRACT_EVERYTHING) {
          extractFurnaceItems(villager, 0);
          extractFurnaceItems(villager, 1);
          extractFurnaceItems(villager, 2);
-         dumpInventoryToChests(villager.getWorkOutputInventory(), getWorksite().chests());
+         dumpInventoryToChests(villager.getWorkOutputInventory(), getWorkBuilding().chests());
       } else if (decision == FurnaceUsageDecision.PLACE_NEW_ITEMS) {
 
-         List<Container> ingredientChests = getWorksite().chests();
+         List<Container> ingredientChests = getWorkBuilding().chests();
          List<Container> outputChests = collectContainers(findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));
 
          Optional<PendingProduction> nextOrder =
@@ -381,15 +382,12 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
             return;
          }
 
-         PendingProductionOutput pending = nextOrder.get().output();
-         PendingProductionOutput.ConsumableIngredientStack ingredient = pending.getConsumableIngredients().getFirst();
-
-         // asking for a whole stack shows which fuel would be used, then only as much of it as the batch needs is kept.
-         // Asking for fewer could pick a worse fuel, since the search stops as soon as it has found enough
-         PendingProductionOutput.ConsumableIngredientStack availableFuel =
-               pending.getConsumableFuel(1, nextOrder.get().order(), FUEL_SLOT_CAPACITY, level);
-         int fuelNeeded = fuelNeededToCook(ingredient.aggregateStack(), availableFuel.aggregateStack(), level);
-         PendingProductionOutput.ConsumableIngredientStack fuel = limitTo(availableFuel, fuelNeeded);
+         Optional<FurnaceLoad> load = chooseFurnaceLoad(nextOrder.get(), level);
+         if (load.isEmpty()) {
+            // someone took the fuel in the meantime
+            doStop(level, villager, gameTime);
+            return;
+         }
 
          // there shouldn't be anything in the furnace here, remove it just in case
          extractFurnaceItems(villager, 0);
@@ -401,10 +399,10 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
             return;
          }
 
-         furnaceBlockEntity.setItem(0, ingredient.aggregateStack());
-         furnaceBlockEntity.setItem(1, fuel.aggregateStack());
+         furnaceBlockEntity.setItem(0, load.get().ingredient().aggregateStack());
+         furnaceBlockEntity.setItem(1, load.get().fuel().aggregateStack());
 
-         pending.consumeIngredients(List.of(ingredient, fuel));
+         nextOrder.get().output().consumeIngredients(List.of(load.get().ingredient(), load.get().fuel()));
 
          startUsageCooldown(gameTime);
       }
@@ -413,6 +411,36 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       villager.addWorkExhaustion(1);
 
       doStop(level, villager, gameTime);
+   }
+
+   private record FurnaceLoad(PendingProductionOutput.ConsumableIngredientStack ingredient,
+         PendingProductionOutput.ConsumableIngredientStack fuel) {
+   }
+
+   /**
+    * Chooses what to put in the furnace for the next batch. Empty if there is no fuel for it.
+    */
+   private Optional<FurnaceLoad> chooseFurnaceLoad(PendingProduction production, ServerLevel level) {
+      PendingProductionOutput output = production.output();
+      PendingProductionOutput.ConsumableIngredientStack ingredient = output.getConsumableIngredients().getFirst();
+
+      // asking for a whole stack shows which fuel would be used, then only as much of it as the batch needs is kept.
+      // Asking for fewer could pick a worse fuel, since the search stops as soon as it has found enough
+      PendingProductionOutput.ConsumableIngredientStack availableFuel =
+            output.getConsumableFuel(1, production.order(), ingredient, FUEL_SLOT_CAPACITY, level);
+
+      int ingredientCount = ingredient.aggregateStack().getCount();
+      if (availableFuel.isEmpty() && ingredientCount > 1) {
+         // the ingredient might be the only fuel there is (e.g. logs when making charcoal), so keep one back to burn
+         ingredient = limitTo(ingredient, ingredientCount - 1);
+         availableFuel = output.getConsumableFuel(1, production.order(), ingredient, FUEL_SLOT_CAPACITY, level);
+      }
+
+      if (availableFuel.isEmpty())
+         return Optional.empty();
+
+      int fuelNeeded = fuelNeededToCook(ingredient.aggregateStack(), availableFuel.aggregateStack(), level);
+      return Optional.of(new FurnaceLoad(ingredient, limitTo(availableFuel, fuelNeeded)));
    }
 
    private int fuelNeededToCook(ItemStack ingredients, ItemStack fuel, ServerLevel level) {

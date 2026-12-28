@@ -35,6 +35,7 @@ import com.uncreated.civilized.core.building.state.artisan.MasonHouseState;
 import com.uncreated.civilized.core.building.state.artisan.ToolsmithHouseState;
 import com.uncreated.civilized.core.building.state.artisan.WeaponsmithHouseState;
 import com.uncreated.civilized.core.building.state.artisan.WeaverHouseState;
+import com.uncreated.civilized.core.building.state.artisan.WoodcutterHouseState;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 import net.minecraft.core.Registry;
@@ -185,8 +186,11 @@ public class BuildingTypes {
                BuildingType.builder(createResourceKey("woodcutter_house"))
                      .isWorkerResidence(true)
                      .isFamilyResidence(true)
-                     .createBehaviour(FamilyHomeBehaviour::new)
+                     .supportedProductionTypes(List.of(ProductionTypes.SMELTING))
+                     .createState(WoodcutterHouseState::new)
+                     .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.WOODCUTTER)
+                     .fuelSupplier(true)
                      .build());
    public static BuildingType MINER_HOUSE =
          declare(

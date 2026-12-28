@@ -181,11 +181,12 @@ public class BuildingRequirements {
          registerStandardHouse(BuildingTypes.MILITARY_HOUSE, registry, b -> {
          });
 
-         // resource gatherer houses. Their work happens at their worksites, so they don't need workstations
+         // resource gatherer houses. Their work mostly happens at their worksites, so most don't need workstations
          registerStandardHouse(BuildingTypes.FARMER_HOUSE, registry, b -> {
          });
 
          registerStandardHouse(BuildingTypes.WOODCUTTER_HOUSE, registry, b -> {
+            b.add(new FurnacesPresentRequirement(1, false)); // for making charcoal
          });
 
          registerStandardHouse(BuildingTypes.MINER_HOUSE, registry, b -> {

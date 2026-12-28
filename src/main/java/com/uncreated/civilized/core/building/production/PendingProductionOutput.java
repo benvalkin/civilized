@@ -63,6 +63,7 @@ public record PendingProductionOutput(Recipe<?> recipe, AssembledRecipe<?> assem
    public ConsumableIngredientStack getConsumableFuel(
          int recipeSlot,
          ProductionOrder productionOrder,
+         ConsumableIngredientStack itemsToCook,
          int quota,
          ServerLevel level) {
 
@@ -87,6 +88,12 @@ public record PendingProductionOutput(Recipe<?> recipe, AssembledRecipe<?> assem
             if (!itemFilter.acceptsItem(item))
                continue;
 
+            // it can sometimes be that the item we are cooking is the same as our fuel (e.g. logs cooking logs to make
+            // charcoal). for this reason, we need to subtract the
+            int available = item.getCount() - itemsToCook.countTakenFrom(sourceContainer, i);
+            if (available <= 0)
+               continue;
+
             int burnTime = RecipeSlotType.getBurnTime(item, level);
 
             if (burnTime > longestBurnTimeEncountered) {
@@ -101,7 +108,7 @@ public record PendingProductionOutput(Recipe<?> recipe, AssembledRecipe<?> assem
                continue;
 
             int stillMissing = quota - ingredientsFound;
-            int availableSubStackCount = Math.min(stillMissing, item.getCount());
+            int availableSubStackCount = Math.min(stillMissing, available);
 
             consumableIngredientStack
                   .add(new SourceIngredientSubStack(item.copyWithCount(availableSubStackCount), sourceContainer, i));
@@ -140,6 +147,15 @@ public record PendingProductionOutput(Recipe<?> recipe, AssembledRecipe<?> assem
 
       public boolean isEmpty() {
          return subStacks.isEmpty();
+      }
+
+      public int countTakenFrom(Container container, int slot) {
+         int count = 0;
+         for (SourceIngredientSubStack subStack : subStacks) {
+            if (subStack.sourceContainer() == container && subStack.sourceContainerSlot() == slot)
+               count += subStack.itemStack().getCount();
+         }
+         return count;
       }
 
       public ItemStack aggregateStack() {
