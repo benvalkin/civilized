@@ -17,6 +17,7 @@ import com.uncreated.civilized.ui.menu.building.townhall.TownHallBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.townsquare.TownSquareBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.worksite.WorksiteBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.worksite.animalfarm.AnimalFarmBuildingScreen;
+import com.uncreated.civilized.ui.menu.building.worksite.animalfarm.CowFarmBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.worksite.cropfarm.CropFarmBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.worksite.grove.GroveBuildingScreen;
 
@@ -56,7 +57,7 @@ public final class BuildingScreens {
       register(BuildingTypes.ARTIST_HOUSE, CraftsmanHouseBuildingScreen::new);
 
       register(BuildingTypes.CROP_FARM, CropFarmBuildingScreen::new);
-      register(BuildingTypes.COW_FARM, AnimalFarmBuildingScreen::new);
+      register(BuildingTypes.COW_FARM, CowFarmBuildingScreen::new);
       register(BuildingTypes.SHEEP_FARM, AnimalFarmBuildingScreen::new);
       register(BuildingTypes.PIG_FARM, AnimalFarmBuildingScreen::new);
       register(BuildingTypes.CHICKEN_FARM, AnimalFarmBuildingScreen::new);

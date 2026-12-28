@@ -44,6 +44,7 @@ import com.uncreated.civilized.networking.packets.SaveLoadoutRequest;
 import com.uncreated.civilized.networking.packets.SaveProductionBill;
 import com.uncreated.civilized.networking.packets.SellItem;
 import com.uncreated.civilized.networking.packets.SetEyeDropperSlotItem;
+import com.uncreated.civilized.networking.packets.SetMilkBucketLimit;
 import com.uncreated.civilized.networking.packets.SetSettlementAccessLevel;
 import com.uncreated.civilized.networking.packets.RenameSettlement;
 import com.uncreated.civilized.networking.packets.SetSettlementTaxRate;
@@ -152,6 +153,11 @@ public class PacketRegistry {
             SetEyeDropperSlotItem.TYPE,
             SetEyeDropperSlotItem.STREAM_CODEC,
             SetEyeDropperSlotItem::serverReceiveSetEyeDropperSlotItem);
+
+      registrar.playToServer(
+            SetMilkBucketLimit.TYPE,
+            SetMilkBucketLimit.STREAM_CODEC,
+            SetMilkBucketLimit::serverReceiveSetMilkBucketLimit);
 
       registrar.playToServer(
             GiveItemsToPlayer.TYPE,

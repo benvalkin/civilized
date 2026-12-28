@@ -1,13 +1,17 @@
 package com.uncreated.civilized.entity.behaviour.worker.rancher;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import com.uncreated.civilized.core.building.BuildingTypes;
+import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
+import com.uncreated.civilized.core.building.state.animalfarm.CowFarmState;
 import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
@@ -16,9 +20,11 @@ import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.neoforge.registration.attachments.DataAttachments;
+import com.uncreated.civilized.util.ContainerHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -61,7 +67,7 @@ public class MilkCows extends WorkTaskBehaviour {
       if (!getWorksite().getBuilding().getBuildingType().is(BuildingTypes.COW_FARM))
          return false;
 
-      if (getMilkableCows(level).isEmpty())
+      if (milkBucketsNeeded(villager) || getMilkableCows(level).isEmpty())
          return false;
 
       InventoryStockRequirement.StockResult carrying = bucketsRequirement.evaluate(villager);
@@ -136,7 +142,8 @@ public class MilkCows extends WorkTaskBehaviour {
       // milk buckets don't stack, so a full output inventory also ends the run so they can be dropped off
       List<Cow> milkableCows = getMilkableCows(level);
       boolean hasRoomForMilkBucket = villager.getWorkOutputInventory().canAddItem(new ItemStack(Items.MILK_BUCKET));
-      if (milkableCows.isEmpty() || !bucketsRequirement.evaluate(villager).satisfied() || !hasRoomForMilkBucket) {
+      if (milkableCows.isEmpty() || !hasRoomForMilkBucket || milkBucketsNeeded(villager)
+            || !bucketsRequirement.evaluate(villager).satisfied()) {
          doStop(level, villager, gameTime);
          return;
       }
@@ -162,6 +169,20 @@ public class MilkCows extends WorkTaskBehaviour {
 
       milk(level, villager, cow.get());
       gainWorkXp(villager, VillagerXpValues.XP_MILK_COW);
+   }
+
+   private boolean milkBucketsNeeded(CivilizedVillager villager) {
+      CowFarmState cowFarmState = (CowFarmState) getWorksite().getBuilding().getState();
+
+      List<Container> containers =
+            workBuildingAndStorehouseIfPresent().stream()
+                  .map(LoadedBuilding::chests)
+                  .flatMap(Collection::stream).collect(Collectors.toList());
+
+      containers.add(villager.getWorkOutputInventory());
+
+      int milkBuckets = ContainerHelper.countItems(containers, i -> i.is(Items.MILK_BUCKET)).getCount();
+      return milkBuckets < cowFarmState.getMilkBucketLimit();
    }
 
    private void milk(ServerLevel level, CivilizedVillager villager, Cow cow) {

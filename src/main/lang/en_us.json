@@ -402,6 +402,7 @@
   "menu.building.worksite.animal_farm.allowed_animal_food.description": "Select the food items that should be used to breed animals in this farm.",
   "menu.building.worksite.animal_farm.allowed_animal_food.heading": "Animal food:",
   "menu.building.worksite.animal_farm.edit_allowed_animal_food": "Select Food",
+  "menu.building.worksite.cow_farm.milk_bucket_limit.heading": "Milk buckets limit:",
   "menu.building.worksite.crop_farm.allowed_crops.description": "Select the seeds or crops that should be planted in this field.",
   "menu.building.worksite.crop_farm.allowed_crops.heading": "Allowed crops:",
   "menu.building.worksite.crop_farm.edit_allowed_crops": "Select Crops",
