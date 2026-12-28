@@ -5,6 +5,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.notifications.NotificationChannel;
 import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.notifications.Receiver;
 import com.uncreated.civilized.core.notifications.Severity;
@@ -37,6 +38,7 @@ public class Strike extends StrollWithinBuildingBounds {
       return Notification.builder()
             .type("strike")
             .settlementId(settlementId)
+            .channel(NotificationChannel.TOAST)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.MAJOR)
             .headline(headline)

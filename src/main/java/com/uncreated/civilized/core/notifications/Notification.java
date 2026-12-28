@@ -28,6 +28,7 @@ public class Notification {
    private static final String FIELD_TYPE = "type";
    private static final String FIELD_SETTLEMENT_ID = "settlement_id";
    private static final String FIELD_VILLAGER_ID = "villager_id";
+   private static final String FIELD_CHANNEL = "channel";
    private static final String FIELD_RECEIVER = "receiver";
    private static final String FIELD_SEVERITY = "severity";
    private static final String FIELD_EXPIRE_AFTER_SECONDS = "expire_after_seconds";
@@ -51,7 +52,7 @@ public class Notification {
          String type,
          UUID settlementId,
          @Nullable UUID villagerId,
-         NotificationChannel channel,
+         @Nullable NotificationChannel channel,
          Receiver receiver,
          Severity severity,
          Duration expireAfter,
@@ -61,7 +62,7 @@ public class Notification {
       this.type = type;
       this.settlementId = settlementId;
       this.villagerId = villagerId;
-      this.channel = channel;
+      this.channel = channel == null ? NotificationChannel.MESSAGE_TOP_LEFT : channel;
       this.receiver = receiver;
       this.severity = severity;
       this.expireAfter = expireAfter;
@@ -156,6 +157,7 @@ public class Notification {
             .type(type)
             .settlementId(info.getSettlementId())
             .villagerId(info.getVillagerId())
+            .channel(NotificationChannel.TOAST)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.MINOR)
             .headline(headline)
@@ -172,6 +174,7 @@ public class Notification {
       tag.store(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC, settlementId);
       if (villagerId != null)
          tag.store(FIELD_VILLAGER_ID, UUIDUtil.CODEC, villagerId);
+      tag.putString(FIELD_CHANNEL, channel.name());
       tag.putString(FIELD_RECEIVER, receiver.name());
       tag.putString(FIELD_SEVERITY, severity.name());
       tag.putLong(FIELD_EXPIRE_AFTER_SECONDS, expireAfter.toSeconds());
@@ -194,6 +197,10 @@ public class Notification {
                      .villagerId(
                            tag.contains(FIELD_VILLAGER_ID) ? tag.read(FIELD_VILLAGER_ID, UUIDUtil.CODEC).orElseThrow()
                                  : null)
+                     // notifications saved before channels existed were all toasts
+                     .channel(
+                           NotificationChannel
+                                 .valueOf(tag.getStringOr(FIELD_CHANNEL, NotificationChannel.TOAST.name())))
                      .receiver(Receiver.valueOf(tag.getStringOr(FIELD_RECEIVER, "")))
                      .severity(Severity.valueOf(tag.getStringOr(FIELD_SEVERITY, "")))
                      .expireAfter(Duration.ofSeconds(tag.getLongOr(FIELD_EXPIRE_AFTER_SECONDS, 0L)))

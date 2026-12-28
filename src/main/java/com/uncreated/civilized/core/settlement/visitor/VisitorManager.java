@@ -17,6 +17,7 @@ import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.notifications.NotificationChannel;
 import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.notifications.Receiver;
 import com.uncreated.civilized.core.notifications.Severity;
@@ -308,6 +309,7 @@ public class VisitorManager {
                               .type("merchant_arrived")
                               .settlementId(settlement.getSettlementId())
                               .villagerId(merchant.getVillagerId())
+                              .channel(NotificationChannel.TOAST)
                               .receiver(Receiver.ADMINISTRATION)
                               .severity(Severity.POSITIVE)
                               .headline(translatable("notification.visitor.merchant_arrived"))
@@ -327,6 +329,7 @@ public class VisitorManager {
             .type("visitor_returned")
             .settlementId(settlement.getSettlementId())
             .villagerId(visitor.getVillagerId())
+            .channel(NotificationChannel.TOAST)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.POSITIVE)
             .headline(translatable("notification.visitor.returned"))

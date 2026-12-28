@@ -13,7 +13,7 @@ import com.uncreated.civilized.core.CivilizedSavedData;
 import com.uncreated.civilized.core.settlement.permission.PlayerPermission;
 import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
 import com.uncreated.civilized.core.settlement.permission.SettlementPermissions;
-import com.uncreated.civilized.networking.packets.NotificationToast;
+import com.uncreated.civilized.networking.packets.ShowNotification;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -145,7 +145,7 @@ public class NotificationService extends CivilizedSavedData {
          if (player == null)
             continue; // offline, so it's tried again later
 
-         PacketDistributor.sendToPlayer(player, NotificationToast.of(pending.notification()));
+         PacketDistributor.sendToPlayer(player, ShowNotification.of(pending.notification()));
          sent = true;
       }
 

@@ -30,10 +30,10 @@ import com.uncreated.civilized.networking.packets.CreateNewBuilding;
 import com.uncreated.civilized.networking.packets.ListSettlementLoadouts;
 import com.uncreated.civilized.networking.packets.ListSoldierEquipment;
 import com.uncreated.civilized.networking.packets.LoadoutSavedResult;
-import com.uncreated.civilized.networking.packets.NotificationToast;
 import com.uncreated.civilized.networking.packets.OpenEstablishBuildingScreen;
 import com.uncreated.civilized.networking.packets.PreviewProductionBill;
 import com.uncreated.civilized.networking.packets.ProductionBillPreview;
+import com.uncreated.civilized.networking.packets.RenameSettlement;
 import com.uncreated.civilized.networking.packets.RequestEstablishBuilding;
 import com.uncreated.civilized.networking.packets.RequestSettlementLoadouts;
 import com.uncreated.civilized.networking.packets.RequestSoldierEquipment;
@@ -46,16 +46,16 @@ import com.uncreated.civilized.networking.packets.SellItem;
 import com.uncreated.civilized.networking.packets.SetEyeDropperSlotItem;
 import com.uncreated.civilized.networking.packets.SetMilkBucketLimit;
 import com.uncreated.civilized.networking.packets.SetSettlementAccessLevel;
-import com.uncreated.civilized.networking.packets.RenameSettlement;
 import com.uncreated.civilized.networking.packets.SetSettlementTaxRate;
 import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
+import com.uncreated.civilized.networking.packets.ShowNotification;
 import com.uncreated.civilized.networking.packets.StartFestival;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
 import com.uncreated.civilized.networking.packets.UpgradeBuilding;
 import com.uncreated.civilized.networking.packets.VendorTradeAdded;
-import com.uncreated.civilized.networking.packets.VisitorImpressionStatesResponse;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
+import com.uncreated.civilized.networking.packets.VisitorImpressionStatesResponse;
 import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -195,9 +195,9 @@ public class PacketRegistry {
             SetSettlementTaxRate::serverReceiveSetSettlementTaxRate);
 
       registrar.playToClient(
-            NotificationToast.TYPE,
-            NotificationToast.STREAM_CODEC,
-            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveNotificationToast));
+            ShowNotification.TYPE,
+            ShowNotification.STREAM_CODEC,
+            invokeClientPacketHandler(() -> ClientPacketHandlers::receiveShowNotification));
 
       registrar.playToClient(
             SettlementAccessLevelDenied.TYPE,

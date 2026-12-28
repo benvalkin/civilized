@@ -13,6 +13,7 @@ import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.notifications.NotificationChannel;
 import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.notifications.Receiver;
 import com.uncreated.civilized.core.notifications.Severity;
@@ -274,6 +275,7 @@ public class TaxCollector {
       return Notification.builder()
             .type("taxes_collected")
             .settlementId(settlement.getSettlementId())
+            .channel(NotificationChannel.TOAST)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.POSITIVE)
             .headline(headline)

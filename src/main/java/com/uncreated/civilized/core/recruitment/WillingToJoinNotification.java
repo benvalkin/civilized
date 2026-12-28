@@ -8,6 +8,7 @@ import java.util.Optional;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.notifications.NotificationChannel;
 import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.notifications.Receiver;
 import com.uncreated.civilized.core.notifications.Severity;
@@ -98,6 +99,7 @@ public final class WillingToJoinNotification {
             .type(TYPE)
             .settlementId(settlement.getSettlementId())
             .villagerId(visitor.getVillagerId())
+            .channel(NotificationChannel.TOAST)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.POSITIVE)
             .headline(translatable("notification.visitor.willing_to_join"))

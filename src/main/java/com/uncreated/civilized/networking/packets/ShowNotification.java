@@ -15,30 +15,30 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
-/** Shows a notification to a player as a toast in the corner of their screen. */
-public record NotificationToast(NotificationChannel channel, Component headline, Component detail, Severity severity,
+/** Shows a notification to a player. The channel decides where it appears on their screen. */
+public record ShowNotification(NotificationChannel channel, Component headline, Component detail, Severity severity,
       ItemStack icon) implements CustomPacketPayload {
 
-   public static final Type<NotificationToast> TYPE =
-         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "notification_toast"));
+   public static final Type<ShowNotification> TYPE =
+         new Type<>(Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "show_notification"));
 
-   public static final StreamCodec<RegistryFriendlyByteBuf, NotificationToast> STREAM_CODEC =
+   public static final StreamCodec<RegistryFriendlyByteBuf, ShowNotification> STREAM_CODEC =
          StreamCodec.composite(
                NeoForgeStreamCodecs.enumCodec(NotificationChannel.class),
-               NotificationToast::channel,
+               ShowNotification::channel,
                ComponentSerialization.TRUSTED_STREAM_CODEC,
-               NotificationToast::headline,
+               ShowNotification::headline,
                ComponentSerialization.TRUSTED_STREAM_CODEC,
-               NotificationToast::detail,
+               ShowNotification::detail,
                NeoForgeStreamCodecs.enumCodec(Severity.class),
-               NotificationToast::severity,
+               ShowNotification::severity,
                // optional icon - not every notification needs an icon
                ItemStack.OPTIONAL_STREAM_CODEC,
-               NotificationToast::icon,
-               NotificationToast::new);
+               ShowNotification::icon,
+               ShowNotification::new);
 
-   public static NotificationToast of(Notification notification) {
-      return new NotificationToast(
+   public static ShowNotification of(Notification notification) {
+      return new ShowNotification(
             notification.channel(),
             notification.headline(),
             notification.detail(),

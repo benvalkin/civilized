@@ -10,11 +10,11 @@ import com.uncreated.civilized.networking.packets.BuildingPlacementRejected;
 import com.uncreated.civilized.networking.packets.ListSettlementLoadouts;
 import com.uncreated.civilized.networking.packets.ListSoldierEquipment;
 import com.uncreated.civilized.networking.packets.LoadoutSavedResult;
-import com.uncreated.civilized.networking.packets.NotificationToast;
 import com.uncreated.civilized.networking.packets.OpenEstablishBuildingScreen;
 import com.uncreated.civilized.networking.packets.ProductionBillPreview;
 import com.uncreated.civilized.networking.packets.RequirementsChecked;
 import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
+import com.uncreated.civilized.networking.packets.ShowNotification;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
 import com.uncreated.civilized.networking.packets.VendorTradeAdded;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
@@ -58,7 +58,7 @@ public final class ClientPacketHandlers {
          minecraft.player.sendOverlayMessage(packet.reason());
    }
 
-   public static void receiveNotificationToast(NotificationToast packet, IPayloadContext context) {
+   public static void receiveShowNotification(ShowNotification packet, IPayloadContext context) {
 
       if (packet.channel() == NotificationChannel.TOAST) {
          Minecraft.getInstance().gui.toastManager()
