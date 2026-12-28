@@ -4,6 +4,7 @@ import com.uncreated.civilized.client.renderer.BuildingBoundsDragTool;
 import com.uncreated.civilized.client.renderer.BuildingBoundsVisualizer;
 import com.uncreated.civilized.client.renderer.BuildingDetectionTool;
 import com.uncreated.civilized.client.toast.SettlementNotificationToast;
+import com.uncreated.civilized.core.notifications.NotificationChannel;
 import com.uncreated.civilized.networking.packets.BuildingDetected;
 import com.uncreated.civilized.networking.packets.BuildingPlacementRejected;
 import com.uncreated.civilized.networking.packets.ListSettlementLoadouts;
@@ -17,8 +18,8 @@ import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
 import com.uncreated.civilized.networking.packets.VendorTradeAdded;
 import com.uncreated.civilized.networking.packets.VillagerMoodModifiersUpdated;
-import com.uncreated.civilized.networking.packets.VisitorImpressionStatesResponse;
 import com.uncreated.civilized.networking.packets.VisitorHospitalityUpdated;
+import com.uncreated.civilized.networking.packets.VisitorImpressionStatesResponse;
 import com.uncreated.civilized.networking.packets.VisualizeBoundsInstruction;
 import com.uncreated.civilized.ui.menu.building.ABuildingMenuScreen;
 import com.uncreated.civilized.ui.menu.building.EstablishBuildingScreen;
@@ -58,13 +59,18 @@ public final class ClientPacketHandlers {
    }
 
    public static void receiveNotificationToast(NotificationToast packet, IPayloadContext context) {
-      Minecraft.getInstance().gui.toastManager()
-            .addToast(
-                  new SettlementNotificationToast(
-                        packet.headline(),
-                        packet.detail(),
-                        packet.severity(),
-                        packet.icon()));
+
+      if (packet.channel() == NotificationChannel.TOAST) {
+         Minecraft.getInstance().gui.toastManager()
+               .addToast(
+                     new SettlementNotificationToast(
+                           packet.headline(),
+                           packet.detail(),
+                           packet.severity(),
+                           packet.icon()));
+      } else if (packet.channel() == NotificationChannel.MESSAGE_TOP_LEFT) {
+         // TODO: display top left message
+      }
    }
 
    public static void receiveProductionBillPreview(ProductionBillPreview packet, IPayloadContext context) {

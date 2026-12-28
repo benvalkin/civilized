@@ -3,6 +3,7 @@ package com.uncreated.civilized.networking.packets;
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
 import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.notifications.NotificationChannel;
 import com.uncreated.civilized.core.notifications.Severity;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -15,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
 /** Shows a notification to a player as a toast in the corner of their screen. */
-public record NotificationToast(Component headline, Component detail, Severity severity,
+public record NotificationToast(NotificationChannel channel, Component headline, Component detail, Severity severity,
       ItemStack icon) implements CustomPacketPayload {
 
    public static final Type<NotificationToast> TYPE =
@@ -23,6 +24,8 @@ public record NotificationToast(Component headline, Component detail, Severity s
 
    public static final StreamCodec<RegistryFriendlyByteBuf, NotificationToast> STREAM_CODEC =
          StreamCodec.composite(
+               NeoForgeStreamCodecs.enumCodec(NotificationChannel.class),
+               NotificationToast::channel,
                ComponentSerialization.TRUSTED_STREAM_CODEC,
                NotificationToast::headline,
                ComponentSerialization.TRUSTED_STREAM_CODEC,
@@ -36,6 +39,7 @@ public record NotificationToast(Component headline, Component detail, Severity s
 
    public static NotificationToast of(Notification notification) {
       return new NotificationToast(
+            notification.channel(),
             notification.headline(),
             notification.detail(),
             notification.severity(),

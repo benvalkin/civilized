@@ -1,19 +1,17 @@
 package com.uncreated.civilized.core.notifications;
 
-import net.minecraft.core.UUIDUtil;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
-
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -40,6 +38,7 @@ public class Notification {
    private final String type;
    private final UUID settlementId;
    private final @Nullable UUID villagerId;
+   private final NotificationChannel channel;
    private final Receiver receiver;
    private final Severity severity;
    private final Duration expireAfter;
@@ -52,6 +51,7 @@ public class Notification {
          String type,
          UUID settlementId,
          @Nullable UUID villagerId,
+         NotificationChannel channel,
          Receiver receiver,
          Severity severity,
          Duration expireAfter,
@@ -61,6 +61,7 @@ public class Notification {
       this.type = type;
       this.settlementId = settlementId;
       this.villagerId = villagerId;
+      this.channel = channel;
       this.receiver = receiver;
       this.severity = severity;
       this.expireAfter = expireAfter;
@@ -190,7 +191,9 @@ public class Notification {
                Notification.builder()
                      .type(tag.getStringOr(FIELD_TYPE, ""))
                      .settlementId(tag.read(FIELD_SETTLEMENT_ID, UUIDUtil.CODEC).orElseThrow())
-                     .villagerId(tag.contains(FIELD_VILLAGER_ID) ? tag.read(FIELD_VILLAGER_ID, UUIDUtil.CODEC).orElseThrow() : null)
+                     .villagerId(
+                           tag.contains(FIELD_VILLAGER_ID) ? tag.read(FIELD_VILLAGER_ID, UUIDUtil.CODEC).orElseThrow()
+                                 : null)
                      .receiver(Receiver.valueOf(tag.getStringOr(FIELD_RECEIVER, "")))
                      .severity(Severity.valueOf(tag.getStringOr(FIELD_SEVERITY, "")))
                      .expireAfter(Duration.ofSeconds(tag.getLongOr(FIELD_EXPIRE_AFTER_SECONDS, 0L)))
