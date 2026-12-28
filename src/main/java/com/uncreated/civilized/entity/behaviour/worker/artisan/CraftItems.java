@@ -47,6 +47,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CraftingTableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -70,6 +71,7 @@ public class CraftItems extends WorkTaskBehaviour {
       if (!super.checkExtraStartConditions(level, villager))
          return false;
 
+      workBlock = null; // it may have been removed since the last time
       Building worksite = getWorksite().getBuilding();
       worksite.getBounds().traverseBlocksWithin(traversal -> {
          BlockState blockState = level.getBlockState(traversal.getCurrentBlockPos());
@@ -83,13 +85,18 @@ public class CraftItems extends WorkTaskBehaviour {
             traversal.skipToNextXZ();
       });
 
-      if (workBlock == null)
-         return false;
-
       if (!(getWorksite().getBehaviour() instanceof ArtisanHouseBehaviour behaviour))
          return false;
 
       craftingMachine = behaviour.getRecipeProductionSystem().getMachine(CraftingMachine.class);
+
+      if (workBlock == null && !craftingMachine.getOrders().isEmpty())
+         notifyMissingWorkBlock(villager, Blocks.CRAFTING_TABLE);
+      else
+         resolveMissingWorkBlockNotification();
+
+      if (workBlock == null)
+         return false;
 
       List<Container> ingredientChests = collectContainers(List.of(getWorksite()));
       List<Container> outputChests = collectContainers(findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));

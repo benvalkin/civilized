@@ -25,6 +25,7 @@ import com.uncreated.civilized.core.building.production.PendingProduction;
 import com.uncreated.civilized.core.building.production.PendingProductionOutput;
 import com.uncreated.civilized.core.building.production.RecipeProductionSystem;
 import com.uncreated.civilized.core.building.production.bills.ItemFilter;
+import com.uncreated.civilized.core.building.production.bills.ProductionType;
 import com.uncreated.civilized.core.building.production.bills.RecipeSlotType;
 import com.uncreated.civilized.core.building.production.lines.singleitem.SingleItemRecipeOrder;
 import com.uncreated.civilized.core.building.production.lines.singleitem.cooking.CookingMachine;
@@ -55,6 +56,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -98,6 +100,10 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       // take care that we use the villager's workBuilding and not their worksite, as their worksite may refer to a
       // standalone Grove/Mine if their occupation supports crafting and cooking items (e.g. woodcutter)
       Building workBuilding = getWorkBuilding().getBuilding();
+      if (!supportsRecipeType(workBuilding.getBuildingType()))
+         return false; // e.g. a carpenter can't smelt, even if there happens to be a furnace in their house
+
+      furnaceBlockEntity = null; // it may have been removed since the last time
       workBuilding.getBounds().traverseBlocksWithin(traversal -> {
          BlockEntity blockEntity = level.getBlockEntity(traversal.getCurrentBlockPos());
 
@@ -113,13 +119,18 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
             traversal.skipToNextXZ();
       });
 
-      if (furnaceBlockEntity == null)
-         return false;
-
       if (!(getWorkBuilding().getBehaviour() instanceof ArtisanHouseBehaviour behaviour))
          return false;
 
       cookingMachine = getProductionMachine(behaviour.getRecipeProductionSystem());
+
+      if (furnaceBlockEntity == null && !cookingMachine.getOrders().isEmpty())
+         notifyMissingWorkBlock(villager, getFurnaceBlock());
+      else
+         resolveMissingWorkBlockNotification();
+
+      if (furnaceBlockEntity == null)
+         return false;
 
       List<Container> ingredientChests = getWorkBuilding().chests();
       List<Container> outputChests = collectContainers(findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));
@@ -314,11 +325,17 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
 
    protected abstract RecipeType<? extends AbstractCookingRecipe> getRecipeType();
 
-   protected int cookingTimePerItem() {
-      return DEFAULT_COOKING_TIME;
+   private boolean supportsRecipeType(BuildingType buildingType) {
+      for (ProductionType productionType : buildingType.supportedProductionTypes()) {
+         if (productionType.recipeType() == getRecipeType())
+            return true;
+      }
+      return false;
    }
 
    protected abstract boolean isCorrectFurnaceBlock(AbstractFurnaceBlockEntity furnaceBlockEntity);
+
+   protected abstract Block getFurnaceBlock();
 
    @Override
    protected void start(ServerLevel level, CivilizedVillager villager, long gameTime) {

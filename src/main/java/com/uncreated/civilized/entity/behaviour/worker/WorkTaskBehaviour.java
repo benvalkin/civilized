@@ -42,6 +42,7 @@ import com.uncreated.civilized.entity.behaviour.StatefulBehaviourControl;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.util.ContainerHelper;
 import lombok.Getter;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -51,6 +52,7 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 
 public abstract class WorkTaskBehaviour extends StatefulBehaviour {
 
@@ -108,6 +110,8 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
    private boolean isMissingItem;
    @Nullable
    private Notification noWorkSiteNotification;
+   @Nullable
+   private Notification missingWorkBlockNotification;
 
    @Nullable
    protected LoadedBuilding worksite;
@@ -139,6 +143,18 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
    protected void resolveMissingItemNotification() {
       NotificationService.INSTANCE.resolveNotification(missingItemNotification);
       missingItemNotification = null;
+   }
+
+   protected void notifyMissingWorkBlock(CivilizedVillager villager, Block workBlock) {
+      missingWorkBlockNotification = missingWorkBlockNotification(villager.getInfo(), workBlock).build();
+      NotificationService.INSTANCE.sendNotification(
+            missingWorkBlockNotification,
+            Delay.of(Duration.of(1, ChronoUnit.MINUTES), p -> villager.getBrain().isActive(Activity.WORK)));
+   }
+
+   protected void resolveMissingWorkBlockNotification() {
+      NotificationService.INSTANCE.resolveNotification(missingWorkBlockNotification);
+      missingWorkBlockNotification = null;
    }
 
    @Override
@@ -396,6 +412,21 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
 
       building.placeReservation(reservationKey, entries);
       return entries;
+   }
+
+   private static Notification.NotificationBuilder missingWorkBlockNotification(VillagerInfo info, Block workBlock) {
+      return Notification.workBlockedNotification(
+            // some workers (e.g. artisans) can have multiple work blocks at their worksites, so we key this
+            // notification by work block so that we can send multiple notifications for different work blocks
+            "missing_work_block_" + BuiltInRegistries.BLOCK.getKey(workBlock).getPath(),
+            info,
+            Component.translatable("notification.worker.missing_work_block", workBlock.getName()),
+            Component.translatable(
+                  "notification.worker.missing_work_block.detail",
+                  info.getFirstName(),
+                  info.getOccupation().translation(),
+                  workBlock.getName()),
+            new ItemStack(workBlock));
    }
 
    private static Notification.NotificationBuilder noWorkSiteNotification(

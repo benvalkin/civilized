@@ -7,6 +7,8 @@ import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.SmokerBlockEntity;
 
@@ -21,11 +23,6 @@ public class SmokeItems extends CookItemsWithFuel {
    }
 
    @Override
-   protected int cookingTimePerItem() {
-      return FAST_COOKING_TIME;
-   }
-
-   @Override
    protected RecipeType<? extends AbstractCookingRecipe> getRecipeType() {
       return RecipeType.SMOKING;
    }
@@ -33,5 +30,10 @@ public class SmokeItems extends CookItemsWithFuel {
    @Override
    protected boolean isCorrectFurnaceBlock(AbstractFurnaceBlockEntity furnaceBlockEntity) {
       return furnaceBlockEntity instanceof SmokerBlockEntity;
+   }
+
+   @Override
+   protected Block getFurnaceBlock() {
+      return Blocks.SMOKER;
    }
 }

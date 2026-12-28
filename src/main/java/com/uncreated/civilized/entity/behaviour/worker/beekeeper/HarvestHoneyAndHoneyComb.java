@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.level.block.BeehiveBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -45,6 +46,7 @@ public class HarvestHoneyAndHoneyComb extends WorkTaskBehaviour {
    private long lastWorkTime;
    private int workIntervalTicks;
    private @Nullable BlockPos nextFullBeehive;
+   private boolean hasBeehives;
    private boolean hasWorkOutputItems;
 
    private static final ToolRequirement shearsRequirement = new ToolRequirement("shears", i -> i.is(Items.SHEARS));
@@ -67,6 +69,11 @@ public class HarvestHoneyAndHoneyComb extends WorkTaskBehaviour {
          return false;
 
       findFullBeehive(level);
+      if (hasBeehives)
+         resolveMissingWorkBlockNotification();
+      else
+         notifyMissingWorkBlock(villager, Blocks.BEEHIVE);
+
       if (nextFullBeehive == null)
          return false;
 
@@ -201,20 +208,20 @@ public class HarvestHoneyAndHoneyComb extends WorkTaskBehaviour {
 
    private void findFullBeehive(ServerLevel level) {
       nextFullBeehive = null;
+      hasBeehives = false;
 
       getWorksite().getBuilding().getBounds().traverseBlocksWithin(traversal -> {
          BlockPos pos = traversal.getCurrentBlockPos();
-         if (!isFullBeehive(pos, level))
+         BlockState state = level.getBlockState(pos);
+         if (!(state.getBlock() instanceof BeehiveBlock))
+            return;
+
+         hasBeehives = true;
+         if (state.getValue(BeehiveBlock.HONEY_LEVEL) < BeehiveBlock.MAX_HONEY_LEVELS)
             return;
 
          nextFullBeehive = pos.immutable();
          traversal.terminate();
       });
-   }
-
-   private boolean isFullBeehive(BlockPos blockPos, ServerLevel level) {
-      BlockState state = level.getBlockState(blockPos);
-      return state.getBlock() instanceof BeehiveBlock
-            && state.getValue(BeehiveBlock.HONEY_LEVEL) >= BeehiveBlock.MAX_HONEY_LEVELS;
    }
 }
