@@ -8,7 +8,6 @@ import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
-import com.uncreated.civilized.core.notifications.Notification;
 import com.uncreated.civilized.core.villagerinfo.skills.MoodEffects;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
@@ -17,7 +16,6 @@ import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.neoforge.registration.attachments.DataAttachments;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -80,12 +78,12 @@ public class MilkCows extends WorkTaskBehaviour {
             getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);
             getStateMachine().queueActionOnce(this.getState());
          } else {
-            notifyMissingItem(Notification.missingTool("missing_buckets", villager.getInfo(), Items.BUCKET));
+            // notifyMissingItem(Notification.missingTool("missing_buckets", villager.getInfo(), Items.BUCKET));
          }
          return false;
       }
 
-      resolveMissingItemNotification();
+      // resolveMissingItemNotification();
       return true;
    }
 

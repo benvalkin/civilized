@@ -30,5 +30,11 @@
      * Smiley face icon when happy, agitated and unhappy face icons too
 11. Farmers do not harvest and replant block crops yet (Melons, Pumpkins, Cocoa Beans, Sugar Cane)
 12. Town house missing translations
+13. Export Controls
+14. Rancher milk bucket limit
+    * There should be a button to stop the Rancher from milking cows once there are enough milk buckets, otherwise they
+      try to infinitely milk cows. Buckets are expensive, and milking cows is an optional/doesn't have too many uses in
+      Vanilla. We also may want to disable the missing milk bucket notification.
+14. Assign Soldiers tab does not show Shooting/Melee skill
 
 ### Low priority
