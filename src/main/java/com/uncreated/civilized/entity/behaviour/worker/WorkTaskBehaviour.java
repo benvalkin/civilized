@@ -2,8 +2,9 @@ package com.uncreated.civilized.entity.behaviour.worker;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -14,6 +15,7 @@ import javax.annotation.Nullable;
 import org.jetbrains.annotations.NotNull;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.BuildingType;
+import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
@@ -262,11 +264,32 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
       super.stop(level, villager, gameTime);
    }
 
-   protected @NotNull List<LoadedBuilding> workBuildingAndStorehouseIfPresent() {
-      List<LoadedBuilding> sourceBuildings = new ArrayList<>();
-      sourceBuildings.add(getWorkBuilding());
-      findStorehouse(getSettlement()).ifPresent(sourceBuildings::add);
-      return sourceBuildings;
+   protected @NotNull List<LoadedBuilding> findBuildingsInSettlement(
+         boolean thisWorkBuilding,
+         BuildingType... buildingTypes) {
+
+      Set<BuildingType> buildingTypesSet = new HashSet<>(List.of(buildingTypes));
+      Set<Building> buildings =
+            ServerBuildingsStore.INSTANCE.findForSettlement(getSettlement().getSettlement().getSettlementId());
+      List<LoadedBuilding> result = new LinkedList<>();
+
+      for (Building building : buildings) {
+         Optional<LoadedBuilding> loaded = LoadedBuildings.checkLoaded(building.getBuildingId());
+         if (loaded.isEmpty())
+            continue;
+
+         boolean isWorkBuilding = loaded.get().equals(workBuilding);
+         if ((thisWorkBuilding && isWorkBuilding) || buildingTypesSet.contains(building.getBuildingType()))
+            result.add(loaded.get());
+      }
+
+      result.sort(
+            Comparator.<LoadedBuilding, Boolean> comparing(b -> b.equals(workBuilding))
+                  .thenComparing(b -> b.getBuilding().getBuildingType().is(BuildingTypes.STOREHOUSE))
+                  .thenComparing(b -> b.getBuilding().getBuildingType().is(BuildingTypes.TOWN_HALL))
+                  .reversed()); // reversed because 'false' is sorted before 'true' in regular sort
+
+      return result;
    }
 
    protected Set<Item> dumpInventoryToChests(Container villagerInventory, List<Container> chests) {

@@ -26,5 +26,19 @@
      * Smiley face icon when happy, agitated and unhappy face icons too
 11. Farmers do not harvest and replant block crops yet (Melons, Pumpkins, Cocoa Beans, Sugar Cane)
 13. Export Controls
+    * i) survival, the storehouse is not intuitively a that the player builds at the start of their colony - usually
+      they'll build several worker buildings first. We should make it so that certain buildings (e.g. baker) can look
+      inside other buildings to find ingredients and tools. E.g.: Baker can take wheat from the Farmer's chests, Miner
+      can take tools from the Toolsmith's chest
+    * ii) this also means that we might want to rethink if buildings should always export all buildings in their chests.
+      It would be better if they actually don't by default, and you can tell them which items to export via a menu.
+      * There would a 'Storehouse' tab in the building menu with the following be buttons saying:
+        * Keep everything
+        * Take everything
+        * Take matching items: <ingredient filter list, with adjustable amounts>
+        * Keep matching items: <ingredient filter list>
+      * This feature would solve the current problem of villagers exporting the tools that they just imported, and also
+        allow bakers and butchers to become useful early-game food vendors (currently they would be unable to because
+        their stock is always empty because they export everything).
 
 ### Low priority

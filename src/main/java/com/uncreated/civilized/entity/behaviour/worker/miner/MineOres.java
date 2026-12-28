@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.uncreated.civilized.core.building.BuildingTypes;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -87,7 +88,7 @@ public class MineOres extends WorkTaskBehaviour {
                      villager,
                      new ReservationKey(party, PICKAXE_REQUIREMENT.key()),
                      PICKAXE_REQUIREMENT,
-                     workBuildingAndStorehouseIfPresent());
+                    findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE, BuildingTypes.TOOLSMITH_HOUSE));
          if (instruction.isPresent()) {
             villager.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), instruction.get());
             getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);
