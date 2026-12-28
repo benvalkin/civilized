@@ -139,7 +139,7 @@ public class MilkCows extends WorkTaskBehaviour {
       // milk buckets don't stack, so a full output inventory also ends the run so they can be dropped off
       List<Cow> milkableCows = getMilkableCows(level);
       boolean hasRoomForMilkBucket = villager.getWorkOutputInventory().canAddItem(new ItemStack(Items.MILK_BUCKET));
-      if (milkableCows.isEmpty() || !hasRoomForMilkBucket || milkBucketsNeeded(villager)
+      if (milkableCows.isEmpty() || !hasRoomForMilkBucket || !milkBucketsNeeded(villager)
             || !bucketsRequirement.evaluate(villager).satisfied()) {
          doStop(level, villager, gameTime);
          return;

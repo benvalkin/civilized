@@ -83,7 +83,11 @@ public class Fish extends WorkTaskBehaviour {
                      villager,
                      new ReservationKey(party, fishingRodRequirement.key()),
                      fishingRodRequirement,
-                     findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE, BuildingTypes.TOOLSMITH_HOUSE));
+                     findBuildingsInSettlement(
+                           true,
+                           BuildingTypes.STOREHOUSE,
+                           BuildingTypes.TOOLSMITH_HOUSE,
+                           BuildingTypes.FLETCHER_HOUSE));
          if (instruction.isPresent()) {
             villager.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), instruction.get());
             getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);

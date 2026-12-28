@@ -103,7 +103,6 @@ public class CraftItems extends WorkTaskBehaviour {
             BuildingType buildingType = b.getBuilding().getBuildingType();
             return buildingType.is(BuildingTypes.STOREHOUSE) || additionalSuppliers.contains(buildingType);
          });
-         List<Container> ingredientImportChests = collectContainers(ingredientImportBuildings);
 
          if (getBehaviourCooldowns().hasCooldown(Cooldowns.AWAITING_DELIVERY, level.getGameTime()))
             return false; // the spouse is still bringing ingredients over, we can wait a while before trying to

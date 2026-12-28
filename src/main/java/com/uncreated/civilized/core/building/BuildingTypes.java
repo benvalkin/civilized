@@ -205,7 +205,6 @@ public class BuildingTypes {
                      .isFamilyResidence(true)
                      .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.STONECUTTER)
-                     .maySupplyFrom(() -> Set.of(MINER_HOUSE))
                      .build());
 
    public static BuildingType RANCHER_HOUSE =
@@ -375,6 +374,7 @@ public class BuildingTypes {
                      .createState(CartographerHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.CARTOGRAPHER)
+                     .maySupplyFrom(() -> Set.of(FARMER_HOUSE))
                      .build());
 
    public static BuildingType ARTIST_HOUSE =
@@ -386,6 +386,7 @@ public class BuildingTypes {
                      .createState(ArtistHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.ARTIST)
+                     .maySupplyFrom(() -> Set.of(RANCHER_HOUSE, CARPENTER_HOUSE))
                      .build());
 
    public static BuildingType CROP_FARM =

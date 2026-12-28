@@ -109,7 +109,9 @@ public class CheckForNewEquipment extends StatefulBehaviour {
                   .stream()
                   .filter(
                         b -> b.getBuildingType().is(BuildingTypes.WEAPONSMITH_HOUSE)
-                              || b.getBuildingType().is(BuildingTypes.FLETCHER_HOUSE))
+                              || b.getBuildingType().is(BuildingTypes.FLETCHER_HOUSE)
+                              || b.getBuildingType().is(BuildingTypes.ARMORER_HOUSE)
+                              || b.getBuildingType().is(BuildingTypes.LEATHERWORKER_HOUSE))
                   .map(LoadedBuildings::checkLoaded)
                   .flatMap(Optional::stream)
                   .toList();

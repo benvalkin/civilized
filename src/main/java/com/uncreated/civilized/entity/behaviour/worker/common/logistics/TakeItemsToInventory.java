@@ -4,13 +4,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-
 import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.logistics.AggregateItemStack;
 import com.uncreated.civilized.core.building.logistics.hauling.ItemReservation;
-import com.uncreated.civilized.entity.equipment.VillagerInventoryType;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.ConditionalHaulingInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.DropOffItemsInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TransferToBuildingInstruction;
@@ -21,7 +19,6 @@ import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.util.ContainerHelper;
-
 import com.uncreated.civilized.util.ContainerItemReference;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -110,8 +107,6 @@ public class TakeItemsToInventory extends WorkTaskBehaviour {
       }
 
       takeItems(level, villager, tickTime);
-
-      doStop(level, villager, tickTime);
    }
 
    protected void takeItems(ServerLevel level, CivilizedVillager villager, long tickTime) {
@@ -125,11 +120,11 @@ public class TakeItemsToInventory extends WorkTaskBehaviour {
       visitedBuildings.add(currentSourceBuilding);
 
       if (haulDecision == ConditionalHaulingInstruction.HaulDecision.REQUIREMENT_SATISFIED_NOTHING_MORE_TO_DO) {
+         doStop(level, villager, tickTime);
          return;
       } else if (haulDecision == ConditionalHaulingInstruction.HaulDecision.REQUIREMENT_NOT_YET_SATISFIED) {
          Optional<LoadedBuilding> nextBuildingWithStock = findNextBuildingWithStock(villager);
          if (nextBuildingWithStock.isEmpty()) {
-
             if (haulingInstruction instanceof TransferToBuildingInstruction transferToBuildingInstruction) {
                // try offload whatever we've been able to take
                AggregateItemStack taken = haulingInstruction.countCarriedItems(villager);
@@ -137,12 +132,14 @@ public class TakeItemsToInventory extends WorkTaskBehaviour {
                   DropOffItemsInstruction dropOffItemsInstruction =
                         new DropOffItemsInstruction(
                               transferToBuildingInstruction.destinationBuilding(),
-                                List.of(CivilizedVillager::getLogisticsInventory));
+                              List.of(CivilizedVillager::getLogisticsInventory));
                   villager.getBrain()
                         .setMemory(AIRegistry.MM_DROP_OFF_ITEMS_INSTRUCTION.get(), dropOffItemsInstruction);
                   getStateMachine().queueImmediately(WorkStates.DROPPING_OFF_ITEMS_AT_BUILDING);
                }
             }
+            // we cannot continue this task if there are no more buildings to take from
+            doStop(level, villager, tickTime);
             return;
          }
 
@@ -155,6 +152,7 @@ public class TakeItemsToInventory extends WorkTaskBehaviour {
                      List.of(CivilizedVillager::getLogisticsInventory));
          villager.getBrain().setMemory(AIRegistry.MM_DROP_OFF_ITEMS_INSTRUCTION.get(), dropOffItemsInstruction);
          getStateMachine().queueImmediately(WorkStates.DROPPING_OFF_ITEMS_AT_BUILDING);
+         doStop(level, villager, tickTime);
       } else
          throw new UnsupportedOperationException(
                "Unsupported hauling decision for hauling instruction '" + haulingInstruction.getClass() + "': "

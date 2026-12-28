@@ -135,7 +135,7 @@ public class TransferToBuildingInstruction extends ConditionalHaulingInstruction
                   destinationBuilding.getReservationsExcluding(reservationKey.party()));
 
       if (requirement.disregardExistingCarriedStock()) {
-         return requirement.idealAmount() - itemsAtDestination.getCount();
+         return requirement.idealAmount() - itemsAtDestination.getCount() - takenAmounts.getOrDefault(requirement, 0);
       }
 
       AggregateItemStack carried =

@@ -1,6 +1,8 @@
 package com.uncreated.civilized.core.building.logistics.hauling.instruction;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
@@ -22,6 +24,7 @@ public abstract class ConditionalHaulingInstruction<T extends ItemStockRequireme
    protected final List<LoadedBuilding> sourceBuildings;
    protected int currentBuildingIndex;
    protected final ReservationKey reservationKey;
+   protected final Map<T, Integer> takenAmounts;
 
    protected ConditionalHaulingInstruction(
          List<T> requirements,
@@ -31,6 +34,7 @@ public abstract class ConditionalHaulingInstruction<T extends ItemStockRequireme
       this.sourceBuildings = sourceBuildings;
       this.reservationKey = reservationKey;
       this.currentBuildingIndex = 0;
+      this.takenAmounts = new HashMap<>();
 
       if (requirements.isEmpty()) {
          throw new IllegalArgumentException("requirements cannot be empty");
@@ -54,8 +58,8 @@ public abstract class ConditionalHaulingInstruction<T extends ItemStockRequireme
 
    /**
     * Whether the villager still needs items for the requirement, and the source buildings have at least its minimum
-    * acceptable amount of them. Uses the same idea of "still needed" as {@link #hasUsefulStock}, so an instruction
-    * that passes this is one the villager can actually act on.
+    * acceptable amount of them. Uses the same idea of "still needed" as {@link #hasUsefulStock}, so an instruction that
+    * passes this is one the villager can actually act on.
     */
    private boolean isAvailable(CivilizedVillager villager, T requirement) {
       return outstandingAmount(villager, requirement) > 0
@@ -119,8 +123,11 @@ public abstract class ConditionalHaulingInstruction<T extends ItemStockRequireme
 
       Container haulInventory = requirement.getHaulInventory(villager);
 
-      return ContainerHelper
-            .transferNicely(sourceChests, haulInventory, requirement.filter(), requirement.preference(), quota);
+      int taken =
+            ContainerHelper
+                  .transferNicely(sourceChests, haulInventory, requirement.filter(), requirement.preference(), quota);
+      takenAmounts.merge(requirement, taken, Integer::sum);
+      return taken;
    }
 
    protected static int adjustQuotaForReservedItems(

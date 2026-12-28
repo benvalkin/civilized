@@ -95,8 +95,6 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       if (getBehaviourCooldowns().hasCooldown(Cooldowns.START, level.getGameTime()))
          return false;
 
-      Optional<LoadedBuilding> storehouse = findStorehouse(getSettlement());
-
       Building worksite = getWorksite().getBuilding();
       worksite.getBounds().traverseBlocksWithin(traversal -> {
          BlockEntity blockEntity = level.getBlockEntity(traversal.getCurrentBlockPos());
