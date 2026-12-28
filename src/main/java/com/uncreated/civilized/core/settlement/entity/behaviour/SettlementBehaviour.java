@@ -2,7 +2,6 @@ package com.uncreated.civilized.core.settlement.entity.behaviour;
 
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
-import com.uncreated.civilized.core.building.logistics.LogisticsManager;
 import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.settlement.defense.SettlementDefenseHighCommand;
 import com.uncreated.civilized.core.settlement.defense.patrol.PatrolRouteMap;
@@ -21,9 +20,6 @@ public class SettlementBehaviour {
 
    @Getter
    private final GameEventOrchestrator gameEventOrchestrator;
-
-   @Getter
-   private final LogisticsManager logisticsManager;
 
    @Getter
    private final SettlementDefenseHighCommand defenseHighCommand;
@@ -53,7 +49,6 @@ public class SettlementBehaviour {
    public SettlementBehaviour(LoadedSettlement entity) {
       this.entity = entity;
       gameEventOrchestrator = new GameEventOrchestrator(entity);
-      logisticsManager = new LogisticsManager();
       defenseHighCommand = new SettlementDefenseHighCommand(entity);
       patrolRoutes = new PatrolRouteMap(entity);
       taxCollector = new TaxCollector(entity);
