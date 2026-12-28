@@ -5,8 +5,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.NonNull;
+import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
@@ -26,7 +29,6 @@ import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.equipment.CarriedEquipmentSlot;
 import com.uncreated.civilized.entity.equipment.VillagerEquipment;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
-
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
@@ -61,13 +63,7 @@ public class CheckForNewEquipment extends StatefulBehaviour {
       if (loadout.isEmpty())
          return;
 
-      Optional<LoadedBuilding> post = LoadedBuildings.checkLoaded(villager.getInfo().getWorkBuildingId());
-      Optional<LoadedBuilding> storehouse =
-            ServerBuildingsStore.INSTANCE.findStorehouse(villager.getInfo().getSettlementId())
-                  .flatMap(LoadedBuildings::checkLoaded);
-      // todo: probably should add military buildings to this list later on
-
-      List<LoadedBuilding> weaponStockBuildings = Stream.of(storehouse, post).flatMap(Optional::stream).toList();
+      List<LoadedBuilding> weaponStockBuildings = getWeaponStockBuildings(villager);
 
       List<EquipmentRequirement> newEquipment = invalidateEquipment(loadout.get(), weaponStockBuildings, villager);
       if (!villager.getEquipment().getOverflowInventory().isEmpty()) {
@@ -100,6 +96,30 @@ public class CheckForNewEquipment extends StatefulBehaviour {
             getStateMachine().queueImmediately(WorkStates.TAKING_ITEMS_TO_INVENTORY);
          }
       }
+   }
+
+   private @NonNull List<LoadedBuilding> getWeaponStockBuildings(CivilizedVillager villager) {
+      Optional<LoadedBuilding> post = LoadedBuildings.checkLoaded(villager.getInfo().getWorkBuildingId());
+      Optional<LoadedBuilding> storehouse =
+            ServerBuildingsStore.INSTANCE.findStorehouse(villager.getInfo().getSettlementId())
+                  .flatMap(LoadedBuildings::checkLoaded);
+
+      List<LoadedBuilding> alternativeStockBuildings =
+            ServerBuildingsStore.INSTANCE.findForSettlement(villager.getInfo().getSettlementId())
+                  .stream()
+                  .filter(
+                        b -> b.getBuildingType().is(BuildingTypes.WEAPONSMITH_HOUSE)
+                              || b.getBuildingType().is(BuildingTypes.FLETCHER_HOUSE))
+                  .map(LoadedBuildings::checkLoaded)
+                  .flatMap(Optional::stream)
+                  .toList();
+
+      // todo: probably should add military buildings to this list later on
+
+      List<LoadedBuilding> weaponStockBuildings =
+            Stream.of(storehouse, post).flatMap(Optional::stream).collect(Collectors.toList());
+      weaponStockBuildings.addAll(alternativeStockBuildings);
+      return weaponStockBuildings;
    }
 
    private List<EquipmentRequirement> invalidateEquipment(

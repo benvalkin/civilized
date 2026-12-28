@@ -5,13 +5,14 @@ import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.core.building.bounds.detection.BuildingDetectionType;
 import com.uncreated.civilized.core.building.entity.behaviour.ArtisanHouseBehaviour;
-import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
 import com.uncreated.civilized.core.building.entity.behaviour.FamilyHomeBehaviour;
 import com.uncreated.civilized.core.building.entity.behaviour.InnBehaviour;
+import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
 import com.uncreated.civilized.core.building.production.bills.ProductionTypes;
 import com.uncreated.civilized.core.building.state.ChurchState;
 import com.uncreated.civilized.core.building.state.CropFarmState;
@@ -36,10 +37,9 @@ import com.uncreated.civilized.core.building.state.artisan.WeaponsmithHouseState
 import com.uncreated.civilized.core.building.state.artisan.WeaverHouseState;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
-
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.cow.Cow;
@@ -85,7 +85,7 @@ public class BuildingTypes {
    }
 
    public static BuildingType getFromResourceLocation(Identifier resourceLocation) {
-      return BuildingTypes.BUILDING_TYPES.getRegistry().get().getValue(resourceLocation);
+      return BUILDING_TYPES.getRegistry().get().getValue(resourceLocation);
    }
 
    @SubscribeEvent
@@ -195,6 +195,7 @@ public class BuildingTypes {
                      .isFamilyResidence(true)
                      .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.MINER)
+                     .fuelSupplier(true)
                      .build());
 
    public static BuildingType STONECUTTER_HOUSE =
@@ -204,6 +205,7 @@ public class BuildingTypes {
                      .isFamilyResidence(true)
                      .createBehaviour(FamilyHomeBehaviour::new)
                      .occupation(() -> VillagerOccupations.STONECUTTER)
+                     .maySupplyFrom(() -> Set.of(MINER_HOUSE))
                      .build());
 
    public static BuildingType RANCHER_HOUSE =
@@ -241,6 +243,7 @@ public class BuildingTypes {
                      .createState(BakeryState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.BAKER)
+                     .maySupplyFrom(() -> Set.of(FARMER_HOUSE, RANCHER_HOUSE))
                      .build());
 
    public static BuildingType BUTCHER_HOUSE =
@@ -252,6 +255,7 @@ public class BuildingTypes {
                      .createState(ButcheryState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.BUTCHER)
+                     .maySupplyFrom(() -> Set.of(FARMER_HOUSE, RANCHER_HOUSE))
                      .build());
 
    public static BuildingType BLACKSMITH_HOUSE =
@@ -263,6 +267,7 @@ public class BuildingTypes {
                      .createState(BlacksmithHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.BLACKSMITH)
+                     .maySupplyFrom(() -> Set.of(MINER_HOUSE))
                      .build());
 
    public static BuildingType MASON_HOUSE =
@@ -274,6 +279,7 @@ public class BuildingTypes {
                      .createState(MasonHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.MASON)
+                     .maySupplyFrom(() -> Set.of(STONECUTTER_HOUSE, MINER_HOUSE))
                      .build());
 
    public static BuildingType CARPENTER_HOUSE =
@@ -285,6 +291,7 @@ public class BuildingTypes {
                      .createState(CarpenterHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.CARPENTER)
+                     .maySupplyFrom(() -> Set.of(WOODCUTTER_HOUSE))
                      .build());
 
    public static BuildingType TOOLSMITH_HOUSE =
@@ -296,6 +303,7 @@ public class BuildingTypes {
                      .createState(ToolsmithHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.TOOLSMITH)
+                     .maySupplyFrom(() -> Set.of(BLACKSMITH_HOUSE, STONECUTTER_HOUSE, CARPENTER_HOUSE))
                      .build());
 
    public static BuildingType WEAPONSMITH_HOUSE =
@@ -307,6 +315,7 @@ public class BuildingTypes {
                      .createState(WeaponsmithHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.WEAPONSMITH)
+                     .maySupplyFrom(() -> Set.of(BLACKSMITH_HOUSE, CARPENTER_HOUSE))
                      .build());
 
    public static BuildingType ARMORER_HOUSE =
@@ -318,6 +327,7 @@ public class BuildingTypes {
                      .createState(ArmorerHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.ARMORER)
+                     .maySupplyFrom(() -> Set.of(BLACKSMITH_HOUSE, CARPENTER_HOUSE))
                      .build());
 
    public static BuildingType LEATHERWORKER_HOUSE =
@@ -329,7 +339,9 @@ public class BuildingTypes {
                      .createState(LeatherworkerHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.LEATHERWORKER)
+                     .maySupplyFrom(() -> Set.of(RANCHER_HOUSE))
                      .build());
+
    public static BuildingType WEAVER_HOUSE =
          declare(
                BuildingType.builder(createResourceKey("weaver_house"))
@@ -339,6 +351,7 @@ public class BuildingTypes {
                      .createState(WeaverHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.WEAVER)
+                     .maySupplyFrom(() -> Set.of(RANCHER_HOUSE))
                      .build());
 
    public static BuildingType FLETCHER_HOUSE =
@@ -350,6 +363,7 @@ public class BuildingTypes {
                      .createState(FletcherHouseState::new)
                      .createBehaviour(ArtisanHouseBehaviour::new)
                      .occupation(() -> VillagerOccupations.FLETCHER)
+                     .maySupplyFrom(() -> Set.of(RANCHER_HOUSE, STONECUTTER_HOUSE, CARPENTER_HOUSE))
                      .build());
 
    public static BuildingType CARTOGRAPHER_HOUSE =

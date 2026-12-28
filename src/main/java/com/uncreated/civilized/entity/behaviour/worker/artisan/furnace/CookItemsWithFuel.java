@@ -4,14 +4,19 @@ import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.BuildingType;
+import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.behaviour.ArtisanHouseBehaviour;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
@@ -117,10 +122,8 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
 
       cookingMachine = getProductionMachine(behaviour.getRecipeProductionSystem());
 
-      List<Container> worksiteChests = getWorksite().chests();
-      List<Container> storehouseChests = storehouse.map(LoadedBuilding::chests).orElse(List.of());
-      List<Container> storehouseAndWorksiteChests =
-            Stream.concat(worksiteChests.stream(), storehouseChests.stream()).toList();
+      List<Container> ingredientChests = collectContainers(List.of(getWorksite()));
+      List<Container> outputChests = collectContainers(findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));
 
       if (isCooking(level)) {
 
@@ -139,7 +142,7 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       }
 
       Optional<PendingProduction> nextOrder =
-            cookingMachine.tryAdvanceToProcessableOrder(worksiteChests, storehouseAndWorksiteChests);
+            cookingMachine.tryAdvanceToProcessableOrder(ingredientChests, outputChests);
 
       boolean atLeast1FuelItemPresent = false;
       if (nextOrder.isPresent())
@@ -155,32 +158,62 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       decision = FurnaceUsageDecision.IMPORT_MISSING_ITEMS;
 
       // if we are here, we are either missing ingredients or fuel.
-      // we need to import them from the storehouse
-      if (storehouse.isEmpty())
-         return false; // cannot import anything if the storehouse doesn't exist
+      // we need to import them
 
       if (getBehaviourCooldowns().hasCooldown(Cooldowns.AWAITING_DELIVERY, level.getGameTime()))
          return false; // the spouse is still bringing ingredients over, we can wait a while before trying to reattempt
                        // the delivery
 
-      List<BuildingStockRequirement> allRecipeStockRequirements =
-            createIngredientsRequirementsForAllRecipes(storehouseAndWorksiteChests, level);
+      // requirements split by cooking ingredients + fuel.
+      // The reason for the split is that cooking ingredients + fuel may be imported from different buildings.
+      var separated = createIngredientsRequirementsForAllRecipes(outputChests, level);
+      List<BuildingStockRequirement> ingredientRequirements = separated.getFirst();
+      List<BuildingStockRequirement> fuelRequirements = separated.getSecond();
+      List<BuildingStockRequirement> allRequirements = new LinkedList<>(ingredientRequirements);
+      allRequirements.addAll(fuelRequirements);
+
       // ensure that no-one can take away ingredients from this building, including this villager when taking items
       // for other activities (e.g. offloading home items at the storehouse)
-      reserveRequiredItems(villager, "smelting_production", getWorksite(), allRecipeStockRequirements);
+      reserveRequiredItems(villager, "smelting_production", getWorksite(), allRequirements);
 
       String party = reservationPartyKey(villager);
 
-      Optional<TransferToBuildingInstruction> fetchFromStorehouse =
+      Set<BuildingType> suppliers = getWorksite().getBuilding().getBuildingType().maySupplyFrom().get();
+      List<LoadedBuilding> ingredientImportBuildings = findBuildingsInSettlement(b -> {
+         BuildingType buildingType = b.getBuilding().getBuildingType();
+         return buildingType.is(BuildingTypes.STOREHOUSE) || suppliers.contains(buildingType);
+      });
+
+      // fetch either cooking ingredients...
+      Optional<TransferToBuildingInstruction> fetch =
             TransferToBuildingInstruction.createIfAnyMetFromSourceBuildings(
                   villager,
                   new ReservationKey(party, "cooking_ingredients"),
-                  allRecipeStockRequirements,
+                  ingredientRequirements,
                   getWorksite(),
-                  List.of(storehouse.get()));
-      if (fetchFromStorehouse.isPresent()) {
+                  ingredientImportBuildings);
+
+      // ... or fuel (only one or the other at a time)
+      if (fetch.isEmpty()) {
+
+         List<LoadedBuilding> fuelImportBuildings = findBuildingsInSettlement(b -> {
+            BuildingType buildingType = b.getBuilding().getBuildingType();
+            return buildingType.is(BuildingTypes.STOREHOUSE) || buildingType.fuelSupplier();
+         });
+
+         fetch =
+               TransferToBuildingInstruction.createIfAnyMetFromSourceBuildings(
+                     villager,
+                     new ReservationKey(party, "cooking_fuel"),
+                     fuelRequirements,
+                     getWorksite(),
+                     fuelImportBuildings);
+      }
+
+      if (fetch.isPresent()) {
+         var fetchFinal = fetch.get();
          boolean delegated = tryDelegateToSpouse(villager, (hauler, haulerStateMachine) -> {
-            hauler.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), fetchFromStorehouse.get());
+            hauler.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), fetchFinal);
             haulerStateMachine.queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);
          });
 
@@ -190,9 +223,8 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
                   .startCooldown(Cooldowns.AWAITING_DELIVERY, AWAITING_DELIVERY_DURATION, level.getGameTime());
          else
             getStateMachine().queueActionOnce(this.getState());
-      } else if (!allRecipeStockRequirements.isEmpty()) {
+      } else if (!allRequirements.isEmpty()) {
          // there are requirements for bills that we aren't able to fetch from anywhere at the moment
-
          if (cookingMachine.someActiveBillsAreMissingIngredients()) {
             int randomIndex = villager.getRandom().nextInt(cookingMachine.getUnableToStartRecipes().size());
             ItemStack icon = cookingMachine.getUnableToStartRecipes().get(randomIndex);
@@ -219,13 +251,15 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
       return furnaceBlockEntity.canTakeItem(villagerInventory, slot, cookedGoods);
    }
 
-   private @NotNull List<BuildingStockRequirement> createIngredientsRequirementsForAllRecipes(
-         List<Container> storehouseAndWorksiteChests,
+   private @NotNull Pair<List<BuildingStockRequirement>, List<BuildingStockRequirement>> createIngredientsRequirementsForAllRecipes(
+         List<Container> outputChests,
          ServerLevel level) {
-      List<BuildingStockRequirement> allRecipeStockRequirements = new ArrayList<>();
+
+      List<BuildingStockRequirement> cookingIngredientRequirements = new ArrayList<>();
+      List<BuildingStockRequirement> fuelRequirements = new ArrayList<>();
       for (SingleItemRecipeOrder productionOrder : cookingMachine.getOrders()) {
 
-         int finalProductDeficit = productionOrder.calculateFinalProductDeficit(storehouseAndWorksiteChests);
+         int finalProductDeficit = productionOrder.calculateFinalProductDeficit(outputChests);
          if (finalProductDeficit <= 0)
             // there is no reason to transport ingredients for bills that are already satisfied
             continue;
@@ -241,11 +275,10 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
                      3 /* Currently, fuel is quite a competed-for resource so it's best not to take too much */,
                      level);
 
-         allRecipeStockRequirements.add(createFuelRequirement);
-
-         allRecipeStockRequirements.addAll(cookingIngredientsRequirements);
+         cookingIngredientRequirements.addAll(cookingIngredientsRequirements);
+         fuelRequirements.add(createFuelRequirement);
       }
-      return allRecipeStockRequirements;
+      return Pair.of(cookingIngredientRequirements, fuelRequirements);
    }
 
    private BuildingStockRequirement createFuelRequirement(

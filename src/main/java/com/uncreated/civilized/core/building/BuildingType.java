@@ -2,6 +2,7 @@ package com.uncreated.civilized.core.building;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -47,6 +48,10 @@ public class BuildingType {
    private final Function<LoadedBuilding, BuildingBehaviour> createBehaviour = BuildingBehaviour::new;
    @Builder.Default
    private final List<ProductionType> supportedProductionTypes = List.of();
+   @Builder.Default
+   private final Supplier<Set<BuildingType>> maySupplyFrom = Set::of;
+   @Builder.Default
+   private final boolean fuelSupplier = false;
    @Builder.Default
    private final BuildingDetectionType detectionType = BuildingDetectionType.ROOMS;
    @Builder.Default

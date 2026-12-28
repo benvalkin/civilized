@@ -5,6 +5,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.jetbrains.annotations.NotNull;
@@ -12,6 +13,8 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.BuildingType;
+import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.behaviour.ArtisanHouseBehaviour;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
@@ -67,8 +70,6 @@ public class CraftItems extends WorkTaskBehaviour {
       if (!super.checkExtraStartConditions(level, villager))
          return false;
 
-      Optional<LoadedBuilding> storehouse = findStorehouse(getSettlement());
-
       Building worksite = getWorksite().getBuilding();
       worksite.getBounds().traverseBlocksWithin(traversal -> {
          BlockState blockState = level.getBlockState(traversal.getCurrentBlockPos());
@@ -90,24 +91,26 @@ public class CraftItems extends WorkTaskBehaviour {
 
       craftingMachine = behaviour.getRecipeProductionSystem().getMachine(CraftingMachine.class);
 
-      List<Container> worksiteChests = getWorksite().chests();
-      List<Container> storehouseChests = storehouse.map(LoadedBuilding::chests).orElse(List.of());
-      List<Container> storehouseAndWorksiteChests =
-            Stream.concat(worksiteChests.stream(), storehouseChests.stream()).toList();
+      List<Container> ingredientChests = collectContainers(List.of(getWorksite()));
+      List<Container> outputChests = collectContainers(findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));
 
-      if (craftingMachine.tryAdvanceToProcessableOrder(worksiteChests, storehouseAndWorksiteChests).isEmpty()) {
+      if (craftingMachine.tryAdvanceToProcessableOrder(ingredientChests, outputChests).isEmpty()) {
          // there is a bill that should be produced right now
 
-         // we cannot produce anything at the moment, so we should try import ingredients from the storehouse
-         if (storehouse.isEmpty())
-            return false; // cannot import anything if the storehouse doesn't exist
+         // we cannot produce anything at the moment, so we should try import ingredients
+         Set<BuildingType> additionalSuppliers = getWorksite().getBuilding().getBuildingType().maySupplyFrom().get();
+         List<LoadedBuilding> ingredientImportBuildings = findBuildingsInSettlement(b -> {
+            BuildingType buildingType = b.getBuilding().getBuildingType();
+            return buildingType.is(BuildingTypes.STOREHOUSE) || additionalSuppliers.contains(buildingType);
+         });
+         List<Container> ingredientImportChests = collectContainers(ingredientImportBuildings);
 
          if (getBehaviourCooldowns().hasCooldown(Cooldowns.AWAITING_DELIVERY, level.getGameTime()))
             return false; // the spouse is still bringing ingredients over, we can wait a while before trying to
                           // reattempt the delivery
 
          List<BuildingStockRequirement> allRecipeStockRequirements =
-               createIngredientsRequirementsForAllRecipes(storehouseAndWorksiteChests);
+               createIngredientsRequirementsForAllRecipes(ingredientImportChests);
 
          // ensure that no-one can take away ingredients from this building, including this villager when taking items
          // for other activities (e.g. offloading home items at the storehouse)
@@ -115,16 +118,16 @@ public class CraftItems extends WorkTaskBehaviour {
 
          String party = reservationPartyKey(villager);
 
-         Optional<TransferToBuildingInstruction> fetchFromStorehouse =
+         Optional<TransferToBuildingInstruction> fetchIngredients =
                TransferToBuildingInstruction.createIfAnyMetFromSourceBuildings(
                      villager,
                      new ReservationKey(party, "crafting_ingredients"),
                      allRecipeStockRequirements,
                      getWorksite(),
-                     List.of(storehouse.get()));
-         if (fetchFromStorehouse.isPresent()) {
+                     ingredientImportBuildings);
+         if (fetchIngredients.isPresent()) {
             boolean delegated = tryDelegateToSpouse(villager, (hauler, haulerStateMachine) -> {
-               hauler.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), fetchFromStorehouse.get());
+               hauler.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), fetchIngredients.get());
                haulerStateMachine.queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);
             });
 

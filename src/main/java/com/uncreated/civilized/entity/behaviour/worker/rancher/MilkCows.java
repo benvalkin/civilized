@@ -1,13 +1,10 @@
 package com.uncreated.civilized.entity.behaviour.worker.rancher;
 
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import com.uncreated.civilized.core.building.BuildingTypes;
-import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
@@ -174,11 +171,7 @@ public class MilkCows extends WorkTaskBehaviour {
    private boolean milkBucketsNeeded(CivilizedVillager villager) {
       CowFarmState cowFarmState = (CowFarmState) getWorksite().getBuilding().getState();
 
-      List<Container> containers =
-            findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE).stream()
-                  .map(LoadedBuilding::chests)
-                  .flatMap(Collection::stream)
-                  .collect(Collectors.toList());
+      List<Container> containers = collectContainers(findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));
 
       containers.add(villager.getWorkOutputInventory());
 

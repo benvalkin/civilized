@@ -2,6 +2,7 @@ package com.uncreated.civilized.entity.behaviour.worker;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -10,9 +11,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
-import org.jetbrains.annotations.NotNull;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.BuildingType;
 import com.uncreated.civilized.core.building.BuildingTypes;
@@ -264,22 +266,27 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
       super.stop(level, villager, gameTime);
    }
 
-   protected @NotNull List<LoadedBuilding> findBuildingsInSettlement(
-         boolean thisWorkBuilding,
-         BuildingType... buildingTypes) {
-
+   protected List<LoadedBuilding> findBuildingsInSettlement(boolean thisWorkBuilding, BuildingType... buildingTypes) {
       Set<BuildingType> buildingTypesSet = new HashSet<>(List.of(buildingTypes));
+      return findBuildingsInSettlement(loaded -> {
+         boolean isWorkBuilding = loaded.equals(workBuilding);
+         return ((thisWorkBuilding && isWorkBuilding)
+               || buildingTypesSet.contains(loaded.getBuilding().getBuildingType()));
+      });
+   }
+
+   protected List<LoadedBuilding> findBuildingsInSettlement(Predicate<LoadedBuilding> matching) {
+
       Set<Building> buildings =
             ServerBuildingsStore.INSTANCE.findForSettlement(getSettlement().getSettlement().getSettlementId());
-      List<LoadedBuilding> result = new LinkedList<>();
 
+      List<LoadedBuilding> result = new LinkedList<>();
       for (Building building : buildings) {
          Optional<LoadedBuilding> loaded = LoadedBuildings.checkLoaded(building.getBuildingId());
          if (loaded.isEmpty())
             continue;
 
-         boolean isWorkBuilding = loaded.get().equals(workBuilding);
-         if ((thisWorkBuilding && isWorkBuilding) || buildingTypesSet.contains(building.getBuildingType()))
+         if (matching.test(loaded.get()))
             result.add(loaded.get());
       }
 
@@ -290,6 +297,10 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
                   .reversed()); // reversed because 'false' is sorted before 'true' in regular sort
 
       return result;
+   }
+
+   protected List<Container> collectContainers(List<LoadedBuilding> buildings) {
+      return buildings.stream().map(LoadedBuilding::chests).flatMap(Collection::stream).collect(Collectors.toList());
    }
 
    protected Set<Item> dumpInventoryToChests(Container villagerInventory, List<Container> chests) {
