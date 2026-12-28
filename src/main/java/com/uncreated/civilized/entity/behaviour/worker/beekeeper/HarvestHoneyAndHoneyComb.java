@@ -2,9 +2,9 @@ package com.uncreated.civilized.entity.behaviour.worker.beekeeper;
 
 import java.util.List;
 import java.util.Optional;
-
 import javax.annotation.Nullable;
 
+import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
@@ -15,11 +15,10 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.util.ContainerHelper;
 import com.uncreated.civilized.util.ContainerItemReference;
-import com.uncreated.civilized.entity.data.VillagerXpValues;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -83,7 +82,7 @@ public class HarvestHoneyAndHoneyComb extends WorkTaskBehaviour {
                      villager,
                      new ReservationKey(party, "shears_and_honeycomb"),
                      List.of(shearsRequirement, glassBottlesRequirement),
-                     workBuildingAndStorehouseIfPresent());
+                     findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE, BuildingTypes.TOOLSMITH_HOUSE));
          if (instruction.isPresent()) {
             villager.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), instruction.get());
             getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);

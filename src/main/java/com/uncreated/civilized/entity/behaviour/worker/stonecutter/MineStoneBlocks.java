@@ -4,9 +4,9 @@ import static net.neoforged.neoforge.common.Tags.Blocks.*;
 
 import java.util.Optional;
 
-import com.uncreated.civilized.entity.data.VillagerXpValues;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
+import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
@@ -19,6 +19,7 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
+import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -70,7 +71,7 @@ public class MineStoneBlocks extends WorkTaskBehaviour {
                      villager,
                      new ReservationKey(party, PICKAXE_REQUIREMENT.key()),
                      PICKAXE_REQUIREMENT,
-                     workBuildingAndStorehouseIfPresent());
+                     findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE, BuildingTypes.TOOLSMITH_HOUSE));
          if (instruction.isPresent()) {
             villager.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), instruction.get());
             getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);

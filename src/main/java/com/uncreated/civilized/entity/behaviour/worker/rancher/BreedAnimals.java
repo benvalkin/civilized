@@ -3,12 +3,11 @@ package com.uncreated.civilized.entity.behaviour.worker.rancher;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-
 import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
+import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
@@ -20,9 +19,8 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.behaviour.MediumDistanceTravelTask;
 import com.uncreated.civilized.entity.behaviour.worker.WorkStates;
 import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
-import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
-
+import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -79,6 +77,8 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
                   animalFoodRequirement.filter(),
                   animalFoodRequirement.minimumAcceptableAmount());
          });
+         // rancher can also take food items from the farmer, but they will not reserve them there (which makes
+         // reasonable sense)
       }
 
       List<Animal> breedableAnimals = getBreedableAnimals(level, animalFarmMobType);
@@ -93,7 +93,7 @@ public class BreedAnimals<T extends Animal> extends WorkTaskBehaviour {
                      villager,
                      new ReservationKey(party, animalFoodRequirement.key()),
                      animalFoodRequirement,
-                     workBuildingAndStorehouseIfPresent());
+                     findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE, BuildingTypes.FARMER_HOUSE));
          if (instruction.isPresent()) {
             villager.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), instruction.get());
             getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);

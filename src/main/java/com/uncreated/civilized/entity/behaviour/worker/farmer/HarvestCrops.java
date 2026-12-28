@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
+import com.uncreated.civilized.core.building.BuildingTypes;
 import com.uncreated.civilized.core.building.logistics.hauling.ReservationKey;
 import com.uncreated.civilized.core.building.logistics.hauling.instruction.TakeToInventoryInstruction;
 import com.uncreated.civilized.core.building.logistics.hauling.requirement.InventoryStockRequirement;
@@ -22,7 +23,6 @@ import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -72,7 +72,7 @@ public class HarvestCrops extends WorkTaskBehaviour {
                      villager,
                      new ReservationKey(party, HOE_REQUIREMENT.key()),
                      HOE_REQUIREMENT,
-                     workBuildingAndStorehouseIfPresent());
+                     findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));
          if (instruction.isPresent()) {
             villager.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), instruction.get());
             getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);

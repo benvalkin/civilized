@@ -78,7 +78,7 @@ public class MilkCows extends WorkTaskBehaviour {
                      villager,
                      new ReservationKey(party, bucketsRequirement.key()),
                      bucketsRequirement,
-                     workBuildingAndStorehouseIfPresent());
+                     findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE, BuildingTypes.BLACKSMITH_HOUSE));
          if (instruction.isPresent()) {
             villager.getBrain().setMemory(AIRegistry.MM_TAKE_ITEMS_INSTRUCTION.get(), instruction.get());
             getStateMachine().queueActionOnce(WorkStates.TAKING_ITEMS_TO_INVENTORY);
@@ -175,9 +175,10 @@ public class MilkCows extends WorkTaskBehaviour {
       CowFarmState cowFarmState = (CowFarmState) getWorksite().getBuilding().getState();
 
       List<Container> containers =
-            workBuildingAndStorehouseIfPresent().stream()
+            findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE).stream()
                   .map(LoadedBuilding::chests)
-                  .flatMap(Collection::stream).collect(Collectors.toList());
+                  .flatMap(Collection::stream)
+                  .collect(Collectors.toList());
 
       containers.add(villager.getWorkOutputInventory());
 
