@@ -29,8 +29,8 @@ public class SoldierRowWidget extends AbstractContainerWidget {
    private static final int LINE_SPACING = 1;
    private static final String ELLIPSIS = "...";
    private static final List<VillagerSkill> COMBAT_SKILLS = List.of(VillagerSkill.MELEE, VillagerSkill.SHOOTING);
-   private static final int SKILL_GAP = 4;
-   private static final int SKILL_WIDGET_WIDTH = 40;
+   private static final int SKILL_GAP = 0;
+   private static final int SKILL_WIDGET_WIDTH = 20;
    private static final int DETAIL_COLUMN_WIDTH = 70;
 
    private final Font font;
@@ -110,13 +110,7 @@ public class SoldierRowWidget extends AbstractContainerWidget {
       int workShiftColor = assigned != null ? Colors.TEXT_DARK_MUTED : Colors.TEXT_DARK_EXTRA_MUTED;
 
       if (loadoutName != null)
-         graphics.text(
-               font,
-               fitToWidth(loadoutName, DETAIL_COLUMN_WIDTH),
-               getX() + 8,
-               y,
-               Colors.BUILDING_DARK,
-               false);
+         graphics.text(font, fitToWidth(loadoutName, DETAIL_COLUMN_WIDTH), getX() + 8, y, Colors.BUILDING_DARK, false);
 
       int workShiftX = getX() + 78;
       int workShiftWidth = Math.min(DETAIL_COLUMN_WIDTH, textRight - workShiftX);

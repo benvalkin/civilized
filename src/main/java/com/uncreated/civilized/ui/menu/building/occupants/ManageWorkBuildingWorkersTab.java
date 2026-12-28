@@ -1,13 +1,11 @@
 package com.uncreated.civilized.ui.menu.building.occupants;
 
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
+import javax.annotation.Nullable;
 
 import org.jetbrains.annotations.NotNull;
-
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
@@ -16,12 +14,12 @@ import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.networking.packets.AssignWorkerRequest;
 import com.uncreated.civilized.ui.context.BuildingScreenContext;
 import com.uncreated.civilized.ui.tabs.ITabHost;
-
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class ManageWorkBuildingWorkersTab extends ManageOccupantsTab {
 
@@ -59,6 +57,16 @@ public class ManageWorkBuildingWorkersTab extends ManageOccupantsTab {
          button = createUnassignButton(villager);
       else
          button = createAssignButton(villager);
+      return buildRowWidget(x, y, width, font, villager, button);
+   }
+
+   protected OccupantRowWidget buildRowWidget(
+         int x,
+         int y,
+         int width,
+         Font font,
+         VillagerInfo villager,
+         @Nullable Button button) {
       return new OccupantRowWidget(x, y, width, font, villager, button, relevantSkill());
    }
 
@@ -74,7 +82,7 @@ public class ManageWorkBuildingWorkersTab extends ManageOccupantsTab {
    private Button createAssignButton(VillagerInfo villager) {
       Button button =
             Button.builder(
-                  getAssignedButtonText(),
+                  getAssignedButtonText(villager),
                   b -> ClientPacketDistributor.sendToServer(
                         new AssignWorkerRequest(villager.getVillagerId(), Optional.of(building.getBuildingId()))))
                   .build();
@@ -94,7 +102,7 @@ public class ManageWorkBuildingWorkersTab extends ManageOccupantsTab {
       return button;
    }
 
-   protected @NotNull Component getAssignedButtonText() {
+   protected @NotNull Component getAssignedButtonText(VillagerInfo villager) {
       return Component.translatable("menu.building.occupants.button.assign.workers");
    }
 

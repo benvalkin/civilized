@@ -81,7 +81,8 @@ public class ItemDisplayWidget extends AbstractWidget {
 
    @Nullable
    protected String getCountText(ItemStack itemStack) {
-      return String.valueOf(itemStack.getCount());
+      int count = itemStack.getCount();
+      return count == 1 ? null : String.valueOf(itemStack.getCount());
    }
 
    private void renderSlotContents(GuiGraphicsExtractor guiGraphics, ItemStack itemstack, Slot slot) {

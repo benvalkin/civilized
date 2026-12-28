@@ -32,7 +32,9 @@ public class OccupantRowWidget extends AbstractContainerWidget {
    @Nullable
    private final Button button;
    @Nullable
-   private final CompactSkillWidget skill;
+   private final CompactSkillWidget skillWidget1;
+   @Nullable
+   private final CompactSkillWidget skillWidget2;
 
    public OccupantRowWidget(int x, int y, int width, Font font, VillagerInfo villager, @Nullable Button button) {
       this(x, y, width, font, villager, button, null);
@@ -45,7 +47,19 @@ public class OccupantRowWidget extends AbstractContainerWidget {
          Font font,
          VillagerInfo villager,
          @Nullable Button button,
-         @Nullable VillagerSkill skill) {
+         VillagerSkill skill) {
+      this(x, y, width, font, villager, button, skill, null);
+   }
+
+   public OccupantRowWidget(
+         int x,
+         int y,
+         int width,
+         Font font,
+         VillagerInfo villager,
+         @Nullable Button button,
+         @Nullable VillagerSkill skill1,
+         @Nullable VillagerSkill skill2) {
       super(x, y, width, HEIGHT, Component.literal(villager.getFullName()));
       this.font = font;
       this.villager = villager;
@@ -55,13 +69,32 @@ public class OccupantRowWidget extends AbstractContainerWidget {
          button.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
       }
 
-      if (skill != null) {
-         int skillX = getButtonLeft() - DETAIL_GAP - 50;
+      if (skill1 != null) {
+
+         int skill1X = getButtonLeft() - DETAIL_GAP - 50;
          int skillY = y + (HEIGHT - font.lineHeight) / 2 + 1;
-         this.skill =
-               new CompactSkillWidget(font, skillX, skillY, SKILL_WIDGET_WIDTH, villager.getSkills().getSkill(skill));
-      } else
-         this.skill = null;
+         int skillWidgetWidth;
+         if (skill2 != null) {
+            skillWidgetWidth = SKILL_WIDGET_WIDTH / 2;
+            int skill2X = skill1X + skillWidgetWidth;
+            this.skillWidget2 =
+                  new CompactSkillWidget(
+                        font,
+                        skill2X,
+                        skillY,
+                        skillWidgetWidth,
+                        villager.getSkills().getSkill(skill2));
+         } else {
+            skillWidget2 = null;
+            skillWidgetWidth = SKILL_WIDGET_WIDTH;
+         }
+
+         this.skillWidget1 =
+               new CompactSkillWidget(font, skill1X, skillY, skillWidgetWidth, villager.getSkills().getSkill(skill1));
+      } else {
+         this.skillWidget1 = null;
+         this.skillWidget2 = null;
+      }
    }
 
    private int getButtonLeft() {
@@ -73,13 +106,16 @@ public class OccupantRowWidget extends AbstractContainerWidget {
       int textY = getY() + (HEIGHT - font.lineHeight) / 2 + 1;
       graphics.text(font, villager.getFullName(), getX(), textY, Colors.MENU_TEXT_DARK, false);
 
-      int detailRight = (skill != null ? skill.getX() : getButtonLeft()) - DETAIL_GAP;
+      int detailRight = (skillWidget1 != null ? skillWidget1.getX() : getButtonLeft()) - DETAIL_GAP;
       String job =
             font.plainSubstrByWidth(villager.getTitleTranslation().getString(), detailRight - (getX() + DETAIL_X));
       graphics.text(font, job, getX() + DETAIL_X, textY, Colors.BUILDING_DARK, false);
 
-      if (skill != null)
-         skill.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      if (skillWidget1 != null)
+         skillWidget1.extractRenderState(graphics, mouseX, mouseY, partialTick);
+
+      if (skillWidget2 != null)
+         skillWidget2.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
       if (button != null)
          button.extractRenderState(graphics, mouseX, mouseY, partialTick);
