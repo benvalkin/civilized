@@ -23,12 +23,9 @@ public final class SettlementAttractiveness {
    private static final String SOURCES_FILE = "recruitment/attractiveness";
 
    public static final int PER_TOWN_HALL_LEVEL = 5;
-   private static final int JOBS_AVAILABLE = 5;
    public static final int TAVERN = 8;
    public static final int CHURCH = 8;
    private static final int INN = 5;
-   private static final int CITIZENS_PER_POINT = 2;
-   private static final int MAX_FROM_POPULATION = 20;
    private static final int MAX_FROM_HAPPY_CITIZENS = 15;
    private static final int MAX_FROM_UNHAPPY_CITIZENS = -20;
 
@@ -37,6 +34,7 @@ public final class SettlementAttractiveness {
 
    public static List<AttractivenessSource> compute(
          UUID settlementId,
+         Set<VillagerInfo> citizens,
          BuildingStore buildingStore,
          VillagerStore villagerStore) {
       List<AttractivenessSource> sources = new ArrayList<>();
@@ -60,25 +58,24 @@ public final class SettlementAttractiveness {
       addIfPresent(buildings, sources, BuildingTypes.CHURCH, b -> source("church", CHURCH));
       addIfPresent(buildings, sources, BuildingTypes.INN, b -> source("inn", INN));
 
-      Set<VillagerInfo> citizens = villagerStore.getCitizens(settlementId);
-      int fromPopulation = Math.min(citizens.size() / CITIZENS_PER_POINT, MAX_FROM_POPULATION);
-      if (fromPopulation > 0)
-         sources.add(new AttractivenessSource(text(SOURCES_FILE, "population", citizens.size()), fromPopulation));
+//      int fromPopulation = Math.min(citizens.size() / CITIZENS_PER_POINT, MAX_FROM_POPULATION);
+//      if (fromPopulation > 0)
+//         sources.add(new AttractivenessSource(text(SOURCES_FILE, "population", citizens.size()), fromPopulation));
 
-      CitizenMoodStats result = countHappyUnhappyCitizens(villagerStore, citizens);
+      CitizenMoodStats moodStats = countHappyUnhappyCitizens(villagerStore, citizens);
 
-      int happyCitizensImpression = Math.min(Math.round(result.happyCitizens * 1.5f), MAX_FROM_HAPPY_CITIZENS);
+      int happyCitizensImpression = Math.min(Math.round(moodStats.happyCitizens * 1.5f), MAX_FROM_HAPPY_CITIZENS);
       if (happyCitizensImpression > 0) {
          sources.add(
                new AttractivenessSource(
-                     text(SOURCES_FILE, "happy_citizens", result.happyCitizens),
+                     text(SOURCES_FILE, "happy_citizens", moodStats.happyCitizens),
                      happyCitizensImpression));
       }
-      int unhappyCitizensImpression = Math.max(Math.round(-result.unhappyCitizens * 2f), MAX_FROM_UNHAPPY_CITIZENS);
+      int unhappyCitizensImpression = Math.max(Math.round(-moodStats.unhappyCitizens * 2f), MAX_FROM_UNHAPPY_CITIZENS);
       if (unhappyCitizensImpression < 0)
          sources.add(
                new AttractivenessSource(
-                     text(SOURCES_FILE, "unhappy_citizens", result.unhappyCitizens),
+                     text(SOURCES_FILE, "unhappy_citizens", moodStats.unhappyCitizens),
                      unhappyCitizensImpression));
 
       return sources;

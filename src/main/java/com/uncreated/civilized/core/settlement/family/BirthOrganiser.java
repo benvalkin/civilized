@@ -55,11 +55,16 @@ public class BirthOrganiser {
 
    private final LoadedSettlement loadedSettlement;
    /** Once a night, at a random time, every couple gets a chance of having a child. */
-   private final DailyEventScheduler birthScheduler =
-         new DailyEventScheduler(1, BIRTH_WINDOW_START_TIME, BIRTH_WINDOW_END_TIME, 1F);
+   private final DailyEventScheduler birthScheduler;
 
    public BirthOrganiser(LoadedSettlement loadedSettlement) {
       this.loadedSettlement = loadedSettlement;
+      birthScheduler =
+            new DailyEventScheduler(
+                  settlement().getSettlementId().getLeastSignificantBits(),
+                  1,
+                  BIRTH_WINDOW_START_TIME,
+                  BIRTH_WINDOW_END_TIME);
    }
 
    private Settlement settlement() {

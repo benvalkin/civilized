@@ -6,11 +6,9 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
 import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
@@ -41,7 +39,6 @@ import com.uncreated.civilized.entity.VisitorBehaviour;
 import com.uncreated.civilized.neoforge.registration.ItemRegistry;
 import com.uncreated.civilized.neoforge.registration.entity.EntityRegistry;
 import com.uncreated.civilized.util.random.DailyEventScheduler;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -56,6 +53,10 @@ public class VisitorManager {
    private static final Logger LOGGER = LogUtils.getLogger();
 
    public static final int MAX_DAY_VISITORS = 8;
+   /** Each roll may spawn a visitor, so this is also the most that can arrive in a day. */
+   private static final int VISITOR_ROLLS_PER_DAY = 4;
+   private static final int EARLIEST_ARRIVAL_TIME = 0;
+   private static final int LATEST_ARRIVAL_TIME = 6000;
    private static final int SPAWN_SPOT_ATTEMPTS = 16;
 
    // visitors may leave at any time from 8pm, and are guaranteed to be gone by 10pm
@@ -86,7 +87,12 @@ public class VisitorManager {
 
    public VisitorManager(LoadedSettlement loadedSettlement) {
       this.loadedSettlement = loadedSettlement;
-      eventScheduler = new DailyEventScheduler(8, 0, 6000, 0.2f);
+      eventScheduler =
+            new DailyEventScheduler(
+                  settlementId().getLeastSignificantBits(),
+                  VISITOR_ROLLS_PER_DAY,
+                  EARLIEST_ARRIVAL_TIME,
+                  LATEST_ARRIVAL_TIME);
    }
 
    public static List<VillagerNpcRole> visitorRoles() {
@@ -105,15 +111,22 @@ public class VisitorManager {
       if (countDayVisitors() >= MAX_DAY_VISITORS)
          return;
 
+      int attractiveness =
+            SettlementAttractiveness.total(
+                  SettlementAttractiveness.compute(
+                        settlementId(),
+                        ServerVillagerStore.INSTANCE.getCitizens(settlementId()),
+                        ServerBuildingsStore.INSTANCE,
+                        ServerVillagerStore.INSTANCE));
+
+      AttractivenessBracket bracket = AttractivenessBracket.of(attractiveness);
+      if (level.getRandom().nextFloat() >= bracket.getAverageDailyVisitors() / VISITOR_ROLLS_PER_DAY)
+         return;
+
       if (level.getRandom().nextFloat() < RETURN_CHANCE && trySpawnReturningVisitor(level))
          return;
 
-      int attractiveness =
-            SettlementAttractiveness.total(
-                  SettlementAttractiveness
-                        .compute(settlementId(), ServerBuildingsStore.INSTANCE, ServerVillagerStore.INSTANCE));
-
-      visitorWeights(attractiveness).getRandom(level.getRandom()).ifPresent(role -> spawnVisitor(level, role, null));
+      visitorWeights(bracket).getRandom(level.getRandom()).ifPresent(role -> spawnVisitor(level, role, null));
    }
 
    private int countDayVisitors() {
@@ -125,10 +138,10 @@ public class VisitorManager {
       return count;
    }
 
-   private static WeightedList<VillagerNpcRole> visitorWeights(int attractiveness) {
+   private static WeightedList<VillagerNpcRole> visitorWeights(AttractivenessBracket bracket) {
       WeightedList.Builder<VillagerNpcRole> weights = WeightedList.builder();
       // note: merchants are not included here, since they are scheduled using the separate scheduled game events system
-      switch (AttractivenessBracket.of(attractiveness)) {
+      switch (bracket) {
       case LOW -> {
          weights.add(VillagerNpcRoles.VAGRANT, 3);
          weights.add(VillagerNpcRoles.BEGGAR, 3);

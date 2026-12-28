@@ -3,6 +3,7 @@ package com.uncreated.civilized.core.recruitment;
 import static com.uncreated.civilized.core.dialogue.DialogueLines.text;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import com.uncreated.civilized.core.building.BuildingStore;
@@ -15,7 +16,10 @@ import net.minecraft.network.chat.MutableComponent;
 public record Impression(List<AttractivenessSource> attractiveness, MoodLevel moodLevel, int hospitality,
       int required) {
 
+   private static final int DIFFICULTY_PER_CITIZEN_LEVEL1 = 2;
+
    private static final String TOOLTIPS = "recruitment/tooltips";
+   private static final int DIFFICULTY_PER_CITIZEN_LEVEL2 = 3;
 
    public static Impression compute(
          VillagerInfo visitor,
@@ -24,14 +28,15 @@ public record Impression(List<AttractivenessSource> attractiveness, MoodLevel mo
          UUID settlementId,
          BuildingStore buildingStore,
          VillagerStore villagerStore) {
+      Set<VillagerInfo> citizens = villagerStore.getCitizens(settlementId);
       return new Impression(
-            SettlementAttractiveness.compute(settlementId, buildingStore, villagerStore),
+            SettlementAttractiveness.compute(settlementId, citizens, buildingStore, villagerStore),
             moodLevel,
             hospitality.getWholePoints(),
-            impressionRequired(visitor));
+            impressionRequired(visitor, citizens.size()));
    }
 
-   private static int impressionRequired(VillagerInfo visitor) {
+   private static int impressionRequired(VillagerInfo visitor, int settlementPopulation) {
       ImpressionRequirement impressionRequirement = visitor.getNpcRole().recruitTier();
       if (impressionRequirement == ImpressionRequirement.NOT_RECRUITABLE
             || impressionRequirement == ImpressionRequirement.LOW)
@@ -39,9 +44,17 @@ public record Impression(List<AttractivenessSource> attractiveness, MoodLevel mo
          // avoid accidentally making it impossible to acquire starter villagers
          return impressionRequirement.impressionRequired();
 
+      int difficultyPerCitizen;
+      if (settlementPopulation < 10)
+         difficultyPerCitizen = DIFFICULTY_PER_CITIZEN_LEVEL1;
+      else
+         difficultyPerCitizen = DIFFICULTY_PER_CITIZEN_LEVEL2;
+
+      int baseRequired = impressionRequirement.impressionRequired() + settlementPopulation * difficultyPerCitizen;
+
       float temperamentMultiplier = visitor.perLifetimeRandom(5).nextInt(80, 120) / 100f;
       // multiplied and rounded to nearest 5
-      return (int) Math.round(impressionRequirement.impressionRequired() * temperamentMultiplier / 5.0) * 5;
+      return (int) Math.round(baseRequired * temperamentMultiplier / 5.0) * 5;
    }
 
    public int total() {

@@ -1,13 +1,18 @@
 package com.uncreated.civilized.core.settlement.visitor;
 
-/** Categories of how attractive a settlement is to visitors. Controls which types of visitors spawn. */
+import lombok.Getter;
+
+/** Categories of how attractive a settlement is to visitors. Controls how many visitors spawn, and which types. */
 public enum AttractivenessBracket {
-   LOW(0), MEDIUM(15), HIGH(30);
+   LOW(0, 0.5f), MEDIUM(15, 0.8f), HIGH(30, 1.2f);
 
    private final int minAttractiveness;
+   @Getter
+   private final float averageDailyVisitors;
 
-   AttractivenessBracket(int minAttractiveness) {
+   AttractivenessBracket(int minAttractiveness, float averageDailyVisitors) {
       this.minAttractiveness = minAttractiveness;
+      this.averageDailyVisitors = averageDailyVisitors;
    }
 
    public static AttractivenessBracket of(int attractiveness) {

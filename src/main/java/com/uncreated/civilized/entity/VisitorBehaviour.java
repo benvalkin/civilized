@@ -30,9 +30,9 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
    private static final String FIELD_VISIT_START_TIME = "visit_start_time";
    public static final long NO_DEPARTURE = -1;
    public static final long MAX_STAY_TICKS = 4 * 24000;
-   private static final float HOSPITALITY_PER_CHAT = 1;
-   private static final float HOSPITALITY_PER_HOSTED_CHAT = 2.5f;
-   private static final float HOSPITALITY_PER_ENTERTAINMENT = 5;
+   private static final float HOSPITALITY_PER_CHAT = 0.5f;
+   private static final float HOSPITALITY_PER_HOSTED_CHAT = 1;
+   private static final float HOSPITALITY_PER_ENTERTAINMENT = 2;
    private static final int NOTIFICATION_CHECK_INTERVAL = 10 * 20;
    private static final float AVG_DAILY_HOSPITALITY_TO_RETURN = 0.8f * VisitorHospitality.DAILY_CAP;
    public static final float DAY_VISITOR_BASE_RETURN_CHANCE = 0.5f;
