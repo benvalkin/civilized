@@ -909,7 +909,8 @@ public class CivilizedVillager extends AgeableMob
    }
 
    public boolean shouldStrike() {
-      return info.getSettlementId() != null && mood.isUnhappyEnoughToStrike();
+      return info.getSettlementId() != null && !info.getOccupation().is(VillagerOccupations.UNEMPLOYED)
+            && mood.isUnhappyEnoughToStrike();
    }
 
    public boolean isOnStrike() {
