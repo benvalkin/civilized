@@ -8,7 +8,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -122,7 +121,7 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
 
       cookingMachine = getProductionMachine(behaviour.getRecipeProductionSystem());
 
-      List<Container> ingredientChests = collectContainers(List.of(getWorksite()));
+      List<Container> ingredientChests = getWorksite().chests();
       List<Container> outputChests = collectContainers(findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));
 
       if (isCooking(level)) {
@@ -372,19 +371,11 @@ public abstract class CookItemsWithFuel extends WorkTaskBehaviour {
          dumpInventoryToChests(villager.getWorkOutputInventory(), getWorksite().chests());
       } else if (decision == FurnaceUsageDecision.PLACE_NEW_ITEMS) {
 
-         Optional<LoadedBuilding> storehouse = findStorehouse(getSettlement());
-         if (storehouse.isEmpty()) {
-            doStop(level, villager, gameTime);
-            return;
-         }
-
-         List<Container> worksiteChests = getWorksite().chests();
-         List<Container> storehouseChests = storehouse.map(LoadedBuilding::chests).orElse(List.of());
-         List<Container> storehouseAndWorksiteChests =
-               Stream.concat(worksiteChests.stream(), storehouseChests.stream()).toList();
+         List<Container> ingredientChests = getWorksite().chests();
+         List<Container> outputChests = collectContainers(findBuildingsInSettlement(true, BuildingTypes.STOREHOUSE));
 
          Optional<PendingProduction> nextOrder =
-               cookingMachine.tryAdvanceToProcessableOrder(worksiteChests, storehouseAndWorksiteChests);
+               cookingMachine.tryAdvanceToProcessableOrder(ingredientChests, outputChests);
          if (nextOrder.isEmpty()) {
             // for some reason, there was nothing to cook, yet there was when we started this behaviour.
             // startVisitCooldown(gameTime);

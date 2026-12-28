@@ -110,7 +110,7 @@ public class CraftItems extends WorkTaskBehaviour {
                           // reattempt the delivery
 
          List<BuildingStockRequirement> allRecipeStockRequirements =
-               createIngredientsRequirementsForAllRecipes(ingredientImportChests);
+               createIngredientsRequirementsForAllRecipes(outputChests);
 
          // ensure that no-one can take away ingredients from this building, including this villager when taking items
          // for other activities (e.g. offloading home items at the storehouse)
@@ -158,11 +158,11 @@ public class CraftItems extends WorkTaskBehaviour {
    }
 
    private @NotNull List<BuildingStockRequirement> createIngredientsRequirementsForAllRecipes(
-         List<Container> storehouseAndWorksiteChests) {
+         List<Container> outputChests) {
       List<BuildingStockRequirement> allRecipeStockRequirements = new ArrayList<>();
       for (CraftingOrder productionOrder : craftingMachine.getOrders()) {
 
-         int finalProductDeficit = productionOrder.calculateFinalProductDeficit(storehouseAndWorksiteChests);
+         int finalProductDeficit = productionOrder.calculateFinalProductDeficit(outputChests);
          if (finalProductDeficit <= 0)
             // there is no reason to transport ingredients for bills that are already satisfied
             continue;
