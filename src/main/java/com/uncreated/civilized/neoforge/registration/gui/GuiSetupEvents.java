@@ -2,7 +2,7 @@ package com.uncreated.civilized.neoforge.registration.gui;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
-import com.uncreated.civilized.client.notifications.NotificationFeed;
+import com.uncreated.civilized.client.notifications.MessageTopLeftFeed;
 import com.uncreated.civilized.ui.menu.building.ABuildingMenuScreen;
 import com.uncreated.civilized.ui.menu.building.BuildingMenu;
 import com.uncreated.civilized.ui.menu.building.BuildingScreens;
@@ -42,6 +42,6 @@ public class GuiSetupEvents {
       event.registerBelow(
             VanillaGuiLayers.CHAT,
             Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "notification_feed"),
-            NotificationFeed.INSTANCE::extractRenderState);
+            MessageTopLeftFeed.INSTANCE::extractRenderState);
    }
 }

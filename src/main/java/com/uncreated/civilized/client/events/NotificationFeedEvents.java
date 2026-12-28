@@ -1,7 +1,7 @@
 package com.uncreated.civilized.client.events;
 
 import com.uncreated.civilized.CivilizedMod;
-import com.uncreated.civilized.client.notifications.NotificationFeed;
+import com.uncreated.civilized.client.notifications.MessageTopLeftFeed;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -13,6 +13,6 @@ public class NotificationFeedEvents {
 
    @SubscribeEvent
    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-      NotificationFeed.INSTANCE.clear();
+      MessageTopLeftFeed.INSTANCE.clear();
    }
 }

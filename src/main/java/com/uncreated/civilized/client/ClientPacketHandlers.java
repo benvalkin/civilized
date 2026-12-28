@@ -1,6 +1,6 @@
 package com.uncreated.civilized.client;
 
-import com.uncreated.civilized.client.notifications.NotificationFeed;
+import com.uncreated.civilized.client.notifications.MessageTopLeftFeed;
 import com.uncreated.civilized.client.renderer.BuildingBoundsDragTool;
 import com.uncreated.civilized.client.renderer.BuildingBoundsVisualizer;
 import com.uncreated.civilized.client.renderer.BuildingDetectionTool;
@@ -70,7 +70,7 @@ public final class ClientPacketHandlers {
                            packet.severity(),
                            packet.icon()));
       } else if (packet.channel() == NotificationChannel.MESSAGE_TOP_LEFT) {
-         NotificationFeed.INSTANCE.addMessage(packet.detail(), packet.severity(), packet.icon());
+         MessageTopLeftFeed.INSTANCE.addMessage(packet.detail(), packet.severity(), packet.icon());
       }
    }
 

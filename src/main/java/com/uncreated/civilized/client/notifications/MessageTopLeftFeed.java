@@ -3,6 +3,7 @@ package com.uncreated.civilized.client.notifications;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mojang.datafixers.util.Pair;
 import com.uncreated.civilized.core.notifications.Severity;
 import com.uncreated.civilized.ui.style.Colors;
 
@@ -20,30 +21,31 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 /** Short messages listed in the top left corner of the screen. */
-public class NotificationFeed {
+public class MessageTopLeftFeed {
 
-   public static final NotificationFeed INSTANCE = new NotificationFeed();
+   public static final MessageTopLeftFeed INSTANCE = new MessageTopLeftFeed();
 
    private static final int MAX_MESSAGES = 5;
    private static final int SCREEN_MARGIN = 4;
    private static final int MESSAGE_SPACING = 3;
    private static final int MAX_TEXT_WIDTH = 240;
    private static final int LINE_HEIGHT = 9;
-   private static final int ICON_SIZE = 8;
+   private static final int TEXT_Y_OFFSET = 1;
+   private static final int ICON_SIZE = 10;
    private static final int ITEM_SIZE = 16;
    private static final int TEXT_X_WITH_ICON = ICON_SIZE + 4;
 
    private static final int FADE_TICKS = 20;
    /** Messages that arrive this close together only play their sound once. */
    private static final int SOUND_COOLDOWN_TICKS = 10;
-   private static final float SOUND_VOLUME = 0.5F;
+   private static final float SOUND_VOLUME = 0.65F;
 
    private final List<Message> messages = new ArrayList<>();
 
    private record Message(Component text, Severity severity, ItemStack icon, int addedAt) {
    }
 
-   private NotificationFeed() {
+   private MessageTopLeftFeed() {
    }
 
    public void addMessage(Component text, Severity severity, ItemStack icon) {
@@ -91,7 +93,7 @@ public class NotificationFeed {
       List<FormattedCharSequence> lines = font.split(message.text(), maxTextWidth);
       int color = ARGB.multiplyAlpha(Colors.TEXT_LIGHT, visibility);
       for (int i = 0; i < lines.size(); i++)
-         graphics.text(font, lines.get(i), textX, y + i * LINE_HEIGHT, color);
+         graphics.text(font, lines.get(i), textX, y + i * LINE_HEIGHT + TEXT_Y_OFFSET, color);
 
       return lines.size() * LINE_HEIGHT;
    }
@@ -114,21 +116,26 @@ public class NotificationFeed {
    }
 
    private static void playSound(Severity severity) {
-      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(getSound(severity), 1.0F, SOUND_VOLUME));
+      Pair<SoundEvent, Float> sound = getSound(severity);
+      SoundEvent first = sound.getFirst();
+      float pitch = sound.getSecond();
+      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(first, pitch, SOUND_VOLUME));
    }
 
-   private static SoundEvent getSound(Severity severity) {
+   private static Pair<SoundEvent, Float> getSound(Severity severity) {
       return switch (severity) {
-      case POSITIVE -> SoundEvents.NOTE_BLOCK_CHIME.value();
-      case INFO -> SoundEvents.AMETHYST_BLOCK_CHIME;
-      case MINOR, MAJOR, CRITICAL -> SoundEvents.NOTE_BLOCK_BELL.value();
+      case POSITIVE -> Pair.of(SoundEvents.NOTE_BLOCK_CHIME.value(), 1F);
+      case INFO -> Pair.of(SoundEvents.BRUSH_GENERIC, 1F);
+      case MINOR -> Pair.of(SoundEvents.PINK_PETALS_HIT, 1F);
+      case MAJOR -> Pair.of(SoundEvents.RED_SHRUB_PLACE, 1F);
+      case CRITICAL -> Pair.of(SoundEvents.RESIN_BREAK, 1F);
       };
    }
 
    private static float displayTicks(Severity severity) {
       int ticks = switch (severity) {
-      case POSITIVE, INFO -> 6 * 20;
-      case MINOR, MAJOR, CRITICAL -> 7 * 20;
+      case POSITIVE, INFO -> 7 * 20;
+      case MINOR, MAJOR, CRITICAL -> 8 * 20;
       };
       // vanilla's accessibility setting for how long notifications stay up
       return ticks * Minecraft.getInstance().options.notificationDisplayTime().get().floatValue();

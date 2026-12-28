@@ -11,6 +11,7 @@ import com.uncreated.civilized.commands.SetVillagerSkill;
 import com.uncreated.civilized.commands.SummonChild;
 import com.uncreated.civilized.commands.SummonWorker;
 import com.uncreated.civilized.commands.SummonVisitor;
+import com.uncreated.civilized.commands.TestNotification;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -30,5 +31,6 @@ public class CommandRegistry {
         SetVillagerSkill.register(event.getDispatcher());
         SetItemQuality.register(event.getDispatcher());
         ShowPathfindingMetrics.register(event.getDispatcher());
+        TestNotification.register(event.getDispatcher());
     }
 }
