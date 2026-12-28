@@ -25,7 +25,6 @@
    * Happiness icons
      * Smiley face icon when happy, agitated and unhappy face icons too
 11. Farmers do not harvest and replant block crops yet (Melons, Pumpkins, Cocoa Beans, Sugar Cane)
-12. Town house missing translations
 13. Export Controls
 
 ### Low priority
