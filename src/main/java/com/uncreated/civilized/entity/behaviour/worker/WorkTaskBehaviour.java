@@ -29,6 +29,7 @@ import com.uncreated.civilized.core.building.util.WorkAreaUtil;
 import com.uncreated.civilized.core.notifications.Delay;
 import com.uncreated.civilized.core.notifications.Notification;
 import com.uncreated.civilized.core.notifications.NotificationService;
+import com.uncreated.civilized.core.notifications.Severity;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlements;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
@@ -421,6 +422,7 @@ public abstract class WorkTaskBehaviour extends StatefulBehaviour {
                      info.getFirstName(),
                      info.getOccupation().translation());
 
-      return Notification.workBlockedNotification("no_worksite", info, headline, detail, new ItemStack(Items.OAK_SIGN));
+      return Notification.workBlockedNotification("no_worksite", info, headline, detail, new ItemStack(Items.OAK_SIGN))
+            .severity(Severity.MAJOR);
    }
 }

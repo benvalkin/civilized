@@ -102,8 +102,7 @@ public class Notification {
                   info.getOccupation().translation(),
                   toolName);
 
-      return workBlockedNotification(type, info, headline, detail, icon)
-            .expireAfter(Duration.of(5, ChronoUnit.MINUTES));
+      return workBlockedNotification(type, info, headline, detail, icon);
    }
 
    public static Notification.NotificationBuilder missingItem(
@@ -157,11 +156,12 @@ public class Notification {
             .type(type)
             .settlementId(info.getSettlementId())
             .villagerId(info.getVillagerId())
-            .channel(NotificationChannel.TOAST)
+            .channel(NotificationChannel.MESSAGE_TOP_LEFT)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.MINOR)
             .headline(headline)
-            .expireAfter(Duration.of(10, ChronoUnit.MINUTES))
+            // a full Minecraft day, so a worker who stays blocked is only mentioned once a day
+            .expireAfter(Duration.of(20, ChronoUnit.MINUTES))
             .detail(detail)
             .icon(icon);
    }

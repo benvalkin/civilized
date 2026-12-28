@@ -1,5 +1,6 @@
 package com.uncreated.civilized.core.settlement.family;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +12,11 @@ import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
+import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.notifications.NotificationChannel;
+import com.uncreated.civilized.core.notifications.NotificationService;
+import com.uncreated.civilized.core.notifications.Receiver;
+import com.uncreated.civilized.core.notifications.Severity;
 import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
@@ -32,6 +38,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public class BirthOrganiser {
 
@@ -79,14 +87,26 @@ public class BirthOrganiser {
          // their activities change as adults; clients refresh their appearance from the info update
          LoadedVillagers.find(villager.getVillagerId()).ifPresent(entity -> entity.refreshBrain(level));
 
-         announce(
-               level,
-               Component.translatable("message.notification.villager.grown_up", villager.getFullName())
-                     .withColor(Colors.FAMILY));
+         NotificationService.INSTANCE.sendNotification(grownUpNotification(villager));
       }
 
       if (!grownUp.isEmpty())
          ServerVillagerStore.INSTANCE.setDirty();
+   }
+
+   private static Notification grownUpNotification(VillagerInfo villager) {
+      return Notification.builder()
+            .type("grown_up")
+            .settlementId(villager.getSettlementId())
+            .villagerId(villager.getVillagerId())
+            .channel(NotificationChannel.MESSAGE_TOP_LEFT)
+            .receiver(Receiver.ADMINISTRATION)
+            .severity(Severity.POSITIVE)
+            .headline(Component.translatable("notification.villager.grown_up"))
+            .detail(Component.translatable("notification.villager.grown_up.detail", villager.getFullName()))
+            .expireAfter(Duration.ofMinutes(20))
+            .icon(new ItemStack(Items.OAK_SAPLING))
+            .build();
    }
 
    private void rollBirths(ServerLevel level, long dayTime) {

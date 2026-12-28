@@ -2,15 +2,18 @@ package com.uncreated.civilized.entity.data;
 
 import static com.uncreated.civilized.entity.data.VillagerXpValues.*;
 
+import java.time.Duration;
 import java.util.Optional;
 
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.entity.LoadedBuilding;
 import com.uncreated.civilized.core.building.entity.LoadedBuildings;
-import com.uncreated.civilized.core.settlement.permission.PlayerPermission;
-import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
-import com.uncreated.civilized.core.settlement.permission.SettlementPermissions;
+import com.uncreated.civilized.core.notifications.Notification;
+import com.uncreated.civilized.core.notifications.NotificationChannel;
+import com.uncreated.civilized.core.notifications.NotificationService;
+import com.uncreated.civilized.core.notifications.Receiver;
+import com.uncreated.civilized.core.notifications.Severity;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
@@ -18,12 +21,12 @@ import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.equipment.CarriedEquipmentSlot;
-import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 
 public class VillagerXpCollector {
@@ -159,22 +162,28 @@ public class VillagerXpCollector {
       if (info.getSettlementId() == null)
          return;
 
-      SettlementPermissions permissions = ServerSettlementPermissionStore.INSTANCE.getOrCreate(info.getSettlementId());
-      for (PlayerPermission entry : permissions.entries()) {
-         ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(entry.playerId());
-         if (player == null)
-            continue;
+      NotificationService.INSTANCE.sendNotification(levelUpNotification(info, skill, level));
+   }
 
-         if (!permissions.hasCreateBuildingsPermission(entry.playerId()))
-            continue;
-
-         player.sendSystemMessage(Component
-                     .translatable(
-                           "message.notification.villager.skill_level_up",
-                           info.getFirstName(),
-                           Component.translatable("villager.skill." + skill.name().toLowerCase()),
-                           level)
-                     .withColor(Colors.SKILL_LEVEL_UP));
-      }
+   private static Notification levelUpNotification(VillagerInfo info, VillagerSkill skill, int level) {
+      String skillName = skill.name().toLowerCase();
+      return Notification.builder()
+            // the skill and level are part of the type, otherwise the next level-up would count as a repeat of this one
+            .type("skill_level_up_" + skillName + "_" + level)
+            .settlementId(info.getSettlementId())
+            .villagerId(info.getVillagerId())
+            .channel(NotificationChannel.MESSAGE_TOP_LEFT)
+            .receiver(Receiver.ADMINISTRATION)
+            .severity(Severity.POSITIVE)
+            .headline(Component.translatable("notification.villager.skill_level_up"))
+            .detail(
+                  Component.translatable(
+                        "notification.villager.skill_level_up.detail",
+                        info.getFirstName(),
+                        Component.translatable("villager.skill." + skillName),
+                        level))
+            .expireAfter(Duration.ofMinutes(20))
+            .icon(new ItemStack(Items.EXPERIENCE_BOTTLE))
+            .build();
    }
 }
