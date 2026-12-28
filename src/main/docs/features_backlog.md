@@ -26,11 +26,6 @@
    * We could potentially lower the threshold for the "Ate fine meal" mood buff to 6 hunger, so that bread/cooked
      meats/baked potatoes (which need to be prepared by a baker or butcher) give a mood buff. Maybe even three levels of
      mood buff (one for each social class): fulfilling meal (+5), fine meal (+8), lavish meal (+12)
-3. Church + Priest
-   * Priest role needs behaviours and benefits
-     * Definitely villagers should visit the church to get a long-lasting mood buff
-     * Priest goes to speak at a lectern in the church in the afternoon. Any villagers in the church gain a "Good
-       sermon"
 4. Player command item for commanding drafted soldiers
    * You should be able to order soldiers around using a command scepter/staff item, kind of like an RTS
      * Right-click a soldier select them (shift+right-click to select multiple soldiers).
