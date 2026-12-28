@@ -13,6 +13,7 @@ import com.uncreated.civilized.ui.menu.building.residence.artisan.BlacksmithBuil
 import com.uncreated.civilized.ui.menu.building.residence.artisan.ButcheryBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.residence.artisan.CraftsmanHouseBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.residence.artisan.MasonBuildingScreen;
+import com.uncreated.civilized.ui.menu.building.residence.artisan.WoodcutterBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.townhall.TownHallBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.townsquare.TownSquareBuildingScreen;
 import com.uncreated.civilized.ui.menu.building.worksite.WorksiteBuildingScreen;
@@ -46,6 +47,7 @@ public final class BuildingScreens {
       register(BuildingTypes.BUTCHER_HOUSE, ButcheryBuildingScreen::new);
       register(BuildingTypes.BLACKSMITH_HOUSE, BlacksmithBuildingScreen::new);
       register(BuildingTypes.MASON_HOUSE, MasonBuildingScreen::new);
+      register(BuildingTypes.WOODCUTTER_HOUSE, WoodcutterBuildingScreen::new);
       register(BuildingTypes.CARPENTER_HOUSE, CraftsmanHouseBuildingScreen::new);
       register(BuildingTypes.TOOLSMITH_HOUSE, CraftsmanHouseBuildingScreen::new);
       register(BuildingTypes.WEAPONSMITH_HOUSE, CraftsmanHouseBuildingScreen::new);

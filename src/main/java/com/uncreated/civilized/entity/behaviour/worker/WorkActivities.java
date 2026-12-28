@@ -33,6 +33,7 @@ import com.uncreated.civilized.entity.behaviour.worker.soldier.SoldierWorkBehavi
 import com.uncreated.civilized.entity.behaviour.worker.soldier.SuitUp;
 import com.uncreated.civilized.entity.behaviour.worker.stonecutter.MineStoneBlocks;
 import com.uncreated.civilized.entity.behaviour.worker.woodcutter.CutDownTrees;
+import com.uncreated.civilized.entity.behaviour.worker.woodcutter.MakeCharcoal;
 import com.uncreated.civilized.entity.behaviour.worker.woodcutter.ReplantSaplings;
 
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
@@ -79,6 +80,7 @@ public class WorkActivities {
                   1,
                   new WorkBehaviourControl(
                         ImmutableList.of(
+                              new MakeCharcoal(),
                               new CutDownTrees(),
                               new ReplantSaplings(),
                               new CheckLogisticsOpportunities(),
@@ -88,6 +90,10 @@ public class WorkActivities {
                               new IdleStrollAroundSettlement(5, 3, 0.25f)),
                         ImmutableList.of(
                               WorkStates.CHECK_LOGISTICS_OPPORTUNITIES,
+                              // smelting goes first because it is quite quick, and would never get a turn after cutting
+                              // down trees while
+                              // there are trees left
+                              WorkStates.SMELTING_ITEMS,
                               WorkStates.CUTTING_DOWN_TREES,
                               WorkStates.REPLANT_SAPLINGS),
                         ImmutableList.of(WorkStates.MONITOR_WORKSITE, BehaviourStates.IDLE_STROLL_AROUND_SETTLEMENT))));
