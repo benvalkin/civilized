@@ -2,9 +2,7 @@ package com.uncreated.civilized.ui.components.widget;
 
 import static net.minecraft.client.gui.screens.Screen.getTooltipFromItem;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
-
 import javax.annotation.Nullable;
 
 import lombok.Getter;
@@ -13,6 +11,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -64,7 +63,6 @@ public class ItemDisplayWidget extends AbstractWidget {
       int x = slot.x;
       int y = slot.y;
       ItemStack itemstack = slot.getItem();
-      String s = null;
 
       boolean missingItemTexture = false;
       if (itemstack.isEmpty() && slot.isActive()) {
@@ -77,15 +75,16 @@ public class ItemDisplayWidget extends AbstractWidget {
 
       if (!missingItemTexture) {
          // guiGraphics.fill(x, y, x + 16, y + 16, -2130706433);
-         this.renderSlotContents(guiGraphics, itemstack, slot, s);
+         this.renderSlotContents(guiGraphics, itemstack, slot);
       }
    }
 
-   private void renderSlotContents(
-         GuiGraphicsExtractor guiGraphics,
-         ItemStack itemstack,
-         Slot slot,
-         @Nullable String countString) {
+   @Nullable
+   protected String getCountText(ItemStack itemStack) {
+      return String.valueOf(itemStack.getCount());
+   }
+
+   private void renderSlotContents(GuiGraphicsExtractor guiGraphics, ItemStack itemstack, Slot slot) {
       int x = slot.x;
       int y = slot.y;
       int seed = slot.x + slot.y * this.width;
@@ -95,7 +94,7 @@ public class ItemDisplayWidget extends AbstractWidget {
          guiGraphics.item(itemstack, x, y, seed);
       }
 
-      guiGraphics.itemDecorations(this.font, itemstack, x, y, countString);
+      guiGraphics.itemDecorations(this.font, itemstack, x, y, getCountText(itemstack));
    }
 
    private boolean isHovering(double mouseX, double mouseY) {

@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class ItemQuantitySelectorWidget extends ItemDisplayWidget {
 
+   private int quantity;
    private boolean allowZeroQuantity;
    private final Consumer<Integer> onAmountChanged;
 
@@ -20,9 +21,8 @@ public class ItemQuantitySelectorWidget extends ItemDisplayWidget {
          Consumer<Integer> onAmountChanged) {
       super(x, y, initialItem);
       this.onAmountChanged = onAmountChanged;
-      this.slot.getItem().setCount(initialAmount); // need to explicitly set the count otherwise stack may be capped at
-                                                   // item's max stack size
       this.allowZeroQuantity = false;
+      setQuantity(initialAmount);
    }
 
    public ItemQuantitySelectorWidget allowZeroQuantity() {
@@ -32,7 +32,19 @@ public class ItemQuantitySelectorWidget extends ItemDisplayWidget {
 
    public void setItemAndQuantity(ItemStack itemStack, int quantity) {
       slot.set(itemStack.copy());
-      this.slot.getItem().setCount(quantity);
+      setQuantity(quantity);
+   }
+
+   private void setQuantity(int quantity) {
+      this.quantity = quantity;
+      // need to explicitly set the count otherwise stack may be capped at item's max stack size. The count never goes
+      // below 1, because an empty stack would not be rendered
+      slot.getItem().setCount(Math.max(quantity, 1));
+   }
+
+   @Override
+   protected String getCountText(ItemStack itemStack) {
+      return String.valueOf(quantity);
    }
 
    @Override
@@ -53,13 +65,12 @@ public class ItemQuantitySelectorWidget extends ItemDisplayWidget {
       int direction = event.button() == InputConstants.MOUSE_BUTTON_LEFT ? 1 : -1;
 
       int changeSigned = change * direction;
-      int newQuantity = slot.getItem().getCount() + changeSigned;
+      int newQuantity = quantity + changeSigned;
 
       int minQuantity = allowZeroQuantity ? 0 : 1;
-      newQuantity = Math.clamp(newQuantity, minQuantity, 999);
-      slot.getItem().setCount(newQuantity);
+      setQuantity(Math.clamp(newQuantity, minQuantity, 999));
 
-      onAmountChanged.accept(slot.getItem().getCount());
+      onAmountChanged.accept(quantity);
 
       return true;
    }
