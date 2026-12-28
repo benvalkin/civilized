@@ -320,7 +320,7 @@ public class VisitorManager {
                                           "notification.visitor.arrived.detail",
                                           visitor.getFirstName(),
                                           visitor.getNpcRole().translation(visitor.getGender()),
-                                          settlement.displayNameTranslation(false)))
+                                          settlement.getDisplayName()))
                               .expireAfter(Duration.ofMinutes(20))
                               .icon(new ItemStack(Items.LEATHER_BOOTS))
                               .build()));
@@ -343,7 +343,7 @@ public class VisitorManager {
                                           "notification.visitor.merchant_arrived.detail",
                                           merchant.getFirstName(),
                                           merchant.getNpcRole().translation(merchant.getGender()),
-                                          settlement.displayNameTranslation(false)))
+                                          settlement.getDisplayName()))
                               .expireAfter(Duration.ofMinutes(20))
                               .icon(new ItemStack(ItemRegistry.COIN.get()))
                               .build()));
@@ -363,7 +363,7 @@ public class VisitorManager {
                         "notification.visitor.returned.detail",
                         visitor.getFirstName(),
                         visitor.getNpcRole().translation(visitor.getGender()),
-                        settlement.displayNameTranslation(),
+                        settlement.getDisplayName(),
                         visits))
             .expireAfter(Duration.ofMinutes(20))
             .icon(new ItemStack(Items.BELL))

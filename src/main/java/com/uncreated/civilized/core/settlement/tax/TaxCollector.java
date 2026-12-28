@@ -275,7 +275,7 @@ public class TaxCollector {
       return Notification.builder()
             .type("taxes_collected")
             .settlementId(settlement.getSettlementId())
-            .channel(NotificationChannel.TOAST)
+            .channel(NotificationChannel.MESSAGE_TOP_LEFT)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.POSITIVE)
             .headline(headline)

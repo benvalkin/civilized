@@ -129,7 +129,7 @@ public class FestivalOrganiser {
       return Notification.builder()
             .type(type)
             .settlementId(settlement.getSettlementId())
-            .channel(NotificationChannel.TOAST)
+            .channel(NotificationChannel.MESSAGE_TOP_LEFT)
             .receiver(Receiver.ADMINISTRATION)
             .severity(Severity.POSITIVE)
             .headline(Component.translatable(headlineKey))

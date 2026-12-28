@@ -115,15 +115,7 @@ public class Settlement {
    }
 
    public MutableComponent displayNameTranslation() {
-      return displayNameTranslation(true);
-   }
-
-   public MutableComponent displayNameTranslation(boolean colored) {
-      MutableComponent str = Component.literal(displayName);
-      if (colored)
-         return str.withColor(Colors.SETTLEMENT_NAME);
-
-      return str;
+      return Component.literal(displayName).withColor(Colors.SETTLEMENT_NAME);
    }
 
    public MutableComponent displayNameTranslationExtended() {

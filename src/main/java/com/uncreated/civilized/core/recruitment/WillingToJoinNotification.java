@@ -50,7 +50,8 @@ public final class WillingToJoinNotification {
       if (canJoin && !alreadySent)
          NotificationService.INSTANCE.sendNotification(create(visitor, settlement.get(), notificationPoiTranslation));
       else if (!canJoin && alreadySent)
-         NotificationService.INSTANCE.resolveNotification(create(visitor, settlement.get(), notificationPoiTranslation));
+         NotificationService.INSTANCE
+               .resolveNotification(create(visitor, settlement.get(), notificationPoiTranslation));
       return canJoin;
    }
 
@@ -99,16 +100,16 @@ public final class WillingToJoinNotification {
             .type(TYPE)
             .settlementId(settlement.getSettlementId())
             .villagerId(visitor.getVillagerId())
-            .channel(NotificationChannel.TOAST)
+            .channel(NotificationChannel.MESSAGE_TOP_LEFT)
             .receiver(Receiver.ADMINISTRATION)
-            .severity(Severity.POSITIVE)
+            .severity(Severity.INFO)
             .headline(translatable("notification.visitor.willing_to_join"))
             .detail(
                   translatable(
                         "notification.visitor.willing_to_join.detail",
                         visitor.getFirstName(),
                         visitor.getNpcRole().translation(visitor.getGender()),
-                        settlement.displayNameTranslation(),
+                        settlement.getDisplayName(),
                         location))
             .expireAfter(Duration.ofMinutes(20))
             .icon(new ItemStack(Items.BELL))
