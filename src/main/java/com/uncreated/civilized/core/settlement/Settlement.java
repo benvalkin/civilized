@@ -2,6 +2,8 @@ package com.uncreated.civilized.core.settlement;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import io.netty.buffer.ByteBuf;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -14,8 +16,6 @@ import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.ui.style.Colors;
-
-import io.netty.buffer.ByteBuf;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,8 +28,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 @Getter
@@ -115,7 +115,15 @@ public class Settlement {
    }
 
    public MutableComponent displayNameTranslation() {
-      return Component.literal(displayName).withColor(Colors.SETTLEMENT_NAME);
+      return displayNameTranslation(true);
+   }
+
+   public MutableComponent displayNameTranslation(boolean colored) {
+      MutableComponent str = Component.literal(displayName);
+      if (colored)
+         return str.withColor(Colors.SETTLEMENT_NAME);
+
+      return str;
    }
 
    public MutableComponent displayNameTranslationExtended() {

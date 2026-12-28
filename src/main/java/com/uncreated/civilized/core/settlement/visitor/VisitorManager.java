@@ -205,6 +205,8 @@ public class VisitorManager {
 
       if (isMerchant)
          sendMerchantArrivedNotification(villager.getInfo());
+      else
+         sendVisitorArrivedNotification(villager.getInfo());
 
       LOGGER.debug("Visitor spawned in settlement {}: {}", settlementId(), villager.getUUID());
       return Optional.of(villager);
@@ -301,6 +303,29 @@ public class VisitorManager {
                   settlement -> NotificationService.INSTANCE.sendNotification(create(visitor, settlement, visits)));
    }
 
+   private void sendVisitorArrivedNotification(VillagerInfo visitor) {
+      ServerSettlementsStore.INSTANCE.find(settlementId())
+            .ifPresent(
+                  settlement -> NotificationService.INSTANCE.sendNotification(
+                        Notification.builder()
+                              .type("visitor_arrived")
+                              .settlementId(settlement.getSettlementId())
+                              .villagerId(visitor.getVillagerId())
+                              .channel(NotificationChannel.MESSAGE_TOP_LEFT)
+                              .receiver(Receiver.ADMINISTRATION)
+                              .severity(Severity.INFO)
+                              .headline(translatable("notification.visitor.arrived"))
+                              .detail(
+                                    translatable(
+                                          "notification.visitor.arrived.detail",
+                                          visitor.getFirstName(),
+                                          visitor.getNpcRole().translation(visitor.getGender()),
+                                          settlement.displayNameTranslation(false)))
+                              .expireAfter(Duration.ofMinutes(20))
+                              .icon(new ItemStack(Items.LEATHER_BOOTS))
+                              .build()));
+   }
+
    private void sendMerchantArrivedNotification(VillagerInfo merchant) {
       ServerSettlementsStore.INSTANCE.find(settlementId())
             .ifPresent(
@@ -318,7 +343,7 @@ public class VisitorManager {
                                           "notification.visitor.merchant_arrived.detail",
                                           merchant.getFirstName(),
                                           merchant.getNpcRole().translation(merchant.getGender()),
-                                          settlement.displayNameTranslation()))
+                                          settlement.displayNameTranslation(false)))
                               .expireAfter(Duration.ofMinutes(20))
                               .icon(new ItemStack(ItemRegistry.COIN.get()))
                               .build()));

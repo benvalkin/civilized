@@ -109,7 +109,7 @@ public class MessageTopLeftFeed {
 
    private boolean hasJustPlayedSound(Severity severity, int now) {
       for (Message message : messages) {
-         if (getSound(message.severity()) == getSound(severity) && now - message.addedAt() < SOUND_COOLDOWN_TICKS)
+         if (message.severity() == severity && now - message.addedAt() < SOUND_COOLDOWN_TICKS)
             return true;
       }
       return false;

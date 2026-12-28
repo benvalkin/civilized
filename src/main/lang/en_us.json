@@ -841,6 +841,8 @@
   "notification.festival.started.detail": "The festival in %s has begun! Villagers are gathering at the town square to celebrate.",
   "notification.festival.ended": "Festival Over",
   "notification.festival.ended.detail": "The festival in %s has come to an end, and everyone is heading home.",
+  "notification.visitor.arrived": "Visitor arrived",
+  "notification.visitor.arrived.detail": "%s the %s has arrived in %s.",
   "notification.visitor.returned": "Visitor returned",
   "notification.visitor.returned.detail": "%s the %s enjoyed their last stay in %s and has come back to visit (visit %s).",
   "notification.visitor.merchant_arrived": "Merchant arrived",
