@@ -64,7 +64,7 @@ public class MilkCows extends WorkTaskBehaviour {
       if (!getWorksite().getBuilding().getBuildingType().is(BuildingTypes.COW_FARM))
          return false;
 
-      if (milkBucketsNeeded(villager) || getMilkableCows(level).isEmpty())
+      if (!milkBucketsNeeded(villager) || getMilkableCows(level).isEmpty())
          return false;
 
       InventoryStockRequirement.StockResult carrying = bucketsRequirement.evaluate(villager);
