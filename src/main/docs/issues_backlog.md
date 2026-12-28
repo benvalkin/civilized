@@ -14,10 +14,6 @@
      * walk
      * jog
      * sprint
-7. Merchant visitors become scheduled settlement events instead of random visitors
-   * I think this means we should also add a SettlementEventScheduler class that behaves like rimworld. It's able to
-     schedule events every few days at a carefully controlled interval. Event scheduling will be important for raids
-     later on.
 8. Warning toasts for: missing worksites, missing animals, missing work blocks (crafting tables, furnaces beehives, etc)
 9. Villager nametag icon notifications
    * Villagers should display icons in their nametag (much like they do with hearts and hunger icons) when they are in a
@@ -31,10 +27,6 @@
 11. Farmers do not harvest and replant block crops yet (Melons, Pumpkins, Cocoa Beans, Sugar Cane)
 12. Town house missing translations
 13. Export Controls
-14. Rancher milk bucket limit
-    * There should be a button to stop the Rancher from milking cows once there are enough milk buckets, otherwise they
-      try to infinitely milk cows. Buckets are expensive, and milking cows is an optional/doesn't have too many uses in
-      Vanilla. We also may want to disable the missing milk bucket notification.
 14. Assign Soldiers tab does not show Shooting/Melee skill
 
 ### Low priority
