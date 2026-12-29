@@ -51,7 +51,7 @@ public class CompactSkillWidget extends AbstractWidget {
       graphics.text(font, levelText(level, capable), getX() + 2, getY() + 2, levelTextColor(level), false);
 
       if (isHovered())
-         graphics.setComponentTooltipForNextFrame(font, tooltipFor(totalXp, level, capable), mouseX, mouseY);
+         graphics.setComponentTooltipForNextFrame(font, tooltipFor(totalXp, level, capable, skill), mouseX, mouseY);
    }
 
    private String levelText(int level, boolean capable) {
@@ -81,9 +81,9 @@ public class CompactSkillWidget extends AbstractWidget {
       graphics.fill(barStartX, barStartY, barStartX + levelWidth, barBottom, LEVEL_BAR_COLOR);
    }
 
-   private List<Component> tooltipFor(int totalXp, int level, boolean capable) {
+   private List<Component> tooltipFor(int totalXp, int level, boolean capable, SkillValue skill) {
       if (!capable)
-         return List.of(Component.translatable("villager.skill.level.explanation.incapable.of"), skillName(skill));
+         return List.of(Component.translatable("villager.skill.level.explanation.incapable.of", skillName(skill)));
 
       Component progressLine;
       if (level >= VillagerSkills.MAX_LEVEL)

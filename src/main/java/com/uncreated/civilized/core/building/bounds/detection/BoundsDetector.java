@@ -63,7 +63,7 @@ public class BoundsDetector {
 
    private static final double MAX_STEP_OVER_HEIGHT = 0.25;
 
-   protected static boolean isOutside(LevelReader level, BlockPos pos) {
+   public static boolean isOutside(LevelReader level, BlockPos pos) {
       return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
    }
 

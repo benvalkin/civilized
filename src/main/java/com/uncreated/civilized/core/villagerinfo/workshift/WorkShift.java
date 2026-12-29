@@ -31,6 +31,7 @@ public record WorkShift(@Nullable String presetId, int workStart, int workEnd, i
    public static final int CLOCK_4PM = 10000;
    public static final int CLOCK_6PM = 12000;
    public static final int CLOCK_10PM = 16000;
+   public static final int CLOCK_11PM = 17000;
    public static final int CLOCK_6AM_EOD = 24000;
 
    public static final WorkShift MORNING = preset("morning", CLOCK_7AM, CLOCK_3PM, CLOCK_10PM, CLOCK_6AM_EOD);
