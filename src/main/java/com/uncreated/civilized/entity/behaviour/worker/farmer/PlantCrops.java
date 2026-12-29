@@ -163,7 +163,7 @@ public class PlantCrops extends WorkTaskBehaviour {
 
       int farmingLevel = villager.getInfo().getSkills().getLevel(VillagerSkill.FARMING);
       int maxPlots = SkillEffects.getMaxAllowedCrops(farmingLevel);
-      for (BlockPos plot : CropFarmPlotUtil.findTendedPlots(getWorksite().getBuilding(), level, maxPlots)) {
+      for (BlockPos plot : CropFarmPlotUtil.findReplantablePlots(getWorksite().getBuilding(), level, maxPlots)) {
          if (level.getBlockState(plot.above()).isEmpty())
             emptyFarmland.add(plot.above());
       }

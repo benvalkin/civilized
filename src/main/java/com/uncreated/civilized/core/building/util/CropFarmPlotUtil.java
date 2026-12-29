@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -20,48 +21,42 @@ public final class CropFarmPlotUtil {
    private CropFarmPlotUtil() {
    }
 
-   /**
-    * @return a list of farmland blocks within the bounds of the specified building, ordered by the ones closest to its
-    *         center.
-    */
-   public static List<BlockPos> findPlots(Building cropFarm, Level level) {
-      return findBlocks(cropFarm, level, pos -> level.getBlockState(pos).getBlock() instanceof FarmlandBlock);
+   private static boolean isTilledPlot(Level level, BlockPos pos) {
+      return level.getBlockState(pos).getBlock() instanceof FarmlandBlock;
    }
 
-   /**
-    * @return a deterministic list of farmland blocks (ordered by position from the cropFarm's center) that a farmer is
-    *         allowed to tend to.
-    */
-   public static List<BlockPos> findTendedPlots(Building cropFarm, Level level, int maxPlots) {
-      List<BlockPos> plots = findPlots(cropFarm, level);
-      return plots.subList(0, Math.min(maxPlots, plots.size()));
+   private static boolean isCropBlock(Level level, BlockPos pos) {
+      return level.getBlockState(pos).getBlock() instanceof CropBlock;
    }
 
-   /**
-    * @return the blocks a farmer should till to end up with {@code maxPlots} plots, closest to the cropFarm's center
-    *         first. Empty when there are already enough. Ground that's too far from water is left out, since it would
-    *         dry out and turn back into dirt.
-    */
+   public static List<BlockPos> findAllAlreadyPlantedPlots(Building cropFarm, Level level) {
+      return findBlocksWithinCropFarm(cropFarm, level, b -> isTilledPlot(level, b) && isCropBlock(level, b.above()));
+   }
+
+   public static List<BlockPos> findWorkablePlots(Building cropFarm, Level level, int maxPlots) {
+      List<BlockPos> viableBlocks =
+            findBlocksWithinCropFarm(
+                  cropFarm,
+                  level,
+                  b -> FarmlandBlockInvoker.civilized$isNearWater(level, b)
+                        && (isTilledPlot(level, b) || isTillable(level, b)));
+      if (viableBlocks.size() <= maxPlots)
+         return viableBlocks;
+
+      return viableBlocks.subList(0, maxPlots);
+   }
+
+   public static List<BlockPos> findReplantablePlots(Building cropFarm, Level level, int maxPlots) {
+      return findWorkablePlots(cropFarm, level, maxPlots).stream().filter(b -> isTilledPlot(level, b)).toList();
+   }
+
    public static List<BlockPos> findTillableBlocks(Building cropFarm, Level level, int maxPlots) {
-      int plotsNeeded = maxPlots - findPlots(cropFarm, level).size();
-      List<BlockPos> tillable = new ArrayList<>();
-      if (plotsNeeded <= 0)
-         return tillable;
-
-      for (BlockPos pos : findBlocks(cropFarm, level, pos -> canTill(level, pos))) {
-         if (tillable.size() >= plotsNeeded)
-            break;
-
-         if (FarmlandBlockInvoker.civilized$isNearWater(level, pos))
-            tillable.add(pos);
-      }
-      return tillable;
+      return findWorkablePlots(cropFarm, level, maxPlots).stream().filter(b -> isTillable(level, b)).toList();
    }
 
-   private static boolean canTill(Level level, BlockPos pos) {
+   private static boolean isTillable(Level level, BlockPos pos) {
       BlockState state = level.getBlockState(pos);
-      // hoes work on paths too, but the player will have put those there on purpose
-      if (!state.is(BlockTags.TURNS_INTO_FARMLAND) || state.is(Blocks.DIRT_PATH))
+      if (!state.is(BlockTags.TURNS_INTO_FARMLAND) || state.is(Blocks.DIRT_PATH) || isTilledPlot(level, pos))
          return false;
 
       // needs open sky so that farmers don't till cave floors underneath the field
@@ -69,7 +64,7 @@ public final class CropFarmPlotUtil {
       return level.getBlockState(above).isAir() && level.canSeeSky(above);
    }
 
-   private static List<BlockPos> findBlocks(Building cropFarm, Level level, Predicate<BlockPos> filter) {
+   private static List<BlockPos> findBlocksWithinCropFarm(Building cropFarm, Level level, Predicate<BlockPos> filter) {
       List<BlockPos> blocks = new ArrayList<>();
       cropFarm.getBounds().traverseBlocksWithinTerminateYChecksIfCanSeeSky(pos -> {
          if (filter.test(pos))

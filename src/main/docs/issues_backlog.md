@@ -3,7 +3,10 @@
 ### High priority
 
 1. Roof with trapdoor fails enclosed space requirement (shows when viewing the establish building screen)
-2. Compact skill widget - incapable translation is missing an argument
+3. I didn't see a notification or chat message when a visitor/citizen started dating
+4. Townhouse sign does not display resident count
+5. Farmer does not seem to be tilling soil
+6. When delivering goods to a building, villagers sometimes seem to pathfind away from where their destination building
 
 ### Medium Priority
 

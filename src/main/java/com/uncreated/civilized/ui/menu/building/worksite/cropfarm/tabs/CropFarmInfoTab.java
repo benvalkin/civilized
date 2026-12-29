@@ -31,9 +31,9 @@ public class CropFarmInfoTab extends ABuildingScreenTab implements IBuildingInfo
 
    private final ArrayList<ItemDisplayWidget> itemDisplayWidgets;
    private List<VillagerInfo> workers;
-   private int plotCount;
+   private int alreadyPlantedPlotCount;
    /** How many of the plots the field's farmer can keep planted. */
-   private int tendedPlotCount;
+   private int maxPlotCount;
    private final Button chooseCrops;
 
    public CropFarmInfoTab(
@@ -76,7 +76,10 @@ public class CropFarmInfoTab extends ABuildingScreenTab implements IBuildingInfo
       if (!workers.isEmpty())
          graphics.text(
                font,
-               Component.translatable("menu.building.worksite.crop_farm.tended_plots", tendedPlotCount, plotCount),
+               Component.translatable(
+                     "menu.building.worksite.crop_farm.tended_plots",
+                     alreadyPlantedPlotCount,
+                       maxPlotCount),
                getX(),
                getY() + 32,
                Colors.MENU_TEXT_DARK,
@@ -107,14 +110,14 @@ public class CropFarmInfoTab extends ABuildingScreenTab implements IBuildingInfo
    private void countPlots() {
       // the field has to be near the player while its screen is open, so its farmland can be counted on the
       // client
-      plotCount = CropFarmPlotUtil.findPlots(context.building(), Minecraft.getInstance().level).size();
-
       int maxPlots = 0;
       for (VillagerInfo worker : workers) {
          int farmingLevel = worker.getSkills().getLevel(VillagerSkill.FARMING);
          maxPlots = Math.max(maxPlots, SkillEffects.getMaxAllowedCrops(farmingLevel));
       }
-      tendedPlotCount = Math.min(maxPlots, plotCount);
+      alreadyPlantedPlotCount =
+            CropFarmPlotUtil.findAllAlreadyPlantedPlots(context.building(), Minecraft.getInstance().level).size();
+      maxPlotCount = maxPlots;
    }
 
    @Override
