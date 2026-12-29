@@ -10,9 +10,10 @@ import java.util.Random;
 import org.jetbrains.annotations.NotNull;
 
 import com.uncreated.civilized.core.StoreOperation;
+import com.uncreated.civilized.core.notifications.NotificationService;
+import com.uncreated.civilized.core.notifications.Receiver;
 import com.uncreated.civilized.core.recruitment.WillingToJoinNotification;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
-import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.settlement.festival.Festival;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerNpcRoles;
@@ -25,7 +26,6 @@ import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
 
 public class Flirt extends Socialize {
 
@@ -172,15 +172,10 @@ public class Flirt extends Socialize {
       ServerVillagerStore.INSTANCE.replicateChange(villager.getInfo(), StoreOperation.UPDATE);
       ServerVillagerStore.INSTANCE.setDirty();
 
-      Optional<Settlement> settlement = ServerSettlementsStore.INSTANCE.find(villager.getInfo().getSettlementId());
-      if (settlement.isEmpty())
-         return;
-
-      Player owner = level.getPlayerByUUID(settlement.get().getOwnerId());
-      if (owner == null)
-         return;
-
-      owner.sendSystemMessage(Component
+      NotificationService.INSTANCE.sendChatMessage(
+            villager.getInfo().getSettlementId(),
+            Receiver.ADMINISTRATION,
+            Component
                   .translatable(
                         "message.notification.villager.started_dating",
                         villager.getInfo().getFirstName(),

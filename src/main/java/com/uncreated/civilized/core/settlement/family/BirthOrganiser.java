@@ -38,7 +38,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -192,7 +191,7 @@ public class BirthOrganiser {
          return;
 
       Optional<CivilizedVillager> child = spawnChild(level, couple.home(), couple.mother(), couple.father(), day);
-      child.ifPresent(c -> announceBirth(level, couple, c.getInfo()));
+      child.ifPresent(c -> announceBirth(couple, c.getInfo()));
    }
 
    public static Optional<CivilizedVillager> spawnChild(
@@ -234,7 +233,7 @@ public class BirthOrganiser {
       return Optional.of(child);
    }
 
-   private void announceBirth(ServerLevel level, Couple couple, VillagerInfo child) {
+   private void announceBirth(Couple couple, VillagerInfo child) {
       MutableComponent message;
       if (child.getGender() == Gender.MALE)
          message =
@@ -249,12 +248,9 @@ public class BirthOrganiser {
                      couple.father().getLastName(),
                      child.getFirstName());
 
-      announce(level, message);
-   }
-
-   private void announce(ServerLevel level, MutableComponent message) {
-      Player owner = level.getPlayerByUUID(settlement().getOwnerId());
-      if (owner != null)
-         owner.sendSystemMessage(message.withColor(Colors.FAMILY));
+      NotificationService.INSTANCE.sendChatMessage(
+            settlement().getSettlementId(),
+            Receiver.ADMINISTRATION,
+            message.withColor(Colors.FAMILY));
    }
 }

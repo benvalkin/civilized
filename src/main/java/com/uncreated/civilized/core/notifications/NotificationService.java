@@ -1,24 +1,26 @@
 package com.uncreated.civilized.core.notifications;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.CivilizedSavedData;
 import com.uncreated.civilized.core.settlement.permission.PlayerPermission;
 import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
-import com.uncreated.civilized.core.settlement.permission.SettlementPermissions;
 import com.uncreated.civilized.networking.packets.ShowNotification;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -133,31 +135,34 @@ public class NotificationService extends CivilizedSavedData {
    }
 
    private void pushNotificationToRelevantPlayers(PendingNotification pending) {
-      SettlementPermissions permissions =
-            ServerSettlementPermissionStore.INSTANCE.getOrCreate(pending.notification().settlementId());
+      Notification notification = pending.notification();
+      List<ServerPlayer> players = findOnlinePlayers(notification.settlementId(), notification.receiver());
+      if (players.isEmpty())
+         return; // everyone is offline, so it's tried again later
 
-      boolean sent = false;
-      for (PlayerPermission playerPermission : permissions.entries()) {
-         if (!isCorrectReceiverGroup(pending.notification(), playerPermission))
-            continue;
+      for (ServerPlayer player : players)
+         PacketDistributor.sendToPlayer(player, ShowNotification.of(notification));
 
-         ServerPlayer player = server.getPlayerList().getPlayer(playerPermission.playerId());
-         if (player == null)
-            continue; // offline, so it's tried again later
-
-         PacketDistributor.sendToPlayer(player, ShowNotification.of(pending.notification()));
-         sent = true;
-      }
-
-      if (sent) {
-         pending.delivered(true);
-         setDirty();
-      }
+      pending.delivered(true);
+      setDirty();
    }
 
-   private static boolean isCorrectReceiverGroup(Notification notification, PlayerPermission playerPermission) {
-      List<Receiver> playerReceiverGroup = Receiver.fromAccessLevel(playerPermission.accessLevel());
-      return playerReceiverGroup.contains(notification.receiver());
+   public void sendChatMessage(UUID settlementId, Receiver receiver, Component message) {
+      for (ServerPlayer player : findOnlinePlayers(settlementId, receiver))
+         player.sendSystemMessage(message);
+   }
+
+   private List<ServerPlayer> findOnlinePlayers(UUID settlementId, Receiver receiver) {
+      List<ServerPlayer> players = new ArrayList<>();
+      for (PlayerPermission permission : ServerSettlementPermissionStore.INSTANCE.getOrCreate(settlementId).entries()) {
+         if (!Receiver.fromAccessLevel(permission.accessLevel()).contains(receiver))
+            continue;
+
+         ServerPlayer player = server.getPlayerList().getPlayer(permission.playerId());
+         if (player != null)
+            players.add(player);
+      }
+      return players;
    }
 
    @Override

@@ -2,15 +2,14 @@ package com.uncreated.civilized.core.building.entity.behaviour.church.wedding;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.entity.behaviour.church.ActiveChurchEvent;
 import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchBehaviour;
 import com.uncreated.civilized.core.building.entity.behaviour.church.ChurchEventType;
-import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
-import com.uncreated.civilized.core.settlement.Settlement;
+import com.uncreated.civilized.core.notifications.NotificationService;
+import com.uncreated.civilized.core.notifications.Receiver;
 import com.uncreated.civilized.core.villagerinfo.Gender;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
@@ -20,7 +19,6 @@ import com.uncreated.civilized.entity.data.mood.MoodModifiers;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
 
 public class ActiveWedding extends ActiveChurchEvent {
 
@@ -90,19 +88,17 @@ public class ActiveWedding extends ActiveChurchEvent {
       ServerVillagerStore.INSTANCE.replicateChange(husband, StoreOperation.UPDATE);
       ServerVillagerStore.INSTANCE.replicateChange(wife, StoreOperation.UPDATE);
 
-      announceMarriage(partner, husband, wife);
+      announceMarriage(husband, wife);
    }
 
-   private void announceMarriage(CivilizedVillager partner, VillagerInfo husband, VillagerInfo wife) {
-      Optional<Settlement> settlement = ServerSettlementsStore.INSTANCE.find(husband.getSettlementId());
-      if (settlement.isEmpty())
+   private void announceMarriage(VillagerInfo husband, VillagerInfo wife) {
+      if (husband.getSettlementId() == null)
          return;
 
-      Player owner = partner.level().getPlayerByUUID(settlement.get().getOwnerId());
-      if (owner == null)
-         return;
-
-      owner.sendSystemMessage(Component
+      NotificationService.INSTANCE.sendChatMessage(
+            husband.getSettlementId(),
+            Receiver.ADMINISTRATION,
+            Component
                   .translatable(
                         "message.notification.villager.got_married",
                         husband.getFirstName(),
