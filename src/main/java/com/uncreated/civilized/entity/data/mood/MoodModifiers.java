@@ -19,6 +19,7 @@ import com.uncreated.civilized.entity.data.mood.modifiers.memory.AttendedSermonM
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.CounselledMemoryFactory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.IAutoStartMemory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.SimpleMoodMemoryFactory;
+import com.uncreated.civilized.entity.data.mood.modifiers.memory.SurroundingsMemoryFactory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedChurchMemoryFactory;
 import com.uncreated.civilized.entity.data.mood.modifiers.memory.VisitedTavernMemoryFactory;
 import net.minecraft.core.Registry;
@@ -117,6 +118,7 @@ public class MoodModifiers {
                         3,
                         Component.translatable("villager.mood.modifier.attended_festival"),
                         Component.translatable("villager.mood.modifier.attended_festival.description")));
+      public static final SurroundingsMemoryFactory SURROUNDINGS = new SurroundingsMemoryFactory();
       public static final MemoryMoodModifierFactory PAID_TAXES = new MemoryMoodModifierFactory("paid_taxes");
       public static final SimpleMoodMemoryFactory RECEIVED_CHARITY =
             new SimpleMoodMemoryFactory(
@@ -136,6 +138,7 @@ public class MoodModifiers {
                         Component.translatable("villager.mood.modifier.slept_on_ground.description")));
 
       /** Memories that start by themselves automatically, checked on an interval loop. */
-      public static final List<IAutoStartMemory> INTERVAL_CHECK_MEMORIES = List.of(ENJOYED_TAVERN, VISITED_CHURCH);
+      public static final List<IAutoStartMemory> INTERVAL_CHECK_MEMORIES =
+            List.of(ENJOYED_TAVERN, VISITED_CHURCH, SURROUNDINGS);
    }
 }
