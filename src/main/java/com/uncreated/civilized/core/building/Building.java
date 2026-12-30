@@ -54,6 +54,7 @@ public class Building {
                   .bounds(BuildingBounds.decode(buffer))
                   .occupantIds(OCCUPANT_IDS_CODEC.decode(buffer))
                   .upgradeLevel(buffer.readVarInt())
+                  .lastKnownBeauty(buffer.readFloat())
                   .build();
 
       result.state.applyNbt(buffer.readNbt(), buffer.registryAccess());
@@ -70,6 +71,7 @@ public class Building {
       bounds.encode(buffer);
       OCCUPANT_IDS_CODEC.encode(buffer, occupantIds);
       buffer.writeVarInt(upgradeLevel);
+      buffer.writeFloat(lastKnownBeauty);
       buffer.writeNbt(state.toNbt(buffer.registryAccess()));
    }
 
@@ -107,8 +109,7 @@ public class Building {
    @Setter
    private @Nullable BlockPos primarySignPos;
    @Setter
-   private float lastKnownBeauty; // TODO high priority: this field is not in the packet yet, and does not get
-                                  // replicated to clients
+   private @Nullable Float lastKnownBeauty;
 
    public Packet toPacket() {
       return new Packet(this, StoreOperation.UPDATE);
@@ -127,6 +128,7 @@ public class Building {
       bounds = other.bounds;
       occupantIds = other.occupantIds; // BAD IMPLEMENTATION: this is sus if we are saving the list reference anywhere
       upgradeLevel = other.upgradeLevel;
+      lastKnownBeauty = other.lastKnownBeauty;
       state.applyNbt(other.state.toNbt(registryAccess), registryAccess);
    }
 

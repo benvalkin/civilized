@@ -311,6 +311,7 @@
   "menu.villager.social_development.progress": "Progress towards %s.",
   "menu.villager.social_development.household_mood": "Household mood: %s (%s)",
   "menu.building.residence.household": "Household: %s",
+  "menu.building.residence.beauty": "Beauty: %s",
   "menu.building.residence.social_class": "Class: %s",
   "menu.building.residence.social_development_progress": "Next class progress:",
   "menu.tax_breakdown.taxes": "Taxes: %s",

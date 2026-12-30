@@ -4,6 +4,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 
+import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.bounds.detection.Room;
@@ -51,6 +52,7 @@ public class BuildingBeauty extends ACacheNode {
          return;
 
       building.setLastKnownBeauty(beauty);
+      ServerBuildingsStore.INSTANCE.replicateChange(building, StoreOperation.UPDATE);
       ServerBuildingsStore.INSTANCE.setDirty();
    }
 

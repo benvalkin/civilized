@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
+import com.uncreated.civilized.core.beauty.BeautyLevel;
 import com.uncreated.civilized.core.settlement.ClientSettlementsStore;
 import com.uncreated.civilized.core.settlement.tax.TaxRate;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
@@ -60,6 +61,13 @@ public class ResidenceInfoTab extends ABuildingScreenTab implements IBuildingInf
 
       drawLine(graphics, Component.translatable("menu.building.residence.residents.count", occupants.size()), y);
       y += LINE_HEIGHT;
+
+      Float lastKnownBeauty = context.building().getLastKnownBeauty();
+      if (lastKnownBeauty != null) {
+         BeautyLevel beautyLevel = BeautyLevel.fromBeautyValue(lastKnownBeauty);
+         drawLine(graphics, Component.translatable("menu.building.residence.beauty", beautyLevel.translation()), y);
+         y += LINE_HEIGHT;
+      }
 
       if (isFamilyHome && householdRepresentative != null) {
          Component className =
