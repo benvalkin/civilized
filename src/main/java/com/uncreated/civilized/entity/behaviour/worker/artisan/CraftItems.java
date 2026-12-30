@@ -53,6 +53,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class CraftItems extends WorkTaskBehaviour {
    public static final Logger LOGGER = LogUtils.getLogger();
+   public static final int WORKHITS_FOR_TOOL = 12;
    private long lastWorkTime;
    private BlockPos workBlock;
    private MediumDistanceTravelTask travelHelper;
@@ -185,7 +186,6 @@ public class CraftItems extends WorkTaskBehaviour {
    protected void start(ServerLevel level, CivilizedVillager villager, long gameTime) {
       super.start(level, villager, gameTime);
       travelHelper = new MediumDistanceTravelTask(villager, workBlock, 2);
-      itemsCrafted = false;
    }
 
    @Override
@@ -218,7 +218,7 @@ public class CraftItems extends WorkTaskBehaviour {
          craftedItem.set(MyDataComponents.ITEM_QUALITY, quality);
    }
 
-   private boolean itemsCrafted;
+   private Integer workHitsLeft;
 
    @Override
    protected void tick(ServerLevel level, CivilizedVillager villager, long gameTime) {
@@ -254,8 +254,20 @@ public class CraftItems extends WorkTaskBehaviour {
             return;
          }
 
-         // tools, weapons and armour take more skill to make than other items
          boolean isTool = resultItem.isDamageableItem();
+
+         if (workHitsLeft == null)
+            workHitsLeft = isTool ? WORKHITS_FOR_TOOL : 1;
+
+         if (workHitsLeft > 0) {
+            workHitsLeft--;
+            return;
+         }
+
+         workHitsLeft += isTool ? WORKHITS_FOR_TOOL : 1;
+
+         // tools, weapons and armour take more skill to make than other items
+
          if (isTool)
             applyRandomItemQuality(villager, resultItem);
 
@@ -270,8 +282,6 @@ public class CraftItems extends WorkTaskBehaviour {
          villager.addWorkExhaustion(1);
          villager.getEquipment().showInMainHand(resultItem.copyWithCount(1));
          villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(workBlock));
-
-         itemsCrafted = true;
       }
    }
 }

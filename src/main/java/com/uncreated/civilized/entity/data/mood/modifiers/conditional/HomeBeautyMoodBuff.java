@@ -38,24 +38,14 @@ public class HomeBeautyMoodBuff extends ConditionalMoodModifier {
          return ActiveMoodModifier.none();
 
       BeautyLevel beautyLevel = BeautyLevel.fromBeautyValue(lastKnownBeauty);
-      int mood = moodForHomeBeauty(beautyLevel);
-      if (mood == 0)
+      if (beautyLevel == BeautyLevel.AVERAGE)
          return ActiveMoodModifier.none();
 
       String translationKey = "villager.mood.modifier.home_beauty." + beautyLevel.name().toLowerCase();
       return ActiveMoodModifier.of(
             key,
-            mood,
+            beautyLevel.moodValue(),
             Component.translatable(translationKey),
             Component.translatable(translationKey + ".description"));
-   }
-
-   private static int moodForHomeBeauty(BeautyLevel beautyLevel) {
-      return switch (beautyLevel) {
-      case BREATHTAKING -> 10;
-      case BEAUTIFUL -> 6;
-      case CHARMING -> 3;
-      default -> 0;
-      };
    }
 }
