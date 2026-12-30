@@ -1,7 +1,7 @@
 package com.uncreated.civilized.core.building.requirement;
 
+import java.util.ArrayDeque;
 import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.Queue;
 
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
@@ -96,7 +96,8 @@ public class EnclosedRoomRequirement implements IBuildingRequirement {
       // Direction vectors for traversing 4 directions
       Direction[] directions = { Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST };
 
-      Queue<BlockPos> queue = new LinkedList<>();
+      Queue<BlockPos> queue = new ArrayDeque<>(); // ArrayDeque is faster than LinkedList bc it doesn't create new
+                                                  // objects (Nodes)
       queue.add(startPos);
 
       HashSet<BlockPos> visited = new HashSet<>();
