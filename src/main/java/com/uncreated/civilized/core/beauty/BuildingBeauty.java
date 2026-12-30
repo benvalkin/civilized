@@ -44,6 +44,9 @@ public class BuildingBeauty extends ACacheNode {
    }
 
    public float getAverageRoomBeauty() {
+      if (roomBeauty.isEmpty())
+         return 0;
+
       return (float) roomBeauty.stream().mapToDouble(f -> f.value).sum() / roomBeauty.size();
    }
 }
