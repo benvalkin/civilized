@@ -41,5 +41,11 @@
       * This feature would solve the current problem of villagers exporting the tools that they just imported, and also
         allow bakers and butchers to become useful early-game food vendors (currently they would be unable to because
         their stock is always empty because they export everything).
+14. DB syncing: Finally fix clients being able to push changes that completely overwrite the server's
+    * Clients should not be able to do this. We should use dedicated packets instead. Clients should not be able to sync
+      anything to the server. Only the server should be able to sync to clients.
+15. Residence Info Tab should display lastKnownBeauty
+    * This issue is kind of blocked by issue 14, since lastKnownInfo is highly senstive to being overwritten by the
+      client
 
 ### Low priority
