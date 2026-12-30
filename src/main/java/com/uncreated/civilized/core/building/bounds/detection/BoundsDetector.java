@@ -34,14 +34,14 @@ public class BoundsDetector {
     *         after the building was established), then the closest free block to it is returned. If nothing nearby is
     *         free either, the start is returned as is.
     */
-   public BlockPos findStart(BlockPos start, Level level) {
+   protected BlockPos findUnobstructedStart(BlockPos start, Level level) {
       if (!isStartObstructed(level, start))
          return start.immutable();
 
       // goes through the closest positions first
       for (BlockPos nearby : BlockPos
             .withinBoxByManhattanDistance(start, MAX_START_DISTANCE, MAX_START_DISTANCE, MAX_START_DISTANCE)) {
-         if (level.isLoaded(nearby) && isAlternativeStart(level, nearby))
+         if (level.isLoaded(nearby) && isAlternativeStart(level, start, nearby))
             return nearby.immutable();
       }
       return start.immutable();
@@ -51,14 +51,19 @@ public class BoundsDetector {
       return !isPassable(level, start, level.getBlockState(start));
    }
 
-   protected boolean isAlternativeStart(Level level, BlockPos pos) {
+   protected boolean isAlternativeStart(Level level, BlockPos start, BlockPos pos) {
+      if (pos.getY() < start.getY())
+         // avoid choosing alternative start that is in the basement. I don't think doing do would be much of a problem,
+         // but it's nicer to always know that the alternative start block is at least above the requested start block
+         return false;
+
       return !isOutside(level, pos) && isPassable(level, pos, level.getBlockState(pos))
             && !aboveAndBelowImpassable(level, pos);
    }
 
    public BoundsDetectionResult detect(BlockPos start, Level level) {
 
-      BlockPos first = findStart(start, level);
+      BlockPos first = findUnobstructedStart(start, level);
 
       Deque<Room> rooms = new ArrayDeque<>();
       Room mainRoom = new Room(first);

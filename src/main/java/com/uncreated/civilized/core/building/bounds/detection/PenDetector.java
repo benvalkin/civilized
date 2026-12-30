@@ -31,7 +31,7 @@ public class PenDetector extends BoundsDetector {
 
       // need to drop the clicked pos to the ground in case a (tall) grass block was clicked - if we don't, then
       // clicking on a grass block next to fence may produce the wrong bounds detection results.
-      BlockPos groundBlock = findStart(dropToGround(start, level), level);
+      BlockPos groundBlock = findUnobstructedStart(dropToGround(start, level), level);
 
       Room penSpace = bfsDetectPen(groundBlock, level);
 
@@ -44,7 +44,11 @@ public class PenDetector extends BoundsDetector {
    }
 
    @Override
-   protected boolean isAlternativeStart(Level level, BlockPos pos) {
+   protected boolean isAlternativeStart(Level level, BlockPos start, BlockPos pos) {
+      // the ground in a pen can be uneven, but anything lower than one step down could be a cave underneath it
+      if (pos.getY() < start.getY() - 1)
+         return false;
+
       // the top of a fence can be stood on too, but starting there would lead out of the pen
       OptionalDouble height = standingHeight(level, pos);
       return height.isPresent() && height.getAsDouble() <= pos.getY() + MAX_START_HEIGHT;
