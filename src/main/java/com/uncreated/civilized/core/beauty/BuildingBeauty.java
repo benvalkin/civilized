@@ -48,7 +48,7 @@ public class BuildingBeauty extends ACacheNode {
          return; // no rooms were detected, so keep the previous beauty
 
       float beauty = mostBeautifulRoom.get().value();
-      if (beauty == building.getLastKnownBeauty())
+      if (building.getLastKnownBeauty() != null && beauty == building.getLastKnownBeauty())
          return;
 
       building.setLastKnownBeauty(beauty);
