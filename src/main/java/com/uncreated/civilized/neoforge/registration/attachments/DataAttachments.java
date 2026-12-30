@@ -5,6 +5,7 @@ import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import com.uncreated.civilized.core.beauty.BeautyMap;
 import org.jetbrains.annotations.Nullable;
 import com.mojang.serialization.Codec;
 import com.uncreated.civilized.core.quest.attachments.PlayerDialogueCooldowns;
@@ -33,6 +34,11 @@ public class DataAttachments {
          ATTACHMENTS.register(
                "civilized_player_dialogue_cooldowns",
                () -> AttachmentType.builder(PlayerDialogueCooldowns::new).build());
+
+   public static final Supplier<AttachmentType<BeautyMap>> BEAUTY_MAP =
+           ATTACHMENTS.register(
+                   "civilized_beauty_cluster_map",
+                   () -> AttachmentType.builder(BeautyMap::new).build());
 
    public static final Supplier<AttachmentType<Integer>> COIN_VALUE =
          ATTACHMENTS.register(
