@@ -1,32 +1,27 @@
 package com.uncreated.civilized.core.building;
 
-import net.minecraft.core.UUIDUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.events.model.BuildingDeletedEvent;
 import com.uncreated.civilized.core.building.events.model.BuildingUpdatedEvent;
-import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
-import com.uncreated.civilized.core.settlement.permission.SettlementPermissions;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -41,11 +36,7 @@ public class ServerBuildingsStore extends BuildingStore {
 
    public static void loadServer(MinecraftServer server) {
       INSTANCE =
-            loadOrCreate(
-                  server,
-                  STORAGE_FILE_NAME,
-                  ServerBuildingsStore::createDefault,
-                  ServerBuildingsStore::load);
+            loadOrCreate(server, STORAGE_FILE_NAME, ServerBuildingsStore::createDefault, ServerBuildingsStore::load);
    }
 
    public static final String STORAGE_FILE_NAME = "civilized_buildings";
@@ -70,7 +61,7 @@ public class ServerBuildingsStore extends BuildingStore {
          item.putLong(Building.FIELD_LOWER_CORNER_POS, building.getBounds().getLowerCorner().asLong());
          item.putLong(Building.FIELD_UPPER_CORNER_POS, building.getBounds().getUpperCorner().asLong());
          item.putInt(Building.FIELD_UPGRADE_LEVEL, building.getUpgradeLevel());
-         item.putFloat(Building.FIELD_LAST_KNOWN_BEAUTY, building.getLastKnownBeauty());
+         item.storeNullable(Building.FIELD_LAST_KNOWN_BEAUTY, Codec.FLOAT, building.getLastKnownBeauty());
 
          ListTag occupantIds = new ListTag();
          for (UUID occupantId : building.getOccupantIds()) {
@@ -128,7 +119,7 @@ public class ServerBuildingsStore extends BuildingStore {
          // buildings saved before upgrade levels existed are at the first level
          if (itemTag.contains(Building.FIELD_UPGRADE_LEVEL))
             builder.upgradeLevel(itemTag.getIntOr(Building.FIELD_UPGRADE_LEVEL, 0));
-         builder.lastKnownBeauty(itemTag.getFloatOr(Building.FIELD_LAST_KNOWN_BEAUTY, 0));
+         builder.lastKnownBeauty(itemTag.getFloat(Building.FIELD_LAST_KNOWN_BEAUTY).orElse(null));
          Building building = builder.build();
          building.getState().applyNbt(itemTag.getCompoundOrEmpty(Building.FIELD_BEHAVIOUR_DATA), lookupProvider);
          store.buildings.add(building);
