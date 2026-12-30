@@ -35,7 +35,7 @@ public class ShowBeauty {
       // measured from scratch, so that changes to the surroundings show up immediately
       BeautyCluster cluster = new BeautyCluster(pos, level.getGameTime());
       cluster.recompute(level, level.getGameTime());
-      float villagerBeauty = ServerBeauty.get(level).getBeautyAt(pos, level);
+      float villagerBeauty = ServerBeauty.get(level).getOutdoorBeautyAt(pos, level);
 
       source.sendSuccess(() -> describeBeauty("Beauty here", cluster.value()), false);
       source.sendSuccess(
@@ -43,7 +43,7 @@ public class ShowBeauty {
                   .withStyle(ChatFormatting.GRAY),
             false);
 
-      List<Contribution> contributions = cluster.findContributions(level);
+      List<Contribution> contributions = cluster.computeContributions(level);
       int shown = Math.min(MAX_BLOCKS_SHOWN, contributions.size());
       for (Contribution contribution : contributions.subList(0, shown))
          source.sendSuccess(() -> describeContribution(contribution), false);

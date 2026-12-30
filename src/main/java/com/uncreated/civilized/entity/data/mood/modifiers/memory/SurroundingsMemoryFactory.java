@@ -2,8 +2,15 @@ package com.uncreated.civilized.entity.data.mood.modifiers.memory;
 
 import java.util.Optional;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import com.uncreated.civilized.core.beauty.BeautyLevel;
+import com.uncreated.civilized.core.beauty.BeautyMap;
+import com.uncreated.civilized.core.beauty.BuildingBeauty;
+import com.uncreated.civilized.core.beauty.RoomBeauty;
 import com.uncreated.civilized.core.beauty.ServerBeauty;
+import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.bounds.detection.BoundsDetector;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
@@ -13,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
-/** How beautiful or ugly the places are that a villager has recently been to. Only covers outdoor places for now. */
 public class SurroundingsMemoryFactory extends MemoryMoodModifierFactory implements IAutoStartMemory {
 
    public SurroundingsMemoryFactory() {
@@ -34,12 +40,39 @@ public class SurroundingsMemoryFactory extends MemoryMoodModifierFactory impleme
    @Override
    public Optional<ActiveMemoryMoodModifier> tryStart(CivilizedVillager villager, long dayTime) {
 
-      ServerLevel level = (ServerLevel) villager.level();
-      BlockPos pos = villager.blockPosition();
-      if (!BoundsDetector.isOutside(level, pos))
+      if (villager.isSleeping())
          return Optional.empty();
 
-      BeautyLevel beautyLevel = BeautyLevel.fromBeautyValue(ServerBeauty.get(level).getBeautyAt(pos, level));
+      ServerLevel level = (ServerLevel) villager.level();
+      BlockPos pos = villager.blockPosition();
+      BeautyMap beautyMap = ServerBeauty.get(level);
+
+      @Nullable
+      Float beauty = null;
+      if (!BoundsDetector.isOutside(level, pos)) {
+         Optional<Building> enclosingBuilding =
+               ServerBuildingsStore.INSTANCE.findEnclosingBuilding(villager.blockPosition(), villager.level());
+         if (enclosingBuilding.isPresent()) {
+            BuildingBeauty buildingBeauty = beautyMap.getBuildingBeauty(enclosingBuilding.get(), level);
+            Optional<RoomBeauty> enclosingRoomBeauty = buildingBeauty.findEnclosingRoom(pos);
+            if (enclosingRoomBeauty.isPresent())
+               return createMemory(villager, dayTime, enclosingRoomBeauty.get().value());
+
+            enclosingBuilding.get().setLastKnownBeauty(buildingBeauty.getAverageRoomBeauty());
+         }
+      }
+
+      if (beauty == null)
+         beauty = beautyMap.getOutdoorBeautyAt(pos, level);
+
+      return createMemory(villager, dayTime, beauty);
+   }
+
+   private @NonNull Optional<ActiveMemoryMoodModifier> createMemory(
+         CivilizedVillager villager,
+         long dayTime,
+         float beauty) {
+      BeautyLevel beautyLevel = BeautyLevel.fromBeautyValue(beauty);
       if (beautyLevel == BeautyLevel.AVERAGE)
          return Optional.empty();
 

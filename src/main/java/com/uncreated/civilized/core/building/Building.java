@@ -106,6 +106,8 @@ public class Building {
    private BuildingState state;
    @Setter
    private @Nullable BlockPos primarySignPos;
+   @Setter
+   private float lastKnownBeauty;
 
    public Packet toPacket() {
       return new Packet(this, StoreOperation.UPDATE);

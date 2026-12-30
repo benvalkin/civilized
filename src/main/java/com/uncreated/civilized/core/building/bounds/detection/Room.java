@@ -2,20 +2,17 @@ package com.uncreated.civilized.core.building.bounds.detection;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Set;
-
 import javax.annotation.Nullable;
 
 import org.joml.Vector2i;
-
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 @Getter
 @Setter
@@ -34,6 +31,7 @@ public final class Room {
    /** The first block that leads outside if the room is not enclosed. */
    @Setter(AccessLevel.NONE)
    private @Nullable BlockPos leak;
+   private AABB bounds;
 
    public Room(BlockPos origin) {
       this.origin = origin;
@@ -46,6 +44,7 @@ public final class Room {
       this.validFloorBlocks = new LinkedHashSet<>();
       this.solidBlocks = new LinkedHashSet<>();
       this.roofedBlocks = new LinkedHashSet<>();
+      this.bounds = createBounds(solidBlocks);
    }
 
    public void markLeak(BlockPos outsidePos) {
@@ -62,6 +61,21 @@ public final class Room {
          if (somethingToStandOn && headroom && level.getFluidState(pos).isEmpty())
             validFloorBlocks.add(pos);
       }
+   }
+
+   private AABB createBounds(Set<BlockPos> solidBlocks) {
+      int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+      int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+      for (BlockPos pos : solidBlocks) {
+         minX = Math.min(minX, pos.getX());
+         minY = Math.min(minY, pos.getY());
+         minZ = Math.min(minZ, pos.getZ());
+         maxX = Math.max(maxX, pos.getX());
+         maxY = Math.max(maxY, pos.getY());
+         maxZ = Math.max(maxZ, pos.getZ());
+      }
+
+      return AABB.encapsulatingFullBlocks(new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ));
    }
 
    @Override
