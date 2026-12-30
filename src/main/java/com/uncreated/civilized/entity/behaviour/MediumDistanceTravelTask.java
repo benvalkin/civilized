@@ -50,7 +50,7 @@ public class MediumDistanceTravelTask {
    private static final int LEG_ACCURACY = 2;
    /** The path accuracy to use when pathfinding to the actual destination (during the last leg). */
    private static final int FINAL_LEG_MAX_ACCURACY = 2;
-   /** How close to the end of its leg a villager has to get in that time to count as making progress. */
+   /** How many blocks a villager has to move, or get closer to the destination, to count as making progress. */
    private static final double MIN_PROGRESS = 1;
    private static final int DEFAULT_STALL_TICKS = 2 * 20;
    private static final int MIN_RETRY_DELAY_TICKS = 5;
@@ -84,7 +84,8 @@ public class MediumDistanceTravelTask {
    private Path legPath;
    private boolean legIsDetour;
    private Vec3 legStartPos;
-   private double legBestDistance;
+   /** The fewest path nodes the villager has had left to walk on this leg. */
+   private int legFewestNodesLeft;
    private long legProgressTime;
    private double distanceAtLegStart;
 
@@ -151,7 +152,7 @@ public class MediumDistanceTravelTask {
    }
 
    /**
-    * How long a movement leg can go on without getting the villager closer to the leg's destination before a detour is
+    * How long a movement leg can go on without the villager getting any further along its path before a detour is
     * attempted. Journeys that need to react quickly, e.g. running away, can use a shorter time than the default.
     */
    public MediumDistanceTravelTask stallTicks(int stallTicks) {
@@ -190,6 +191,7 @@ public class MediumDistanceTravelTask {
       }
 
       trackJourneyProgress(gameTicks);
+      followRecomputedPath();
 
       if (legPath != null) {
          if (currentLegIsMakingProgress(legPath, gameTicks))
@@ -239,16 +241,31 @@ public class MediumDistanceTravelTask {
       return villager.position().distanceTo(Vec3.atBottomCenterOf(finalDestination.pos()));
    }
 
-   /** Whether the villager is still following its current travel leg and is getting closer to the end of it. */
+   /**
+    * Minecraft swaps a mob's path for a new one to the same place whenever a block changes near it, e.g. when the
+    * villager opens a door. That's still the same leg, so carry on with the new path.
+    */
+   private void followRecomputedPath() {
+      Path current = villager.getNavigation().getPath();
+      if (legPath == null || current == null || current == legPath || !current.getTarget().equals(legPath.getTarget()))
+         return;
+
+      legPath = current;
+      legFewestNodesLeft = nodesLeft(current);
+      villager.getBrain().setMemory(MemoryModuleType.PATH, current);
+   }
+
+   /** Whether the villager is still following its current travel leg and is getting further along it. */
    private boolean currentLegIsMakingProgress(Path leg, long gameTicks) {
       PathNavigation navigation = villager.getNavigation();
       // the navigation drops the path once it's been walked, or if vanilla thinks the villager is stuck
       if (navigation.getPath() != leg || leg.isDone())
          return false;
 
-      double distance = distanceToLegEnd(leg);
-      if (distance < legBestDistance - MIN_PROGRESS) {
-         legBestDistance = distance;
+      // the distance to the end of the leg can't be used here, since the way out of a building often leads away from it
+      int nodesLeft = nodesLeft(leg);
+      if (nodesLeft < legFewestNodesLeft) {
+         legFewestNodesLeft = nodesLeft;
          legProgressTime = gameTicks;
          return true;
       }
@@ -256,12 +273,8 @@ public class MediumDistanceTravelTask {
       return gameTicks - legProgressTime <= stallTicks;
    }
 
-   private double distanceToLegEnd(Path path) {
-      Node end = path.getEndNode();
-      if (end == null)
-         return 0;
-
-      return villager.position().distanceTo(Vec3.atBottomCenterOf(end.asBlockPos()));
+   private static int nodesLeft(Path path) {
+      return path.getNodeCount() - path.getNextNodeIndex();
    }
 
    private void finishLeg(long gameTicks) {
@@ -332,7 +345,7 @@ public class MediumDistanceTravelTask {
       legStartPos = villager.position();
       // doors along the way are opened by InteractWithDoorAndGate, which reads the path from here
       villager.getBrain().setMemory(MemoryModuleType.PATH, legPath);
-      legBestDistance = distanceToLegEnd(legPath);
+      legFewestNodesLeft = nodesLeft(legPath);
       legProgressTime = gameTicks;
       distanceAtLegStart = distanceToDestination();
    }
@@ -392,6 +405,8 @@ public class MediumDistanceTravelTask {
    }
 
    private void stopLeg() {
+      followRecomputedPath(); // otherwise the villager would carry on walking the new path
+
       if (legPath == null)
          return;
 
