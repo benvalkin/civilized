@@ -2,12 +2,6 @@
 
 ### High priority
 
-1. Roof with trapdoor fails enclosed space requirement (shows when viewing the establish building screen)
-3. I didn't see a notification or chat message when a visitor/citizen started dating
-4. Townhouse sign does not display resident count
-5. Farmer does not seem to be tilling soil
-6. When delivering goods to a building, villagers sometimes seem to pathfind away from where their destination building
-
 ### Medium Priority
 
 4. Standardize movement speed
@@ -44,8 +38,6 @@
 14. DB syncing: Finally fix clients being able to push changes that completely overwrite the server's
     * Clients should not be able to do this. We should use dedicated packets instead. Clients should not be able to sync
       anything to the server. Only the server should be able to sync to clients.
-15. Residence Info Tab should display lastKnownBeauty
-    * This issue is kind of blocked by issue 14, since lastKnownInfo is highly senstive to being overwritten by the
-      client
+      * This has been already done for ClientBuildingStore
 
 ### Low priority

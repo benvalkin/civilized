@@ -1,12 +1,3 @@
-1. Beauty System
-   * Very similar to rimworld
-   * Villagers get a mood buff (ticked every 10 seconds) if:
-     * They are near
-     * Their home has a high beauty level
-   * Carpets, flowers, plants, flower pots, and other decorations count towards beauty, just like rimworld
-     * For example: flowers: +5, carpets: +3, leaves +1, stone bricks/polished stone: +1, non-grassy dirt/coarse dirt,
-       -1
-     * Items/blocks from other mods can also be supported
 2. Bespoke fine/lavish meal items
    * We should add a handful of bespoke food items are relatively easy to craft with vanilla ingredients and provide 8+
      and 12+ hunger.
