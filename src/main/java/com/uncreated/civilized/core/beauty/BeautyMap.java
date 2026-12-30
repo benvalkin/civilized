@@ -37,6 +37,6 @@ public class BeautyMap {
    }
 
    private static int getClusterCoord(int blockPosCoord) {
-      return Math.floorDiv(blockPosCoord, Math.round(BeautyCluster.CLUSTER_RANGE_MANHATTAN / 2));
+      return Math.floorDiv(blockPosCoord, BeautyCluster.CLUSTER_RADIUS);
    }
 }

@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 @Getter
 public class BeautyCluster {
 
-   public static final float CLUSTER_RANGE_MANHATTAN = 10;
+   public static final int CLUSTER_RADIUS = 10;
    public static final int CACHE_LIFETIME = 30 * 20;
 
    private float value;
@@ -44,7 +44,7 @@ public class BeautyCluster {
             BlockPos neighbour = pos.relative(direction);
             // use chessboard over manhattan distance. Manhattan in 3d is not the same as 2d, and produces a diamond
             // shape. Chessboard distance is what we want. It's also a bit faster
-            if (blockPos.distChessboard(neighbour) > CLUSTER_RANGE_MANHATTAN)
+            if (blockPos.distChessboard(neighbour) > CLUSTER_RADIUS)
                continue;
 
             boolean alreadyVisited = !visited.add(neighbour);
