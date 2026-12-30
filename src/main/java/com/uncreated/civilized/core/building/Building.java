@@ -2,19 +2,18 @@ package com.uncreated.civilized.core.building;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
+import io.netty.buffer.ByteBuf;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
 import javax.annotation.Nullable;
 
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
 import com.uncreated.civilized.core.building.state.BuildingState;
 import com.uncreated.civilized.ui.style.Colors;
-
-import io.netty.buffer.ByteBuf;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,8 +27,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 
@@ -108,7 +107,8 @@ public class Building {
    @Setter
    private @Nullable BlockPos primarySignPos;
    @Setter
-   private float lastKnownBeauty;
+   private float lastKnownBeauty; // TODO high priority: this field is not in the packet yet, and does not get
+                                  // replicated to clients
 
    public Packet toPacket() {
       return new Packet(this, StoreOperation.UPDATE);

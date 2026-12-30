@@ -8,6 +8,7 @@ import java.util.List;
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.ChildMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.ExpectationsMoodBuff;
+import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomeBeautyMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomeLevelMoodBuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HomelessMoodDebuff;
 import com.uncreated.civilized.entity.data.mood.modifiers.conditional.HungryMoodDebuff;
@@ -71,6 +72,7 @@ public class MoodModifiers {
       public static final ConditionalMoodModifier CHILD = register(new ChildMoodBuff());
       public static final ConditionalMoodModifier HOMELESS = register(new HomelessMoodDebuff());
       public static final ConditionalMoodModifier HOME_LEVEL = register(new HomeLevelMoodBuff());
+      public static final ConditionalMoodModifier HOME_BEAUTY = register(new HomeBeautyMoodBuff());
       public static final ConditionalMoodModifier EXPECTATIONS = register(new ExpectationsMoodBuff());
    }
 

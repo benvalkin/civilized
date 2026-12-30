@@ -42,10 +42,11 @@ public class BuildingBeauty extends ACacheNode {
    }
 
    private void updateLastKnownBeauty() {
-      if (roomBeauty.isEmpty())
-         return;
+      Optional<RoomBeauty> mostBeautifulRoom = findMostBeautifulRoom();
+      if (mostBeautifulRoom.isEmpty())
+         return; // no rooms were detected, so keep the previous beauty
 
-      float beauty = getAverageRoomBeauty();
+      float beauty = mostBeautifulRoom.get().value();
       if (beauty == building.getLastKnownBeauty())
          return;
 
@@ -53,11 +54,16 @@ public class BuildingBeauty extends ACacheNode {
       ServerBuildingsStore.INSTANCE.setDirty();
    }
 
-   public Optional<RoomBeauty> findEnclosingRoom(BlockPos pos) {
-      return roomBeauty.stream().filter(r -> r.getBounds().contains(Vec3.atCenterOf(pos))).findFirst();
+   private Optional<RoomBeauty> findMostBeautifulRoom() {
+      RoomBeauty mostBeautiful = null;
+      for (RoomBeauty room : roomBeauty) {
+         if (mostBeautiful == null || room.value() > mostBeautiful.value())
+            mostBeautiful = room;
+      }
+      return Optional.ofNullable(mostBeautiful);
    }
 
-   private float getAverageRoomBeauty() {
-      return (float) roomBeauty.stream().mapToDouble(f -> f.value).sum() / roomBeauty.size();
+   public Optional<RoomBeauty> findEnclosingRoom(BlockPos pos) {
+      return roomBeauty.stream().filter(r -> r.getBounds().contains(Vec3.atCenterOf(pos))).findFirst();
    }
 }
