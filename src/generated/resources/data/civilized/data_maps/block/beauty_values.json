@@ -24,11 +24,23 @@
       "max_contribution": 18,
       "value": 6.0
     },
+    "#minecraft:bars": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
     "#minecraft:beds": {
       "max_contribution": 8,
       "value": 1.0
     },
+    "#minecraft:beehives": {
+      "max_contribution": 5,
+      "value": 1.0
+    },
     "#minecraft:campfires": {
+      "max_contribution": 8,
+      "value": 4.0
+    },
+    "#minecraft:candle_cakes": {
       "max_contribution": 8,
       "value": 4.0
     },
@@ -36,9 +48,25 @@
       "max_contribution": 16,
       "value": 4.0
     },
+    "#minecraft:cave_vines": {
+      "max_contribution": 5,
+      "value": 1.0
+    },
+    "#minecraft:chains": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
     "#minecraft:concrete": {
       "max_contribution": 5,
       "value": 0.1
+    },
+    "#minecraft:corals": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
+    "#minecraft:fire": {
+      "max_contribution": 40,
+      "value": -5.0
     },
     "#minecraft:flower_pots": {
       "max_contribution": 18,
@@ -68,13 +96,41 @@
       "max_contribution": 5,
       "value": 0.1
     },
+    "#minecraft:wall_corals": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
+    "#minecraft:wooden_shelves": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
     "#minecraft:wool_carpets": {
       "max_contribution": 15,
       "value": 1.0
     },
+    "minecraft:amethyst_block": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
     "minecraft:amethyst_cluster": {
       "max_contribution": 18,
       "value": 6.0
+    },
+    "minecraft:bamboo": {
+      "max_contribution": 4,
+      "value": 0.2
+    },
+    "minecraft:beacon": {
+      "max_contribution": 15,
+      "value": 15.0
+    },
+    "minecraft:bell": {
+      "max_contribution": 8,
+      "value": 8.0
+    },
+    "minecraft:big_dripleaf": {
+      "max_contribution": 8,
+      "value": 2.0
     },
     "minecraft:black_stained_glass": {
       "max_contribution": 5,
@@ -92,6 +148,14 @@
       "max_contribution": 5,
       "value": 0.3
     },
+    "minecraft:bone_block": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:brewing_stand": {
+      "max_contribution": 4,
+      "value": 2.0
+    },
     "minecraft:brick_slab": {
       "max_contribution": 5,
       "value": 0.1
@@ -108,6 +172,10 @@
       "max_contribution": 5,
       "value": 0.1
     },
+    "minecraft:brown_mushroom": {
+      "max_contribution": 5,
+      "value": 1.0
+    },
     "minecraft:brown_stained_glass": {
       "max_contribution": 5,
       "value": 0.3
@@ -119,6 +187,30 @@
     "minecraft:bush": {
       "max_contribution": 5,
       "value": 1.0
+    },
+    "minecraft:cactus_flower": {
+      "max_contribution": 12,
+      "value": 4.0
+    },
+    "minecraft:cake": {
+      "max_contribution": 8,
+      "value": 4.0
+    },
+    "minecraft:calcite": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:calibrated_sculk_sensor": {
+      "max_contribution": 40,
+      "value": -5.0
+    },
+    "minecraft:cartography_table": {
+      "max_contribution": 4,
+      "value": 2.0
+    },
+    "minecraft:carved_pumpkin": {
+      "max_contribution": 5,
+      "value": 0.5
     },
     "minecraft:cherry_leaves": {
       "max_contribution": 10,
@@ -132,6 +224,10 @@
       "max_contribution": 5,
       "value": 0.1
     },
+    "minecraft:chiseled_nether_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
     "minecraft:chiseled_polished_blackstone": {
       "max_contribution": 5,
       "value": 0.1
@@ -141,6 +237,10 @@
       "value": 0.3
     },
     "minecraft:chiseled_red_sandstone": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:chiseled_resin_bricks": {
       "max_contribution": 5,
       "value": 0.1
     },
@@ -160,6 +260,22 @@
       "max_contribution": 5,
       "value": 0.1
     },
+    "minecraft:cinnabar_brick_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cinnabar_brick_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cinnabar_brick_wall": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cinnabar_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
     "minecraft:coarse_dirt": {
       "max_contribution": 20,
       "value": -1.0
@@ -167,6 +283,14 @@
     "minecraft:cobweb": {
       "max_contribution": 40,
       "value": -5.0
+    },
+    "minecraft:conduit": {
+      "max_contribution": 10,
+      "value": 10.0
+    },
+    "minecraft:copper_bulb": {
+      "max_contribution": 8,
+      "value": 2.0
     },
     "minecraft:copper_golem_statue": {
       "max_contribution": 24,
@@ -176,7 +300,51 @@
       "max_contribution": 5,
       "value": 0.1
     },
+    "minecraft:cracked_deepslate_tiles": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cracked_nether_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
     "minecraft:cracked_stone_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:creeper_head": {
+      "max_contribution": 40,
+      "value": -5.0
+    },
+    "minecraft:creeper_wall_head": {
+      "max_contribution": 40,
+      "value": -5.0
+    },
+    "minecraft:cut_copper": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cut_copper_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cut_copper_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cut_red_sandstone": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cut_red_sandstone_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cut_sandstone": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:cut_sandstone_slab": {
       "max_contribution": 5,
       "value": 0.1
     },
@@ -188,9 +356,81 @@
       "max_contribution": 5,
       "value": 0.3
     },
+    "minecraft:dark_prismarine": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:dark_prismarine_slab": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:dark_prismarine_stairs": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:dead_brain_coral": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_brain_coral_fan": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_brain_coral_wall_fan": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_bubble_coral": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_bubble_coral_fan": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_bubble_coral_wall_fan": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
     "minecraft:dead_bush": {
       "max_contribution": 30,
       "value": -2.0
+    },
+    "minecraft:dead_fire_coral": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_fire_coral_fan": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_fire_coral_wall_fan": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_horn_coral": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_horn_coral_fan": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_horn_coral_wall_fan": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_tube_coral": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_tube_coral_fan": {
+      "max_contribution": 20,
+      "value": -1.0
+    },
+    "minecraft:dead_tube_coral_wall_fan": {
+      "max_contribution": 20,
+      "value": -1.0
     },
     "minecraft:decorated_pot": {
       "max_contribution": 18,
@@ -212,13 +452,97 @@
       "max_contribution": 5,
       "value": 0.1
     },
+    "minecraft:deepslate_tile_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:deepslate_tile_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:deepslate_tile_wall": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:deepslate_tiles": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:diamond_block": {
+      "max_contribution": 22,
+      "value": 7.5
+    },
     "minecraft:dirt": {
       "max_contribution": 20,
       "value": -1.0
     },
+    "minecraft:dragon_egg": {
+      "max_contribution": 20,
+      "value": 20.0
+    },
+    "minecraft:dragon_head": {
+      "max_contribution": 10,
+      "value": 10.0
+    },
+    "minecraft:dragon_wall_head": {
+      "max_contribution": 10,
+      "value": 10.0
+    },
+    "minecraft:emerald_block": {
+      "max_contribution": 18,
+      "value": 6.0
+    },
+    "minecraft:enchanting_table": {
+      "max_contribution": 10,
+      "value": 10.0
+    },
+    "minecraft:end_rod": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
+    "minecraft:end_stone_brick_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:end_stone_brick_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:end_stone_brick_wall": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:end_stone_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:ender_chest": {
+      "max_contribution": 8,
+      "value": 4.0
+    },
+    "minecraft:exposed_copper_bulb": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
     "minecraft:exposed_copper_golem_statue": {
       "max_contribution": 24,
       "value": 12.0
+    },
+    "minecraft:exposed_cut_copper": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:exposed_cut_copper_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:exposed_cut_copper_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:fern": {
+      "max_contribution": 5,
+      "value": 0.5
     },
     "minecraft:firefly_bush": {
       "max_contribution": 5,
@@ -236,6 +560,18 @@
       "max_contribution": 10,
       "value": 0.3
     },
+    "minecraft:glow_lichen": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
+    "minecraft:glowstone": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
+    "minecraft:gold_block": {
+      "max_contribution": 13,
+      "value": 4.5
+    },
     "minecraft:gray_stained_glass": {
       "max_contribution": 5,
       "value": 0.3
@@ -252,9 +588,41 @@
       "max_contribution": 5,
       "value": 0.3
     },
+    "minecraft:heavy_core": {
+      "max_contribution": 8,
+      "value": 4.0
+    },
+    "minecraft:jack_o_lantern": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
     "minecraft:jukebox": {
       "max_contribution": 6,
       "value": 6.0
+    },
+    "minecraft:lapis_block": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
+    "minecraft:large_amethyst_bud": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
+    "minecraft:large_fern": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
+    "minecraft:lava": {
+      "max_contribution": 30,
+      "value": -2.0
+    },
+    "minecraft:leaf_litter": {
+      "max_contribution": 4,
+      "value": 0.2
+    },
+    "minecraft:lectern": {
+      "max_contribution": 8,
+      "value": 4.0
     },
     "minecraft:light_blue_stained_glass": {
       "max_contribution": 5,
@@ -284,6 +652,10 @@
       "max_contribution": 5,
       "value": 0.3
     },
+    "minecraft:loom": {
+      "max_contribution": 4,
+      "value": 2.0
+    },
     "minecraft:magenta_stained_glass": {
       "max_contribution": 5,
       "value": 0.3
@@ -291,6 +663,22 @@
     "minecraft:magenta_stained_glass_pane": {
       "max_contribution": 5,
       "value": 0.3
+    },
+    "minecraft:magma_block": {
+      "max_contribution": 30,
+      "value": -2.0
+    },
+    "minecraft:medium_amethyst_bud": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
+    "minecraft:melon": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
+    "minecraft:moss_carpet": {
+      "max_contribution": 5,
+      "value": 0.5
     },
     "minecraft:mossy_stone_brick_slab": {
       "max_contribution": 5,
@@ -312,9 +700,49 @@
       "max_contribution": 20,
       "value": -1.0
     },
+    "minecraft:mud_brick_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:mud_brick_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:mud_brick_wall": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:mud_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:nether_brick_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:nether_brick_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:nether_brick_wall": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:nether_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:netherite_block": {
+      "max_contribution": 24,
+      "value": 12.0
+    },
     "minecraft:netherrack": {
       "max_contribution": 30,
       "value": -2.0
+    },
+    "minecraft:ochre_froglight": {
+      "max_contribution": 12,
+      "value": 3.0
     },
     "minecraft:orange_stained_glass": {
       "max_contribution": 5,
@@ -324,9 +752,45 @@
       "max_contribution": 5,
       "value": 0.3
     },
+    "minecraft:oxidized_copper_bulb": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
     "minecraft:oxidized_copper_golem_statue": {
       "max_contribution": 24,
       "value": 12.0
+    },
+    "minecraft:oxidized_cut_copper": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:oxidized_cut_copper_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:oxidized_cut_copper_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:pale_hanging_moss": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
+    "minecraft:pale_moss_carpet": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
+    "minecraft:pearlescent_froglight": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
+    "minecraft:piglin_head": {
+      "max_contribution": 40,
+      "value": -5.0
+    },
+    "minecraft:piglin_wall_head": {
+      "max_contribution": 40,
+      "value": -5.0
     },
     "minecraft:pink_petals": {
       "max_contribution": 16,
@@ -428,11 +892,69 @@
       "max_contribution": 5,
       "value": 0.1
     },
+    "minecraft:potent_sulfur": {
+      "max_contribution": 30,
+      "value": -2.0
+    },
+    "minecraft:potted_dead_bush": {
+      "value": 0.0
+    },
+    "minecraft:potted_wither_rose": {
+      "value": 0.0
+    },
+    "minecraft:prismarine": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:prismarine_brick_slab": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:prismarine_brick_stairs": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:prismarine_bricks": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:prismarine_slab": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:prismarine_stairs": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:prismarine_wall": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:pumpkin": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
     "minecraft:purple_stained_glass": {
       "max_contribution": 5,
       "value": 0.3
     },
     "minecraft:purple_stained_glass_pane": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:purpur_block": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:purpur_pillar": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:purpur_slab": {
+      "max_contribution": 5,
+      "value": 0.3
+    },
+    "minecraft:purpur_stairs": {
       "max_contribution": 5,
       "value": 0.3
     },
@@ -456,6 +978,26 @@
       "max_contribution": 5,
       "value": 0.3
     },
+    "minecraft:red_mushroom": {
+      "max_contribution": 5,
+      "value": 1.0
+    },
+    "minecraft:red_nether_brick_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:red_nether_brick_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:red_nether_brick_wall": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:red_nether_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
     "minecraft:red_stained_glass": {
       "max_contribution": 5,
       "value": 0.3
@@ -463,6 +1005,30 @@
     "minecraft:red_stained_glass_pane": {
       "max_contribution": 5,
       "value": 0.3
+    },
+    "minecraft:redstone_lamp": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
+    "minecraft:resin_brick_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:resin_brick_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:resin_brick_wall": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:resin_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:rooted_dirt": {
+      "max_contribution": 20,
+      "value": -1.0
     },
     "minecraft:scaffolding": {
       "max_contribution": 20,
@@ -488,6 +1054,22 @@
       "max_contribution": 40,
       "value": -5.0
     },
+    "minecraft:sea_lantern": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
+    "minecraft:sea_pickle": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
+    "minecraft:shelf_mushroom": {
+      "max_contribution": 5,
+      "value": 1.0
+    },
+    "minecraft:shroomlight": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
     "minecraft:skeleton_skull": {
       "max_contribution": 40,
       "value": -5.0
@@ -495,6 +1077,14 @@
     "minecraft:skeleton_wall_skull": {
       "max_contribution": 40,
       "value": -5.0
+    },
+    "minecraft:small_amethyst_bud": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
+    "minecraft:small_dripleaf": {
+      "max_contribution": 8,
+      "value": 2.0
     },
     "minecraft:smooth_quartz": {
       "max_contribution": 5,
@@ -508,6 +1098,34 @@
       "max_contribution": 5,
       "value": 0.3
     },
+    "minecraft:smooth_red_sandstone": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:smooth_red_sandstone_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:smooth_red_sandstone_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:smooth_sandstone": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:smooth_sandstone_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:smooth_sandstone_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:sniffer_egg": {
+      "max_contribution": 6,
+      "value": 6.0
+    },
     "minecraft:soul_sand": {
       "max_contribution": 30,
       "value": -2.0
@@ -515,6 +1133,10 @@
     "minecraft:soul_soil": {
       "max_contribution": 30,
       "value": -2.0
+    },
+    "minecraft:spawner": {
+      "max_contribution": 40,
+      "value": -5.0
     },
     "minecraft:spore_blossom": {
       "max_contribution": 20,
@@ -536,6 +1158,30 @@
       "max_contribution": 5,
       "value": 0.1
     },
+    "minecraft:sugar_cane": {
+      "max_contribution": 4,
+      "value": 0.2
+    },
+    "minecraft:sulfur_brick_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:sulfur_brick_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:sulfur_brick_wall": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:sulfur_bricks": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:sweet_berry_bush": {
+      "max_contribution": 5,
+      "value": 1.0
+    },
     "minecraft:tnt": {
       "max_contribution": 40,
       "value": -5.0
@@ -556,29 +1202,137 @@
       "max_contribution": 5,
       "value": 0.1
     },
+    "minecraft:twisting_vines": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
+    "minecraft:twisting_vines_plant": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
+    "minecraft:verdant_froglight": {
+      "max_contribution": 12,
+      "value": 3.0
+    },
     "minecraft:vine": {
       "max_contribution": 5,
       "value": 0.5
+    },
+    "minecraft:water": {
+      "max_contribution": 8,
+      "value": 0.2
+    },
+    "minecraft:water_cauldron": {
+      "max_contribution": 4,
+      "value": 2.0
+    },
+    "minecraft:waxed_copper_bulb": {
+      "max_contribution": 8,
+      "value": 2.0
     },
     "minecraft:waxed_copper_golem_statue": {
       "max_contribution": 24,
       "value": 12.0
     },
+    "minecraft:waxed_cut_copper": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_cut_copper_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_cut_copper_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_exposed_copper_bulb": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
     "minecraft:waxed_exposed_copper_golem_statue": {
       "max_contribution": 24,
       "value": 12.0
+    },
+    "minecraft:waxed_exposed_cut_copper": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_exposed_cut_copper_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_exposed_cut_copper_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_oxidized_copper_bulb": {
+      "max_contribution": 8,
+      "value": 2.0
     },
     "minecraft:waxed_oxidized_copper_golem_statue": {
       "max_contribution": 24,
       "value": 12.0
     },
+    "minecraft:waxed_oxidized_cut_copper": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_oxidized_cut_copper_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_oxidized_cut_copper_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_weathered_copper_bulb": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
     "minecraft:waxed_weathered_copper_golem_statue": {
       "max_contribution": 24,
       "value": 12.0
     },
+    "minecraft:waxed_weathered_cut_copper": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_weathered_cut_copper_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:waxed_weathered_cut_copper_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:weathered_copper_bulb": {
+      "max_contribution": 8,
+      "value": 2.0
+    },
     "minecraft:weathered_copper_golem_statue": {
       "max_contribution": 24,
       "value": 12.0
+    },
+    "minecraft:weathered_cut_copper": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:weathered_cut_copper_slab": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:weathered_cut_copper_stairs": {
+      "max_contribution": 5,
+      "value": 0.1
+    },
+    "minecraft:weeping_vines": {
+      "max_contribution": 5,
+      "value": 0.5
+    },
+    "minecraft:weeping_vines_plant": {
+      "max_contribution": 5,
+      "value": 0.5
     },
     "minecraft:white_stained_glass": {
       "max_contribution": 5,
@@ -610,6 +1364,14 @@
     "minecraft:yellow_stained_glass_pane": {
       "max_contribution": 5,
       "value": 0.3
+    },
+    "minecraft:zombie_head": {
+      "max_contribution": 40,
+      "value": -5.0
+    },
+    "minecraft:zombie_wall_head": {
+      "max_contribution": 40,
+      "value": -5.0
     }
   }
 }

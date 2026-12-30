@@ -42,6 +42,25 @@ public class CivilizedDataMapProvider extends DataMapProvider {
                Items.CORNFLOWER,
                Items.LILY_OF_THE_VALLEY);
 
+   /** Unlike the living ones, dead corals have no tag. */
+   private static final List<Block> DEAD_CORALS =
+         List.of(
+               Blocks.DEAD_TUBE_CORAL,
+               Blocks.DEAD_BRAIN_CORAL,
+               Blocks.DEAD_BUBBLE_CORAL,
+               Blocks.DEAD_FIRE_CORAL,
+               Blocks.DEAD_HORN_CORAL,
+               Blocks.DEAD_TUBE_CORAL_FAN,
+               Blocks.DEAD_BRAIN_CORAL_FAN,
+               Blocks.DEAD_BUBBLE_CORAL_FAN,
+               Blocks.DEAD_FIRE_CORAL_FAN,
+               Blocks.DEAD_HORN_CORAL_FAN,
+               Blocks.DEAD_TUBE_CORAL_WALL_FAN,
+               Blocks.DEAD_BRAIN_CORAL_WALL_FAN,
+               Blocks.DEAD_BUBBLE_CORAL_WALL_FAN,
+               Blocks.DEAD_FIRE_CORAL_WALL_FAN,
+               Blocks.DEAD_HORN_CORAL_WALL_FAN);
+
    public CivilizedDataMapProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider) {
       super(packOutput, lookupProvider);
    }
@@ -316,6 +335,8 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Blocks.WITHER_ROSE, 0);
       values.add(BlockTags.FLOWER_POTS, 6, 18);
       values.add(Blocks.FLOWER_POT, 2, 6);
+      values.add(Blocks.POTTED_DEAD_BUSH, 0);
+      values.add(Blocks.POTTED_WITHER_ROSE, 0);
       values.add(Tags.Blocks.FLOWERS_TALL, 4, 24);
       values.add(Blocks.PINK_PETALS, 4, 16);
       values.add(Blocks.WILDFLOWERS, 4, 16);
@@ -329,6 +350,36 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(BlockTags.LEAVES, 0.1f, 5);
       values.add(Blocks.CHERRY_LEAVES, 0.3f, 10);
       values.add(Blocks.FLOWERING_AZALEA_LEAVES, 0.3f, 10);
+      values.add(Blocks.CACTUS_FLOWER, 4, 12);
+      values.add(BlockTags.CORALS, 3, 12);
+      values.add(BlockTags.WALL_CORALS, 3, 12);
+      values.add(Blocks.BIG_DRIPLEAF, 2, 8);
+      values.add(Blocks.SMALL_DRIPLEAF, 2, 8);
+      values.add(Blocks.SEA_PICKLE, 2, 8);
+      values.add(BlockTags.CAVE_VINES, 1, 5);
+      values.add(BlockTags.BEEHIVES, 1, 5);
+      values.add(Blocks.RED_MUSHROOM, 1, 5);
+      values.add(Blocks.BROWN_MUSHROOM, 1, 5);
+      values.add(Blocks.SHELF_MUSHROOM, 1, 5);
+      values.add(Blocks.SWEET_BERRY_BUSH, 1, 5);
+      values.add(Blocks.FERN, 0.5f, 5);
+      values.add(Blocks.LARGE_FERN, 0.5f, 5);
+      values.add(Blocks.MOSS_CARPET, 0.5f, 5);
+      values.add(Blocks.PALE_MOSS_CARPET, 0.5f, 5);
+      values.add(Blocks.PALE_HANGING_MOSS, 0.5f, 5);
+      values.add(Blocks.GLOW_LICHEN, 0.5f, 5);
+      values.add(Blocks.WEEPING_VINES, 0.5f, 5);
+      values.add(Blocks.WEEPING_VINES_PLANT, 0.5f, 5);
+      values.add(Blocks.TWISTING_VINES, 0.5f, 5);
+      values.add(Blocks.TWISTING_VINES_PLANT, 0.5f, 5);
+      values.add(Blocks.PUMPKIN, 0.5f, 5);
+      values.add(Blocks.CARVED_PUMPKIN, 0.5f, 5);
+      values.add(Blocks.MELON, 0.5f, 5);
+      values.add(Blocks.LEAF_LITTER, 0.2f, 4);
+      values.add(Blocks.SUGAR_CANE, 0.2f, 4);
+      values.add(Blocks.BAMBOO, 0.2f, 4);
+      // low, so that ponds and fountains count without making every village by a river beautiful
+      values.add(Blocks.WATER, 0.2f, 8);
 
       // decoration and furniture. Beds are made out of two blocks as well
       Blocks.COPPER_GOLEM_STATUE.forEach(statue -> values.add(statue, 12, 24));
@@ -343,6 +394,46 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Blocks.JUKEBOX, 6, 6);
       values.add(BlockTags.WOOL_CARPETS, 1, 15);
       values.add(BlockTags.BEDS, 1, 8);
+      values.add(Blocks.DRAGON_EGG, 20, 20);
+      values.add(Blocks.BEACON, 15, 15);
+      values.add(Blocks.ENCHANTING_TABLE, 10, 10);
+      values.add(Blocks.CONDUIT, 10, 10);
+      values.add(Blocks.DRAGON_HEAD, 10, 10);
+      values.add(Blocks.DRAGON_WALL_HEAD, 10, 10);
+      values.add(Blocks.BELL, 8, 8);
+      values.add(Blocks.SNIFFER_EGG, 6, 6);
+      values.add(Blocks.CAKE, 4, 8);
+      values.add(BlockTags.CANDLE_CAKES, 4, 8);
+      values.add(Blocks.LECTERN, 4, 8);
+      values.add(Blocks.ENDER_CHEST, 4, 8);
+      values.add(Blocks.HEAVY_CORE, 4, 8);
+      values.add(BlockTags.WOODEN_SHELVES, 3, 12);
+      values.add(Blocks.LOOM, 2, 4);
+      values.add(Blocks.CARTOGRAPHY_TABLE, 2, 4);
+      values.add(Blocks.BREWING_STAND, 2, 4);
+      values.add(Blocks.WATER_CAULDRON, 2, 4);
+
+      // lights
+      values.add(Blocks.SEA_LANTERN, 3, 12);
+      values.add(Blocks.OCHRE_FROGLIGHT, 3, 12);
+      values.add(Blocks.VERDANT_FROGLIGHT, 3, 12);
+      values.add(Blocks.PEARLESCENT_FROGLIGHT, 3, 12);
+      values.add(Blocks.SHROOMLIGHT, 3, 12);
+      values.add(Blocks.END_ROD, 3, 12);
+      values.add(Blocks.JACK_O_LANTERN, 3, 12);
+      values.add(Blocks.GLOWSTONE, 2, 8);
+      values.add(Blocks.REDSTONE_LAMP, 2, 8);
+      Blocks.COPPER_BULB.forEach(bulb -> values.add(bulb, 2, 8));
+
+      // valuable blocks
+      values.add(Blocks.NETHERITE_BLOCK, 12, 24);
+      values.add(Blocks.DIAMOND_BLOCK, 7.5f, 22);
+      values.add(Blocks.EMERALD_BLOCK, 6, 18);
+      values.add(Blocks.GOLD_BLOCK, 4.5f, 13);
+      values.add(Blocks.LAPIS_BLOCK, 3, 12);
+      values.add(Blocks.SMALL_AMETHYST_BUD, 2, 8);
+      values.add(Blocks.MEDIUM_AMETHYST_BUD, 2, 8);
+      values.add(Blocks.LARGE_AMETHYST_BUD, 2, 8);
 
       // building materials are worth very little, because there are so many of them around
       values.add(Tags.Blocks.GLAZED_TERRACOTTAS, 1, 10);
@@ -369,16 +460,46 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Blocks.CHISELED_RED_SANDSTONE, 0.1f, 5);
       values.add(Blocks.CHISELED_DEEPSLATE, 0.1f, 5);
       values.add(Blocks.CHISELED_TUFF, 0.1f, 5);
+      values.add(Blocks.AMETHYST_BLOCK, 0.5f, 5);
+      values.add(BlockTags.BARS, 0.5f, 5);
+      values.add(BlockTags.CHAINS, 0.5f, 5);
+      values.add(BlockFamilies.PRISMARINE, 0.3f, 5);
+      values.add(BlockFamilies.PRISMARINE_BRICKS, 0.3f, 5);
+      values.add(BlockFamilies.DARK_PRISMARINE, 0.3f, 5);
+      values.add(BlockFamilies.PURPUR, 0.3f, 5);
+      values.add(BlockFamilies.CUT_SANDSTONE, 0.1f, 5);
+      values.add(BlockFamilies.SMOOTH_SANDSTONE, 0.1f, 5);
+      values.add(BlockFamilies.CUT_RED_SANDSTONE, 0.1f, 5);
+      values.add(BlockFamilies.SMOOTH_RED_SANDSTONE, 0.1f, 5);
+      values.add(BlockFamilies.MUD_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.RESIN_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.NETHER_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.RED_NETHER_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.END_STONE_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.SULFUR_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.CINNABAR_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.DEEPSLATE_TILES, 0.1f, 5);
+      Blocks.CUT_COPPER.forEach(copper -> values.add(copper, 0.1f, 5));
+      Blocks.CUT_COPPER_STAIRS.forEach(copper -> values.add(copper, 0.1f, 5));
+      Blocks.CUT_COPPER_SLAB.forEach(copper -> values.add(copper, 0.1f, 5));
+      values.add(Blocks.CALCITE, 0.1f, 5);
 
       // ugly
       values.add(Blocks.DIRT, -1, 20);
       values.add(Blocks.COARSE_DIRT, -1, 20);
       values.add(Blocks.MUD, -1, 20);
       values.add(Blocks.SCAFFOLDING, -1, 20);
+      values.add(Blocks.ROOTED_DIRT, -1, 20);
+      values.add(Blocks.BONE_BLOCK, -1, 20);
+      for (Block coral : DEAD_CORALS)
+         values.add(coral, -1, 20);
       values.add(Blocks.NETHERRACK, -2, 30);
       values.add(Blocks.SOUL_SAND, -2, 30);
       values.add(Blocks.SOUL_SOIL, -2, 30);
       values.add(Blocks.DEAD_BUSH, -2, 30);
+      values.add(Blocks.LAVA, -2, 30);
+      values.add(Blocks.MAGMA_BLOCK, -2, 30);
+      values.add(Blocks.POTENT_SULFUR, -2, 30);
       values.add(Blocks.COBWEB, -5, 40);
       values.add(Blocks.TNT, -5, 40);
       values.add(Blocks.SCULK, -5, 40);
@@ -386,10 +507,19 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Blocks.SCULK_CATALYST, -5, 40);
       values.add(Blocks.SCULK_SHRIEKER, -5, 40);
       values.add(Blocks.SCULK_SENSOR, -5, 40);
+      values.add(Blocks.CALIBRATED_SCULK_SENSOR, -5, 40);
       values.add(Blocks.SKELETON_SKULL, -5, 40);
       values.add(Blocks.SKELETON_WALL_SKULL, -5, 40);
       values.add(Blocks.WITHER_SKELETON_SKULL, -5, 40);
       values.add(Blocks.WITHER_SKELETON_WALL_SKULL, -5, 40);
+      values.add(Blocks.ZOMBIE_HEAD, -5, 40);
+      values.add(Blocks.ZOMBIE_WALL_HEAD, -5, 40);
+      values.add(Blocks.CREEPER_HEAD, -5, 40);
+      values.add(Blocks.CREEPER_WALL_HEAD, -5, 40);
+      values.add(Blocks.PIGLIN_HEAD, -5, 40);
+      values.add(Blocks.PIGLIN_WALL_HEAD, -5, 40);
+      values.add(Blocks.SPAWNER, -5, 40);
+      values.add(BlockTags.FIRE, -5, 40);
    }
 
    private static Item stainedGlass(DyeColor colour) {
