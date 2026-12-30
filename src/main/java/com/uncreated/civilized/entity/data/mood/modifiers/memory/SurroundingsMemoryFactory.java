@@ -5,6 +5,9 @@ import java.util.Optional;
 import org.jspecify.annotations.NonNull;
 import com.uncreated.civilized.core.beauty.BeautyLevel;
 import com.uncreated.civilized.core.beauty.ServerBeauty;
+import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.ServerBuildingsStore;
+import com.uncreated.civilized.core.building.bounds.detection.BoundsDetector;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
 import com.uncreated.civilized.entity.data.mood.CreateMemoryParams;
@@ -25,8 +28,27 @@ public class SurroundingsMemoryFactory extends MemoryMoodModifierFactory impleme
          return Optional.empty();
 
       ServerLevel level = (ServerLevel) villager.level();
+      // TECHDEBT: this check is currently responsible for keeping building's lastKnownBeauty up to date, even if no
+      // memory is given - not sure if we need to make this more explicit
       float beauty = ServerBeauty.get(level).getBeautyAt(villager.blockPosition(), level);
+      if (isInsideOwnHome(villager, level))
+         return Optional.empty(); //
+
       return createMemory(villager, dayTime, beauty);
+   }
+
+   private boolean isInsideOwnHome(CivilizedVillager villager, ServerLevel level) {
+      if (BoundsDetector.isOutside(level, villager.blockPosition()))
+         return false;
+
+      Optional<Building> home = ServerBuildingsStore.INSTANCE.find(villager.getInfo().getHomeBuildingId());
+      if (home.isEmpty())
+         return false;
+
+      // there is no home beauty mood for villagers staying in e.g. the town hall
+      boolean isResidence =
+            home.get().getBuildingType().isFamilyResidence() || home.get().getBuildingType().isWorkerResidence();
+      return isResidence && home.get().getBounds().contains(villager.blockPosition());
    }
 
    private @NonNull Optional<ActiveMemoryMoodModifier> createMemory(
