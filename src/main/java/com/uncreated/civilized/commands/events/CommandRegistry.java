@@ -3,6 +3,7 @@ package com.uncreated.civilized.commands.events;
 import com.uncreated.civilized.CivilizedMod;
 import com.uncreated.civilized.commands.DetectRooms;
 import com.uncreated.civilized.commands.OpenTradingMenu;
+import com.uncreated.civilized.commands.ShowBeauty;
 import com.uncreated.civilized.commands.ShowPathfindingMetrics;
 import com.uncreated.civilized.commands.SetItemQuality;
 import com.uncreated.civilized.commands.SetSettlementAccess;
@@ -31,6 +32,7 @@ public class CommandRegistry {
         SetVillagerSkill.register(event.getDispatcher());
         SetItemQuality.register(event.getDispatcher());
         ShowPathfindingMetrics.register(event.getDispatcher());
+        ShowBeauty.register(event.getDispatcher());
         TestNotification.register(event.getDispatcher());
     }
 }

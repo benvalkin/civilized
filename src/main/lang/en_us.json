@@ -1,4 +1,13 @@
 {
+  "beauty.level.breathtaking": "Breathtaking",
+  "beauty.level.beautiful": "Beautiful",
+  "beauty.level.charming": "Charming",
+  "beauty.level.decent": "Decent",
+  "beauty.level.average": "Average",
+  "beauty.level.uninviting": "Uninviting",
+  "beauty.level.ugly": "Ugly",
+  "beauty.level.ghastly": "Ghastly",
+  "beauty.level.hideous": "Hideous",
   "block.civilized.crop_farm_block": "Crop Farm",
   "block.civilized.town_hall_block": "Town Hall",
   "civilized.building.armorer_house": "Armorer",

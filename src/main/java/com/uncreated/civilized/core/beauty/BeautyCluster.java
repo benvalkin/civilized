@@ -1,14 +1,22 @@
 package com.uncreated.civilized.core.beauty;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Queue;
+import java.util.function.Consumer;
 
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Accessors(fluent = true)
@@ -29,10 +37,25 @@ public class BeautyCluster {
    }
 
    public void recompute(Level level, long currentGameTime) {
+      value = 0;
+      Map<Block, Integer> counts = new HashMap<>();
+      bfsTraverseVisibleBlocks(level, blockState -> {
+         BeautyValue bv = BeautyValues.getBeautyValue(blockState);
+         int count = counts.getOrDefault(blockState.getBlock(), 0);
+         float newBeautyContribution = (count + 1) * bv.value();
+         if (newBeautyContribution <= bv.maxContribution()) {
+            counts.merge(blockState.getBlock(), 1, Integer::sum);
+            this.value += bv.value();
+         }
+      });
+      lastUpdatedTime = currentGameTime;
+   }
+
+   /** Visits every block that can be reached from this cluster's position without passing through solid blocks. */
+   public void bfsTraverseVisibleBlocks(Level level, Consumer<BlockState> action) {
+
       Queue<BlockPos> queue = new ArrayDeque<>();
       queue.add(blockPos);
-
-      float totalBeauty = 0;
 
       HashSet<BlockPos> visited = new HashSet<>();
 
@@ -53,19 +76,32 @@ public class BeautyCluster {
 
             BlockState neighborState = level.getBlockState(neighbour);
             if (!neighborState.isAir()) // neighbor is a solid or decoration block, so it may have a beauty value
-               totalBeauty += BeautyValues.getBeautyValue(neighborState);
+               action.accept(neighborState);
 
             // we only explore non-solid blocks so that we don't pass through building walls
             if (!neighborState.isSolid())
                queue.add(neighbour);
          }
       }
-
-      value = totalBeauty;
-      lastUpdatedTime = currentGameTime;
    }
 
    public boolean isStale(long currentGameTime) {
       return currentGameTime - lastUpdatedTime >= CACHE_LIFETIME;
+   }
+
+   /** @return every kind of block that affects the cluster's beauty, ordered by the ones that affect it the most */
+   public List<Contribution> findContributions(ServerLevel level) {
+      Map<Block, Integer> counts = new HashMap<>();
+      this.bfsTraverseVisibleBlocks(level, blockState -> counts.merge(blockState.getBlock(), 1, Integer::sum));
+
+      List<Contribution> contributions = new ArrayList<>();
+      counts.forEach((block, count) -> {
+         BeautyValue bv = BeautyValues.getBeautyValue(block.defaultBlockState());
+         if (bv.value() != 0)
+            contributions.add(new Contribution(block, count, bv.value()));
+      });
+
+      contributions.sort(Comparator.comparingDouble(contribution -> -Math.abs(contribution.total())));
+      return contributions;
    }
 }
