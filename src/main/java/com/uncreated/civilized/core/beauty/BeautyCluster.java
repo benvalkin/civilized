@@ -21,19 +21,18 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Accessors(fluent = true)
 @Getter
-public class BeautyCluster {
+public class BeautyCluster extends ACacheNode {
 
    public static final int CLUSTER_RADIUS = 10;
    public static final int CACHE_LIFETIME = 30 * 20;
 
    protected float value;
    protected final BlockPos blockPos;
-   private long lastUpdatedTime;
 
    public BeautyCluster(BlockPos blockPos, long currentGameTime) {
+      super(currentGameTime);
       this.value = 0;
       this.blockPos = blockPos;
-      this.lastUpdatedTime = currentGameTime;
    }
 
    public void recompute(Level level, long currentGameTime) {
@@ -41,7 +40,7 @@ public class BeautyCluster {
       for (Contribution contribution : computeContributions(level))
          value += contribution.total();
 
-      lastUpdatedTime = currentGameTime;
+      commitUpdate(currentGameTime);
    }
 
    public void enumerateBlocks(Level level, Consumer<BlockState> action) {
@@ -49,7 +48,11 @@ public class BeautyCluster {
    }
 
    /** Visits every block that can be reached from this cluster's position without passing through solid blocks. */
-   protected void bfsTraverseVisibleBlocks(Level level, BlockPos startingPos, Predicate<BlockPos> inclusionFilter, Consumer<BlockState> action) {
+   protected void bfsTraverseVisibleBlocks(
+         Level level,
+         BlockPos startingPos,
+         Predicate<BlockPos> inclusionFilter,
+         Consumer<BlockState> action) {
 
       Queue<BlockPos> queue = new ArrayDeque<>();
       queue.add(startingPos);
@@ -80,10 +83,6 @@ public class BeautyCluster {
                queue.add(neighbour);
          }
       }
-   }
-
-   public final boolean isStale(long currentGameTime) {
-      return currentGameTime - lastUpdatedTime >= CACHE_LIFETIME;
    }
 
    /** @return every kind of block that affects the cluster's beauty, ordered by the ones that affect it the most */

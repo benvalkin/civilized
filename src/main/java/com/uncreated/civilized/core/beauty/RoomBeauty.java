@@ -16,7 +16,7 @@ public class RoomBeauty extends BeautyCluster {
 
    public RoomBeauty(Room room, long currentGameTime) {
       super(room.origin(), currentGameTime);
-      bounds = room.bounds();
+      bounds = room.createBounds();
    }
 
    public void enumerateBlocks(Level level, Consumer<BlockState> action) {

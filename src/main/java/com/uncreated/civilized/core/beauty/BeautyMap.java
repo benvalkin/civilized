@@ -2,6 +2,7 @@ package com.uncreated.civilized.core.beauty;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
@@ -45,7 +46,11 @@ public class BeautyMap {
       return Math.floorDiv(blockPosCoord, BeautyCluster.CLUSTER_RADIUS);
    }
 
-   public BuildingBeauty getBuildingBeauty(Building building, Level level) {
+   public Optional<BuildingBeauty> getBuildingBeauty(Building building, Level level) {
+
+      if (!building.getBuildingType().detectionType().autoDetected())
+         return Optional.empty(); // building beauty is only supported for buildings with auto-detected bounds. The
+                                  // detector will throw an exception otherwise
 
       @Nullable
       BuildingBeauty buildingBeauty = buildings.get(building.getBuildingId());
@@ -59,6 +64,6 @@ public class BeautyMap {
          buildingBeauty.recompute(level, gameTime);
       }
 
-      return buildingBeauty;
+      return Optional.of(buildingBeauty);
    }
 }

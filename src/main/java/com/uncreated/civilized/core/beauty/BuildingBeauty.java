@@ -11,21 +11,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import static com.uncreated.civilized.core.beauty.BeautyCluster.CACHE_LIFETIME;
-
-public class BuildingBeauty {
+public class BuildingBeauty extends ACacheNode {
 
    private final Building building;
    private final List<RoomBeauty> roomBeauty;
-   private long lastUpdatedTime;
 
    public BuildingBeauty(Building building, long currentGameTime) {
+      super(currentGameTime);
       this.building = building;
-      this.lastUpdatedTime = currentGameTime;
       this.roomBeauty = new LinkedList<>();
    }
 
    public void recompute(Level level, long currentGameTime) {
+
       BuildingRoomDetection.Result result =
             BuildingRoomDetection.detect(level, building.getBuildingType(), building.getBounds().getCenter());
 
@@ -33,15 +31,12 @@ public class BuildingBeauty {
       if (result instanceof BuildingRoomDetection.Detected detected) {
          for (Room room : detected.rooms()) {
             RoomBeauty roomBeauty = new RoomBeauty(room, level.getGameTime());
+            roomBeauty.recompute(level, currentGameTime);
             this.roomBeauty.add(roomBeauty);
          }
       }
 
-      lastUpdatedTime = currentGameTime;
-   }
-
-   public final boolean isStale(long currentGameTime) {
-      return currentGameTime - lastUpdatedTime >= CACHE_LIFETIME;
+      commitUpdate(currentGameTime);
    }
 
    public Optional<RoomBeauty> findEnclosingRoom(BlockPos pos) {

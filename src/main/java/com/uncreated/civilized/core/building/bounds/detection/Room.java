@@ -31,7 +31,6 @@ public final class Room {
    /** The first block that leads outside if the room is not enclosed. */
    @Setter(AccessLevel.NONE)
    private @Nullable BlockPos leak;
-   private AABB bounds;
 
    public Room(BlockPos origin) {
       this.origin = origin;
@@ -44,7 +43,6 @@ public final class Room {
       this.validFloorBlocks = new LinkedHashSet<>();
       this.solidBlocks = new LinkedHashSet<>();
       this.roofedBlocks = new LinkedHashSet<>();
-      this.bounds = createBounds(solidBlocks);
    }
 
    public void markLeak(BlockPos outsidePos) {
@@ -63,7 +61,7 @@ public final class Room {
       }
    }
 
-   private AABB createBounds(Set<BlockPos> solidBlocks) {
+   public AABB createBounds() {
       int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
       int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
       for (BlockPos pos : solidBlocks) {

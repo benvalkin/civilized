@@ -53,12 +53,14 @@ public class SurroundingsMemoryFactory extends MemoryMoodModifierFactory impleme
          Optional<Building> enclosingBuilding =
                ServerBuildingsStore.INSTANCE.findEnclosingBuilding(villager.blockPosition(), villager.level());
          if (enclosingBuilding.isPresent()) {
-            BuildingBeauty buildingBeauty = beautyMap.getBuildingBeauty(enclosingBuilding.get(), level);
-            Optional<RoomBeauty> enclosingRoomBeauty = buildingBeauty.findEnclosingRoom(pos);
-            if (enclosingRoomBeauty.isPresent())
-               return createMemory(villager, dayTime, enclosingRoomBeauty.get().value());
+            Optional<BuildingBeauty> buildingBeauty = beautyMap.getBuildingBeauty(enclosingBuilding.get(), level);
+            if (buildingBeauty.isPresent()) {
+               Optional<RoomBeauty> enclosingRoomBeauty = buildingBeauty.get().findEnclosingRoom(pos);
+               if (enclosingRoomBeauty.isPresent())
+                  return createMemory(villager, dayTime, enclosingRoomBeauty.get().value());
 
-            enclosingBuilding.get().setLastKnownBeauty(buildingBeauty.getAverageRoomBeauty());
+               enclosingBuilding.get().setLastKnownBeauty(buildingBeauty.get().getAverageRoomBeauty());
+            }
          }
       }
 
