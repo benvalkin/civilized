@@ -22,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -54,7 +55,7 @@ public class Building {
                   .bounds(BuildingBounds.decode(buffer))
                   .occupantIds(OCCUPANT_IDS_CODEC.decode(buffer))
                   .upgradeLevel(buffer.readVarInt())
-                  .lastKnownBeauty(buffer.readFloat())
+                  .lastKnownBeauty(buffer.readNullable(FriendlyByteBuf::readFloat))
                   .build();
 
       result.state.applyNbt(buffer.readNbt(), buffer.registryAccess());
@@ -71,7 +72,7 @@ public class Building {
       bounds.encode(buffer);
       OCCUPANT_IDS_CODEC.encode(buffer, occupantIds);
       buffer.writeVarInt(upgradeLevel);
-      buffer.writeFloat(lastKnownBeauty);
+      buffer.writeNullable(lastKnownBeauty, FriendlyByteBuf::writeFloat);
       buffer.writeNbt(state.toNbt(buffer.registryAccess()));
    }
 

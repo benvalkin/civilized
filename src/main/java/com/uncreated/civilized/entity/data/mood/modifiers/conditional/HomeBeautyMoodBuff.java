@@ -33,7 +33,11 @@ public class HomeBeautyMoodBuff extends ConditionalMoodModifier {
       if (!isResidence)
          return ActiveMoodModifier.none();
 
-      BeautyLevel beautyLevel = BeautyLevel.fromBeautyValue(home.get().getLastKnownBeauty());
+      Float lastKnownBeauty = home.get().getLastKnownBeauty();
+      if (lastKnownBeauty == null)
+         return ActiveMoodModifier.none();
+
+      BeautyLevel beautyLevel = BeautyLevel.fromBeautyValue(lastKnownBeauty);
       int mood = moodForHomeBeauty(beautyLevel);
       if (mood == 0)
          return ActiveMoodModifier.none();
