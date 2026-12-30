@@ -86,6 +86,7 @@ public class Building {
    public static final String FIELD_UPPER_CORNER_POS = "upper_corner_pos";
    public static final String FIELD_BEHAVIOUR_DATA = "behaviour_data";
    public static final String FIELD_UPGRADE_LEVEL = "upgrade_level";
+   public static final String FIELD_LAST_KNOWN_BEAUTY = "last_known_beauty";
 
    public static final int FIRST_UPGRADE_LEVEL = 1;
 

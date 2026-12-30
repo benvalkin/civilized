@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.building.bounds.detection.Room;
 import com.uncreated.civilized.core.building.placement.BuildingRoomDetection;
 import net.minecraft.core.BlockPos;
@@ -36,17 +37,27 @@ public class BuildingBeauty extends ACacheNode {
          }
       }
 
+      updateLastKnownBeauty();
       commitUpdate(currentGameTime);
+   }
+
+   private void updateLastKnownBeauty() {
+      if (roomBeauty.isEmpty())
+         return;
+
+      float beauty = getAverageRoomBeauty();
+      if (beauty == building.getLastKnownBeauty())
+         return;
+
+      building.setLastKnownBeauty(beauty);
+      ServerBuildingsStore.INSTANCE.setDirty();
    }
 
    public Optional<RoomBeauty> findEnclosingRoom(BlockPos pos) {
       return roomBeauty.stream().filter(r -> r.getBounds().contains(Vec3.atCenterOf(pos))).findFirst();
    }
 
-   public float getAverageRoomBeauty() {
-      if (roomBeauty.isEmpty())
-         return 0;
-
+   private float getAverageRoomBeauty() {
       return (float) roomBeauty.stream().mapToDouble(f -> f.value).sum() / roomBeauty.size();
    }
 }

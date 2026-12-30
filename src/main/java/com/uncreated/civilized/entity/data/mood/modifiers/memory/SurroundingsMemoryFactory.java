@@ -4,18 +4,11 @@ import java.util.Optional;
 
 import org.jspecify.annotations.NonNull;
 import com.uncreated.civilized.core.beauty.BeautyLevel;
-import com.uncreated.civilized.core.beauty.BeautyMap;
-import com.uncreated.civilized.core.beauty.BuildingBeauty;
-import com.uncreated.civilized.core.beauty.RoomBeauty;
 import com.uncreated.civilized.core.beauty.ServerBeauty;
-import com.uncreated.civilized.core.building.Building;
-import com.uncreated.civilized.core.building.ServerBuildingsStore;
-import com.uncreated.civilized.core.building.bounds.detection.BoundsDetector;
 import com.uncreated.civilized.entity.CivilizedVillager;
 import com.uncreated.civilized.entity.data.mood.ActiveMemoryMoodModifier;
 import com.uncreated.civilized.entity.data.mood.CreateMemoryParams;
 import com.uncreated.civilized.entity.data.mood.MemoryMoodModifierFactory;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
@@ -32,39 +25,8 @@ public class SurroundingsMemoryFactory extends MemoryMoodModifierFactory impleme
          return Optional.empty();
 
       ServerLevel level = (ServerLevel) villager.level();
-      BlockPos pos = villager.blockPosition();
-      BeautyMap beautyMap = ServerBeauty.get(level);
-
-      if (!BoundsDetector.isOutside(level, pos)) {
-         Optional<Optional<ActiveMemoryMoodModifier>> memory =
-               tryCreateBeautyMemory(villager, dayTime, beautyMap, level, pos);
-         if (memory.isPresent())
-            return memory.get();
-      }
-
-      float outdoorBeauty = beautyMap.getOutdoorBeautyAt(pos, level);
-      return createMemory(villager, dayTime, outdoorBeauty);
-   }
-
-   private Optional<Optional<ActiveMemoryMoodModifier>> tryCreateBeautyMemory(
-         CivilizedVillager villager,
-         long dayTime,
-         BeautyMap beautyMap,
-         ServerLevel level,
-         BlockPos pos) {
-      Optional<Building> enclosingBuilding =
-            ServerBuildingsStore.INSTANCE.findEnclosingBuilding(villager.blockPosition(), villager.level());
-      if (enclosingBuilding.isEmpty())
-         return Optional.empty();
-
-      Optional<BuildingBeauty> buildingBeauty = beautyMap.getBuildingBeauty(enclosingBuilding.get(), level);
-      if (buildingBeauty.isEmpty())
-         return Optional.empty();
-
-      enclosingBuilding.get().setLastKnownBeauty(buildingBeauty.get().getAverageRoomBeauty());
-
-      Optional<RoomBeauty> enclosingRoomBeauty = buildingBeauty.get().findEnclosingRoom(pos);
-      return enclosingRoomBeauty.map(roomBeauty -> createMemory(villager, dayTime, roomBeauty.value()));
+      float beauty = ServerBeauty.get(level).getBeautyAt(villager.blockPosition(), level);
+      return createMemory(villager, dayTime, beauty);
    }
 
    private @NonNull Optional<ActiveMemoryMoodModifier> createMemory(

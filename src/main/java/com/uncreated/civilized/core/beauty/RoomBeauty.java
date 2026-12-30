@@ -19,6 +19,7 @@ public class RoomBeauty extends BeautyCluster {
       bounds = room.createBounds();
    }
 
+   @Override
    public void enumerateBlocks(Level level, Consumer<BlockState> action) {
       bfsTraverseVisibleBlocks(level, this.blockPos, n -> bounds.contains(Vec3.atCenterOf(n)), action);
    }

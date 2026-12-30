@@ -72,6 +72,7 @@ public class ServerBuildingsStore extends BuildingStore {
          item.putLong(Building.FIELD_LOWER_CORNER_POS, building.getBounds().getLowerCorner().asLong());
          item.putLong(Building.FIELD_UPPER_CORNER_POS, building.getBounds().getUpperCorner().asLong());
          item.putInt(Building.FIELD_UPGRADE_LEVEL, building.getUpgradeLevel());
+         item.putFloat(Building.FIELD_LAST_KNOWN_BEAUTY, building.getLastKnownBeauty());
 
          ListTag occupantIds = new ListTag();
          for (UUID occupantId : building.getOccupantIds()) {
@@ -129,6 +130,7 @@ public class ServerBuildingsStore extends BuildingStore {
          // buildings saved before upgrade levels existed are at the first level
          if (itemTag.contains(Building.FIELD_UPGRADE_LEVEL))
             builder.upgradeLevel(itemTag.getIntOr(Building.FIELD_UPGRADE_LEVEL, 0));
+         builder.lastKnownBeauty(itemTag.getFloatOr(Building.FIELD_LAST_KNOWN_BEAUTY, 0));
          Building building = builder.build();
          building.getState().applyNbt(itemTag.getCompoundOrEmpty(Building.FIELD_BEHAVIOUR_DATA), lookupProvider);
          store.buildings.add(building);

@@ -1,21 +1,21 @@
 package com.uncreated.civilized.core.beauty;
 
-import static com.uncreated.civilized.core.beauty.BeautyCluster.CACHE_LIFETIME;
-
 public abstract class ACacheNode {
 
-    private long lastUpdatedTime;
+   private static final int CACHE_LIFETIME = 30 * 20;
 
-    public ACacheNode(long currentGameTime) {
-        commitUpdate(currentGameTime);
-    }
+   private long lastUpdatedTime;
 
-    public final void commitUpdate(long currentGameTime) {
-        this.lastUpdatedTime = currentGameTime;
-    }
+   public ACacheNode(long currentGameTime) {
+      commitUpdate(currentGameTime);
+   }
 
-    public final boolean isStale(long currentGameTime) {
-        return currentGameTime - lastUpdatedTime >= CACHE_LIFETIME;
-    }
+   public final void commitUpdate(long currentGameTime) {
+      this.lastUpdatedTime = currentGameTime;
+   }
+
+   public final boolean isStale(long currentGameTime) {
+      return currentGameTime - lastUpdatedTime >= CACHE_LIFETIME;
+   }
 
 }

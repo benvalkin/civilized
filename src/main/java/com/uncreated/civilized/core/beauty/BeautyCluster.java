@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BeautyCluster extends ACacheNode {
 
    public static final int CLUSTER_RADIUS = 10;
-   public static final int CACHE_LIFETIME = 30 * 20;
 
    protected float value;
    protected final BlockPos blockPos;

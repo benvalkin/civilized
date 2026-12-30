@@ -1,11 +1,14 @@
 package com.uncreated.civilized.commands;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.uncreated.civilized.core.beauty.BeautyCluster;
 import com.uncreated.civilized.core.beauty.BeautyLevel;
+import com.uncreated.civilized.core.beauty.BeautyMap;
 import com.uncreated.civilized.core.beauty.Contribution;
+import com.uncreated.civilized.core.beauty.RoomBeauty;
 import com.uncreated.civilized.core.beauty.ServerBeauty;
 import com.uncreated.civilized.ui.style.Colors;
 import net.minecraft.ChatFormatting;
@@ -32,18 +35,24 @@ public class ShowBeauty {
       ServerLevel level = source.getLevel();
       BlockPos pos = BlockPos.containing(source.getPosition());
 
-      // measured from scratch, so that changes to the surroundings show up immediately
-      BeautyCluster cluster = new BeautyCluster(pos, level.getGameTime());
-      cluster.recompute(level, level.getGameTime());
-      float villagerBeauty = ServerBeauty.get(level).getOutdoorBeautyAt(pos, level);
+      BeautyMap beautyMap = ServerBeauty.get(level);
+      float villagerBeauty = beautyMap.getBeautyAt(pos, level);
 
-      source.sendSuccess(() -> describeBeauty("Beauty here", cluster.value()), false);
+      // the blocks are counted again, so that changes to the surroundings show up immediately
+      Optional<RoomBeauty> room = beautyMap.findRoomBeautyAt(pos, level);
+      BeautyCluster cluster = room.isPresent() ? room.get() : new BeautyCluster(pos, level.getGameTime());
+      List<Contribution> contributions = cluster.computeContributions(level);
+      float beauty = 0;
+      for (Contribution contribution : contributions)
+         beauty += contribution.total();
+
+      Component beautyHere = describeBeauty(room.isPresent() ? "Beauty of this room" : "Beauty here", beauty);
+      source.sendSuccess(() -> beautyHere, false);
       source.sendSuccess(
             () -> describeBeauty("Surrounding beauty experienced by villagers", villagerBeauty)
                   .withStyle(ChatFormatting.GRAY),
             false);
 
-      List<Contribution> contributions = cluster.computeContributions(level);
       int shown = Math.min(MAX_BLOCKS_SHOWN, contributions.size());
       for (Contribution contribution : contributions.subList(0, shown))
          source.sendSuccess(() -> describeContribution(contribution), false);
@@ -53,7 +62,7 @@ public class ShowBeauty {
          source.sendSuccess(() -> Component.literal(" and " + hidden + " more").withStyle(ChatFormatting.GRAY), false);
       }
 
-      return Math.round(cluster.value());
+      return Math.round(beauty);
    }
 
    private static MutableComponent describeBeauty(String label, float beauty) {
