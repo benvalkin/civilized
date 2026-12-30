@@ -302,90 +302,94 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       values.add(Items.CAULDRON, 105);
    }
 
-   /** Blocks that aren't listed here have no effect on beauty. A block's own value replaces the one from its tag. */
+   /**
+    * Blocks that aren't listed here have no effect on beauty. A block's own value replaces the one from its tag.
+    * <p>
+    * The last number caps how much each type of block can contribute, so that variety beats lots of the same block.
+    */
    private void gatherBeautyValues() {
       BeautyValueBuilder values = new BeautyValueBuilder(builder(DataMapRegistry.BEAUTY_VALUE));
 
       // flowers and plants. Tall flowers count twice, since they're made out of two blocks
-      values.add(Blocks.SPORE_BLOSSOM, 6);
-      values.add(BlockTags.SMALL_FLOWERS, 5);
+      values.add(Blocks.SPORE_BLOSSOM, 10, 20);
+      values.add(BlockTags.SMALL_FLOWERS, 6, 18);
       values.add(Blocks.WITHER_ROSE, 0);
-      values.add(BlockTags.FLOWER_POTS, 4);
-      values.add(Blocks.FLOWER_POT, 1);
-      values.add(Tags.Blocks.FLOWERS_TALL, 3);
-      values.add(Blocks.PINK_PETALS, 3);
-      values.add(Blocks.WILDFLOWERS, 3);
-      values.add(Blocks.FLOWERING_AZALEA, 2);
-      values.add(Blocks.LILY_PAD, 2);
-      values.add(BlockTags.SAPLINGS, 1);
-      values.add(Blocks.BUSH, 0.5f);
-      values.add(Blocks.FIREFLY_BUSH, 0.5f);
-      values.add(Blocks.VINE, 0.5f);
-      values.add(BlockTags.MOSS_BLOCKS, 0.3f);
-      values.add(BlockTags.LEAVES, 0.1f);
-      values.add(Blocks.CHERRY_LEAVES, 0.3f);
-      values.add(Blocks.FLOWERING_AZALEA_LEAVES, 0.3f);
+      values.add(BlockTags.FLOWER_POTS, 6, 18);
+      values.add(Blocks.FLOWER_POT, 2, 6);
+      values.add(Tags.Blocks.FLOWERS_TALL, 4, 24);
+      values.add(Blocks.PINK_PETALS, 4, 16);
+      values.add(Blocks.WILDFLOWERS, 4, 16);
+      values.add(Blocks.FLOWERING_AZALEA, 4, 16);
+      values.add(Blocks.LILY_PAD, 3, 12);
+      values.add(BlockTags.SAPLINGS, 1, 5);
+      values.add(Blocks.BUSH, 1, 5);
+      values.add(Blocks.FIREFLY_BUSH, 1, 5);
+      values.add(Blocks.VINE, 0.5f, 5);
+      values.add(BlockTags.MOSS_BLOCKS, 0.3f, 5);
+      values.add(BlockTags.LEAVES, 0.1f, 5);
+      values.add(Blocks.CHERRY_LEAVES, 0.3f, 10);
+      values.add(Blocks.FLOWERING_AZALEA_LEAVES, 0.3f, 10);
 
       // decoration and furniture. Beds are made out of two blocks as well
-      Blocks.COPPER_GOLEM_STATUE.forEach(statue -> values.add(statue, 6));
-      values.add(BlockTags.BANNERS, 4);
-      values.add(Blocks.DECORATED_POT, 4);
-      values.add(Blocks.AMETHYST_CLUSTER, 4);
-      values.add(BlockTags.LANTERNS, 3);
-      values.add(BlockTags.CANDLES, 3);
-      values.add(Tags.Blocks.BOOKSHELVES, 3);
-      values.add(Blocks.CHISELED_BOOKSHELF, 3);
-      values.add(BlockTags.CAMPFIRES, 2);
-      values.add(Blocks.JUKEBOX, 2);
-      values.add(BlockTags.WOOL_CARPETS, 1);
-      values.add(BlockTags.BEDS, 0.5f);
+      Blocks.COPPER_GOLEM_STATUE.forEach(statue -> values.add(statue, 12, 24));
+      values.add(BlockTags.BANNERS, 6, 18);
+      values.add(Blocks.DECORATED_POT, 6, 18);
+      values.add(Blocks.AMETHYST_CLUSTER, 6, 18);
+      values.add(BlockTags.LANTERNS, 4, 16);
+      values.add(BlockTags.CANDLES, 4, 16);
+      values.add(Tags.Blocks.BOOKSHELVES, 4, 20);
+      values.add(Blocks.CHISELED_BOOKSHELF, 4, 20);
+      values.add(BlockTags.CAMPFIRES, 4, 8);
+      values.add(Blocks.JUKEBOX, 6, 6);
+      values.add(BlockTags.WOOL_CARPETS, 1, 15);
+      values.add(BlockTags.BEDS, 1, 8);
 
       // building materials are worth very little, because there are so many of them around
-      values.add(Tags.Blocks.GLAZED_TERRACOTTAS, 1);
-      values.add(BlockTags.TERRACOTTA, 0.1f);
-      values.add(BlockTags.CONCRETE, 0.1f);
-      values.add(Tags.Blocks.GLASS_BLOCKS, 0.1f);
-      values.add(Tags.Blocks.GLASS_PANES, 0.1f);
-      Blocks.STAINED_GLASS.forEach(glass -> values.add(glass, 0.3f));
-      Blocks.STAINED_GLASS_PANE.forEach(pane -> values.add(pane, 0.3f));
-      values.add(BlockFamilies.QUARTZ, 0.3f);
-      values.add(BlockFamilies.SMOOTH_QUARTZ, 0.3f);
-      values.add(BlockFamilies.BRICKS, 0.1f);
-      values.add(BlockFamilies.STONE_BRICK, 0.1f);
-      values.add(BlockFamilies.MOSSY_STONE_BRICKS, 0.1f);
-      values.add(BlockFamilies.DEEPSLATE_BRICKS, 0.1f);
-      values.add(BlockFamilies.TUFF_BRICKS, 0.1f);
-      values.add(BlockFamilies.POLISHED_ANDESITE, 0.1f);
-      values.add(BlockFamilies.POLISHED_DIORITE, 0.1f);
-      values.add(BlockFamilies.POLISHED_GRANITE, 0.1f);
-      values.add(BlockFamilies.POLISHED_DEEPSLATE, 0.1f);
-      values.add(BlockFamilies.POLISHED_TUFF, 0.1f);
-      values.add(BlockFamilies.POLISHED_BLACKSTONE, 0.1f);
-      values.add(Blocks.CHISELED_SANDSTONE, 0.1f);
-      values.add(Blocks.CHISELED_RED_SANDSTONE, 0.1f);
-      values.add(Blocks.CHISELED_DEEPSLATE, 0.1f);
-      values.add(Blocks.CHISELED_TUFF, 0.1f);
+      values.add(Tags.Blocks.GLAZED_TERRACOTTAS, 1, 10);
+      values.add(BlockTags.TERRACOTTA, 0.1f, 5);
+      values.add(BlockTags.CONCRETE, 0.1f, 5);
+      values.add(Tags.Blocks.GLASS_BLOCKS, 0.1f, 5);
+      values.add(Tags.Blocks.GLASS_PANES, 0.1f, 5);
+      Blocks.STAINED_GLASS.forEach(glass -> values.add(glass, 0.3f, 5));
+      Blocks.STAINED_GLASS_PANE.forEach(pane -> values.add(pane, 0.3f, 5));
+      values.add(BlockFamilies.QUARTZ, 0.3f, 5);
+      values.add(BlockFamilies.SMOOTH_QUARTZ, 0.3f, 5);
+      values.add(BlockFamilies.BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.STONE_BRICK, 0.1f, 5);
+      values.add(BlockFamilies.MOSSY_STONE_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.DEEPSLATE_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.TUFF_BRICKS, 0.1f, 5);
+      values.add(BlockFamilies.POLISHED_ANDESITE, 0.1f, 5);
+      values.add(BlockFamilies.POLISHED_DIORITE, 0.1f, 5);
+      values.add(BlockFamilies.POLISHED_GRANITE, 0.1f, 5);
+      values.add(BlockFamilies.POLISHED_DEEPSLATE, 0.1f, 5);
+      values.add(BlockFamilies.POLISHED_TUFF, 0.1f, 5);
+      values.add(BlockFamilies.POLISHED_BLACKSTONE, 0.1f, 5);
+      values.add(Blocks.CHISELED_SANDSTONE, 0.1f, 5);
+      values.add(Blocks.CHISELED_RED_SANDSTONE, 0.1f, 5);
+      values.add(Blocks.CHISELED_DEEPSLATE, 0.1f, 5);
+      values.add(Blocks.CHISELED_TUFF, 0.1f, 5);
 
       // ugly
-      values.add(Blocks.DIRT, -1);
-      values.add(Blocks.COARSE_DIRT, -1);
-      values.add(Blocks.MUD, -1);
-      values.add(Blocks.SCAFFOLDING, -1);
-      values.add(Blocks.NETHERRACK, -2);
-      values.add(Blocks.SOUL_SAND, -2);
-      values.add(Blocks.SOUL_SOIL, -2);
-      values.add(Blocks.DEAD_BUSH, -2);
-      values.add(Blocks.COBWEB, -5);
-      values.add(Blocks.TNT, -5);
-      values.add(Blocks.SCULK, -5);
-      values.add(Blocks.SCULK_VEIN, -5);
-      values.add(Blocks.SCULK_CATALYST, -5);
-      values.add(Blocks.SCULK_SHRIEKER, -5);
-      values.add(Blocks.SCULK_SENSOR, -5);
-      values.add(Blocks.SKELETON_SKULL, -5);
-      values.add(Blocks.SKELETON_WALL_SKULL, -5);
-      values.add(Blocks.WITHER_SKELETON_SKULL, -5);
-      values.add(Blocks.WITHER_SKELETON_WALL_SKULL, -5);
+      values.add(Blocks.DIRT, -1, 20);
+      values.add(Blocks.COARSE_DIRT, -1, 20);
+      values.add(Blocks.MUD, -1, 20);
+      values.add(Blocks.SCAFFOLDING, -1, 20);
+      values.add(Blocks.NETHERRACK, -2, 30);
+      values.add(Blocks.SOUL_SAND, -2, 30);
+      values.add(Blocks.SOUL_SOIL, -2, 30);
+      values.add(Blocks.DEAD_BUSH, -2, 30);
+      values.add(Blocks.COBWEB, -5, 40);
+      values.add(Blocks.TNT, -5, 40);
+      values.add(Blocks.SCULK, -5, 40);
+      values.add(Blocks.SCULK_VEIN, -5, 40);
+      values.add(Blocks.SCULK_CATALYST, -5, 40);
+      values.add(Blocks.SCULK_SHRIEKER, -5, 40);
+      values.add(Blocks.SCULK_SENSOR, -5, 40);
+      values.add(Blocks.SKELETON_SKULL, -5, 40);
+      values.add(Blocks.SKELETON_WALL_SKULL, -5, 40);
+      values.add(Blocks.WITHER_SKELETON_SKULL, -5, 40);
+      values.add(Blocks.WITHER_SKELETON_WALL_SKULL, -5, 40);
    }
 
    private static Item stainedGlass(DyeColor colour) {
@@ -406,7 +410,7 @@ public class CivilizedDataMapProvider extends DataMapProvider {
                   BlockFamily.Variant.CRACKED);
 
       void add(Block block, float value) {
-         add(block, value, Integer.MAX_VALUE);
+         add(block, value, BeautyValue.UNCAPPED);
       }
 
       void add(Block block, float value, int maxContribution) {
@@ -414,7 +418,7 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       }
 
       void add(TagKey<Block> tag, float value) {
-         add(tag, value, Integer.MAX_VALUE);
+         add(tag, value, BeautyValue.UNCAPPED);
       }
 
       void add(TagKey<Block> tag, float value, int maxContribution) {
@@ -422,7 +426,7 @@ public class CivilizedDataMapProvider extends DataMapProvider {
       }
 
       void add(BlockFamily family, float value) {
-         add(family, value, Integer.MAX_VALUE);
+         add(family, value, BeautyValue.UNCAPPED);
       }
 
       /** Adds the family's main block, and its stairs, slabs and so on. */

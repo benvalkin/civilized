@@ -2,7 +2,6 @@ package com.uncreated.civilized.neoforge.registration;
 
 import static com.uncreated.civilized.CivilizedMod.CIVILIZED_MOD_ID;
 
-import com.mojang.serialization.Codec;
 import com.uncreated.civilized.core.beauty.BeautyValue;
 import com.uncreated.civilized.core.trading.MarketValue;
 
@@ -33,7 +32,7 @@ public class DataMapRegistry {
                .builder(
                      Identifier.fromNamespaceAndPath(CIVILIZED_MOD_ID, "beauty_values"),
                      Registries.BLOCK,
-                     Codec.FLOAT)
+                     BeautyValue.CODEC)
                .build();
 
    @SubscribeEvent // on the mod event bus

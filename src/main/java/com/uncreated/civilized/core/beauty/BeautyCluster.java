@@ -14,7 +14,6 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,16 +37,9 @@ public class BeautyCluster {
 
    public void recompute(Level level, long currentGameTime) {
       value = 0;
-      Map<Block, Integer> counts = new HashMap<>();
-      bfsTraverseVisibleBlocks(level, blockState -> {
-         BeautyValue bv = BeautyValues.getBeautyValue(blockState);
-         int count = counts.getOrDefault(blockState.getBlock(), 0);
-         float newBeautyContribution = (count + 1) * bv.value();
-         if (newBeautyContribution <= bv.maxContribution()) {
-            counts.merge(blockState.getBlock(), 1, Integer::sum);
-            this.value += bv.value();
-         }
-      });
+      for (Contribution contribution : findContributions(level))
+         value += contribution.total();
+
       lastUpdatedTime = currentGameTime;
    }
 
@@ -90,7 +82,7 @@ public class BeautyCluster {
    }
 
    /** @return every kind of block that affects the cluster's beauty, ordered by the ones that affect it the most */
-   public List<Contribution> findContributions(ServerLevel level) {
+   public List<Contribution> findContributions(Level level) {
       Map<Block, Integer> counts = new HashMap<>();
       this.bfsTraverseVisibleBlocks(level, blockState -> counts.merge(blockState.getBlock(), 1, Integer::sum));
 
@@ -98,7 +90,7 @@ public class BeautyCluster {
       counts.forEach((block, count) -> {
          BeautyValue bv = BeautyValues.getBeautyValue(block.defaultBlockState());
          if (bv.value() != 0)
-            contributions.add(new Contribution(block, count, bv.value()));
+            contributions.add(new Contribution(block, count, bv));
       });
 
       contributions.sort(Comparator.comparingDouble(contribution -> -Math.abs(contribution.total())));

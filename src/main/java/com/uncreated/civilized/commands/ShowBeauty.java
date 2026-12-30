@@ -68,6 +68,10 @@ public class ShowBeauty {
       return Component.literal(String.format(" %+.1f ", contribution.total()))
             .withStyle(contribution.total() > 0 ? ChatFormatting.GREEN : ChatFormatting.RED)
             .append(contribution.block().getName())
-            .append(String.format(" (%d x %.1f)", contribution.count(), contribution.valueEach()));
+            .append(
+                  String.format(
+                        contribution.isCapped() ? " (%d x %.1f, capped)" : " (%d x %.1f)",
+                        contribution.count(),
+                        contribution.beautyValue().value()));
    }
 }
