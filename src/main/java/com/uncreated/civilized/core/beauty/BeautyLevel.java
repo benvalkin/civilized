@@ -3,6 +3,7 @@ package com.uncreated.civilized.core.beauty;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 @Accessors(fluent = true)
 @Getter
@@ -34,7 +35,7 @@ public enum BeautyLevel {
       return HIDEOUS;
    }
 
-   public Component translation() {
+   public MutableComponent translation() {
       return Component.translatable("beauty.level." + name().toLowerCase());
    }
 }

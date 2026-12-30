@@ -39,7 +39,7 @@ public class ShowBeauty {
 
       source.sendSuccess(() -> describeBeauty("Beauty here", cluster.value()), false);
       source.sendSuccess(
-            () -> describeBeauty("Surroundings beauty that villagers can see", villagerBeauty)
+            () -> describeBeauty("Surrounding beauty experienced by villagers", villagerBeauty)
                   .withStyle(ChatFormatting.GRAY),
             false);
 
@@ -58,9 +58,9 @@ public class ShowBeauty {
 
    private static MutableComponent describeBeauty(String label, float beauty) {
       BeautyLevel beautyLevel = BeautyLevel.fromBeautyValue(beauty);
-      return Component.literal(String.format("%s: %.1f, ", label, beauty))
-            .withColor(Colors.VALIDATION_PARTIAL_SUCCESS)
-            .append(beautyLevel.translation())
+      return Component.literal(label + ": ")
+            .append(Component.literal(String.format("%.1f - ", beauty)).withColor(Colors.VALIDATION_PARTIAL_SUCCESS))
+            .append(beautyLevel.translation().withColor(Colors.VALIDATION_PARTIAL_SUCCESS))
             .append(String.format(" (%+d mood)", beautyLevel.moodValue()));
    }
 
