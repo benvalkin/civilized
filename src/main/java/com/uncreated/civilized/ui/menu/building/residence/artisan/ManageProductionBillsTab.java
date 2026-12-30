@@ -7,14 +7,13 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
-import com.uncreated.civilized.core.StoreOperation;
-import com.uncreated.civilized.core.building.ClientBuildingStore;
 import com.uncreated.civilized.core.building.production.bills.ProductionBill;
 import com.uncreated.civilized.core.building.production.bills.ProductionType;
 import com.uncreated.civilized.core.building.state.artisan.ArtisanHouseState;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
+import com.uncreated.civilized.networking.packets.LoadDefaultProductionBills;
 import com.uncreated.civilized.networking.packets.SaveProductionBill;
 import com.uncreated.civilized.ui.components.IListViewBuilder;
 import com.uncreated.civilized.ui.components.ScrollListView;
@@ -31,6 +30,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class ManageProductionBillsTab extends ABuildingScreenTab {
 
@@ -67,8 +67,8 @@ public class ManageProductionBillsTab extends ABuildingScreenTab {
                   .build();
 
       ArtisanHouseState state = (ArtisanHouseState) context.building().getState();
-      if (state.tryLoadDefaultProductionBills())
-         ClientBuildingStore.INSTANCE.replicateChange(context.building(), StoreOperation.UPDATE);
+      if (state.getProductionBills(productionType).isEmpty())
+         ClientPacketDistributor.sendToServer(new LoadDefaultProductionBills(context.building().getBuildingId()));
 
       refresh();
    }

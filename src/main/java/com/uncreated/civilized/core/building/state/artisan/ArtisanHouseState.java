@@ -145,9 +145,9 @@ public abstract class ArtisanHouseState extends BuildingState {
                      readIngredientFilters(bt, registryAccess, productionType),
                      NbtHelper.readItem(bt.getCompoundOrEmpty("display_item"), registryAccess));
          productionBills.add(bill);
-
-         productionLines.put(productionType, productionBills);
       }
+
+      productionLines.put(productionType, productionBills);
    }
 
    private static ItemFilters readIngredientFilters(
@@ -248,8 +248,11 @@ public abstract class ArtisanHouseState extends BuildingState {
 
       boolean result = false;
       for (Map.Entry<ProductionType, List<ProductionBill>> line : productionLines.entrySet()) {
-         if (line.getValue().isEmpty()) {
-            productionLines.put(line.getKey(), getDefaultProductionBills(line.getKey()));
+         List<ProductionBill> defaultBills = getDefaultProductionBills(line.getKey());
+         if (line.getValue().isEmpty() && !defaultBills.isEmpty()) {
+            // we create a wrapping new list because getDefaultProductionBills may return an immutable list (from people
+            // calling List.of), and we need to be able to add and remove bills
+            line.setValue(new ArrayList<>(defaultBills));
             result = true;
          }
       }

@@ -5,8 +5,7 @@ import java.util.List;
 
 import com.uncreated.civilized.client.renderer.BuildingBoundsDragTool;
 import com.uncreated.civilized.client.renderer.BuildingBoundsVisualizer;
-import com.uncreated.civilized.core.StoreOperation;
-import com.uncreated.civilized.core.building.ClientBuildingStore;
+import com.uncreated.civilized.networking.packets.DeleteBuilding;
 import com.uncreated.civilized.ui.context.BuildingScreenContext;
 import com.uncreated.civilized.ui.style.Colors;
 import com.uncreated.civilized.ui.tabs.ITabHost;
@@ -21,6 +20,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class BuildingSettingsTab extends ABuildingScreenTab {
 
@@ -95,7 +95,7 @@ public class BuildingSettingsTab extends ABuildingScreenTab {
    }
 
    private void onPressDecommissionConfirm(Button button) {
-      ClientBuildingStore.INSTANCE.replicateChange(context.building(), StoreOperation.DELETE);
+      ClientPacketDistributor.sendToServer(new DeleteBuilding(context.building().getBuildingId()));
       Minecraft.getInstance().gui.setScreen(null);
       decommissionRequested = false;
    }

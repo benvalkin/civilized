@@ -3,7 +3,6 @@ package com.uncreated.civilized.core.building;
 import net.minecraft.core.UUIDUtil;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -30,7 +29,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class ServerBuildingsStore extends BuildingStore {
 
@@ -154,59 +152,9 @@ public class ServerBuildingsStore extends BuildingStore {
       }
    }
 
-   private static boolean allowedToDecommission(Player player, Building building) {
-      SettlementPermissions permissions =
-            ServerSettlementPermissionStore.INSTANCE.getOrCreate(building.getSettlementId());
-      if (permissions.hasCreateBuildingsPermission(player.getUUID()))
-         return true;
-
-      player.sendOverlayMessage(Component.translatable(
-                  "message.settlement.permission.denied.delete_building",
-                  building.getBuildingType().translation()));
-      return false;
-   }
-
-   public static void receiveSyncFromClient(Building.Packet packet, IPayloadContext context) {
-
-      Building fromPacket = packet.building();
-
-      UUID key = fromPacket.getBuildingId();
-      Optional<Building> existing = INSTANCE.find(key);
-
-      // buildings are only ever created by the server, after checking they're allowed, e.g. in CreateNewBuilding
-      if (packet.storeOperation() == StoreOperation.ADD_OR_OVERWRITE
-            || packet.storeOperation() == StoreOperation.INIT_NEW_CLIENT) {
-         LOGGER.warn(
-               "Client {} tried to sync {} for building {}, which clients aren't allowed to do. This sync will be ignored.",
-               context.player().getScoreboardName(),
-               packet.storeOperation(),
-               fromPacket);
-         return;
-      }
-
-      if ((packet.storeOperation() == StoreOperation.UPDATE || packet.storeOperation() == StoreOperation.DELETE)
-            && existing.isEmpty()) {
-         LOGGER.error(
-               "Client {} tried to sync {} storeOperation for building {} that did not exist on the server. This sync will be ignored.",
-               packet.storeOperation(),
-               context.player().getScoreboardName(),
-               packet.building());
-         return;
-      }
-
-      if (packet.storeOperation() == StoreOperation.DELETE) {
-         if (!allowedToDecommission(context.player(), existing.get()))
-            return;
-
-         Optional<Building> removed = INSTANCE.buildings.remove(existing.get().getBuildingId());
-         if (removed.isPresent()) {
-            INSTANCE.replicateChange(removed.get(), StoreOperation.DELETE);
-            INSTANCE.setDirty();
-         }
-      } else if (packet.storeOperation() == StoreOperation.UPDATE) {
-         INSTANCE.updateFrom(existing.get(), packet.building());
-         INSTANCE.replicateChange(existing.get(), StoreOperation.UPDATE);
-         INSTANCE.setDirty();
-      }
+   public void delete(Building building) {
+      buildings.remove(building.getBuildingId());
+      replicateChange(building, StoreOperation.DELETE);
+      setDirty();
    }
 }

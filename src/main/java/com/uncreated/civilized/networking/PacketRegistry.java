@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 import com.uncreated.civilized.client.ClientPacketHandlers;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ClientBuildingStore;
-import com.uncreated.civilized.core.building.ServerBuildingsStore;
 import com.uncreated.civilized.core.dialogue.rewards.GiveItemsToPlayer;
 import com.uncreated.civilized.core.dialogue.rewards.RewardActions;
 import com.uncreated.civilized.core.quest.ActivatedQuest;
@@ -27,12 +26,15 @@ import com.uncreated.civilized.networking.packets.BuildingPlacementRejected;
 import com.uncreated.civilized.networking.packets.BuyItem;
 import com.uncreated.civilized.networking.packets.CheckUpgradeRequirements;
 import com.uncreated.civilized.networking.packets.CreateNewBuilding;
+import com.uncreated.civilized.networking.packets.DeleteBuilding;
 import com.uncreated.civilized.networking.packets.ListSettlementLoadouts;
 import com.uncreated.civilized.networking.packets.ListSoldierEquipment;
+import com.uncreated.civilized.networking.packets.LoadDefaultProductionBills;
 import com.uncreated.civilized.networking.packets.LoadoutSavedResult;
 import com.uncreated.civilized.networking.packets.OpenEstablishBuildingScreen;
 import com.uncreated.civilized.networking.packets.PreviewProductionBill;
 import com.uncreated.civilized.networking.packets.ProductionBillPreview;
+import com.uncreated.civilized.networking.packets.RemoveProductionBill;
 import com.uncreated.civilized.networking.packets.RenameSettlement;
 import com.uncreated.civilized.networking.packets.RequestEstablishBuilding;
 import com.uncreated.civilized.networking.packets.RequestSettlementLoadouts;
@@ -50,6 +52,7 @@ import com.uncreated.civilized.networking.packets.SetSettlementTaxRate;
 import com.uncreated.civilized.networking.packets.SettlementAccessLevelDenied;
 import com.uncreated.civilized.networking.packets.ShowNotification;
 import com.uncreated.civilized.networking.packets.StartFestival;
+import com.uncreated.civilized.networking.packets.ToggleProductionBill;
 import com.uncreated.civilized.networking.packets.TradeSlotUpdated;
 import com.uncreated.civilized.networking.packets.UpgradeBuilding;
 import com.uncreated.civilized.networking.packets.VendorTradeAdded;
@@ -71,10 +74,9 @@ public class PacketRegistry {
       // registrar.executesOn(HandlerThread.NETWORK); // All subsequent payloads will register on the network thread
 
       // synced data stores
-      registrar.playBidirectional(
+      registrar.playToClient(
             Building.Packet.SYNC_TYPE,
             Building.Packet.STREAM_CODEC,
-            ServerBuildingsStore::receiveSyncFromClient,
             ClientBuildingStore::receiveSyncFromServer);
 
       registrar.playBidirectional(
@@ -106,6 +108,11 @@ public class PacketRegistry {
             CreateNewBuilding.TYPE,
             CreateNewBuilding.STREAM_CODEC,
             CreateNewBuilding::serverReceiveCreateNewBuilding);
+
+      registrar.playToServer(
+            DeleteBuilding.TYPE,
+            DeleteBuilding.STREAM_CODEC,
+            DeleteBuilding::serverReceiveDeleteBuilding);
 
       registrar.playToServer(
             RequestEstablishBuilding.TYPE,
@@ -178,6 +185,21 @@ public class PacketRegistry {
             SaveProductionBill.TYPE,
             SaveProductionBill.STREAM_CODEC,
             SaveProductionBill::serverReceiveSaveProductionBill);
+
+      registrar.playToServer(
+            RemoveProductionBill.TYPE,
+            RemoveProductionBill.STREAM_CODEC,
+            RemoveProductionBill::serverReceiveRemoveProductionBill);
+
+      registrar.playToServer(
+            ToggleProductionBill.TYPE,
+            ToggleProductionBill.STREAM_CODEC,
+            ToggleProductionBill::serverReceiveToggleProductionBill);
+
+      registrar.playToServer(
+            LoadDefaultProductionBills.TYPE,
+            LoadDefaultProductionBills.STREAM_CODEC,
+            LoadDefaultProductionBills::serverReceiveLoadDefaultProductionBills);
 
       registrar.playToServer(
             SetSettlementAccessLevel.TYPE,

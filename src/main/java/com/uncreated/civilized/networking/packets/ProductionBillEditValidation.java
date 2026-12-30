@@ -11,8 +11,11 @@ import com.uncreated.civilized.core.building.production.bills.ItemFilter;
 import com.uncreated.civilized.core.building.production.bills.ItemFilters;
 import com.uncreated.civilized.core.building.production.bills.ProductionType;
 import com.uncreated.civilized.core.building.state.artisan.ArtisanHouseState;
+import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
 import com.uncreated.civilized.ui.menu.building.BuildingMenu;
-
+import com.uncreated.civilized.ui.style.Colors;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -30,14 +33,7 @@ final class ProductionBillEditValidation {
    record EditableArtisanHouse(Building building, ArtisanHouseState state) {
    }
 
-   static Optional<EditableArtisanHouse> findArtisanHouseForRecipeValidation(
-         UUID buildingId,
-         ProductionType productionType,
-         List<ItemStack> inputs,
-         IPayloadContext context) {
-
-      if (productionType == null)
-         return Optional.empty();
+   static Optional<EditableArtisanHouse> findArtisanHouse(UUID buildingId, IPayloadContext context) {
 
       Optional<Building> building = ServerBuildingsStore.INSTANCE.find(buildingId);
       if (building.isEmpty())
@@ -50,13 +46,41 @@ final class ProductionBillEditValidation {
       if (!(building.get().getState() instanceof ArtisanHouseState artisanHouseState))
          return Optional.empty();
 
-      if (artisanHouseState.tryGetProductionBills(productionType).isEmpty())
-         return Optional.empty();
-
-      if (inputs.size() != productionType.inputSlotCount())
-         return Optional.empty();
-
       return Optional.of(new EditableArtisanHouse(building.get(), artisanHouseState));
+   }
+
+   static Optional<EditableArtisanHouse> findArtisanHouse(
+         UUID buildingId,
+         ProductionType productionType,
+         IPayloadContext context) {
+
+      if (productionType == null)
+         return Optional.empty();
+
+      return findArtisanHouse(buildingId, context)
+            .filter(house -> house.state().tryGetProductionBills(productionType).isPresent());
+   }
+
+   static Optional<EditableArtisanHouse> findArtisanHouseForRecipeValidation(
+         UUID buildingId,
+         ProductionType productionType,
+         List<ItemStack> inputs,
+         IPayloadContext context) {
+
+      return findArtisanHouse(buildingId, productionType, context)
+            .filter(house -> inputs.size() == productionType.inputSlotCount());
+   }
+
+   public static boolean checkEditProductionBillPermissions(Player player, Building building) {
+      if (!ServerSettlementPermissionStore.INSTANCE.getOrCreate(building.getSettlementId())
+            .hasEditBuildingPermission(player.getUUID())) {
+         player.sendSystemMessage(
+               Component.literal(
+                     "Could not save production bill - you are not allowed to edit production bills in this settlement.")
+                     .withColor(Colors.VALIDATION_ERROR));
+         return false;
+      }
+      return true;
    }
 
    static ItemFilters sanitized(ItemFilters filters) {

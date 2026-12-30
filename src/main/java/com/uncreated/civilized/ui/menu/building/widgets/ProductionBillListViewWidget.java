@@ -4,12 +4,11 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
-import com.uncreated.civilized.core.building.ClientBuildingStore;
 import com.uncreated.civilized.core.building.production.bills.ProductionBill;
 import com.uncreated.civilized.core.building.production.bills.strategy.ProductionStrategyType;
-import com.uncreated.civilized.core.building.state.artisan.ArtisanHouseState;
+import com.uncreated.civilized.networking.packets.RemoveProductionBill;
+import com.uncreated.civilized.networking.packets.ToggleProductionBill;
 import com.uncreated.civilized.ui.components.buttons.TrashcanButton;
 import com.uncreated.civilized.ui.components.widget.ItemDisplayWidget;
 import com.uncreated.civilized.ui.style.Colors;
@@ -23,6 +22,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class ProductionBillListViewWidget extends AbstractContainerWidget {
 
@@ -79,23 +79,20 @@ public class ProductionBillListViewWidget extends AbstractContainerWidget {
    }
 
    private void onDeleteConfirmed(TrashcanButton button) {
-      ArtisanHouseState state = (ArtisanHouseState) building.getState();
-      if (productionBillIndex >= state.getProductionBills(productionBill.getProductionType()).size())
-         return;
-
-      state.removeBill(productionBill.getProductionType(), productionBillIndex);
-      ClientBuildingStore.INSTANCE.replicateChange(building, StoreOperation.UPDATE);
+      ClientPacketDistributor.sendToServer(
+            new RemoveProductionBill(
+                  building.getBuildingId(),
+                  productionBill.getProductionType(),
+                  productionBillIndex));
    }
 
    private void onProductionBillToggled(Checkbox checkbox, boolean enabled) {
-      // we have to set the state on the actual building instance because the building's state field may no longer be
-      // the same
-      // instance as the stored instance
-      this.productionBill =
-            ((ArtisanHouseState) building.getState()).getProductionBills(productionBill.getProductionType())
-                  .get(productionBillIndex);
-      productionBill.setEnabled(enabled);
-      ClientBuildingStore.INSTANCE.replicateChange(building, StoreOperation.UPDATE);
+      ClientPacketDistributor.sendToServer(
+            new ToggleProductionBill(
+                  building.getBuildingId(),
+                  productionBill.getProductionType(),
+                  productionBillIndex,
+                  enabled));
    }
 
    @Override

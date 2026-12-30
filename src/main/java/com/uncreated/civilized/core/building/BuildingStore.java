@@ -71,8 +71,6 @@ public abstract class BuildingStore extends CivilizedSavedData {
       setDirty();
    }
 
-   // BAD IMPLEMENTATION: in future we should migrate all synced DBs to have specific client update packets instead of
-   // being able to write to the DB unchecked.
    /** wrapper around copyFrom that re-indexes the building in its DB. */
    protected void updateFrom(Building existing, Building from) {
       // add and remove from the DB to reindex it

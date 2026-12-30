@@ -1,11 +1,9 @@
 package com.uncreated.civilized.core.building;
 
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.Optional;
 import java.util.UUID;
 
 import com.uncreated.civilized.core.StoreOperation;
-import com.uncreated.civilized.core.building.events.model.BuildingDeletedEvent;
 import com.uncreated.civilized.core.building.events.model.BuildingUpdatedEvent;
 
 import net.minecraft.core.HolderLookup;
@@ -25,23 +23,6 @@ public class ClientBuildingStore extends BuildingStore {
    @Override
    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
       throw new UnsupportedOperationException("Saving not supported on client.");
-   }
-
-   public void syncToServer() {
-      for (Building building : buildings.all()) {
-         ClientPacketDistributor.sendToServer(building.toPacket());
-      }
-   }
-
-   public void replicateChange(Building building, StoreOperation operation) {
-      if (operation != StoreOperation.UPDATE && operation != StoreOperation.DELETE)
-         throw new IllegalArgumentException("Sync store operation " + operation + " not supported on client");
-
-      assert buildings.exists(building.getBuildingId());
-      ClientPacketDistributor.sendToServer(building.toPacket(operation));
-      NeoForge.EVENT_BUS.post(new BuildingUpdatedEvent(building, true));
-      if (operation == StoreOperation.DELETE)
-         NeoForge.EVENT_BUS.post(new BuildingDeletedEvent(building, true));
    }
 
    public static void receiveSyncFromServer(Building.Packet packet, IPayloadContext context) {
