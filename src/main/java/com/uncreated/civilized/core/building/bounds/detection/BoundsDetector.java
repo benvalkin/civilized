@@ -26,9 +26,39 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BoundsDetector {
 
+   /** How far to look for another block to start from. Enough to get around a 3x3 block of furniture. */
+   private static final int MAX_START_DISTANCE = 2;
+
+   /**
+    * @return the specified start if detection can start there. If it's obstructed (e.g. furniture was placed there
+    *         after the building was established), then the closest free block to it is returned. If nothing nearby is
+    *         free either, the start is returned as is.
+    */
+   public BlockPos findStart(BlockPos start, Level level) {
+      if (!isStartObstructed(level, start))
+         return start.immutable();
+
+      // goes through the closest positions first
+      for (BlockPos nearby : BlockPos
+            .withinBoxByManhattanDistance(start, MAX_START_DISTANCE, MAX_START_DISTANCE, MAX_START_DISTANCE)) {
+         if (level.isLoaded(nearby) && isAlternativeStart(level, nearby))
+            return nearby.immutable();
+      }
+      return start.immutable();
+   }
+
+   protected boolean isStartObstructed(Level level, BlockPos start) {
+      return !isPassable(level, start, level.getBlockState(start));
+   }
+
+   protected boolean isAlternativeStart(Level level, BlockPos pos) {
+      return !isOutside(level, pos) && isPassable(level, pos, level.getBlockState(pos))
+            && !aboveAndBelowImpassable(level, pos);
+   }
+
    public BoundsDetectionResult detect(BlockPos start, Level level) {
 
-      BlockPos first = start.immutable();
+      BlockPos first = findStart(start, level);
 
       Deque<Room> rooms = new ArrayDeque<>();
       Room mainRoom = new Room(first);

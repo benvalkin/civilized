@@ -23,17 +23,31 @@ public class PenDetector extends BoundsDetector {
    private static final int PEN_MAX_AREA = 1000;
    /** How tall a plant the player can click on to start detection, e.g. 2 for tall grass. */
    private static final int MAX_PLANT_HEIGHT = 2;
+   /** How far above the bottom of its block an animal can stand for detection to start there, e.g. on a carpet. */
+   private static final double MAX_START_HEIGHT = 0.25;
 
    @Override
    public BoundsDetectionResult detect(BlockPos start, Level level) {
 
       // need to drop the clicked pos to the ground in case a (tall) grass block was clicked - if we don't, then
       // clicking on a grass block next to fence may produce the wrong bounds detection results.
-      BlockPos groundBlock = dropToGround(start, level);
+      BlockPos groundBlock = findStart(dropToGround(start, level), level);
 
       Room penSpace = bfsDetectPen(groundBlock, level);
 
       return new BoundsDetectionResult(new LinkedList<>(List.of(penSpace)), penSpace);
+   }
+
+   @Override
+   protected boolean isStartObstructed(Level level, BlockPos start) {
+      return standingHeight(level, start).isEmpty();
+   }
+
+   @Override
+   protected boolean isAlternativeStart(Level level, BlockPos pos) {
+      // the top of a fence can be stood on too, but starting there would lead out of the pen
+      OptionalDouble height = standingHeight(level, pos);
+      return height.isPresent() && height.getAsDouble() <= pos.getY() + MAX_START_HEIGHT;
    }
 
    /**

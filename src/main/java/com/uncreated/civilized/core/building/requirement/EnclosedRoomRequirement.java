@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Queue;
 
 import com.uncreated.civilized.core.building.bounds.BuildingBounds;
+import com.uncreated.civilized.core.building.bounds.detection.BoundsDetector;
 import com.uncreated.civilized.ui.style.Colors;
 
 import net.minecraft.core.BlockPos;
@@ -34,12 +35,13 @@ public class EnclosedRoomRequirement implements IBuildingRequirement {
 
    public Result getResult(Level level, BuildingBounds bounds) {
 
-      // the room is searched from the center, so a blocked center can't be checked. Clients check this before asking,
-      // but the block may have changed since, and the server shouldn't throw on what a client sends it
-      if (level.getBlockState(bounds.getCenter()).isSolid())
+      // something may have been placed on the block that the building was first detected from
+      BlockPos start = new BoundsDetector().findStart(bounds.getCenter(), level);
+      // if there's nowhere free to search from, the room can't be checked
+      if (level.getBlockState(start).isSolid())
          return new Result(true);
 
-      boolean leakFound = bfsCheckRoomsForLeaks(level, bounds.getCenter());
+      boolean leakFound = bfsCheckRoomsForLeaks(level, start);
 
       return new Result(leakFound);
    }
