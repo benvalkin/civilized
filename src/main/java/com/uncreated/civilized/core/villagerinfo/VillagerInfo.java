@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import com.mojang.datafixers.util.Pair;
 import com.uncreated.civilized.core.StoreOperation;
 import com.uncreated.civilized.core.building.Building;
+import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkill;
 import com.uncreated.civilized.core.villagerinfo.skills.VillagerSkills;
 import com.uncreated.civilized.core.villagerinfo.workshift.WorkShift;
 import lombok.Builder;
@@ -602,6 +603,14 @@ public class VillagerInfo {
 
    public boolean isOccupantOf(Building building) {
       return building.getBuildingId().equals(homeBuildingId);
+   }
+
+   public boolean isCapableOf(VillagerOccupation occupation) {
+      if (occupation.is(VillagerOccupations.SOLDIER))
+         return skills.isCapableOf(VillagerSkill.MELEE) || skills.isCapableOf(VillagerSkill.SHOOTING);
+
+      VillagerSkill relevantSkill = occupation.relevantSkill();
+      return relevantSkill == null || skills.isCapableOf(relevantSkill);
    }
 
    public boolean isAssignedWorkerOf(Building building) {

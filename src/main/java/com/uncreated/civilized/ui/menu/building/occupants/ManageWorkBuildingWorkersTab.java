@@ -87,7 +87,14 @@ public class ManageWorkBuildingWorkersTab extends ManageOccupantsTab {
                         new AssignWorkerRequest(villager.getVillagerId(), Optional.of(building.getBuildingId()))))
                   .build();
 
-      if (!BuildingUtil.worksiteHasFreeWorkerSlot(building, ClientVillagerStore.INSTANCE)) {
+      if (!villager.isCapableOf(building.getBuildingType().occupation())) {
+         button.active = false;
+         button.setTooltip(
+               Tooltip.create(
+                     Component.translatable(
+                           "menu.building.occupants.button.assign.workers.incapable",
+                           villager.getFullName())));
+      } else if (!BuildingUtil.worksiteHasFreeWorkerSlot(building, ClientVillagerStore.INSTANCE)) {
          button.active = false;
          button.setTooltip(
                Tooltip.create(Component.translatable("menu.building.occupants.button.assign.workers.full")));

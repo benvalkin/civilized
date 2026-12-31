@@ -2,10 +2,6 @@
 
 ### High priority
 
-2. Since the pathing bugfix to MediumDistanceTravel task, fleeing villagers seem to run out of the house as soon as they
-   run inside, and repeat this over and over
-3. You can assign a villager who is incapable of a skill as worker. The button should be greyed out
-
 ### Medium Priority
 
 4. Standardize movement speed

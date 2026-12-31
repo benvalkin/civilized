@@ -97,6 +97,11 @@ public record AssignWorkerRequest(UUID villagerId, Optional<UUID> worksiteId) im
             failure(context, "Worker could not be assigned - this worksite has no free worker slots.");
             return;
          }
+
+         if (!alreadyWorksHere && !worker.get().isCapableOf(worksite.get().getBuildingType().occupation())) {
+            failure(context, "Worker could not be assigned - this villager is incapable of doing this job.");
+            return;
+         }
       }
 
       UUID oldWorksiteId = worker.get().getWorkBuildingId();

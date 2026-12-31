@@ -290,6 +290,7 @@
   "menu.building.occupants.residents.empty": "Nobody lives here.",
   "menu.building.occupants.button.assign.workers": "Assign",
   "menu.building.occupants.button.assign.workers.full": "There are no free slots left here.",
+  "menu.building.occupants.button.assign.workers.incapable": "%s is incapable of doing this job.",
   "menu.building.occupants.button.unassign.workers": "Unassign",
   "menu.building.occupants.button.assign.assigned_soldiers": "Recruit",
   "menu.building.occupants.button.unassign.assigned_soldiers": "Dismiss",
