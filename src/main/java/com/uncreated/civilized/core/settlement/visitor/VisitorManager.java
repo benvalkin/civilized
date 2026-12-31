@@ -55,6 +55,7 @@ public class VisitorManager {
    public static final int MAX_DAY_VISITORS = 8;
    /** Each roll may spawn a visitor, so this is also the most that can arrive in a day. */
    private static final int VISITOR_ROLLS_PER_DAY = 4;
+   private static final float NO_TOWN_SQUARE_SPAWN_RATE_MODIFIER = 0.5F;
    private static final int EARLIEST_ARRIVAL_TIME = 0;
    private static final int LATEST_ARRIVAL_TIME = 6000;
    private static final int SPAWN_SPOT_ATTEMPTS = 16;
@@ -111,6 +112,9 @@ public class VisitorManager {
       if (countDayVisitors() >= MAX_DAY_VISITORS)
          return;
 
+      boolean hasTownSquare = ServerBuildingsStore.INSTANCE.findTownSquare(settlementId()).isPresent();
+      float townSquareSpawnRateModifier = hasTownSquare ? 1 : NO_TOWN_SQUARE_SPAWN_RATE_MODIFIER;
+
       int attractiveness =
             SettlementAttractiveness.total(
                   SettlementAttractiveness.compute(
@@ -120,7 +124,8 @@ public class VisitorManager {
                         ServerVillagerStore.INSTANCE));
 
       AttractivenessBracket bracket = AttractivenessBracket.of(attractiveness);
-      if (level.getRandom().nextFloat() >= bracket.getAverageDailyVisitors() / VISITOR_ROLLS_PER_DAY)
+      float spawnChance = townSquareSpawnRateModifier * bracket.getAverageDailyVisitors() / VISITOR_ROLLS_PER_DAY;
+      if (level.getRandom().nextFloat() >= spawnChance)
          return;
 
       if (level.getRandom().nextFloat() < RETURN_CHANCE && trySpawnReturningVisitor(level))
@@ -142,7 +147,7 @@ public class VisitorManager {
       WeightedList.Builder<VillagerNpcRole> weights = WeightedList.builder();
       // note: merchants are not included here, since they are scheduled using the separate scheduled game events system
       switch (bracket) {
-      case DISMAL, LOW -> {
+      case LOW -> {
          weights.add(VillagerNpcRoles.VAGRANT, 3);
          weights.add(VillagerNpcRoles.BEGGAR, 3);
       }
