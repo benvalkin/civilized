@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import com.mojang.datafixers.util.Pair;
 import com.uncreated.civilized.core.building.Building;
 import com.uncreated.civilized.core.building.ServerBuildingsStore;
+import com.uncreated.civilized.core.building.bounds.detection.BoundsDetector;
 import com.uncreated.civilized.core.building.util.BuildingUtil;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.Settlement;
@@ -18,6 +19,7 @@ import com.uncreated.civilized.entity.CivilizedVillager;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -147,12 +149,28 @@ public class Routed extends Behavior<CivilizedVillager> {
                      30 * 20).stallTicks(HIDE_TRAVEL_STALL_TICKS);
       }
 
+      if (doorsLocked)
+         return; // already hiding
+
       travelToHidingSpot.walkToPoi(currentTicks);
 
-      if (travelToHidingSpot.isJourneySuccessful() && !doorsLocked) {
+      // not every spot can be reached, e.g. on top of a bookshelf. Anywhere else inside will do, since a detour would
+      // lead the villager back out of the building
+      boolean stuckInside =
+            travelToHidingSpot.needsDetour() && isInsideBuilding(level, villager, hidingSpot.getFirst());
+      if (stuckInside)
+         travelToHidingSpot.abandon();
+
+      if (stuckInside || travelToHidingSpot.isJourneySuccessful()) {
          BuildingUtil.ensureBuildingDoorsAreClosed(villager, hidingSpot.getFirst(), level);
          doorsLocked = true;
       }
+   }
+
+   private static boolean isInsideBuilding(ServerLevel level, CivilizedVillager villager, Building building) {
+      BlockPos pos = villager.blockPosition();
+      boolean inDoorway = level.getBlockState(pos).is(BlockTags.DOORS);
+      return building.getBounds().contains(pos) && !BoundsDetector.isOutside(level, pos) && !inDoorway;
    }
 
    private void fleeFrom(CivilizedVillager villager, LivingEntity hostile, long currentTicks) {

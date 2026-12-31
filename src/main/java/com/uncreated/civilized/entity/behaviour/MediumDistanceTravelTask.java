@@ -223,6 +223,11 @@ public class MediumDistanceTravelTask {
       stopLeg();
    }
 
+   /** Whether the villager couldn't get any closer to the destination, and will try going another way instead. */
+   public boolean needsDetour() {
+      return nextLegIsDetour;
+   }
+
    private void trackJourneyProgress(long gameTicks) {
       double distance = distanceToDestination();
       if (journeyProgressTime < 0 || distance < journeyBestDistance - MIN_PROGRESS) {
