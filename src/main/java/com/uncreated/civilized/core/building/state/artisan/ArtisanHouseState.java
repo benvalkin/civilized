@@ -346,7 +346,7 @@ public abstract class ArtisanHouseState extends BuildingState {
             recipe,
             productionType,
             ProductionStrategyType.PRODUCE_UP_TO,
-            64,
+            16,
             true,
             inputItems,
             itemFilters,

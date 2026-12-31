@@ -2,6 +2,9 @@
 
 ### High priority
 
+* Since the pathing bugfix to MediumDistanceTravel task, fleeing villagers seem to run out of the house as soon as they
+  run inside, and repeat this over and over
+
 ### Medium Priority
 
 4. Standardize movement speed
