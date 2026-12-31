@@ -1,9 +1,14 @@
 package com.uncreated.civilized.core.villagerinfo.events;
 
+import com.uncreated.civilized.core.notifications.NotificationService;
+import com.uncreated.civilized.core.notifications.Receiver;
 import com.uncreated.civilized.core.villagerinfo.ClientVillagerStore;
 import com.uncreated.civilized.core.villagerinfo.ServerVillagerStore;
+import com.uncreated.civilized.core.villagerinfo.VillagerInfo;
 import com.uncreated.civilized.entity.CivilizedVillager;
+import com.uncreated.civilized.ui.style.Colors;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -50,5 +55,20 @@ public class VillagerStoreEvents {
          return;
 
       ServerVillagerStore.INSTANCE.removeVillager(villager.getInfo(), true);
+      announceDeath(villager);
+   }
+
+   private static void announceDeath(CivilizedVillager villager) {
+      VillagerInfo info = villager.getInfo();
+      if (info.getSettlementId() == null)
+         return; // only a settlement's own citizens are announced
+
+      Component causeOfDeath = villager.getCombatTracker().getDeathMessage();
+      NotificationService.INSTANCE.sendChatMessage(
+            info.getSettlementId(),
+            Receiver.ADMINISTRATION,
+            Component
+                  .translatable("message.notification.villager.died", info.getTitleTranslation(), causeOfDeath)
+                  .withColor(Colors.WARNING_MAJOR));
    }
 }

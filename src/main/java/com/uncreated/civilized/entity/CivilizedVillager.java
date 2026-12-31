@@ -1064,6 +1064,15 @@ public class CivilizedVillager extends AgeableMob
       return combatCommand;
    }
 
+   /** Used wherever the game mentions this villager by name, e.g. in death messages. */
+   @Override
+   protected Component getTypeName() {
+      if (info == null || !info.hasName())
+         return super.getTypeName();
+
+      return Component.literal(info.getFullName());
+   }
+
    public void depart() {
       ServerVillagerStore.INSTANCE.removeVillager(info, false);
       discard();

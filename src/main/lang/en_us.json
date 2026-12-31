@@ -484,6 +484,7 @@
   "message.villager.speaking_to_other_player": "%s is busy talking to someone else.",
   "message.notification.villager.started_dating": "%s and %s have started dating!",
   "message.notification.villager.got_married": "%s and %s %s just got married!",
+  "message.notification.villager.died": "%s has died. Cause of death: %s",
   "message.notification.villager.child_born.male": "The %s family welcomes a new child. They have named him %s.",
   "message.notification.villager.child_born.female": "The %s family welcomes a new child. They have named her %s.",
   "production_bill.description.enabled": "Toggle production",
