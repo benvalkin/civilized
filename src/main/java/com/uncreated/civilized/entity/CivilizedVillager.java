@@ -55,6 +55,7 @@ import com.uncreated.civilized.entity.data.mood.VillagerMood;
 import com.uncreated.civilized.entity.equipment.VillagerEquipment;
 import com.uncreated.civilized.entity.equipment.VillagerInventoryType;
 import com.uncreated.civilized.entity.pathfinding.VillagerGroundPathNavigation;
+import com.uncreated.civilized.entity.sensor.CivilizedVillagerEnemySensor;
 import com.uncreated.civilized.entity.stats.ClothingTextureRegistry;
 import com.uncreated.civilized.entity.stats.EyeTextureRegistry;
 import com.uncreated.civilized.entity.stats.HairTextureRegistry;
@@ -824,9 +825,11 @@ public class CivilizedVillager extends AgeableMob
    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
       boolean hurt = super.hurtServer(level, source, amount);
       if (hurt) {
-         // the sensor for this only runs once a second, which could be too late for shouldUnrout
-         if (source.getEntity() instanceof LivingEntity attacker)
+         if (source.getEntity() instanceof LivingEntity attacker) {
             getBrain().setMemory(MemoryModuleType.HURT_BY_ENTITY, attacker);
+            if (CivilizedVillagerEnemySensor.isHostile(attacker))
+               reportHostile(attacker);
+         }
 
          if (!isRouted() && shouldRout())
             rout();
@@ -873,6 +876,10 @@ public class CivilizedVillager extends AgeableMob
       if (!nearestHostile.get().isAlive())
          return;
 
+      reportHostile(nearestHostile.get());
+   }
+
+   private void reportHostile(LivingEntity hostile) {
       Optional<LoadedSettlement> loadedSettlement = LoadedSettlements.checkLoaded(info.getSettlementId());
       if (loadedSettlement.isEmpty())
          return;
@@ -882,7 +889,7 @@ public class CivilizedVillager extends AgeableMob
          return;
 
       SettlementDefenseHighCommand defenseHighCommand = loadedSettlement.get().getBehaviour().getDefenseHighCommand();
-      defenseHighCommand.reportHostile(this, nearestHostile.get());
+      defenseHighCommand.reportHostile(this, hostile);
    }
 
    private long lastScheduleUpdate = 0;
@@ -1031,9 +1038,12 @@ public class CivilizedVillager extends AgeableMob
       }
 
       this.combatCommand = combatCommand;
-      // routed villagers stay in the panic activity until they unrout, which switches them to the drafted activity
-      if (!isRouted())
-         getBrain().setActiveActivityIfPossible(AIRegistry.A_DRAFTED.get());
+      // If this villager is currently routed, they should continue to stay routed until their combat
+      // command allows them.
+      if (isRouted() && combatCommand.shouldRout(this))
+         return;
+
+      getBrain().setActiveActivityIfPossible(AIRegistry.A_DRAFTED.get());
    }
 
    public void undraft() {

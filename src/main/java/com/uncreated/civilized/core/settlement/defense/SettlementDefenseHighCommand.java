@@ -22,7 +22,7 @@ public class SettlementDefenseHighCommand implements ICombatCommand {
    public static final int DETECTION_INTERVAL_TICKS = 20;
    /** Combatants rout once their health drops to this fraction of their max health. */
    public static final float ROUT_HEALTH_FRACTION = 0.4f;
-   /** Combatants unrout if there are no known emeies within this radius */
+   /** Combatants unrout if there are no known enemies within this radius. */
    public static final int UNROUT_ENEMY_NEARBY_DISTANCE = 32;
 
    private final LoadedSettlement loadedSettlement;
@@ -130,7 +130,7 @@ public class SettlementDefenseHighCommand implements ICombatCommand {
       return hostiles.keySet()
             .stream()
             .noneMatch(
-                  h -> h.isAlive() && !h.isRemoved()
+                  h -> h.isAlive()
                         && h.distanceToSqr(combatant) < UNROUT_ENEMY_NEARBY_DISTANCE * UNROUT_ENEMY_NEARBY_DISTANCE);
    }
 
