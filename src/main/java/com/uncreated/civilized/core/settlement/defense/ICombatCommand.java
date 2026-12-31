@@ -35,7 +35,7 @@ public interface ICombatCommand {
    /**
     * Checked continuously while the combatant is routed.
     *
-    * @return true if the routed combatant has recovered enough to return to the combat engagement.
+    * @return true if the routed combatant is safe enough to return to the combat engagement.
     */
    boolean shouldUnrout(CivilizedVillager combatant);
 }

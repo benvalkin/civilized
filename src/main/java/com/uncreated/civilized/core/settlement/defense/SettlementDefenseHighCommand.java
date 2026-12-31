@@ -11,7 +11,6 @@ import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
 import com.uncreated.civilized.core.villagerinfo.VillagerOccupations;
 import com.uncreated.civilized.entity.CivilizedVillager;
-
 import lombok.Getter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,8 +22,8 @@ public class SettlementDefenseHighCommand implements ICombatCommand {
    public static final int DETECTION_INTERVAL_TICKS = 20;
    /** Combatants rout once their health drops to this fraction of their max health. */
    public static final float ROUT_HEALTH_FRACTION = 0.4f;
-   /** Routed combatants only return to the fight once their health recovers to this fraction of their max health. */
-   public static final float RALLY_HEALTH_FRACTION = 0.8f;
+   /** Combatants unrout if there are no known emeies within this radius */
+   public static final int UNROUT_ENEMY_NEARBY_DISTANCE = 32;
 
    private final LoadedSettlement loadedSettlement;
 
@@ -128,7 +127,11 @@ public class SettlementDefenseHighCommand implements ICombatCommand {
 
    @Override
    public boolean shouldUnrout(CivilizedVillager combatant) {
-      return combatant.getHealth() >= combatant.getMaxHealth() * RALLY_HEALTH_FRACTION;
+      return hostiles.keySet()
+            .stream()
+            .noneMatch(
+                  h -> h.isAlive() && !h.isRemoved()
+                        && h.distanceToSqr(combatant) < UNROUT_ENEMY_NEARBY_DISTANCE * UNROUT_ENEMY_NEARBY_DISTANCE);
    }
 
    @Override

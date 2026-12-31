@@ -60,6 +60,7 @@ public class Routed extends Behavior<CivilizedVillager> {
     * short, since standing still while fleeing is dangerous.
     */
    private static final int HIDE_TRAVEL_STALL_TICKS = 20;
+   private static final int UNROUT_CHECK_INTERVAL = 20;
 
    private final float moveSpeed;
 
@@ -111,8 +112,8 @@ public class Routed extends Behavior<CivilizedVillager> {
    @Override
    protected void tick(ServerLevel level, CivilizedVillager villager, long currentTicks) {
 
-      if (villager.shouldUnrout()) {
-         villager.unrout(); // switches away from the panic activity, so canStillUse will stop the behaviour next tick
+      if (villager.tickCount % UNROUT_CHECK_INTERVAL == 0 && villager.shouldUnrout()) {
+         villager.unrout(); // switching away from the panic activity will stop this activity
          return;
       }
 

@@ -130,7 +130,8 @@ public class CivilizedVillager extends AgeableMob
    public static final String FIELD_ROUTED = "routed";
    /** Gives us everything saved for a villager as a tag, as most of our data is still read from one. */
    private static final MapCodec<CompoundTag> ALL_SAVE_DATA = MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
-   private static final float DEFAULT_RALLY_HEALTH_FRACTION = 0.8F;
+   /** Undrafted villagers keep fleeing until their attacker is dead or at least this far away. */
+   private static final double SAFE_DISTANCE_FROM_ATTACKER = 32;
 
    @Getter
    private UUID villagerId;
@@ -823,6 +824,10 @@ public class CivilizedVillager extends AgeableMob
    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
       boolean hurt = super.hurtServer(level, source, amount);
       if (hurt) {
+         // the sensor for this only runs once a second, which could be too late for shouldUnrout
+         if (source.getEntity() instanceof LivingEntity attacker)
+            getBrain().setMemory(MemoryModuleType.HURT_BY_ENTITY, attacker);
+
          if (!isRouted() && shouldRout())
             rout();
          // else if (source.getEntity() instanceof LivingEntity livingEntity
@@ -1088,16 +1093,10 @@ public class CivilizedVillager extends AgeableMob
 
    public boolean shouldUnrout() {
       if (!isDrafted()) {
-
-         // undrafted villagers stay routed until they have regenerated enough
-         // health
-         if (getHealth() < getMaxHealth() * DEFAULT_RALLY_HEALTH_FRACTION)
-            return false;
-
-         // Optional<LivingEntity> attacker = getBrain().getMemory(MemoryModuleType.HURT_BY_ENTITY);
-         // return attacker.isEmpty() || !attacker.get().isAlive();
-
-         return true;
+         // undrafted villagers stay routed until their attacker is no longer a threat
+         Optional<LivingEntity> attacker = getBrain().getMemory(MemoryModuleType.HURT_BY_ENTITY);
+         return attacker.isEmpty() || !attacker.get().isAlive()
+               || distanceTo(attacker.get()) > SAFE_DISTANCE_FROM_ATTACKER;
       }
 
       // drafted villagers ask their command if they should unrout
