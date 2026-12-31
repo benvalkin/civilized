@@ -2,8 +2,6 @@
 
 ### High priority
 
-1.Disable friendly fire - friendly players should not be able to deal direct damage to their own citizens
-
 2. Since the pathing bugfix to MediumDistanceTravel task, fleeing villagers seem to run out of the house as soon as they
    run inside, and repeat this over and over
 3. You can assign a villager who is incapable of a skill as worker. The button should be greyed out

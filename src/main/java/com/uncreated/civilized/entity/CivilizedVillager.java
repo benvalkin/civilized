@@ -28,6 +28,7 @@ import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlements;
 import com.uncreated.civilized.core.settlement.entity.LoadedVillagers;
 import com.uncreated.civilized.core.settlement.festival.Festival;
+import com.uncreated.civilized.core.settlement.permission.ServerSettlementPermissionStore;
 import com.uncreated.civilized.core.trading.CurrencyStock;
 import com.uncreated.civilized.core.trading.TradeItem;
 import com.uncreated.civilized.core.trading.TradingScreenOpener;
@@ -800,6 +801,22 @@ public class CivilizedVillager extends AgeableMob
    public void addWorkExhaustion(float times) {
       float toAdd = VillagerHunger.EXHAUSTION_PER_WORK_UNIT * times;
       hunger.addExhaustion(toAdd);
+   }
+
+   @Override
+   public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+      return isFriendlyFire(source) || super.isInvulnerableTo(level, source);
+   }
+
+   private boolean isFriendlyFire(DamageSource source) {
+      UUID settlementId = info.getSettlementId();
+      // also covers projectiles (their damage is credited to whoever fired them)
+      if (settlementId == null || !(source.getEntity() instanceof Player player))
+         return false;
+
+      return ServerSettlementPermissionStore.INSTANCE.find(settlementId)
+            .map(permissions -> permissions.hasCitizenshipPermission(player.getUUID()))
+            .orElse(false);
    }
 
    @Override
