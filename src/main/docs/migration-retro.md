@@ -426,3 +426,9 @@ patched method.
 The fix was to defer any lines of code containing `setData` or `getData` until chunk updates are sent, using `
 MinecraftServer#schedule(server.wrapRunnable(action));
 This was easy to reproduce on a test server.
+
+### Saplings can survive check
+
+* Since 26.3, the DIRT block tag no longer includes grass blocks. This affected the woodcutters deciding where to
+  replant saplings, since they were checking blocks with this dirt tag only. They should have been using
+  `sapling.canSurvive` this whole time, so this is the correct fix for all versions.

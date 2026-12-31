@@ -24,11 +24,9 @@ import com.uncreated.civilized.entity.behaviour.worker.WorkTaskBehaviour;
 import com.uncreated.civilized.entity.data.VillagerXpValues;
 import com.uncreated.civilized.neoforge.registration.ai.AIRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
@@ -164,6 +162,9 @@ public class ReplantSaplings extends WorkTaskBehaviour {
       BlockPos.MutableBlockPos current = worksite.getBlockPos().mutable();
       validPlantingBlocks.clear();
 
+      GroveState groveState = (GroveState) worksite.getState();
+      BlockState sapling = Block.byItem(groveState.getSapling().getItem()).defaultBlockState();
+
       BlockPos lowerCorner = worksite.getBounds().getLowerCorner();
       BlockPos upperCorner = worksite.getBounds().getUpperCorner();
 
@@ -171,16 +172,10 @@ public class ReplantSaplings extends WorkTaskBehaviour {
       for (int x = lowerCorner.getX() + plantingXZMargin; x <= upperCorner.getX() - plantingXZMargin; x++) {
          for (int z = lowerCorner.getZ() + plantingXZMargin; z <= upperCorner.getZ() - plantingXZMargin; z++) {
             for (int y = lowerCorner.getY(); y <= upperCorner.getY(); y++) {
-               current.set(x, y, z);
+               current.set(x, y + 1, z);
 
-               BlockState currentState = serverLevel.getBlockState(current);
-               if (isValidPlantingBlock(currentState)) {
-                  BlockPos above = current.move(Direction.UP);
-                  BlockState aboveState = serverLevel.getBlockState(above);
-                  if (!aboveState.isEmpty())
-                     continue;
-
-                  validPlantingBlocks.add(above);
+               if (canPlantAt(serverLevel, current, sapling)) {
+                  validPlantingBlocks.add(current.immutable());
                   return;
                }
             }
@@ -188,8 +183,8 @@ public class ReplantSaplings extends WorkTaskBehaviour {
       }
    }
 
-   private boolean isValidPlantingBlock(BlockState blockState) {
-      return blockState.tags().anyMatch(t -> t.equals(BlockTags.DIRT));
+   private boolean canPlantAt(ServerLevel level, BlockPos pos, BlockState sapling) {
+      return level.getBlockState(pos).isEmpty() && sapling.canSurvive(level, pos);
    }
 
    private Optional<ItemStack> getSaplingsInInventory(CivilizedVillager villager) {
