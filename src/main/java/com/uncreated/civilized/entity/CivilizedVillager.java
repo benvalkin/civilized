@@ -809,7 +809,7 @@ public class CivilizedVillager extends AgeableMob
    }
 
    private boolean isFriendlyFire(DamageSource source) {
-      UUID settlementId = info.getSettlementId();
+      UUID settlementId = info.getOwnOrHostSettlementId();
       // also covers projectiles (their damage is credited to whoever fired them)
       if (settlementId == null || !(source.getEntity() instanceof Player player))
          return false;
