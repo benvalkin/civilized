@@ -233,7 +233,7 @@ public class InvalidateImportantLocations extends RecurringIntervalBehaviour<Civ
    }
 
    /**
-    * Tries to find
+    * Tries to find a home where the villager can live together with their partner.
     */
    private static Optional<Building> findFamilyHome(VillagerInfo villager) {
 
@@ -241,6 +241,18 @@ public class InvalidateImportantLocations extends RecurringIntervalBehaviour<Civ
       if (partner.isEmpty())
          return Optional.empty();
 
+      // a worker home that is also a family home (i.e. most worker homes except military buildings) takes the highest
+      // priority. This leaves general homes free for others.
+      Optional<Building> ownWorkHome = checkUnclaimedFamilyResidence(villager.getWorkBuildingId(), villager);
+      Optional<Building> partnerWorkHome = checkUnclaimedFamilyResidence(partner.get().getWorkBuildingId(), villager);
+      if (ownWorkHome.isPresent() && partnerWorkHome.isPresent())
+         return Optional.of(chooseFamilyHome(ownWorkHome.get(), partnerWorkHome.get()));
+      if (ownWorkHome.isPresent())
+         return ownWorkHome;
+      if (partnerWorkHome.isPresent())
+         return partnerWorkHome;
+
+      // otherwise, they live in a home that one of them already has
       Optional<Building> ownHome = checkUnclaimedFamilyResidence(villager.getHomeBuildingId(), villager);
       // a grown-up child who has found a partner starts a household of their own, rather than moving their partner in
       // with their parents. A partner living with their own parents is already ruled out, as that's another household.
