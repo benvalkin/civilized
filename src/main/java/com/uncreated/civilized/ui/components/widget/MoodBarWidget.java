@@ -21,10 +21,10 @@ import net.minecraft.util.Mth;
 
 public class MoodBarWidget extends AbstractWidget {
 
-   private static final int BAR_TRACK_COLOUR = 0x77000000;
    private static final int TEXT_INSET = 3;
    private static final int ARROW_HEIGHT = 3;
-   private static final int ARROW_COLOUR = 0xffffffff;
+   private static int arrowColor = 0xffffffff;
+   private static int barTrackColor = 0x77000000;
 
    private final Font font;
    private final CivilizedVillager villager;
@@ -35,6 +35,12 @@ public class MoodBarWidget extends AbstractWidget {
       this.font = font;
       this.villager = villager;
       this.mood = villager.getMood();
+   }
+
+   public MoodBarWidget lightMode() {
+      barTrackColor = 0x99000000;
+      arrowColor = barTrackColor;
+      return this;
    }
 
    public static int heightFor(Font font) {
@@ -59,7 +65,7 @@ public class MoodBarWidget extends AbstractWidget {
       int color = colourFor(currentMoodLevel);
 
       int barBottom = getY() + barHeight(font);
-      graphics.fill(getX(), getY(), getRight(), barBottom, BAR_TRACK_COLOUR);
+      graphics.fill(getX(), getY(), getRight(), barBottom, barTrackColor);
       graphics.fill(getX(), getY(), moodX(currentMood), barBottom, ARGB.opaque(color));
       graphics.text(font, currentMoodLevel.translation(), getX() + TEXT_INSET, getY() + 2, Colors.TEXT_LIGHT);
 
@@ -116,7 +122,7 @@ public class MoodBarWidget extends AbstractWidget {
       // manually draw an upwards pointing arrow on pixel row at a time :/
       int tipX = Mth.clamp(targetX, getX() + ARROW_HEIGHT - 1, getRight() - ARROW_HEIGHT);
       for (int row = 0; row < ARROW_HEIGHT; row++)
-         graphics.fill(tipX - row, y + row, tipX + row + 1, y + row + 1, ARROW_COLOUR);
+         graphics.fill(tipX - row, y + row, tipX + row + 1, y + row + 1, arrowColor);
    }
 
    @Override

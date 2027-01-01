@@ -5,6 +5,7 @@ import static net.minecraft.network.chat.Component.translatable;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
@@ -20,7 +21,6 @@ import com.uncreated.civilized.core.notifications.NotificationService;
 import com.uncreated.civilized.core.notifications.Receiver;
 import com.uncreated.civilized.core.notifications.Severity;
 import com.uncreated.civilized.core.recruitment.ImpressionRequirement;
-import com.uncreated.civilized.core.recruitment.SettlementAttractiveness;
 import com.uncreated.civilized.core.settlement.ServerSettlementsStore;
 import com.uncreated.civilized.core.settlement.Settlement;
 import com.uncreated.civilized.core.settlement.entity.LoadedSettlement;
@@ -115,23 +115,30 @@ public class VisitorManager {
       boolean hasTownSquare = ServerBuildingsStore.INSTANCE.findTownSquare(settlementId()).isPresent();
       float townSquareSpawnRateModifier = hasTownSquare ? 1 : NO_TOWN_SQUARE_SPAWN_RATE_MODIFIER;
 
-      int attractiveness =
-            SettlementAttractiveness.total(
-                  SettlementAttractiveness.compute(
-                        settlementId(),
-                        ServerVillagerStore.INSTANCE.getCitizens(settlementId()),
-                        ServerBuildingsStore.INSTANCE,
-                        ServerVillagerStore.INSTANCE));
+      Set<VillagerInfo> citizens = ServerVillagerStore.INSTANCE.getCitizens(settlementId());
 
-      AttractivenessBracket bracket = AttractivenessBracket.of(attractiveness);
-      float spawnChance = townSquareSpawnRateModifier * bracket.getAverageDailyVisitors() / VISITOR_ROLLS_PER_DAY;
+      int populationCount = citizens.size();
+      float baseVisitorSpawnChance = getBaseVisitorSpawnChance(populationCount);
+
+      float spawnChance = baseVisitorSpawnChance * townSquareSpawnRateModifier / VISITOR_ROLLS_PER_DAY;
       if (level.getRandom().nextFloat() >= spawnChance)
          return;
 
       if (level.getRandom().nextFloat() < RETURN_CHANCE && trySpawnReturningVisitor(level))
          return;
 
-      visitorWeights(bracket).getRandom(level.getRandom()).ifPresent(role -> spawnVisitor(level, role, null));
+      visitorWeights(populationCount).getRandom(level.getRandom()).ifPresent(role -> spawnVisitor(level, role, null));
+   }
+
+   private static float getBaseVisitorSpawnChance(int populationCount) {
+      if (populationCount <= 3)
+         return 0.5F;
+      else if (populationCount <= 6)
+         return 0.8F;
+      else if (populationCount <= 10)
+         return 1.1F;
+      else
+         return 1.3F;
    }
 
    private int countDayVisitors() {
@@ -143,15 +150,18 @@ public class VisitorManager {
       return count;
    }
 
-   private static WeightedList<VillagerNpcRole> visitorWeights(AttractivenessBracket bracket) {
+   private static WeightedList<VillagerNpcRole> visitorWeights(int populationCount) {
       WeightedList.Builder<VillagerNpcRole> weights = WeightedList.builder();
       // note: merchants are not included here, since they are scheduled using the separate scheduled game events system
-      switch (bracket) {
-      case LOW -> {
+      if (populationCount <= 5) {
          weights.add(VillagerNpcRoles.VAGRANT, 3);
          weights.add(VillagerNpcRoles.BEGGAR, 3);
-      }
-      case MEDIUM -> {
+      } else if (populationCount < 12) {
+         weights.add(VillagerNpcRoles.VAGRANT, 2);
+         weights.add(VillagerNpcRoles.BEGGAR, 2);
+         weights.add(VillagerNpcRoles.TRAVELLER, 3);
+         weights.add(VillagerNpcRoles.SUITOR, 1);
+      } else if (populationCount < 24) {
          weights.add(VillagerNpcRoles.VAGRANT, 1);
          weights.add(VillagerNpcRoles.BEGGAR, 1);
          weights.add(VillagerNpcRoles.TRAVELLER, 6);
@@ -160,8 +170,7 @@ public class VisitorManager {
          weights.add(VillagerNpcRoles.VETERAN, 1);
          weights.add(VillagerNpcRoles.PROSPECTOR, 1);
          weights.add(VillagerNpcRoles.HUNTER, 1);
-      }
-      case HIGH -> {
+      } else {
          weights.add(VillagerNpcRoles.TRAVELLER, 6);
          weights.add(VillagerNpcRoles.SUITOR, 2);
          weights.add(VillagerNpcRoles.JOURNEYMAN, 2);
@@ -170,7 +179,6 @@ public class VisitorManager {
          weights.add(VillagerNpcRoles.HUNTER, 2);
          weights.add(VillagerNpcRoles.WEALTHY_TRAVELLER, 2);
          weights.add(VillagerNpcRoles.ENVOY, 1);
-      }
       }
       return weights.build();
    }
