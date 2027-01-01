@@ -16,10 +16,7 @@ import net.minecraft.network.chat.MutableComponent;
 public record Impression(List<AttractivenessSource> attractiveness, MoodLevel moodLevel, int hospitality,
       int required) {
 
-   private static final int DIFFICULTY_PER_CITIZEN_LEVEL1 = 2;
-
    private static final String TOOLTIPS = "recruitment/tooltips";
-   private static final int DIFFICULTY_PER_CITIZEN_LEVEL2 = 3;
 
    public static Impression compute(
          VillagerInfo visitor,
@@ -38,23 +35,18 @@ public record Impression(List<AttractivenessSource> attractiveness, MoodLevel mo
 
    private static int impressionRequired(VillagerInfo visitor, int settlementPopulation) {
       ImpressionRequirement impressionRequirement = visitor.getNpcRole().recruitTier();
-      if (impressionRequirement == ImpressionRequirement.NOT_RECRUITABLE
-            || impressionRequirement == ImpressionRequirement.LOW)
+      if (impressionRequirement == ImpressionRequirement.NOT_RECRUITABLE)
          // temperament multiplier doesn't work on not recruitable due to int overflow, and LOW is best left constant to
          // avoid accidentally making it impossible to acquire starter villagers
          return impressionRequirement.impressionRequired();
 
-      int difficultyPerCitizen;
-      if (settlementPopulation < 10)
-         difficultyPerCitizen = DIFFICULTY_PER_CITIZEN_LEVEL1;
-      else
-         difficultyPerCitizen = DIFFICULTY_PER_CITIZEN_LEVEL2;
+      int baseRequired = impressionRequirement.impressionRequired();
 
-      int baseRequired = impressionRequirement.impressionRequired() + settlementPopulation * difficultyPerCitizen;
+      float populationDifficultyMultiplier = 1 + settlementPopulation * impressionRequirement.difficultyPerCitizen();
 
       float temperamentMultiplier = visitor.perLifetimeRandom(5).nextInt(80, 120) / 100f;
       // multiplied and rounded to nearest 5
-      return (int) Math.round(baseRequired * temperamentMultiplier / 5.0) * 5;
+      return (int) Math.round(baseRequired * temperamentMultiplier * populationDifficultyMultiplier / 5.0) * 5;
    }
 
    public int total() {
