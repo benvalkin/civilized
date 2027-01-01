@@ -140,7 +140,7 @@ public class PatrolRouteMap {
          return Optional.empty();
 
       Level level = settlement.getLevel();
-      if (!level.hasChunkAt(new BlockPos(x, (int) bounds.minY, z)))
+      if (!level.isLoaded(new BlockPos(x, (int) bounds.minY, z)))
          return Optional.empty();
 
       BlockPos ground = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);

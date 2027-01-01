@@ -198,7 +198,7 @@ public class BuildingBounds {
          int z = random.nextIntBetweenInclusive(lowerCorner.getZ(), upperCorner.getZ());
 
          // avoid loading chunks that are not loaded
-         if (!level.hasChunkAt(new BlockPos(x, lowerCorner.getY(), z)))
+         if (!level.isLoaded(new BlockPos(x, lowerCorner.getY(), z)))
             continue;
 
          for (int y = lowerCorner.getY(); y <= upperCorner.getY(); y++) {

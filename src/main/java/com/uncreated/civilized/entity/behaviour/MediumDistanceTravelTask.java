@@ -382,7 +382,7 @@ public class MediumDistanceTravelTask {
 
       // outdoors, aim for the ground rather than wherever the straight line happens to be, which could be inside a hill
       Level level = getServerLevel();
-      if (level.canSeeSky(villager.blockPosition()) && level.hasChunkAt(targetPos)) {
+      if (level.canSeeSky(villager.blockPosition()) && level.isLoaded(targetPos)) {
          int groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, targetPos.getX(), targetPos.getZ());
          return new BlockPos(targetPos.getX(), groundY, targetPos.getZ());
       }
