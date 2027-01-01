@@ -23,12 +23,12 @@ public final class BeggarDialogue {
    public static final DialogueScript SCRIPT =
          script("dialogue/beggar").linesFileName("grunt")
                .node("opening").say("grunt")
-               .choice(WelcomeCheck::choiceText).when(new WelcomeCheck()).runOnServer(WELCOME).then("welcomed")
+//               .choice(WelcomeCheck::choiceText).when(new WelcomeCheck()).runOnServer(WELCOME).then("welcomed")
                .choice(BeggarDialogue::offerCoinsText).when(new GiveCoinsCheck(COINS_TO_GIVE)).tooltip(PLUS_IMPRESSION)
                .runOnServer(GIVE_COINS).then("given_coins")
                .choiceAction("join").when(new CanJoinSettlementCheck()).runOnServer(JOIN_SETTLEMENT).then("joined")
                .leave()
-               .node("welcomed").say("welcomed")
+//               .node("welcomed").say("welcomed")
                .node("given_coins").say("given_coins").choicesFromOtherNode("opening")
                .node("joined").say("joined")
                .build();

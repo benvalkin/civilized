@@ -20,12 +20,12 @@ public final class VagrantDialogue {
    public static final DialogueScript SCRIPT =
          script("dialogue/vagrant").linesFileName("grunt")
                .node("opening").say("grunt")
-               .choice(WelcomeCheck::choiceText).when(new WelcomeCheck()).runOnServer(WELCOME).then("welcomed")
+//               .choice(WelcomeCheck::choiceText).when(new WelcomeCheck()).runOnServer(WELCOME).then("welcomed")
                .choiceAction("offer_food").when(new GiveFoodCheck(MINIMUM_FOOD_TO_GIVE)).tooltip(PLUS_IMPRESSION)
                .runOnServer(GIVE_FOOD).then("fed")
                .choiceAction("join").when(new CanJoinSettlementCheck()).runOnServer(JOIN_SETTLEMENT).then("joined")
                .leave()
-               .node("welcomed").say("welcomed")
+//               .node("welcomed").say("welcomed")
                .node("fed").say("fed").choicesFromOtherNode("opening")
                .node("joined").say("joined")
                .build();

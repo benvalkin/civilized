@@ -2,7 +2,6 @@ package com.uncreated.civilized.core.dialogue.questline.visitor;
 
 import static com.uncreated.civilized.core.dialogue.DialogueScript.script;
 import static com.uncreated.civilized.core.dialogue.actions.server.ServerDialogueActions.JOIN_SETTLEMENT;
-import static com.uncreated.civilized.core.dialogue.actions.server.ServerDialogueActions.WELCOME;
 
 import com.uncreated.civilized.core.dialogue.DialogueScript;
 
@@ -25,10 +24,10 @@ public final class VisitorDialogue {
    private static DialogueScript create(String linesFolder) {
       return script(linesFolder).linesFileName("grunt")
             .node("opening").say("grunt")
-            .choice(WelcomeCheck::choiceText).when(new WelcomeCheck()).runOnServer(WELCOME).then("welcomed")
+//            .choice(WelcomeCheck::choiceText).when(new WelcomeCheck()).runOnServer(WELCOME).then("welcomed")
             .choiceAction("join").when(new CanJoinSettlementCheck()).runOnServer(JOIN_SETTLEMENT).then("joined")
             .leave()
-            .node("welcomed").say("welcomed")
+//            .node("welcomed").say("welcomed")
             .node("joined").say("joined")
             .build();
    }
