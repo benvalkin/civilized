@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "#minecraft:signs",
-    "minecraft:iron_ore"
+    "minecraft:raw_iron"
   ],
   "result": {
     "id": "civilized:mine"

@@ -80,7 +80,7 @@ public class CivilizedRecipeProvider extends RecipeProvider {
       signDeed(BuildingTypes.CHICKEN_FARM, item(Items.WHEAT_SEEDS));
       signDeed(BuildingTypes.BEE_FARM, item(Items.HONEYCOMB));
       signDeed(BuildingTypes.FISHING_SPOT, tag(ItemTags.FISHES));
-      signDeed(BuildingTypes.MINE, item(Items.IRON_ORE));
+      signDeed(BuildingTypes.MINE, item(Items.RAW_IRON));
       signDeed(BuildingTypes.QUARRY, item(Items.COBBLESTONE));
       signDeed(BuildingTypes.GROVE, tag(ItemTags.SAPLINGS));
 

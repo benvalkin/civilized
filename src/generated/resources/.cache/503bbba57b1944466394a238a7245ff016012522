@@ -1,4 +1,4 @@
-// 26.3	2026-12-26T22:00:15.325889	Registries for Reloadable (civilized[0]): [civilized]
+// 26.3	2027-01-01T11:45:37.622665	Registries for Reloadable (civilized[0]): [civilized]
 850a0b7e5b0ab2daad7f8fe5b0ffed53943838ac data/civilized/advancement/recipes/misc/armorer_house.json
 c589b6ab93dca7246766ab8a468f2dcced84f124 data/civilized/advancement/recipes/misc/baker_house.json
 58fc918835e7e5c2b3c5fe4104c86cf5446d5aef data/civilized/advancement/recipes/misc/barracks.json
@@ -57,7 +57,7 @@ cf3757353a8502c28e819220c4fa0defb473ce0d data/civilized/recipe/guard_post.json
 7d34c002f46f96b2180d1fe7637679d0d89c78d5 data/civilized/recipe/inn.json
 a0b4c189235f97e9f10d4f9d2740ac3a7d58c311 data/civilized/recipe/leatherworker_house.json
 0eaca9202bc2500b8eb698e1ac8ae39aa5a47bca data/civilized/recipe/mason_house.json
-ea08e37642431a088080fe9a96589a772acc60d9 data/civilized/recipe/mine.json
+44e3b6fe8aca32e4b8a9d36ec1e2d464eb0b7dbb data/civilized/recipe/mine.json
 6f5d90405b316ddd787837c2f3a3e510dd17801c data/civilized/recipe/miner_house.json
 2e61f348bc8c766137f08a2a86d72670b57cc043 data/civilized/recipe/pig_farm.json
 8951ca8d38bdc0150cc7089d1ce75f1f61979319 data/civilized/recipe/quarry.json
