@@ -67,7 +67,7 @@ public final class SkillEffects {
    }
 
    public static int getLogsHarvestedPerDay(int farmingLevel, ItemStack axe) {
-      return withTool(scaled(24, farmingLevel), axe, Blocks.OAK_LOG.defaultBlockState());
+      return withTool(scaled(48, farmingLevel), axe, Blocks.OAK_LOG.defaultBlockState());
    }
 
    public static int getMaxAllowedCrops(int farmingLevel) {

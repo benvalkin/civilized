@@ -25,7 +25,7 @@ public class VillagerXpValues {
    public static final int XP_MINE_STONE = 6;
    public static final int XP_MINE_ORE = 30;
    // lumberjack
-   public static final int XP_CHOP_WOOD = 10;
+   public static final int XP_CHOP_WOOD = 5;
    // farmer
    public static final int XP_HARVEST_CROP = 45;
    public static final int XP_TILL_FARMLAND = 10;
