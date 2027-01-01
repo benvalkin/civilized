@@ -18,7 +18,7 @@ public class VisitorHospitality {
          VisitorHospitality.STREAM_CODEC.apply(ByteBufCodecs::optional)
                .map(optional -> optional.orElse(null), Optional::ofNullable);
 
-   public static final float DAILY_CAP = 10;
+   public static final float DAILY_CAP = 7;
    public static final int WELCOME_BONUS = 3;
    public static final int GIFT_BONUS = 5;
    public static final int FESTIVAL_BONUS = 10;

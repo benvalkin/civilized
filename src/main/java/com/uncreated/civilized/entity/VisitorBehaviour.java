@@ -34,7 +34,7 @@ public class VisitorBehaviour extends VillagerRoleBehaviour {
    private static final float HOSPITALITY_PER_HOSTED_CHAT = 1;
    private static final float HOSPITALITY_PER_ENTERTAINMENT = 2;
    private static final int NOTIFICATION_CHECK_INTERVAL = 10 * 20;
-   private static final float AVG_DAILY_HOSPITALITY_TO_RETURN = 0.8f * VisitorHospitality.DAILY_CAP;
+   private static final float AVG_DAILY_HOSPITALITY_TO_RETURN = 4;
    public static final float DAY_VISITOR_BASE_RETURN_CHANCE = 0.5f;
    public static final float HOSPITALITY_RETAINED_AFTER_RETURNING = 0.6f;
 

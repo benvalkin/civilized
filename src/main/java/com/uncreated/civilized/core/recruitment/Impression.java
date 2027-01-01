@@ -36,8 +36,7 @@ public record Impression(List<AttractivenessSource> attractiveness, MoodLevel mo
    private static int impressionRequired(VillagerInfo visitor, int settlementPopulation) {
       ImpressionRequirement impressionRequirement = visitor.getNpcRole().recruitTier();
       if (impressionRequirement == ImpressionRequirement.NOT_RECRUITABLE)
-         // temperament multiplier doesn't work on not recruitable due to int overflow, and LOW is best left constant to
-         // avoid accidentally making it impossible to acquire starter villagers
+         // multipliers don't work on non-recruitable visitors
          return impressionRequirement.impressionRequired();
 
       int baseRequired = impressionRequirement.impressionRequired();
